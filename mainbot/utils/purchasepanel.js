@@ -1,15 +1,55 @@
-const { EmbedBuilder, ButtonBuilder, ActionRowBuilder } = require("discord.js");
+const { EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require("discord.js");
+const { emojiText, btnEmoji } = require("../../autosecure/utils/emojis");
 
 async function purchasepanel() {
   const msg = {};
   msg.embeds = [
     new EmbedBuilder()
       .setColor(0xF59E0B)
-      .setDescription("\n - **Phisher & Autosecure license** - Most trusted in comm \n - **Extra Bot Slot** - Addon to your license, unlock your second bot")
+      .setTitle(`${emojiText("card")} Nova Autosecure — Storefront`)
+      .setDescription(
+        [
+          "Select a plan below to open a private checkout thread with instant automated delivery.",
+          "",
+        ].join("\n")
+      )
+      .addFields(
+        {
+          name: `${emojiText("shield")} AutoSecure Pro License`,
+          value: [
+            "**$11.99** — Full Phisher & Autosecure Suite",
+            `${emojiText("check")} Dedicated bot hosting & instant deployment`,
+            `${emojiText("check")} Automated securing, OTP bypass & inbox access`,
+            `${emojiText("check")} Hypixel & Skyblock stat tracking + presets`,
+          ].join("\n"),
+          inline: false,
+        },
+        {
+          name: `${emojiText("plus")} Extra Bot Slot [Addon]`,
+          value: [
+            "**$4.99/mo** — Scale Your Operation",
+            `${emojiText("check")} Unlock an additional independent bot instance`,
+            `${emojiText("check")} Separate token, custom domain & presets`,
+            `${emojiText("check")} Instant activation linked to your license`,
+          ].join("\n"),
+          inline: false,
+        }
+      )
+      .setFooter({ text: "Nova Autosecure • Instant Automated Delivery" })
+      .setTimestamp(),
   ];
+
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("purchaselicense").setLabel("Purchase License").setStyle(1),
-    new ButtonBuilder().setCustomId("purchaseslot").setLabel("Purchase Bot Slot [Addon]").setStyle(1)
+    new ButtonBuilder()
+      .setCustomId("purchaselicense")
+      .setLabel("Purchase License")
+      .setStyle(ButtonStyle.Primary)
+      .setEmoji(btnEmoji("card")),
+    new ButtonBuilder()
+      .setCustomId("purchaseslot")
+      .setLabel("Extra Bot Slot [Addon]")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(btnEmoji("plus"))
   );
   msg.components = [row];
   return msg;

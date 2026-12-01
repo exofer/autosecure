@@ -2,33 +2,12 @@ const getUUID = require('./getUUID');
 const axios = require("axios");
 const fs = require("fs");
 const { queryParams } = require("../../../db/database");
-const { haslifetimekey } = require('../../../db/getkey');
+const { getHypixelApiKey } = require('../../../db/getkey');
 const generate = require("../utils/generate");
 const fetchStatsSkyblock = require("./fetchStatsSkyblock");
 
 module.exports = async (username) => {
-  let key, timefromdbRaw;
-
-  const hasLifetime = await haslifetimekey(); 
-
-  if (hasLifetime) {
-    const results2 = await queryParams("SELECT apikey, time FROM apikey WHERE id = ?", [2]);
-    if (results2.length > 0) {
-      key = results2[0].apikey;
-      timefromdbRaw = results2[0].time;
-    }
-  } 
-
-
-  if (!key) {
-    const results = await queryParams("SELECT apikey, time FROM apikey WHERE id = ?", [1]);
-    if (results.length > 0) {
-      key = results[0].apikey;
-      timefromdbRaw = results[0].time;
-    }
-  }
-
-
+  const key = await getHypixelApiKey();
   if (!key) {
     return 'api';
   }
@@ -93,17 +72,19 @@ module.exports = async (username) => {
 
   }
 
+  let apiError = false;
   let p1 = axios({
-    url: `https://api.hypixel.net/player?key=${key}&uuid=${uuid}`,
+    url: `https://api.hypixel.net/v2/player?uuid=${uuid}`,
     method: "get",
+    headers: { "API-Key": key },
+    validateStatus: (status) => status >= 200 && status < 510,
   })
   .then((data) => {
-    if (data.status === 403) {
-
+    if (data.status === 403 || data.status === 429) {
+      apiError = true;
       return "api";
-    }  
+    }
     if (!data?.data?.player) {
-
       return null;
     }
     player = data.data.player;
@@ -123,6 +104,9 @@ module.exports = async (username) => {
 
   await Promise.all(promises);
 
+  if (apiError) {
+    return 'api';
+  }
 
   if (!player) {
     return null;

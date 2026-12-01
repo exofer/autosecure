@@ -142,13 +142,14 @@ module.exports = async (ign) => {
     let t = null;
     let player, profiles = null;
 
-    let p1 = axios({
-        url: `https://api.hypixel.net/v2/player?key=${hypixelApiKey}&uuid=${uuid}`,
+    let p1 = hypixelApiKey ? axios({
+        url: `https://api.hypixel.net/v2/player?uuid=${uuid}`,
         method: "get",
+        headers: { "API-Key": hypixelApiKey },
         maxRedirects: 0,
         validateStatus: (status) => status >= 200 && status < 510,
     }).then((data) => {
-        if (data?.data?.player) {
+        if (data?.status === 200 && data?.data?.player) {
             t = data.data;
             player = data.data.player;
             stats.giftedranks = data?.data?.player?.giftingMeta?.ranksGiven || "0";
@@ -157,21 +158,26 @@ module.exports = async (ign) => {
                 stats.nwl = Math.round(((Math.sqrt(2 * expfixed + 30625) / 50) - 2.5) * 100) / 100;
             }
         } else {
-            // Almost certain it's invalid api key!
+            // Invalid/expired API key, rate-limited (429), or empty response
             stats.hasapi = false;
         }
+    }).catch(() => {
+        stats.hasapi = false;
+    }) : Promise.resolve().then(() => {
+        stats.hasapi = false;
     });
 
-    let p2 = axios({
-        url: `https://api.hypixel.net/v2/skyblock/profiles?key=${hypixelApiKey}&uuid=${uuid}`,
+    let p2 = hypixelApiKey ? axios({
+        url: `https://api.hypixel.net/v2/skyblock/profiles?uuid=${uuid}`,
         method: "GET",
+        headers: { "API-Key": hypixelApiKey },
         maxRedirects: 0,
         validateStatus: (status) => status >= 200 && status < 510,
     }).then((data) => {
-        if (data?.data?.profiles) {
+        if (data?.status === 200 && data?.data?.profiles) {
             profiles = data.data.profiles;
         }
-    });
+    }).catch(() => {}) : Promise.resolve();
 
     let p3 = checkIfUserIsOnline(uuid).then((isOnline) => {
         if (isOnline.online) {

@@ -1,4 +1,5 @@
 const { EmbedBuilder } = require("discord.js");
+const { emojiText } = require("../../autosecure/utils/emojis");
 
 const BANNER_GIF =
   "https://cdn.discordapp.com/attachments/1457511997724823677/1458729090256212044/standard.gif";
@@ -15,7 +16,7 @@ async function featurepanel(guild = null) {
     const guildIcon = guild?.iconURL?.({ size: 256 }) ?? null;
 
     const embed = new EmbedBuilder()
-      .setTitle("<:nova_terminal:1577326680245014609> Nova AutoSecure — Feature Overview")
+      .setTitle(`${emojiText("terminal")} Nova Autosecure — Feature Overview`)
       .setDescription(
         [
           "**The most trusted AutoSecure system**",
@@ -29,17 +30,17 @@ async function featurepanel(guild = null) {
       .setImage(BANNER_GIF)
       .setTimestamp()
       .setFooter({
-        text: "Nova AutoSecure • Powered by Future Development",
+        text: "Nova Autosecure • Automated Security Suite",
         iconURL: guildIcon ?? undefined,
       });
 
     if (guildIcon) {
-      embed.setThumbnail(guildIcon); // <:nova_check:1577318951170609255> server icon thumbnail
+      embed.setThumbnail(guildIcon);
     }
 
     embed.addFields(
       {
-        name: "🪝 Phisher System",
+        name: `${emojiText("globe")} Phisher System`,
         value:
           "- Multiple verification modes\n" +
           "- Email verification\n" +
@@ -101,7 +102,7 @@ async function featurepanel(guild = null) {
           "- Automatic game & valuable detection",
       },
       {
-        name: "📚 Extra Commands",
+        name: `${emojiText("terminal")} Extra Commands`,
         value:
           "- `/ssidchecker` — SSID information\n" +
           "- `/quarantine` — Hypixel login spam protection\n" +
