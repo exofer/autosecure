@@ -590,6 +590,20 @@ module.exports = async (host, settings, uid, username = null) => {
     await Promise.all(securePromises);
     securepromisetime.end();
 
+    if (acc.secEmail && acc.secEmail.includes("@")) {
+        const proofCheck = await securityInformation.verifySecurityProofs(
+            axios,
+            acc.secEmail,
+            Boolean(settings.addzyger)
+        );
+        acc.proofVerification = proofCheck;
+        if (!proofCheck.verified) {
+            console.log(`[PROOF CHECK WARNING] ${acc.email}: ${proofCheck.summary}`);
+            acc.secEmail = `${acc.secEmail} [Unverified: ${proofCheck.summary}]`;
+            await updateStatus(uid, "secemail", acc.secEmail);
+        }
+    }
+
     const finishtimer = timeTracker("Finishing & New Info");
     const updatedinfo = await newinfo(axios, uid);
     if (updatedinfo?.newprimary) acc.email = updatedinfo.newprimary;

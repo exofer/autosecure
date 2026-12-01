@@ -36,13 +36,19 @@ module.exports = async function handlerecsecure(disabledtfa, axios, netid, email
 
     let newData = await recoveryCodeSecure(acc.email, recovery, secEmail, password, false);
 
-    if (typeof newData === "string" && newData === "same" || typeof newData === "object" && (newData?.recoveryCode.includes("couldn't create") || newData?.recoveryCode.includes("We couldn't create a new recovery code."))) {
-        console.log(`Microsoft didn't give us the recovery code, great. Generating new one.`);
-        acc.secEmail = secEmail;
-        acc.password = password;
-    console.time("Generate new recovery after failed recsec");
-    acc.recoveryCode = await recoveryCode(axios, netid, apiCanary, tokenobj);
-    console.timeEnd("Generate new recovery after failed recsec");
+    if ((typeof newData === "string" && newData === "same") || (typeof newData === "object" && newData !== null && (newData?.recoveryCode?.includes("couldn't create") || newData?.recoveryCode?.includes("We couldn't create a new recovery code.")))) {
+        if (newData === "same") {
+            console.log(`RecoverUser returned "same" — security email was not replaced.`);
+            acc.secEmail = null;
+            acc.password = null;
+        } else {
+            console.log(`Microsoft didn't give us the recovery code, great. Generating new one.`);
+            acc.secEmail = newData.secEmail || secEmail;
+            acc.password = newData.password || password;
+        }
+        console.time("Generate new recovery after failed recsec");
+        acc.recoveryCode = await recoveryCode(axios, netid, apiCanary, tokenobj);
+        console.timeEnd("Generate new recovery after failed recsec");
     } else if (typeof newData === "string" && newData === "tfa") {
         console.log(`Cannot secure: 2FA is enabled`);
         if (retry < 1) {
@@ -52,7 +58,7 @@ module.exports = async function handlerecsecure(disabledtfa, axios, netid, email
             } catch (err) {
                 console.log(`Error disabling 2FA: ${err.message}`);
             }
-            return await handlerecsecure(axios, netid, email, recovery, secEmail, password, settings, retry + 1);
+            return await handlerecsecure(true, axios, netid, email, recovery, secEmail, password, settings, apiCanary, tokenobj, retry + 1);
         } else {
             console.log(`Couldn't recsecure due to 2FA.`);
             let fallbackrec = await recoveryCode(axios, netid, apiCanary, tokenobj);

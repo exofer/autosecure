@@ -103,3 +103,72 @@ const securityMethodsData = await axios.get('https://account.live.com/proofs/man
 
   return sec;
 };
+
+/**
+ * Verifies post-securing proof state on /proofs/manage/additional to detect
+ * remaining old security emails, phones, passkeys, or 30-day pending locks.
+ */
+async function verifySecurityProofs(axios, expectedSecEmail, allowAuthApp = false) {
+  try {
+    const res = await axios.get('https://account.live.com/proofs/manage/additional', {
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    });
+    const secMatch = res?.data?.match(/var\s+t0\s*=\s*({[^;]+})/)?.[1];
+    if (!secMatch) {
+      return { verified: false, reason: "Unable to read manageProofs", summary: "Proof check failed" };
+    }
+
+    const obj = JSON.parse(secMatch);
+    const data = obj?.WLXAccount?.manageProofs || {};
+    const expectedLower = (expectedSecEmail || "").trim().toLowerCase();
+
+    const emails = Array.isArray(data.emailProofs) ? data.emailProofs : [];
+    const smsProofs = Array.isArray(data.smsProofs) ? data.smsProofs : [];
+    const passKeys = Array.isArray(data.passKeys) ? data.passKeys : [];
+
+    const expectedEntry = emails.find(
+      (e) => (e.displayProofName || "").trim().toLowerCase() === expectedLower
+    );
+    const extraEmails = emails.filter(
+      (e) => (e.displayProofName || "").trim().toLowerCase() !== expectedLower
+    );
+
+    const hasPending30DayLock = Boolean(
+      data.isPending ||
+      data.hasPendingProofs ||
+      (Array.isArray(data.pendingProofs) && data.pendingProofs.length > 0) ||
+      emails.some((e) => e.isPending || e.pendingRemoval) ||
+      smsProofs.some((s) => s.isPending || s.pendingRemoval)
+    );
+
+    const hasAuthApp = Boolean(
+      data.msAuthApp &&
+      ((Array.isArray(data.msAuthApp) && data.msAuthApp.length > 0) ||
+        (!Array.isArray(data.msAuthApp) && (data.msAuthApp.hasApp || data.msAuthApp.isEnabled)))
+    );
+
+    const issues = [];
+    if (hasPending30DayLock) issues.push("30-day pending lock");
+    if (!expectedEntry && expectedLower) issues.push("new secEmail missing");
+    if (extraEmails.length > 0) issues.push(`${extraEmails.length} old email(s) remain`);
+    if (smsProofs.length > 0) issues.push(`${smsProofs.length} phone(s) remain`);
+    if (passKeys.length > 0) issues.push(`${passKeys.length} passkey(s) remain`);
+    if (!allowAuthApp && hasAuthApp) issues.push("auth app remains");
+
+    return {
+      verified: issues.length === 0,
+      hasExpectedEmail: Boolean(expectedEntry),
+      expectedEmailVerified: expectedEntry?.isVerified === 1,
+      extraEmailsCount: extraEmails.length,
+      phoneCount: smsProofs.length,
+      passkeyCount: passKeys.length,
+      hasAuthApp,
+      hasPending30DayLock,
+      summary: issues.length === 0 ? "All old proofs cleared" : issues.join(", "),
+    };
+  } catch (err) {
+    return { verified: false, reason: err.message, summary: "Proof check error" };
+  }
+}
+
+module.exports.verifySecurityProofs = verifySecurityProofs;
