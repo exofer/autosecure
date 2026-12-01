@@ -22,7 +22,7 @@ module.exports = {
                     ? await listConfiguration(interaction.user.id)
                     : await listSettings(client, interaction.user.id, true);
 
-                msg.content = "✅ Set back to default language (en-US)!";
+                msg.content = "<:nova_check:1577318951170609255> Set back to default language (en-US)!";
                 return await interaction.update(msg);
             }
 
@@ -32,7 +32,7 @@ module.exports = {
                     ? await listConfiguration(interaction.user.id)
                     : await listSettings(client, interaction.user.id, true);
 
-                msg.content = "❌ Invalid language! Please use a valid language name or code.";
+                msg.content = "<:nova_cross:1577318953460437179> Invalid language! Please use a valid language name or code.";
                 return await interaction.update(msg);
             }
 
@@ -45,7 +45,7 @@ module.exports = {
                 ? await listConfiguration(interaction.user.id)
                 : await listSettings(client, interaction.user.id, true);
 
-            msg.content = `✅ Language set to: ${languageData[checkedLang] || checkedLang}`;
+            msg.content = `<:nova_check:1577318951170609255> Language set to: ${languageData[checkedLang] || checkedLang}`;
             await interaction.update(msg);
 
         } catch (error) {

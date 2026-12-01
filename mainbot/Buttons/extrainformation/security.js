@@ -53,11 +53,11 @@ module.exports = {
             }
 
             if (securitydata.authApp) {
-                let mark = '❌';
+                let mark = '<:nova_cross:1577318953460437179>';
                 try {
                     const parsed = JSON.parse(securitydata.authApp);
                     if ((Array.isArray(parsed) && parsed.length > 0) || (!Array.isArray(parsed) && Object.keys(parsed).length > 0)) {
-                        mark = '✅';
+                        mark = '<:nova_check:1577318951170609255>';
                     }
                 } catch (e) {}
                 description += `Auth App\n\`\`\`\n${mark}\n\`\`\``;

@@ -7,6 +7,7 @@ const {
   ButtonStyle
 } = require("discord.js");
 const { getClaimEmbedConfig } = require("../../utils/claimembed/claimEmbedHelper");
+const { btnEmoji, emojiText } = require("../../utils/emojis");
 
 module.exports = {
   name: "claimticket_open",
@@ -96,7 +97,7 @@ module.exports = {
       });
 
       const welcomeEmbed = new EmbedBuilder()
-        .setTitle("Claim Access Ticket")
+        .setTitle(`${emojiText("ticket")} Claim Access Ticket`)
         .setColor(0xf59e0b)
         .setDescription(config.ticketMessage)
         .addFields(
@@ -110,6 +111,7 @@ module.exports = {
         new ButtonBuilder()
           .setCustomId(`claimticket_close|${buyerId}`)
           .setLabel("Close Ticket")
+          .setEmoji(btnEmoji("lock"))
           .setStyle(ButtonStyle.Danger)
       );
 

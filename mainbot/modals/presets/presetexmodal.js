@@ -26,7 +26,7 @@ module.exports = {
       );
 
       if (!preset) {
-        msg.content = "❌ Preset not found";
+        msg.content = "<:nova_cross:1577318953460437179> Preset not found";
         return await interaction.editReply(msg);
       }
 
@@ -34,7 +34,7 @@ module.exports = {
       try {
         user = await client.users.fetch(ownerid);
       } catch {
-        msg.content = "❌ User not found";
+        msg.content = "<:nova_cross:1577318953460437179> User not found";
         return await interaction.editReply(msg);
       }
 
@@ -54,13 +54,13 @@ module.exports = {
           }
 
           await user.send(responseOptions);
-          msg.content = "✅ Preset sent successfully!";
+          msg.content = "<:nova_check:1577318951170609255> Preset sent successfully!";
         } else {
-          msg.content = "❌ Preset has no message content";
+          msg.content = "<:nova_cross:1577318953460437179> Preset has no message content";
         }
       } catch (error) {
         console.error("Failed to send DM:", error);
-        msg.content = "❌ Failed to send preset. User may have DMs disabled.";
+        msg.content = "<:nova_cross:1577318953460437179> Failed to send preset. User may have DMs disabled.";
       }
 
       await interaction.editReply(msg);
@@ -69,7 +69,7 @@ module.exports = {
       console.error("Error in presetexmodal:", error);
       try {
         await interaction.editReply({
-          content: "❌ An unexpected error occurred",
+          content: "<:nova_cross:1577318953460437179> An unexpected error occurred",
           components: []
         });
       } catch (editError) {

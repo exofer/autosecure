@@ -85,7 +85,7 @@ const uniqueMinions = `${craftedMinions}/686`;
                         const joinDate = member.joined ? new Date(member.joined) : null;
                         const timeAgo = joinDate ? formatDistanceToNow(joinDate, { addSuffix: true }) : "Unknown";
                         const memberName = member.name || "Unknown";
-                        const kickStatus = member.kickable ? "✅" : "❌";
+                        const kickStatus = member.kickable ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>";
                         
                         membersDescription += `${memberIndex}│ \`${memberName}\` - ${timeAgo} - Kick: ${kickStatus}\n`;
                         memberIndex++;

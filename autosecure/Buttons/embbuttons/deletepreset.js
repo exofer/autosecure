@@ -9,7 +9,7 @@ module.exports = {
     const currentComponents = interaction.message.components;
 
     return interaction.update({
-      content: `✅ Cleared out your embed so you can start over with editing it.`,
+      content: `<:nova_check:1577318951170609255> Cleared out your embed so you can start over with editing it.`,
       embeds: [embed],
       components: currentComponents
     });

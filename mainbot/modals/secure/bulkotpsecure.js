@@ -38,7 +38,7 @@ module.exports = {
 
             await interaction.editReply({
                 embeds: [{
-                    title: `⏳ Bulk OTP Securing ${accountLines.length} account(s)...`,
+                    title: `<:nova_clock:1577326571398897684> Bulk OTP Securing ${accountLines.length} account(s)...`,
                     description: `Results will be sent to you via DM as each one completes.\nPlease keep your DMs open.`,
                     color: 0xF59E0B
                 }]
@@ -49,7 +49,7 @@ module.exports = {
                 if (parts.length < 2) {
                     return interaction.user.send({
                         embeds: [{
-                            title: `❌ Invalid Format`,
+                            title: `<:nova_cross:1577318953460437179> Invalid Format`,
                             description: `**Line ${i + 1}:** \`${line}\`\nExpected format: \`email:otp\``,
                             color: 0xff4444
                         }]
@@ -62,7 +62,7 @@ module.exports = {
                 if (isNaN(otp) || otp.length < 6 || otp.length > 7) {
                     return interaction.user.send({
                         embeds: [{
-                            title: `❌ Invalid OTP`,
+                            title: `<:nova_cross:1577318953460437179> Invalid OTP`,
                             description: `Email: \`${email}\`\nOTP \`${otp}\` is invalid — must be a 6-7 digit number.`,
                             color: 0xff4444
                         }]
@@ -77,13 +77,13 @@ module.exports = {
                         profiles = await getCredentials(email, false);
                     } catch {
                         return interaction.user.send({
-                            embeds: [{ title: `❌ Lookup Failed`, description: `Email: \`${email}\`\nCouldn't look up account credentials.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:nova_cross:1577318953460437179> Lookup Failed`, description: `Email: \`${email}\`\nCouldn't look up account credentials.`, color: 0xff4444 }]
                         }).catch(() => {});
                     }
 
                     if (!profiles?.Credentials?.OtcLoginEligibleProofs?.length) {
                         return interaction.user.send({
-                            embeds: [{ title: `❌ No OTP Proofs`, description: `Email: \`${email}\`\nNo OTP login options found for this account.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:nova_cross:1577318953460437179> No OTP Proofs`, description: `Email: \`${email}\`\nNo OTP login options found for this account.`, color: 0xff4444 }]
                         }).catch(() => {});
                     }
 
@@ -110,7 +110,7 @@ module.exports = {
 
                         await interaction.user.send({
                             embeds: [{
-                                title: `✅ Secured: ${email}`,
+                                title: `<:nova_check:1577318951170609255> Secured: ${email}`,
                                 description: `Minecraft: **${acc.newName || 'None'}**`,
                                 color: 0x57f287
                             }]
@@ -121,14 +121,14 @@ module.exports = {
 
                     if (!loggedIn) {
                         await interaction.user.send({
-                            embeds: [{ title: `❌ OTP Failed`, description: `Email: \`${email}\`\nCouldn't login with the provided OTP code.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:nova_cross:1577318953460437179> OTP Failed`, description: `Email: \`${email}\`\nCouldn't login with the provided OTP code.`, color: 0xff4444 }]
                         }).catch(() => {});
                     }
 
                 } catch (err) {
                     console.error(`[BULK_OTP] Error processing ${email}:`, err);
                     await interaction.user.send({
-                        embeds: [{ title: `❌ Error`, description: `Email: \`${email}\`\nAn unexpected error occurred.`, color: 0xff4444 }]
+                        embeds: [{ title: `<:nova_cross:1577318953460437179> Error`, description: `Email: \`${email}\`\nAn unexpected error occurred.`, color: 0xff4444 }]
                     }).catch(() => {});
                 }
             });
@@ -137,7 +137,7 @@ module.exports = {
 
             await interaction.editReply({
                 embeds: [{
-                    title: `✅ Bulk OTP Complete`,
+                    title: `<:nova_check:1577318951170609255> Bulk OTP Complete`,
                     description: `Processed **${accountLines.length}** account(s). Check your DMs for individual results.`,
                     color: 0x57f287
                 }]

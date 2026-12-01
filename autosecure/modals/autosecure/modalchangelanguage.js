@@ -17,14 +17,14 @@ module.exports = {
                 );
 
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "✅ Set back to default language (en-US)!";
+                msg.content = "<:nova_check:1577318951170609255> Set back to default language (en-US)!";
                 return await interaction.update(msg);
             }
 
             let checkedlang = await getLanguageCode(languagesubmitted);
             if (!checkedlang) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "❌ Invalid language! Please use a valid language name or code.";
+                msg.content = "<:nova_cross:1577318953460437179> Invalid language! Please use a valid language name or code.";
                 return await interaction.update(msg);
             }
 
@@ -34,7 +34,7 @@ module.exports = {
             );
 
             const msg = await editautosecuremsg(botnumber, ownerid);
-            msg.content = `✅ Language set to: ${languageData[checkedlang] || checkedlang}`;
+            msg.content = `<:nova_check:1577318951170609255> Language set to: ${languageData[checkedlang] || checkedlang}`;
             await interaction.update(msg);
         } catch (error) {
             console.error("Error in modalchangelanguage command:", error);

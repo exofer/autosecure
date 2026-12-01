@@ -95,7 +95,7 @@ module.exports = {
         } catch (error) {
             console.error("[STATUS_BUTTON] Error:", error);
             return interaction.reply({
-                content: "❌ An error occurred while fetching the status.",
+                content: "<:nova_cross:1577318953460437179> An error occurred while fetching the status.",
                 ephemeral: true
             });
         }

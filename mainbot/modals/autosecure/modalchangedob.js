@@ -57,7 +57,7 @@ module.exports = {
                 numericYear < 1933 || numericYear > 2007
             ) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "❌ Invalid day, month, or year provided.";
+                msg.content = "<:nova_cross:1577318953460437179> Invalid day, month, or year provided.";
                 return await interaction.update(msg);
             }
 
@@ -78,7 +78,7 @@ module.exports = {
 
             if (numericDay < 1 || numericDay > daysInMonth[numericMonth]) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "❌ Invalid day for the selected month.";
+                msg.content = "<:nova_cross:1577318953460437179> Invalid day for the selected month.";
                 return await interaction.update(msg);
             }
 
@@ -86,7 +86,7 @@ module.exports = {
 
             if (!isoCountry) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "❌ Invalid country name or code.";
+                msg.content = "<:nova_cross:1577318953460437179> Invalid country name or code.";
                 return await interaction.update(msg);
             }
 

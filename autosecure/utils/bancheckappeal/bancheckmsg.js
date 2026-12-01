@@ -119,15 +119,15 @@ module.exports = async function bancheckmsg(ssid) {
 
       const appealButton = new ButtonBuilder()
         .setCustomId(`appeal|${id}`)
-        .setLabel('📝 Appeal Ban')
+        .setLabel('Appeal Ban')
         .setStyle(ButtonStyle.Danger)
-        .setEmoji('📝');
+        .setEmoji({ id: "1577326674838556842", name: "nova_edit" });
 
       components = [new ActionRowBuilder().addComponents(appealButton)];
     }
   } else if (result.ban === false) {
     embed.setColor(0x2ed573)
-         .setTitle('✅ Account Clean')
+         .setTitle('<:nova_check:1577318951170609255> Account Clean')
          .setDescription(`**${username}** is not banned on Hypixel`)
          .addFields(
            {

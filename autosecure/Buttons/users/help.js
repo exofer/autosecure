@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require('discord.js');
-const config = require("../../../config.json")
+const config = require("../../../config.json");
+const { emojiText } = require("../../utils/emojis");
 
 module.exports = {
     name: `help`,
@@ -7,7 +8,7 @@ module.exports = {
     async execute(client, interaction) {
         const helpEmbed = new EmbedBuilder()
             .setColor(0xF59E0B)
-            .setTitle('❓| Help')
+            .setTitle(`${emojiText("help")} Help`)
             .addFields(
                 {
                     name: 'Claiming',

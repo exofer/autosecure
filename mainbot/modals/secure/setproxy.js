@@ -12,7 +12,7 @@ module.exports = {
                 const parts = proxy.split(':');
                 if (parts.length !== 4) {
                     return await interaction.reply({
-                        content: '❌ Invalid format! Must contain exactly three colons (host:port:user:pass)',
+                        content: '<:nova_cross:1577318953460437179> Invalid format! Must contain exactly three colons (host:port:user:pass)',
                         ephemeral: true
                     });
                 }
@@ -22,20 +22,20 @@ module.exports = {
                     const query = 'UPDATE controlbot SET proxy = ? WHERE id = 1';
                     await queryParams(query, [proxy]);
                     await interaction.reply({
-                        content: '✅ Proxy successfully saved!',
+                        content: '<:nova_check:1577318951170609255> Proxy successfully saved!',
                         ephemeral: true
                     });
                 } catch (dbError) {
                     console.error('Database error:', dbError);
                     await interaction.reply({
-                        content: '❌ Failed to save proxy to the database',
+                        content: '<:nova_cross:1577318953460437179> Failed to save proxy to the database',
                         ephemeral: true
                     });
                 }
         } catch (error) {
             console.error('Error handling proxy input:', error);
             await interaction.reply({
-                content: '❌ Something went wrong while processing your proxy input.',
+                content: '<:nova_cross:1577318953460437179> Something went wrong while processing your proxy input.',
                 ephemeral: true
             });
         }

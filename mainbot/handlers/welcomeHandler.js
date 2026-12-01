@@ -118,13 +118,13 @@ function buildWelcomeButtons() {
       .setStyle(ButtonStyle.Link)
       .setURL(WEBSITE_URL)
       .setLabel("Our Website")
-      .setEmoji("🌐"),
+      .setEmoji({ id: "1577326596979949618", name: "nova_globe" }),
 
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
       .setURL(PURCHASE_URL)
       .setLabel("Purchase Here")
-      .setEmoji("💸")
+      .setEmoji({ id: "1577326602981744832", name: "nova_wallet" })
   );
 }
 

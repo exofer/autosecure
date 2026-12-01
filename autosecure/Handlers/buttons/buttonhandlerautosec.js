@@ -70,7 +70,7 @@ async function handlesecureconfig(interaction) {
     } catch (err) {
         console.error("Error updating features:", err);
         await interaction.editReply({
-            content: `❌ Something went wrong while updating your settings.`,
+            content: `<:nova_cross:1577318953460437179> Something went wrong while updating your settings.`,
             embeds: [],
             components: []
         });
@@ -128,7 +128,7 @@ async function handlefeatures(interaction, ownerid, botnumber) {
         console.error("Error updating features:", err);
         try {
             await interaction.editReply({
-                content: `❌ Something went wrong while updating your settings.`,
+                content: `<:nova_cross:1577318953460437179> Something went wrong while updating your settings.`,
                 embeds: [],
                 components: []
             });

@@ -19,7 +19,7 @@ module.exports = {
       );
 
       if (results.length === 0) {
-        msg.content = "❌ Couldn't find this preset";
+        msg.content = "<:nova_cross:1577318953460437179> Couldn't find this preset";
         await interaction.reply(msg);
         return;
       }
@@ -32,7 +32,7 @@ module.exports = {
 
 
       msg = await editpresetsmsg(botnumber, userid, page);
-      msg.content = "✅ Preset deleted successfully";
+      msg.content = "<:nova_check:1577318951170609255> Preset deleted successfully";
       await interaction.reply(msg);
 
     } catch (error) {

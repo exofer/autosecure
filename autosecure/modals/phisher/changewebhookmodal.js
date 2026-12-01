@@ -19,13 +19,13 @@ module.exports = {
           [ownerid, botnumber]
         );
         const settingsResponse = await editphishermsg(botnumber, ownerid, interaction.user.id);
-        settingsResponse.content = `✅ Removed your webhook!`;
+        settingsResponse.content = `<:nova_check:1577318951170609255> Removed your webhook!`;
         return interaction.editReply(settingsResponse);
       }
 
 if (!(await isvalidwebhook(webhook))) {
   await interaction.editReply({
-    content: `❌ Invalid URL! Please enter a valid webhook URL.`,
+    content: `<:nova_cross:1577318953460437179> Invalid URL! Please enter a valid webhook URL.`,
     ephemeral: true
   });
   return;
@@ -38,13 +38,13 @@ if (!(await isvalidwebhook(webhook))) {
       );
 
       const settingsResponse = await editphishermsg(botnumber, ownerid, interaction.user.id);
-      settingsResponse.content = `✅ Set your webhook.`;
+      settingsResponse.content = `<:nova_check:1577318951170609255> Set your webhook.`;
       return interaction.editReply(settingsResponse);
 
     } catch (error) {
       console.error("Error in changewebhookmodal:", error);
       return interaction.editReply({
-        content: `❌ An unexpected error occurred.`,
+        content: `<:nova_cross:1577318953460437179> An unexpected error occurred.`,
         ephemeral: true
       });
     }

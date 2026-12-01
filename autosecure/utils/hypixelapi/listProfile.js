@@ -51,10 +51,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
         let profile = {};
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ name: '🏝️' }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ name: '🛏️' }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ name: '☁️' }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ name: '⚔️' }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
             ),
         ];
 
@@ -118,10 +118,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ name: '🏝️' }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ name: '🛏️' }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ name: '☁️' }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ name: '⚔️' }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
             ),
         ];
 
@@ -143,10 +143,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ name: '🏝️' }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ name: '🛏️' }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ name: '☁️' }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ name: '⚔️' }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
             ),
         ];
 
@@ -168,10 +168,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ name: '🏝️' }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ name: '🛏️' }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ name: '☁️' }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ name: '⚔️' }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }).setDisabled(true),
             ),
         ];
 

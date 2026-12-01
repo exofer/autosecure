@@ -37,7 +37,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xF59E0B)
-      .setTitle('✅ Leaderboard visibility updated')
+      .setTitle('<:nova_check:1577318951170609255> Leaderboard visibility updated')
       .setDescription(lbshown);
 
     await interaction.editReply({ embeds: [embed] });

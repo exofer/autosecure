@@ -2,6 +2,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require("
 const { queryParams } = require("../../../db/database");
 const config = require("../../../config.json");
 const { codeblock } = require("../../../autosecure/utils/process/helpers");
+const { btnEmoji } = require("../../../autosecure/utils/emojis");
 
 module.exports = {
     name: "extrainformation",
@@ -187,18 +188,18 @@ if (typeof oauthCountBefore === "number" && typeof oauthCountAfter === "number")
             const row1 = new ActionRowBuilder()
                 .addComponents(
                     new ButtonBuilder().setCustomId(`ogo|${uid}`).setLabel("Old Info").setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`oauths|${uid}`).setLabel("OAuths").setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`devices|${uid}`).setLabel("Devices").setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`cards|${uid}`).setLabel("Cards").setStyle(ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId(`oauths|${uid}`).setLabel("OAuths").setEmoji(btnEmoji("shield")).setStyle(ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId(`devices|${uid}`).setLabel("Devices").setEmoji(btnEmoji("device")).setStyle(ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId(`cards|${uid}`).setLabel("Cards").setEmoji(btnEmoji("card")).setStyle(ButtonStyle.Secondary),
                     new ButtonBuilder().setCustomId(`newinfo|${uid}`).setLabel("New Info").setStyle(ButtonStyle.Secondary)
                 );
 
             const row2 = new ActionRowBuilder()
                 .addComponents(
-                    new ButtonBuilder().setCustomId(`purchases|${uid}`).setLabel("Purchases").setStyle(ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId(`purchases|${uid}`).setLabel("Purchases").setEmoji(btnEmoji("wallet")).setStyle(ButtonStyle.Secondary),
                     new ButtonBuilder().setCustomId(`subscriptions|${uid}`).setLabel("Subscriptions").setStyle(ButtonStyle.Secondary),
                     new ButtonBuilder().setCustomId(`family|${uid}`).setLabel("Family").setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId(`addresses|${uid}`).setLabel("Addresses").setStyle(ButtonStyle.Secondary)
+                    new ButtonBuilder().setCustomId(`addresses|${uid}`).setLabel("Addresses").setEmoji(btnEmoji("globe")).setStyle(ButtonStyle.Secondary)
                 );
 
             await interaction.reply({ embeds: [embed], components: [row1, row2], ephemeral: true });

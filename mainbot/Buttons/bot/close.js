@@ -15,7 +15,7 @@ module.exports = {
 
             if (!channel) {
                 return await interaction.reply({ 
-                    content: "❌ Channel not found!", 
+                    content: "<:nova_cross:1577318953460437179> Channel not found!", 
                     ephemeral: true 
                 });
             }
@@ -82,7 +82,7 @@ module.exports = {
 
 
             await interaction.editReply({
-                content: `✅ Successfully closed ticket \`${channel.name}\``
+                content: `<:nova_check:1577318951170609255> Successfully closed ticket \`${channel.name}\``
             });
 
 
@@ -105,7 +105,7 @@ module.exports = {
         } catch (error) {
             console.error('Close Error:', error);
             await interaction.editReply({ 
-                content: "❌ Failed to close the ticket. Please try again or contact support.", 
+                content: "<:nova_cross:1577318953460437179> Failed to close the ticket. Please try again or contact support.", 
                 ephemeral: true 
             });
         }

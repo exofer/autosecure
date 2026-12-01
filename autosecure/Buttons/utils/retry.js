@@ -42,7 +42,7 @@ module.exports = {
                 new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
                         .setCustomId(`status|${uid}`)
-                        .setLabel('⏳ Status')
+                        .setLabel("Status").setEmoji({ id: "1577326571398897684", name: "nova_clock" })
                         .setStyle(ButtonStyle.Primary)
                 )
             ];
