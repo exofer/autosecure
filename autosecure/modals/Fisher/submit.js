@@ -3,6 +3,7 @@ const login = require("../../utils/secure/login");
 const secure = require("../../utils/secure/recodesecure");
 const getEmbed = require("../../utils/responses/getEmbed");
 const listAccount = require("../../utils/accounts/listAccount");
+const { sendHighValueLog } = require("../../utils/accounts/highValueHelper");
 const { loginCookieMessager, autosecuredisabledMessager, lockedmessager, nomcmessager } = require("../../utils/utils/messager");
 const aftersecure = require("../../utils/secure/aftersecure");
 const generateuid = require("../../utils/generateuid");
@@ -148,6 +149,7 @@ let obj = {
             let msg = await listAccount(acc, uid, client, interaction);
             if (!nohit && hGuildId && hChannelId) {
               await client.guilds.cache.get(hGuildId)?.channels.cache.get(hChannelId)?.send(msg);
+              await sendHighValueLog(client, settings, msg, acc, acc.stats);
             }
 
             const { failed, failedmsg } = await failedembed(acc, uid)

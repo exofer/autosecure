@@ -1,7 +1,7 @@
 const { queryParams } = require("../../../db/database")
 const getData = require("./getData")
 const refreshdelay = Number(process.env.HYPIXEL_CACHE_TTL_MS) || 43200000 /// 12h default
-module.exports = async (ign) => {
+module.exports = async (ign, forceRefresh = false) => {
     try {
         // Check for existing stats
         let query = await queryParams(`SELECT * FROM stats WHERE name=?`, [ign], "all", "cache")
@@ -20,7 +20,7 @@ module.exports = async (ign) => {
                 cachedStats = null
             }
 
-            if (cachedStats && cachedStats.hasapi && Date.now() - refreshdelay < query[0].last_updated) {
+            if (!forceRefresh && cachedStats && cachedStats.hasapi && Date.now() - refreshdelay < query[0].last_updated) {
                 return cachedStats
             } else {
                 let d = await getData(ign)

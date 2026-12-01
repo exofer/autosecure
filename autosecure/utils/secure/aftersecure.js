@@ -53,9 +53,24 @@ async function aftersecure(msg, shouldaftersecure, userId, settings, client, ser
 
 
 
+    if (acc?.proofVerification && acc.proofVerification.verified === false) {
+        const warnText = `Proof Verification Warning for ${acc.email || email || "account"}: ${acc.proofVerification.summary}`;
+        console.warn(`[AFTERSECURE] ${warnText}`);
+        await handlefailedaftersecure(client, warnText);
+    }
+
     if (settings.webhook && (await isvalidwebhook(settings.webhook))) {
         try {
-            await sendToWebhook(settings.webhook, msg);
+            let webhookMsg = msg;
+            if (acc?.proofVerification && acc.proofVerification.verified === false && Array.isArray(msg?.embeds)) {
+                const warnEmbed = new EmbedBuilder()
+                    .setColor(0xF59E0B)
+                    .setTitle("Proof Verification Warning")
+                    .setDescription(`Old security info or a 30-day pending lock may still remain: **${acc.proofVerification.summary}**`)
+                    .setTimestamp();
+                webhookMsg = { ...msg, embeds: [warnEmbed, ...msg.embeds.slice(0, 9)] };
+            }
+            await sendToWebhook(settings.webhook, webhookMsg);
         } catch (error) {
             console.error('Failed to send to webhook:', error);
             await handlefailedaftersecure(client, `Failed to send to webhook: ${error.message}`);

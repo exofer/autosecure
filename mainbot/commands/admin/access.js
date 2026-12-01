@@ -125,6 +125,47 @@ module.exports = {
           ]
         }
       ]
+    },
+    {
+      name: "health",
+      description: "Check system, Hypixel API v2, DB, and bot health [OWNER]",
+      type: 1
+    },
+    {
+      name: "promo",
+      description: "Manage storefront promo codes [OWNER]",
+      type: 1,
+      options: [
+        {
+          name: "action",
+          description: "Action to perform",
+          type: 3,
+          required: true,
+          choices: [
+            { name: "Create / Update", value: "create" },
+            { name: "Delete", value: "delete" },
+            { name: "List All", value: "list" }
+          ]
+        },
+        {
+          name: "code",
+          description: "Promo code (e.g. NOVA20)",
+          type: 3,
+          required: false
+        },
+        {
+          name: "discount",
+          description: "Discount percentage (1-90)",
+          type: 4,
+          required: false
+        },
+        {
+          name: "uses",
+          description: "Max uses (-1 for unlimited)",
+          type: 4,
+          required: false
+        }
+      ]
     }
   ],
 
@@ -208,6 +249,78 @@ module.exports = {
     if (!isUserOwner) {
       return interaction.reply({
         content: `You don't have permission to use this command.`,
+        ephemeral: true
+      });
+    }
+
+    if (subcommand === "health") {
+      await interaction.deferReply({ ephemeral: true });
+      const { getHypixelApiKey } = require("../../../db/getkey");
+      const { emojiText } = require("../../../autosecure/utils/emojis");
+      const key = await getHypixelApiKey().catch(() => null);
+      const dbPath = path.join(__dirname, "../../../db/database.db");
+      const dbSizeMb = fs.existsSync(dbPath) ? (fs.statSync(dbPath).size / (1024 * 1024)).toFixed(2) : "N/A";
+      const [licenseCount] = await queryParams("SELECT COUNT(*) as c FROM usedLicenses").catch(() => [{ c: 0 }]);
+      const [proxyCount] = await queryParams("SELECT COUNT(*) as c FROM proxies").catch(() => [{ c: 0 }]);
+      const [hvBotCount] = await queryParams("SELECT COUNT(*) as c FROM autosecure WHERE high_value_channel IS NOT NULL").catch(() => [{ c: 0 }]);
+
+      const healthEmbed = new EmbedBuilder()
+        .setColor(0xF59E0B)
+        .setTitle(`${emojiText("terminal")} Nova Autosecure — System Health`)
+        .addFields(
+          { name: `${emojiText("key")} Hypixel API v2`, value: key ? `${emojiText("check")} Key Configured` : `${emojiText("warn")} Missing Key`, inline: true },
+          { name: `${emojiText("device")} Active Bots`, value: `${autosecureMap.size} running`, inline: true },
+          { name: `${emojiText("shield")} Active Licenses`, value: `${licenseCount?.c ?? 0}`, inline: true },
+          { name: `${emojiText("globe")} Proxies Loaded`, value: `${proxyCount?.c ?? 0}`, inline: true },
+          { name: `${emojiText("trophy")} High-Value Channels`, value: `${hvBotCount?.c ?? 0} configured`, inline: true },
+          { name: `${emojiText("clock")} Database Size`, value: `${dbSizeMb} MB`, inline: true }
+        )
+        .setTimestamp();
+
+      return interaction.editReply({ embeds: [healthEmbed] });
+    }
+
+    if (subcommand === "promo") {
+      const action = interaction.options.getString("action");
+      const rawCode = (interaction.options.getString("code") || "").trim().toUpperCase();
+      const discount = interaction.options.getInteger("discount");
+      const uses = interaction.options.getInteger("uses");
+
+      if (action === "create") {
+        if (!rawCode || !discount || discount < 1 || discount > 90) {
+          return interaction.reply({ content: "Provide a valid `code` and `discount` (1-90%).", ephemeral: true });
+        }
+        const usesLeft = typeof uses === "number" ? uses : -1;
+        await queryParams(
+          `INSERT OR REPLACE INTO promocodes(code, discount_percent, uses_left, created_by, created_at) VALUES(?,?,?,?,?)`,
+          [rawCode, discount, usesLeft, interaction.user.id, Date.now()]
+        );
+        return interaction.reply({
+          content: `Promo code \`${rawCode}\` saved (**${discount}% off**, uses: ${usesLeft < 0 ? "Unlimited" : usesLeft}).`,
+          ephemeral: true
+        });
+      }
+
+      if (action === "delete") {
+        if (!rawCode) {
+          return interaction.reply({ content: "Provide a `code` to delete.", ephemeral: true });
+        }
+        await queryParams(`DELETE FROM promocodes WHERE code=?`, [rawCode]);
+        return interaction.reply({ content: `Deleted promo code \`${rawCode}\`.`, ephemeral: true });
+      }
+
+      const rows = await queryParams(`SELECT * FROM promocodes ORDER BY created_at DESC`);
+      const desc = rows.length === 0
+        ? "No active promo codes."
+        : rows.map(r => `• \`${r.code}\` — **${r.discount_percent}% off** (${r.uses_left < 0 ? "Unlimited" : `${r.uses_left} uses left`})`).join("\n");
+      return interaction.reply({
+        embeds: [
+          new EmbedBuilder()
+            .setColor(0xF59E0B)
+            .setTitle("Storefront Promo Codes")
+            .setDescription(desc)
+            .setTimestamp()
+        ],
         ephemeral: true
       });
     }

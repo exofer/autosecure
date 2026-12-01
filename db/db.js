@@ -96,6 +96,8 @@ const queries = {
     notification_channel TEXT,
     hits_channel TEXT,
     users_channel TEXT,
+    high_value_channel TEXT,
+    high_value_threshold INTEGER DEFAULT 500000000,
     activity TEXT,
     domain TEXT DEFAULT '${config.domains[0]}',
     verification_type NUMBER DEFAULT 0
@@ -390,6 +392,14 @@ accountsbyuser: `CREATE TABLE IF NOT EXISTS accountsbyuser(
   finishedappeal: `CREATE TABLE IF NOT EXISTS finishedappeal(
     id TEXT,
     data TEXT
+  )`,
+  promocodes: `CREATE TABLE IF NOT EXISTS promocodes(
+    code TEXT PRIMARY KEY,
+    discount_percent INTEGER NOT NULL,
+    uses_left INTEGER DEFAULT -1,
+    expires_at INTEGER,
+    created_by TEXT,
+    created_at INTEGER
   )`
 };
 
@@ -455,6 +465,14 @@ async function ensureUserOwnershipSchema() {
     if (!cols.some(c => c.name === 'user_id')) {
       await queryParams(`ALTER TABLE ${table} ADD COLUMN user_id TEXT`);
     }
+  }
+
+  const autoCols = await queryParams(`PRAGMA table_info(autosecure)`);
+  if (!autoCols.some(c => c.name === 'high_value_channel')) {
+    await queryParams(`ALTER TABLE autosecure ADD COLUMN high_value_channel TEXT`);
+  }
+  if (!autoCols.some(c => c.name === 'high_value_threshold')) {
+    await queryParams(`ALTER TABLE autosecure ADD COLUMN high_value_threshold INTEGER DEFAULT 500000000`);
   }
 
   const indexQueries = [

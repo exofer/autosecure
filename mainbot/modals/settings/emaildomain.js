@@ -1,5 +1,6 @@
 const { queryParams } = require("../../../db/database");
 const { EmbedBuilder } = require("discord.js");
+const dns = require("dns").promises;
 const config = require('../../../config.json');
 const listSettings = require("../../../autosecure/utils/settings/listSettings");
 const listConfiguration = require("../../../autosecure/utils/settings/listSettings");
@@ -8,6 +9,20 @@ const isValidDomain = (domain) => {
     const regex = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return regex.test(domain);
 };
+
+async function checkDomainDns(domain, expectedIp) {
+    try {
+        const [aRecords, mxRecords] = await Promise.all([
+            dns.resolve4(domain).catch(() => []),
+            dns.resolveMx(domain).catch(() => []),
+        ]);
+        const hasA = expectedIp ? aRecords.includes(expectedIp) : aRecords.length > 0;
+        const hasMx = mxRecords.length > 0;
+        return `DNS Check: A record ${hasA ? "OK" : "Missing/Pending"} • MX record ${hasMx ? "OK" : "Missing/Pending"}`;
+    } catch {
+        return "DNS Check: Unable to resolve records yet";
+    }
+}
 
 module.exports = {
     name: "emaildomain",
@@ -57,7 +72,10 @@ module.exports = {
             .setFooter({ text: "Note: It may take up to 72h for the records to be updated." })
             .setColor("#F59E0B");
 
+        let dnsSummary = "";
         if (!resetdomain) {
+            dnsSummary = await checkDomainDns(domain, config.vpsip);
+            embed.addFields({ name: "Live DNS Verification", value: dnsSummary });
             await interaction.user.send({ embeds: [embed] });
         }
 
@@ -67,7 +85,7 @@ module.exports = {
 
         newMessage.content = resetdomain
             ? "Your domain has been reset!"
-            : "The domain has successfully been sent, check your DMs for additional details!";
+            : `Domain updated to \`${domain}\`! ${dnsSummary} (check DMs for DNS setup).`;
         return interaction.update(newMessage);
     }
 };

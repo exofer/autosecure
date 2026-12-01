@@ -54,14 +54,22 @@ const checkLicenses = async (client) => {
         } else if (expiryTime <= oneDayFromNow && !one_day_warning_sent) {
             if (istrial) continue; 
             console.log('sending one-day warning!');
-            await sendMessage(client, user_id, `Your license will expire ${time}. If you wish to extend your subscription, redeem another license key.`);
+            const warn1d = new EmbedBuilder()
+                .setColor(0xF59E0B)
+                .setTitle('License Expiring Soon (24h)')
+                .setDescription(`Your **Nova Autosecure** license will expire ${time}.\nRedeem a renewal key with \`/redeem\` or open the storefront to extend without downtime.`);
+            await sendMessageWithEmbed(client, user_id, warn1d);
             await queryParams('UPDATE usedLicenses SET one_day_warning_sent = 1 WHERE license = ?', [license]);
 
 
         // Seven Day Left
         } else if (expiryTime <= sevenDaysFromNow && !seven_day_warning_sent && expiryTime > oneDayFromNow) {
             console.log('sending seven-day warning!');
-            await sendMessage(client, user_id, `Your license will expire ${time}. If you wish to extend your subscription, redeem another license key.`);
+            const warn7d = new EmbedBuilder()
+                .setColor(0xF59E0B)
+                .setTitle('License Renewal Reminder (7 Days)')
+                .setDescription(`Your **Nova Autosecure** license will expire ${time}.\nUse \`/redeem\` or visit the storefront before expiry to keep your bot online.`);
+            await sendMessageWithEmbed(client, user_id, warn7d);
             await queryParams('UPDATE usedLicenses SET seven_day_warning_sent = 1 WHERE license = ?', [license]);
         }
     }

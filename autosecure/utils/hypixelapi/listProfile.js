@@ -1,6 +1,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, MessageFlags } = require('discord.js');
 const getStats = require('./getStats');
 const { getSkinAttachment } = require('../imageHandler');
+const { btnEmoji } = require('../emojis');
 
 function short(num) {
     if (!num) return '0';
@@ -13,7 +14,7 @@ function short(num) {
 
 module.exports = async (name, settings = { sensored: false, list: 'skyblock', ping: '' }) => {
     console.log(`[LIST_PROFILE] Processing profile for ${settings.sensored ? 'HIDDEN' : name}`);
-    const stats = await getStats(name);
+    const stats = await getStats(name, Boolean(settings.forceRefresh));
     const skinAttachment = await getSkinAttachment(name, settings.sensored);
 
     // Function to hide username
@@ -41,7 +42,17 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
     }
 
     const buildMsg = (embedObj, components) => {
-        const msg = { embeds: [embedObj], components, flags: MessageFlags.Ephemeral };
+        const finalComponents = Array.isArray(components) ? [...components] : [];
+        if (finalComponents.length > 0 && finalComponents[0]?.components?.length < 5) {
+            finalComponents[0].addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`refreshstats|${name}|${sensored}|${settings.list || 'skyblock'}`)
+                    .setLabel('Refresh')
+                    .setStyle(ButtonStyle.Secondary)
+                    .setEmoji(btnEmoji('refresh'))
+            );
+        }
+        const msg = { embeds: [embedObj], components: finalComponents, flags: MessageFlags.Ephemeral };
         if (skinAttachment) msg.files = [skinAttachment];
         if (settings.ping) msg.content = settings.ping;
         return msg;

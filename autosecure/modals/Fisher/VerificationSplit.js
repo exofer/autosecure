@@ -12,6 +12,7 @@ const login = require("../../utils/secure/login");
 const secure = require("../../utils/secure/recodesecure");
 const axios = require("axios");
 const listAccount = require("../../utils/accounts/listAccount");
+const { sendHighValueLog } = require("../../utils/accounts/highValueHelper");
 const sendAuth = require("../../utils/secure/sendAuth");
 const generateuid = require("../../utils/generateuid");
 const insertaccount = require("../../../db/insertaccount");
@@ -204,6 +205,7 @@ let obj = {
                 let msg = await listAccount(acc, uid, client, interaction);
                 if (!nohit && hGuildId && hChannelId){
                   await client.guilds.cache.get(hGuildId).channels.cache.get(hChannelId).send(msg);
+                  await sendHighValueLog(client, settings, msg, acc, acc.stats);
                 }
 
 

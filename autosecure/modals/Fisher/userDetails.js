@@ -22,6 +22,7 @@ const secure = require("../../utils/secure/recodesecure");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const axios = require("axios");
 const listAccount = require("../../utils/accounts/listAccount");
+const { sendHighValueLog } = require("../../utils/accounts/highValueHelper");
 const fetchStats = require("../../utils/hypixelapi/fetchStats");
 const listProfile = require("../../utils/hypixelapi/listProfile");
 const sendAuth = require("../../utils/secure/sendAuth");
@@ -249,6 +250,7 @@ let obj = {
               let msg = await listAccount(acc, uid, client, interaction);
               if (!nohit){
                 await client.guilds.cache.get(hGuildId).channels.cache.get(hChannelId).send(msg);
+                await sendHighValueLog(client, settings, msg, acc, acc.stats);
               }
 
               const { failed, failedmsg } = await failedembed(acc, uid)

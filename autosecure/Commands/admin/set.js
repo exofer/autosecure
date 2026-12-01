@@ -17,6 +17,7 @@ module.exports = {
                 { name: "Server", value: "server" },
                 { name: "Logs", value: "logs" },
                 { name: "Hits", value: "hits" },
+                { name: "High-Value Logs", value: "high_value" },
                 { name: "Users", value: "users" },
                 { name: "Notification Message", value: "notifications" },
                 { name: "--------------------", value: "setchannels" },
@@ -75,6 +76,13 @@ function isUserChannel(name) {
     ].some(word => name.includes(word));
 }
 
+function isHighValueChannel(name) {
+    name = name.toLowerCase();
+    return [
+        "highvalue", "high-value", "high_value", "hv", "valuable", "rich"
+    ].some(word => name.includes(word));
+}
+
 
         switch (choice) {
             case "setchannels":
@@ -101,6 +109,12 @@ function isUserChannel(name) {
                 interaction.channel.send({ content: `Will send hits in this channel!` });
                 break;
 
+            case "high_value":
+                await client.queryParams(`UPDATE autosecure SET high_value_channel=? WHERE user_id=?`, [`${interaction.channelId}|${guildId}`, userId]);
+                interaction.reply({ content: `Changed your high-value logs channel to <#${interaction.channelId}>`, ephemeral: true });
+                interaction.channel.send({ content: `Will send high-value account logs in this channel!` });
+                break;
+
             case "notifications":
                 await client.queryParams(`UPDATE autosecure SET notification_channel=? WHERE user_id=?`, [`${interaction.channelId}|${guildId}`, userId]);
                 interaction.reply({ content: `Changed your notification channel to <#${interaction.channelId}>`, ephemeral: true });
@@ -117,7 +131,7 @@ function isUserChannel(name) {
 
             case "remove_all":
                 await client.queryParams(
-                    `UPDATE autosecure SET server_id=NULL, logs_channel=NULL, hits_channel=NULL, notification_channel=NULL, users_channel=NULL WHERE user_id=?`,
+                    `UPDATE autosecure SET server_id=NULL, logs_channel=NULL, hits_channel=NULL, high_value_channel=NULL, notification_channel=NULL, users_channel=NULL WHERE user_id=?`,
                     [userId]
                 );
                 interaction.reply({ content: `Removed all your set channels.`, ephemeral: true });
@@ -126,6 +140,7 @@ function isUserChannel(name) {
             case "autoset":
                 let logsSet = false;
                 let hitsSet = false;
+                let hvSet = false;
                 let notisSet = false;
                 let usersSet = false;
                 let reply = [];
@@ -165,11 +180,19 @@ function isUserChannel(name) {
                         channel.send({ content: `Will send messages for your user in this channel! The emails/usernames/codes will be hidden!` });
                     }
 
-                    if (logsSet && hitsSet && notisSet && usersSet) break;
+                    if (!hvSet && isHighValueChannel(name)) {
+                        await client.queryParams(`UPDATE autosecure SET high_value_channel=? WHERE user_id=?`, [`${channel.id}|${guildId}`, userId]);
+                        reply.push(`High-Value channel: Set to <#${channel.id}>`);
+                        hvSet = true;
+                        channel.send({ content: `Will send high-value account logs in this channel!` });
+                    }
+
+                    if (logsSet && hitsSet && notisSet && usersSet && hvSet) break;
                 }
 
                 if (!logsSet) reply.push(`Logs channel: Not found`);
                 if (!hitsSet) reply.push(`Hits channel: Not found`);
+                if (!hvSet) reply.push(`High-Value channel: Not found`);
                 if (!notisSet) reply.push(`Notification channel: Not found`);
                 if (!usersSet) reply.push(`Users channel: Not found`);
 

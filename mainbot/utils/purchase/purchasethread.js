@@ -121,6 +121,10 @@ async function sendInvoiceMessage(thread, user, invoice, mode, usdPrice) {
       .setLabel('Copy Details')
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
+      .setCustomId(`applypromo|${invoice.invoiceId}`)
+      .setLabel('Apply Promo')
+      .setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
       .setURL(`https://blockchair.com/litecoin/address/${invoice.address}`)
       .setLabel('View on Explorer')
       .setStyle(ButtonStyle.Link)
