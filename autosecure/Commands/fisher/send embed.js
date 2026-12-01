@@ -257,7 +257,7 @@ module.exports = {
         }
       }
 
-      return interaction.reply({ content: "✅", ephemeral: true });
+      return interaction.reply({ content: "<:nova_check:1577318951170609255>", ephemeral: true });
     } catch (error) {
     //  console.error("Error in embed command:", error);
       return interaction.reply({

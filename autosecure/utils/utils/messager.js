@@ -104,7 +104,7 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
 
     const statusButton = new ButtonBuilder()
         .setCustomId(`status|${uid}`)
-        .setLabel('⏳ Status')
+        .setLabel('<:nova_clock:1577326571398897684> Status')
         .setStyle(ButtonStyle.Primary)
     const retryButton = new ButtonBuilder()
         .setCustomId(`action|${id}`)

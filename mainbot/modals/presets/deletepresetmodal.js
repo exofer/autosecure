@@ -39,7 +39,7 @@ module.exports = {
       console.error("Error handling preset:", error);
 
       const errorMsg = await editpresetsmsg(botnumber, userid, page);
-      errorMsg.content = "⚠️ An error occurred while processing your request";
+      errorMsg.content = "<:nova_warn:1577329664878448740> An error occurred while processing your request";
       await interaction.reply(errorMsg);
     }
   }

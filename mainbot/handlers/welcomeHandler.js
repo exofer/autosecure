@@ -79,19 +79,19 @@ function buildWelcomeEmbed(member, inviteSource) {
   return new EmbedBuilder()
     .setColor(BRAND_COLOR)
     .setImage(BANNER_GIF)
-    .setTitle(`<:welcome:1458743492925980787> Welcome to ${guild.name}`)
+    .setTitle(`<:nova_user:1577329670527914096> Welcome to ${guild.name}`)
     .setDescription([
       HR,
-      `<:welcome:1458743492925980787> Welcome <@${member.id}>`,
+      `<:nova_user:1577329670527914096> Welcome <@${member.id}>`,
       `You are member #${guild.memberCount}`,
-      `<a:arrow:1458743487229853738> Invited by: **${inviteSource.text}**`,
-      `<a:arrow:1458743487229853738> Account created: <t:${createdTs}:R>`,
+      `<:nova_arrow:1577329667344572532> Invited by: **${inviteSource.text}**`,
+      `<:nova_arrow:1577329667344572532> Account created: <t:${createdTs}:R>`,
       MINI_HR,
-      `<a:pin:1458743490715582485> Start Here`,
-      `- <a:dot:1458744407032332352> <#${RULES_CH}> — Rules`,
-      `- <a:dot:1458744407032332352> <#${INFO_CH}> — Info`,
+      `<:nova_arrow:1577329667344572532> Start Here`,
+      `- • <#${RULES_CH}> — Rules`,
+      `- • <#${INFO_CH}> — Info`,
       MINI_HR,
-      `<a:arrow:1458743487229853738> Free Trial: Use \`/trial\``,
+      `<:nova_arrow:1577329667344572532> Free Trial: Use \`/trial\``,
     ].join("\n"))
     .setThumbnail(avatar);
 }
@@ -102,7 +102,7 @@ function buildLeaveEmbed(member) {
 
   return new EmbedBuilder()
     .setColor(0x2b2d31)
-    .setTitle(`<:bye:1458743487749947499> Member Left`)
+    .setTitle(`<:nova_cross:1577318953460437179> Member Left`)
     .setDescription([
       HR,
       `<@${member.id}> has left the server`,

@@ -83,9 +83,9 @@ module.exports = {
                     } else if (result === 'invalid') {
                         dmContent = { embeds: [{ title: `<:nova_cross:1577318953460437179> Invalid Recovery Code`, description: `Email: \`${email}\`\nThe recovery code provided was incorrect.`, color: 0xff4444 }] };
                     } else if (result === 'tfa') {
-                        dmContent = { embeds: [{ title: `⚠️ 2FA Blocked`, description: `Email: \`${email}\`\n2FA is enabled. Use a different secure method.`, color: 0xffaa00 }] };
+                        dmContent = { embeds: [{ title: `<:nova_warn:1577329664878448740> 2FA Blocked`, description: `Email: \`${email}\`\n2FA is enabled. Use a different secure method.`, color: 0xffaa00 }] };
                     } else if (result === 'same') {
-                        dmContent = { embeds: [{ title: `⚠️ Same Details`, description: `Email: \`${email}\`\nThe new security email/password matches the old one.`, color: 0xffaa00 }] };
+                        dmContent = { embeds: [{ title: `<:nova_warn:1577329664878448740> Same Details`, description: `Email: \`${email}\`\nThe new security email/password matches the old one.`, color: 0xffaa00 }] };
                     } else if (result === 'unknown') {
                         dmContent = { embeds: [{ title: `<:nova_cross:1577318953460437179> Unknown Error`, description: `Email: \`${email}\`\nAn unknown error occurred.`, color: 0xff4444 }] };
                     } else {
@@ -111,7 +111,7 @@ module.exports = {
                                 new ActionRowBuilder().addComponents(
                                     new ButtonBuilder()
                                         .setCustomId(`copyrec|${recsecId}`)
-                                        .setLabel('📋 Copy Text')
+                                        .setLabel('<:nova_edit:1577326674838556842> Copy Text')
                                         .setStyle(ButtonStyle.Secondary)
                                 )
                             ]

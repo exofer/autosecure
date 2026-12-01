@@ -147,12 +147,12 @@ async function sendpermissionsembed(client, owner, slave) {
       });
 
       embed.fields.push(
-        { name: "Edit Autosecure", value: currentUser.editautosecure == 1 ? "✅" : "❌", inline: true },
-        { name: "Edit Bot", value: currentUser.editbot == 1 ? "✅" : "❌", inline: true },
-        { name: "Edit Claiming", value: currentUser.editclaiming == 1 ? "✅" : "❌", inline: true },
-        { name: "Edit Embeds", value: currentUser.editembeds == 1 ? "✅" : "❌", inline: true },
-        { name: "Use Stats Buttons", value: currentUser.usestatsbutton == 1 ? "✅" : "❌", inline: true },
-        { name: "Use DM Buttons", value: currentUser.usedmbuttons == 1 ? "✅" : "❌", inline: true }
+        { name: "Edit Autosecure", value: currentUser.editautosecure == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Edit Bot", value: currentUser.editbot == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Edit Claiming", value: currentUser.editclaiming == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Edit Embeds", value: currentUser.editembeds == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Use Stats Buttons", value: currentUser.usestatsbutton == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Use DM Buttons", value: currentUser.usedmbuttons == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true }
       );
     }
   }

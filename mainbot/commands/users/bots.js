@@ -39,7 +39,7 @@ module.exports = {
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
                             .setDescription(
-                                "⚠️ **Bot initialization is taking too long.**\nPlease report this to the developers."
+                                "<:nova_warn:1577329664878448740> **Bot initialization is taking too long.**\nPlease report this to the developers."
                             )
                     ]
                 });
@@ -55,7 +55,7 @@ module.exports = {
                     embeds: [
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
-                            .setTitle("🔄 Restarting Offline Bots")
+                            .setTitle("<:nova_refresh:1577318925027512321> Restarting Offline Bots")
                             .setDescription(
                                 `Detected **${offlineBots.length}** offline bot(s). Attempting restart...`
                             )
@@ -68,7 +68,7 @@ module.exports = {
                     embeds: [
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
-                            .setTitle("✅ Restart Attempt Finished")
+                            .setTitle("<:nova_check:1577318951170609255> Restart Attempt Finished")
                             .setDescription(restartMessage || "Restart process completed.")
                     ]
                 });
@@ -85,7 +85,7 @@ module.exports = {
             console.error("[BOTS COMMAND ERROR]", error);
 
             const errorMessage = {
-                content: "❌ **An unexpected error occurred while managing your bots.**",
+                content: "<:nova_cross:1577318953460437179> **An unexpected error occurred while managing your bots.**",
                 embeds: []
             };
 

@@ -52,13 +52,13 @@ module.exports = {
         await interaction.editReply({ 
           embeds: [{
             color: 0xff4757,
-            title: '❌ Invalid Username',
+            title: '<:nova_cross:1577318953460437179> Invalid Username',
             description: `Couldn't fetch UUID for \`${input}\`.`,
             thumbnail: {
               url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
             },
             fields: [{
-              name: '💡 What to do?',
+              name: '<:nova_help:1577326677447409676> What to do?',
               value: '• Make sure the username is correct\n• Check for typos in the username\n• The player might not exist',
               inline: false
             }],
@@ -82,13 +82,13 @@ module.exports = {
       await interaction.editReply({ 
         embeds: [{
           color: 0xffa502,
-          title: '⚠️ Status Check Failed',
+          title: '<:nova_warn:1577329664878448740> Status Check Failed',
           description: `Couldn't fetch status for \`${name}\`.`,
           thumbnail: {
             url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
           },
           fields: [{
-            name: '💡 What to do?',
+            name: '<:nova_help:1577326677447409676> What to do?',
             value: '• The player might be offline\n• Try again in a few moments\n• Check if the username/UUID is correct',
             inline: false
           }],
@@ -104,17 +104,17 @@ module.exports = {
     await interaction.editReply({
       embeds: [{
         color: status.online ? 0x2ed573 : 0x747d8c,
-        title: '🎮 Hypixel Status',
+        title: '<:nova_sword:1577326606173741211> Hypixel Status',
         description: `**${name}**'s current status`,
         thumbnail: {
           url: `https://visage.surgeplay.com/bust/${name}.png?y=-40`
         },
         fields: [{
-          name: '📊 Status',
-          value: status.online ? '🟢 **Online**' : '🔴 **Offline**',
+          name: '<:nova_terminal:1577326680245014609> Status',
+          value: status.online ? '<:nova_check:1577318951170609255> **Online**' : '<:nova_cross:1577318953460437179> **Offline**',
           inline: true
         }, {
-          name: '🎯 Game',
+          name: '<:nova_trophy:1577326630911746179> Game',
           value: status.online ? `\`${status.game || "Unknown"}\`` : 'N/A',
           inline: true
         }],
@@ -131,17 +131,17 @@ module.exports = {
         await interaction.editReply({
           embeds: [{
             color: 0xff4757,
-            title: '❌ Status Check Error',
+            title: '<:nova_cross:1577318953460437179> Status Check Error',
             description: 'An error occurred while checking the player status.',
             thumbnail: {
               url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
             },
             fields: [{
-              name: '🔧 Error Details',
+              name: '<:nova_terminal:1577326680245014609> Error Details',
               value: `\`${error.message}\``,
               inline: false
             }, {
-              name: '💡 What to do?',
+              name: '<:nova_help:1577326677447409676> What to do?',
               value: '• Try again in a few moments\n• Contact support if the issue persists\n• Make sure the username/UUID is correct',
               inline: false
             }],

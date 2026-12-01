@@ -43,7 +43,7 @@ async function failedembed(acc, uid) {
         new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`status|${uid}`)
-                .setLabel('⏳ Status')
+                .setLabel('<:nova_clock:1577326571398897684> Status')
                 .setStyle(ButtonStyle.Primary)
         )
     ];

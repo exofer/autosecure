@@ -29,7 +29,7 @@ module.exports = async (client, username) => {
           embeds: [
             new EmbedBuilder()
               .setColor(0xf1c40f)
-              .setTitle("⏳ Initializing Bots")
+              .setTitle("<:nova_clock:1577326571398897684> Initializing Bots")
               .setDescription(
                 "We're still initializing your bots.\n\n" +
                 "If this takes longer than expected, please contact support."
@@ -108,7 +108,7 @@ module.exports = async (client, username) => {
       if (!optionValues.has(newBotKey)) {
         optionValues.add(newBotKey);
         selectMenu.addOptions({
-          label: "➕ Create a new bot",
+          label: "<:nova_plus:1577318930673041448> Create a new bot",
           value: newBotKey
         });
       }
@@ -117,7 +117,7 @@ module.exports = async (client, username) => {
     /* ───────────── PURCHASE SLOT OPTION ───────────── */
     if (slots === 1 && currentUsedSlots === 1) {
       selectMenu.addOptions({
-        label: "🛒 Purchase an extra bot slot",
+        label: "<:nova_wallet:1577326602981744832> Purchase an extra bot slot",
         value: "purchaseslot"
       });
     }
@@ -125,7 +125,7 @@ module.exports = async (client, username) => {
     /* ───────────── EMPTY STATE ───────────── */
     if (selectMenu.options.length === 0) {
       selectMenu.addOptions({
-        label: "🚀 Create your first bot",
+        label: "<:nova_arrow:1577329667344572532> Create your first bot",
         value: `newbot|${username}|1`,
         description: "You don’t have any bots yet"
       });
@@ -134,7 +134,7 @@ module.exports = async (client, username) => {
     /* ───────────── MAIN EMBED (POLISHED) ───────────── */
     const embed = new EmbedBuilder()
       .setColor(0x7d5fff)
-      .setTitle("🤖 Bot Management Panel")
+      .setTitle("<:nova_terminal:1577326680245014609> Bot Management Panel")
       .setDescription(
         "**Overview**\n" +
         `• **Slots Used:** ${currentUsedSlots} / ${slots}\n` +
@@ -144,8 +144,8 @@ module.exports = async (client, username) => {
         "• Manage an existing bot\n" +
         "• Create a new bot\n" +
         "• Purchase additional slots\n\n" +
-        `🔗 **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
-        "⏱ *Bot updates may take up to 30 seconds to reflect.*"
+        `<:nova_arrow:1577329667344572532> **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
+        "<:nova_clock:1577326571398897684> *Bot updates may take up to 30 seconds to reflect.*"
       )
       .setFooter({ text: "AutoSecure Bot Manager" })
       .setTimestamp();

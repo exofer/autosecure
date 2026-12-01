@@ -90,7 +90,7 @@ async function generateLeaderboardEmbeds(client) {
     }
 
     const leaderboardEmbed = new EmbedBuilder()
-      .setTitle("🏆 AutoSecure Leaderboard")
+      .setTitle("<:nova_trophy:1577326630911746179> AutoSecure Leaderboard")
       .setDescription(
         countDescription
           ? `${DIVIDER}\n${countDescription.trim()}\n${DIVIDER}`
@@ -105,7 +105,7 @@ async function generateLeaderboardEmbeds(client) {
       .setTimestamp();
 
     const networthEmbed = new EmbedBuilder()
-      .setTitle("💎 Networth Leaderboard")
+      .setTitle("<:nova_shield:1577318913836978287> Networth Leaderboard")
       .setDescription(
         networthDescription
           ? `${DIVIDER}\n${networthDescription.trim()}\n${DIVIDER}`
@@ -113,7 +113,7 @@ async function generateLeaderboardEmbeds(client) {
       )
       .setColor(EMBED_COLOR)
       .setThumbnail(guildIcon)
-      .setImage(BANNER_GIF) // ✅ SAME GIF
+      .setImage(BANNER_GIF) // <:nova_check:1577318951170609255> SAME GIF
       .setFooter({
         text: "AutoSecure • Networth",
         iconURL: guildIcon ?? undefined,
@@ -135,7 +135,7 @@ async function generateLeaderboardEmbeds(client) {
     };
   } catch (error) {
     console.error(`Error generating leaderboard: ${error.message}`);
-    return { content: "❌ Failed to generate leaderboard" };
+    return { content: "<:nova_cross:1577318953460437179> Failed to generate leaderboard" };
   }
 }
 

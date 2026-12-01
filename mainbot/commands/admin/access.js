@@ -365,7 +365,7 @@ async function handlesendembed(client, interaction, selected) {
         const helpMsg = createhelppanel()
         await interaction.channel.send(helpMsg);
         return interaction.reply({ 
-          content: `✅ Successfully sent guide panel to this channel!`, 
+          content: `<:nova_check:1577318951170609255> Successfully sent guide panel to this channel!`, 
           ephemeral: true 
         });
 
@@ -373,7 +373,7 @@ async function handlesendembed(client, interaction, selected) {
         const featureMsg = await featurepanel()
         await interaction.channel.send(featureMsg);
         return interaction.reply({ 
-          content: `✅ Successfully sent features panel to this channel!`, 
+          content: `<:nova_check:1577318951170609255> Successfully sent features panel to this channel!`, 
           ephemeral: true 
         });
 
@@ -381,7 +381,7 @@ async function handlesendembed(client, interaction, selected) {
         const purchasemsg = await purchasepanel();
         await interaction.channel.send(purchasemsg);
         return interaction.reply({ 
-          content: `✅ Successfully sent purchase msg to this channel!`, 
+          content: `<:nova_check:1577318951170609255> Successfully sent purchase msg to this channel!`, 
           ephemeral: true 
         });
 
@@ -455,7 +455,7 @@ case "leaderboard":
     await updatemessageid(sentMessage.id, currentChannelId);
 
     const msg = deletedOld
-      ? "Old leaderboard message was deleted. ✅\nNew leaderboard posted successfully."
+      ? "Old leaderboard message was deleted. <:nova_check:1577318951170609255>\nNew leaderboard posted successfully."
       : "No old leaderboard message found or couldn't be deleted.\nNew leaderboard posted successfully.";
 
     await interaction.editReply({
@@ -465,7 +465,7 @@ case "leaderboard":
   } catch (err) {
     console.error("Failed to send leaderboard or update DB:", err);
     await interaction.editReply({
-      content: `❌ Failed to post leaderboard.`,
+      content: `<:nova_cross:1577318953460437179> Failed to post leaderboard.`,
       ephemeral: true
     });
   }
@@ -491,25 +491,25 @@ case "leaderboard":
               label: 'Request purchase with different method!',
               description: 'Ex: different crypto, paypal, so on',
               value: 'purchase',
-              emoji: '💸'
+              emoji: '<:nova_wallet:1577326602981744832>'
             },
             {
               label: 'Suggestions/Autosecure Issues',
               description: 'Report bugs or suggest improvements',
               value: 'suggestion',
-              emoji: '❓'
+              emoji: '<:nova_help:1577326677447409676>'
             },
             {
               label: 'License Recovery',
               description: 'Get help with license issues',
               value: 'license',
-              emoji: '🔑'
+              emoji: '<:nova_key:1577318919436374078>'
             },
             {
               label: 'Account issues',
               description: 'Request account recovery (database)',
               value: 'recoveraccount',
-              emoji: '🔒'
+              emoji: '<:nova_lock:1577326574062010458>'
             }
           ]);
 
@@ -521,20 +521,20 @@ case "leaderboard":
         });
 
         return interaction.reply({ 
-          content: `✅ Ticket panel created successfully!`, 
+          content: `<:nova_check:1577318951170609255> Ticket panel created successfully!`, 
           ephemeral: true 
         });
 
       default:
         return interaction.reply({ 
-          content: "❌ Invalid option selected.", 
+          content: "<:nova_cross:1577318953460437179> Invalid option selected.", 
           ephemeral: true 
         });
     }
   } catch (error) {
     console.error("Error in handlesendembed:", error);
     return interaction.reply({ 
-      content: `❌ Failed to send panel: ${error.message}`, 
+      content: `<:nova_cross:1577318953460437179> Failed to send panel: ${error.message}`, 
       ephemeral: true 
     });
   }
@@ -567,14 +567,14 @@ case "resetcount":
       await queryParams(`UPDATE controlbot SET ticketcount = 0 WHERE id = ?`, [1], "run");
 
       await interaction.reply({
-        content: `✅ Ticket count has been successfully reset to 0.`,
+        content: `<:nova_check:1577318951170609255> Ticket count has been successfully reset to 0.`,
         ephemeral: true
       });
     }
   } catch (error) {
     console.error("Error resetting ticket count:", error);
     await interaction.reply({
-      content: `❌ An error occurred while resetting the ticket count.`,
+      content: `<:nova_cross:1577318953460437179> An error occurred while resetting the ticket count.`,
       ephemeral: true
     });
   }
@@ -752,7 +752,7 @@ case "enterapi":
             return;
           }
         
-          let response = "**📂 Database Structure:**\n";
+          let response = "**<:nova_terminal:1577326680245014609> Database Structure:**\n";
           for (const table of tables) {
             const columns = await queryParams(`PRAGMA table_info(${table.name})`, []);
             const columnDetails = columns.map(col => `  - \`${col.name}\` (${col.type})`).join("\n");
@@ -1101,7 +1101,7 @@ async function handlecheckredeemed(client, interaction) {
     const info = redeemedlicense[0];
     await interaction.reply({
       content: 
-        `🔒 The license key \`${key}\` has **already been redeemed**.\n` +
+        `<:nova_lock:1577326574062010458> The license key \`${key}\` has **already been redeemed**.\n` +
         `• Redeemed by: <@${info.user_id}>\n` +
         `• Expiry: \`${info.expiry || 'Unknown'}\`\n` +
         `• Trial: \`${info.istrial === 1 ? 'Yes' : 'No'}\``,
@@ -1111,21 +1111,21 @@ async function handlecheckredeemed(client, interaction) {
     const info = isnormallicense[0];
     await interaction.reply({
       content:
-        `✅ The license key \`${key}\` is a **valid license** and has **not been redeemed yet**.\n` +
+        `<:nova_check:1577318951170609255> The license key \`${key}\` is a **valid license** and has **not been redeemed yet**.\n` +
         `• Duration: \`${info.duration || 'Unknown'}\``,
       ephemeral: true
     });
   } else if (isunusedslotkey && isunusedslotkey.length > 0) {
     await interaction.reply({
       content:
-        `🧩 The license key \`${key}\` is a **valid unused slot key**.\n` +
+        `<:nova_terminal:1577326680245014609> The license key \`${key}\` is a **valid unused slot key**.\n` +
         `• This can be used to activate a slot under an existing license.`,
       ephemeral: true
     });
   } else {
     await interaction.reply({
       content:
-        `❌ The license key \`${key}\` is **invalid** or does **not exist** in any known license table.`,
+        `<:nova_cross:1577318953460437179> The license key \`${key}\` is **invalid** or does **not exist** in any known license table.`,
       ephemeral: true
     });
   }
@@ -1883,7 +1883,7 @@ async function handleMarkPaid(client, interaction) {
 
   if (!invoiceId && !userId) {
     return interaction.editReply({
-      content: '❌ Please provide an Invoice ID (via the `key` field) or a `user_id` to look up their pending invoice.'
+      content: '<:nova_cross:1577318953460437179> Please provide an Invoice ID (via the `key` field) or a `user_id` to look up their pending invoice.'
     });
   }
 
@@ -1893,7 +1893,7 @@ async function handleMarkPaid(client, interaction) {
     invoice = invoicesMap.get(invoiceId);
     if (!invoice) {
       return interaction.editReply({
-        content: `❌ No active invoice found with ID \`${invoiceId}\`. It may have expired or already been processed.`
+        content: `<:nova_cross:1577318953460437179> No active invoice found with ID \`${invoiceId}\`. It may have expired or already been processed.`
       });
     }
   } else {
@@ -1906,20 +1906,20 @@ async function handleMarkPaid(client, interaction) {
     }
     if (!invoice) {
       return interaction.editReply({
-        content: `❌ No pending invoice found for <@${userId}>. They may not have an active purchase thread.`
+        content: `<:nova_cross:1577318953460437179> No pending invoice found for <@${userId}>. They may not have an active purchase thread.`
       });
     }
   }
 
   if (invoice.status === INVOICE_STATUS.PAID) {
     return interaction.editReply({
-      content: `⚠️ Invoice \`${invoice.invoiceId}\` is already marked as **PAID** (delivery status: **${invoice.deliveryStatus}**).`
+      content: `<:nova_warn:1577329664878448740> Invoice \`${invoice.invoiceId}\` is already marked as **PAID** (delivery status: **${invoice.deliveryStatus}**).`
     });
   }
 
   if (invoice.status === INVOICE_STATUS.CLOSED) {
     return interaction.editReply({
-      content: `⚠️ Invoice \`${invoice.invoiceId}\` is **CLOSED** and can no longer be processed.`
+      content: `<:nova_warn:1577329664878448740> Invoice \`${invoice.invoiceId}\` is **CLOSED** and can no longer be processed.`
     });
   }
 
@@ -1931,7 +1931,7 @@ async function handleMarkPaid(client, interaction) {
   } catch (err) {
     console.error('[mark_paid] deliverProduct error:', err);
     return interaction.editReply({
-      content: `❌ Invoice marked paid but product delivery failed: \`${err.message}\`. Please deliver the key manually.`
+      content: `<:nova_cross:1577318953460437179> Invoice marked paid but product delivery failed: \`${err.message}\`. Please deliver the key manually.`
     });
   }
 
@@ -1941,7 +1941,7 @@ async function handleMarkPaid(client, interaction) {
       const thread = await client.channels.fetch(invoice.thread_id).catch(() => null);
       if (thread && thread.isThread()) {
         await thread.send({
-          content: `✅ Payment manually confirmed by <@${interaction.user.id}>. Your key has been delivered! This thread will now be archived.`
+          content: `<:nova_check:1577318951170609255> Payment manually confirmed by <@${interaction.user.id}>. Your key has been delivered! This thread will now be archived.`
         });
         setTimeout(() => thread.setArchived(true, 'Invoice manually marked paid by admin').catch(() => {}), 3000);
       }
@@ -1955,7 +1955,7 @@ async function handleMarkPaid(client, interaction) {
 
   return interaction.editReply({
     content:
-      `✅ Invoice \`${invoice.invoiceId}\` has been manually marked as **PAID**.\n` +
+      `<:nova_check:1577318951170609255> Invoice \`${invoice.invoiceId}\` has been manually marked as **PAID**.\n` +
       `• Buyer: <@${invoice.user_id}>\n` +
       `• Product: \`${invoice.product_type || 'license'}\`\n` +
       `• Key delivered to DM${invoice.thread_id ? ' and purchase thread' : ''}.`
@@ -1991,9 +1991,9 @@ async function handleViewInvoices(client, interaction) {
   const fullText = lines.join('\n\n');
 
   if (fullText.length <= chunkSize) {
-    return interaction.editReply({ content: `📋 **Active Invoices (${invoicesMap.size}):**\n\n${fullText}` });
+    return interaction.editReply({ content: `<:nova_edit:1577326674838556842> **Active Invoices (${invoicesMap.size}):**\n\n${fullText}` });
   }
 
   // Split into chunks if too long
-  await interaction.editReply({ content: `📋 **Active Invoices (${invoicesMap.size}) — showing first entries:**\n\n${fullText.slice(0, chunkSize)}` });
+  await interaction.editReply({ content: `<:nova_edit:1577326674838556842> **Active Invoices (${invoicesMap.size}) — showing first entries:**\n\n${fullText.slice(0, chunkSize)}` });
 }

@@ -25,17 +25,17 @@ callback: async (client, interaction) => {
     await interaction.editReply({ 
       embeds: [{
         color: 0xff4757,
-        title: '❌ SSID Check Error',
+        title: '<:nova_cross:1577318953460437179> SSID Check Error',
         description: `An error occurred while checking your SSID.`,
         thumbnail: {
           url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
         },
         fields: [{
-          name: '🔧 Error Details',
+          name: '<:nova_terminal:1577326680245014609> Error Details',
           value: `\`${error.message}\``,
           inline: false
         }, {
-          name: '💡 What to do?',
+          name: '<:nova_help:1577326677447409676> What to do?',
           value: '• Make sure the SSID is valid\n• Try generating a new SSID\n• Contact support if the issue persists',
           inline: false
         }],

@@ -14,7 +14,7 @@ const DIVIDER = "━━━━━━━━━━━━━━━━━━━━━
 async function quicksetupmsg(ephemeral = false, showFooter = true) {
   const embed = new EmbedBuilder()
     .setColor(0x5f9ea0)
-    .setTitle("🚀 AutoSecure — First Time Setup")
+    .setTitle("<:nova_arrow:1577329667344572532> AutoSecure — First Time Setup")
     .setThumbnail(THUMBNAIL)
     .setDescription(
       `${DIVIDER}\n` +
@@ -24,27 +24,27 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
     )
     .addFields(
       {
-        name: "🤖 STEP 1 — Create Your Discord Bot",
+        name: "<:nova_terminal:1577326680245014609> STEP 1 — Create Your Discord Bot",
         value:
           "• Go to the **[Discord Developer Portal](https://discord.com/developers/applications)**\n" +
           "• Create a **New Application**\n" +
           "• Open the **Bot** section\n" +
           "• Enable **ALL Privileged Gateway Intents**\n" +
           "• Click **Reset Token** and copy it\n\n" +
-          "⚠️ *Never share your bot token with anyone*",
+          "<:nova_warn:1577329664878448740> *Never share your bot token with anyone*",
         inline: false
       },
       {
-        name: "🧩 STEP 2 — Add Bot to AutoSecure",
+        name: "<:nova_terminal:1577326680245014609> STEP 2 — Add Bot to AutoSecure",
         value:
           "• Use the `/bots` command\n" +
           "• Paste your bot token\n" +
           "• Manage everything from the control panel\n\n" +
-          `➕ Need more bots? **[Purchase extra slots](${config.botslotslink})**`,
+          `<:nova_plus:1577318930673041448> Need more bots? **[Purchase extra slots](${config.botslotslink})**`,
         inline: false
       },
       {
-        name: "🛠️ STEP 3 — Configure Server & Channels",
+        name: "<:nova_terminal:1577326680245014609> STEP 3 — Configure Server & Channels",
         value:
           "• Use `/set` to configure required channels\n" +
           "• **Server, Logs & Hits** channels are mandatory\n" +
@@ -53,9 +53,9 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
         inline: false
       },
       {
-        name: "🎥 FULL VIDEO GUIDE",
+        name: "<:nova_device:1577326580777230346> FULL VIDEO GUIDE",
         value:
-          "📺 **Create, Setup & Manage Bots (By Oldward)**\n" +
+          "<:nova_device:1577326580777230346> **Create, Setup & Manage Bots (By Oldward)**\n" +
           "https://www.youtube.com/watch?v=r5kNwO-Ta8w",
         inline: false
       }
@@ -71,17 +71,17 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
   const buttons = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("seecommands")
-      .setLabel("📜 Commands")
+      .setLabel("<:nova_edit:1577326674838556842> Commands")
       .setStyle(ButtonStyle.Success),
 
     new ButtonBuilder()
       .setCustomId("seeverification")
-      .setLabel("🔐 Verification")
+      .setLabel("<:nova_lock:1577326574062010458> Verification")
       .setStyle(ButtonStyle.Primary),
 
     new ButtonBuilder()
       .setCustomId("seechannels")
-      .setLabel("📂 Channels")
+      .setLabel("<:nova_terminal:1577326680245014609> Channels")
       .setStyle(ButtonStyle.Secondary),
 
     new ButtonBuilder()

@@ -36,7 +36,7 @@ async function purchasethread(interaction, mode) {
     const ltcPrice = await fetchLtcPrice();
     if (ltcPrice <= 0) {
       return interaction.editReply({
-        content: "❌ Could not fetch LTC price. Please try again later."
+        content: "<:nova_cross:1577318953460437179> Could not fetch LTC price. Please try again later."
       });
     }
 
@@ -82,13 +82,13 @@ async function purchasethread(interaction, mode) {
     await sendInvoiceMessage(thread, interaction.user, invoice, mode, usdPrice);
 
     return interaction.editReply({
-      content: `✅ Purchase thread created: <#${thread.id}>`
+      content: `<:nova_check:1577318951170609255> Purchase thread created: <#${thread.id}>`
     });
 
   } catch (error) {
     console.error('Error creating purchase thread:', error);
     return interaction.editReply({
-      content: '❌ An error occurred while creating the purchase thread.'
+      content: '<:nova_cross:1577318953460437179> An error occurred while creating the purchase thread.'
     });
   }
 }
@@ -104,7 +104,7 @@ async function sendInvoiceMessage(thread, user, invoice, mode, usdPrice) {
       { name: 'Amount', value: `${invoice.price.toFixed(8)} LTC`, inline: true },
       { name: 'USD Value', value: `$${usdPrice.toFixed(2)}`, inline: true },
       { name: 'Invoice ID', value: invoice.invoiceId, inline: true },
-      { name: 'Status', value: '🟡 Awaiting Payment', inline: true },
+      { name: 'Status', value: '<:nova_warn:1577329664878448740> Awaiting Payment', inline: true },
       { name: 'Expires', value: `<t:${Math.floor(invoice.availableUntil / 1000)}:R>`, inline: true }
     )
     .setColor('#F7931A')
@@ -140,7 +140,7 @@ async function sendInvoiceMessage(thread, user, invoice, mode, usdPrice) {
 async function handleCopyButton(interaction, invoiceId) {
   const invoice = invoicesMap.get(invoiceId);
   if (!invoice) {
-    return interaction.reply({ content: '❌ Invoice not found or expired.', ephemeral: true });
+    return interaction.reply({ content: '<:nova_cross:1577318953460437179> Invoice not found or expired.', ephemeral: true });
   }
   await interaction.reply({
     content: `**Address:**\n\`${invoice.address}\`\n\n**Amount:**\n\`${invoice.price.toFixed(8)}\``,

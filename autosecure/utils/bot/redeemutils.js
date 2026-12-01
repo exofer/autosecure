@@ -104,21 +104,21 @@ async function redeemLicense(client, interaction, license, licenseData) {
 
   if (isExtension) {
     dmEmbed
-      .setTitle("🔄 AUT OSECURE — SUBSCRIPTION EXTENDED")
+      .setTitle("<:nova_refresh:1577318925027512321> AUT OSECURE — SUBSCRIPTION EXTENDED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
-        "🟢 **SUBSCRIPTION STATUS**\n" +
+        "<:nova_check:1577318951170609255> **SUBSCRIPTION STATUS**\n" +
         `${SMALL_DIVIDER}\n` +
         "**State:** Active (Extended)\n" +
         `**New Expiry:** ${expiryTimestamp}\n\n` +
 
-        "📌 **ACCOUNT NOTES**\n" +
+        "<:nova_arrow:1577329667344572532> **ACCOUNT NOTES**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Your access time has been increased\n" +
         "• No setup changes were made\n" +
         "• All existing bots remain active\n\n" +
 
-        "🧭 **NEXT STEPS**\n" +
+        "<:nova_arrow:1577329667344572532> **NEXT STEPS**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Use `/license` to view details\n" +
         "• Use `/bots` to manage your bots\n" +
@@ -139,23 +139,23 @@ async function redeemLicense(client, interaction, license, licenseData) {
     }
 
     dmEmbed
-      .setTitle("🎉 AUTOSECURE — SUBSCRIPTION ACTIVATED")
+      .setTitle("<:nova_check:1577318951170609255> AUTOSECURE — SUBSCRIPTION ACTIVATED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
-        "🚀 **WELCOME TO FUTURE AUTOSECURE**\n" +
+        "<:nova_arrow:1577329667344572532> **WELCOME TO FUTURE AUTOSECURE**\n" +
         `${SMALL_DIVIDER}\n` +
         "**Status:** Active\n" +
         `**Expiry:** ${expiryTimestamp}\n` +
         `**User:** <@${interaction.user.id}>\n\n` +
 
-        "🛠️ **WHAT YOU CAN DO NOW**\n" +
+        "<:nova_terminal:1577326680245014609> **WHAT YOU CAN DO NOW**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Create & manage secure bots\n" +
         "• Enable phishing & autosecure systems\n" +
         "• Claim & secure accounts\n" +
         "• Customize embeds, buttons & modals\n\n" +
 
-        "⚠️ **IMPORTANT**\n" +
+        "<:nova_warn:1577329664878448740> **IMPORTANT**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Some changes may take **up to 30 seconds**\n" +
         "• Do not spam buttons during processing\n" +
@@ -170,11 +170,11 @@ async function redeemLicense(client, interaction, license, licenseData) {
     const fallback = new EmbedBuilder()
       .setColor(0x5f9ea0)
       .setThumbnail(THUMBNAIL)
-      .setTitle("✅ ACCESS GRANTED")
+      .setTitle("<:nova_check:1577318951170609255> ACCESS GRANTED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
         "Your subscription is active.\n\n" +
-        "⚠️ **We could not DM you.**\n" +
+        "<:nova_warn:1577329664878448740> **We could not DM you.**\n" +
         "Please use `/license` to view details.\n" +
         `${BIG_DIVIDER}`
       )
@@ -196,12 +196,12 @@ async function redeemLicense(client, interaction, license, licenseData) {
   const replyEmbed = new EmbedBuilder()
     .setColor(0x5f9ea0)
     .setThumbnail(THUMBNAIL)
-    .setTitle("📦 LICENSE STATUS UPDATED")
+    .setTitle("<:nova_shield:1577318913836978287> LICENSE STATUS UPDATED")
     .setDescription(
       `${BIG_DIVIDER}\n` +
       (isExtension
-        ? `🔄 **Your subscription has been extended**\n\nNew expiry: ${expiryTimestamp}`
-        : `🎉 **You now own Future Autosecure**\n\nExpiry: ${expiryTimestamp}`) +
+        ? `<:nova_refresh:1577318925027512321> **Your subscription has been extended**\n\nNew expiry: ${expiryTimestamp}`
+        : `<:nova_check:1577318951170609255> **You now own Future Autosecure**\n\nExpiry: ${expiryTimestamp}`) +
       `\n${BIG_DIVIDER}`
     )
     .setFooter({ text: "Powered by Future Autosecure" });
@@ -241,11 +241,11 @@ async function redeemSlotKey(client, interaction, slotkey) {
   const dmEmbed = new EmbedBuilder()
     .setColor(0x5f9ea0)
     .setThumbnail(THUMBNAIL)
-    .setTitle("➕ BOT SLOT UNLOCKED")
+    .setTitle("<:nova_plus:1577318930673041448> BOT SLOT UNLOCKED")
     .setDescription(
       `${BIG_DIVIDER}\n` +
-      "✅ **Slot successfully redeemed**\n\n" +
-      `🤖 **Total Bot Slots:** ${currentSlots}\n\n` +
+      "<:nova_check:1577318951170609255> **Slot successfully redeemed**\n\n" +
+      `<:nova_terminal:1577326680245014609> **Total Bot Slots:** ${currentSlots}\n\n` +
       "Use `/bots` to deploy or manage bots.\n" +
       `${BIG_DIVIDER}`
     )

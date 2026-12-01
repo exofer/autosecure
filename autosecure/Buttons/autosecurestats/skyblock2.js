@@ -100,32 +100,32 @@ const uniqueMinions = `${craftedMinions}/686`;
                 .setColor("#D4B7D9")
                 .addFields(
                     {
-                        name: '💰 Networth',
+                        name: '<:nova_wallet:1577326602981744832> Networth',
                         value: `**${networth}**\nUnsoulbound: ${unsoulbound}\nSoulbound: ${soulbound}\nLiquid: ${liquid}`,
                         inline: true
                     },
                     {
-                        name: '⛓️ Dungeons',
+                        name: '<:nova_lock:1577326574062010458> Dungeons',
                         value: `Cata: ${cataLevel}\nHealer: ${skyblockProfile.catacombs?.healer || "None"}\nMage: ${skyblockProfile.catacombs?.mage || "None"}\nBerserk: ${skyblockProfile.catacombs?.berserk || "None"}\nArcher: ${skyblockProfile.catacombs?.archer || "None"}\nTank: ${skyblockProfile.catacombs?.tank || "None"}`,
                         inline: true
                     },
                     {
-                        name: '🏔️ Mining',
+                        name: '<:nova_island:1577326619872198676> Mining',
                         value: `HOTM: ${hotmLevel}\nMithril: ${mithril}\nGemstone: ${gemstone}\nGlacite: ${glacitepowder}`,
                         inline: true
                     },
                     {
-                        name: '👨🏿🦲 Minions',
+                        name: '<:nova_user:1577329670527914096> Minions',
                         value: `Slots: ${minionSlots}\nUnique: ${uniqueMinions}`,
                         inline: true
                     },
                     {
-                        name: '🗡️ Slayers',
+                        name: '<:nova_sword:1577326606173741211> Slayers',
                         value: slayers,
                         inline: true
                     },
                     {
-                        name: '📈 Skyblock Level',
+                        name: '<:nova_trophy:1577326630911746179> Skyblock Level',
                         value: `Level: ${sbLevel}`,
                         inline: true
                     },

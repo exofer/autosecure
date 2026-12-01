@@ -100,7 +100,7 @@ if (typeof oauthCountBefore === "number" && typeof oauthCountAfter === "number")
   const removed = oauthCountBefore - oauthCountAfter;
   oauthDisplay = codeblock(`Removed: ${removed}/${oauthCountBefore}`);
 }  else {
-                oauthDisplay = oauthCountAfter === 0 ? "```😊```" : `\`\`\`${oauthCountAfter}\`\`\``;
+                oauthDisplay = oauthCountAfter === 0 ? "```0```" : `\`\`\`${oauthCountAfter}\`\`\``;
             }
 
             if (info?.ip) {
@@ -138,7 +138,7 @@ if (typeof oauthCountBefore === "number" && typeof oauthCountAfter === "number")
                 }
             }
 
-            const deviceDisplay = deviceCount === 0 ? "```😊```" : `\`\`\`${deviceCount}\`\`\``;
+            const deviceDisplay = deviceCount === 0 ? "```0```" : `\`\`\`${deviceCount}\`\`\``;
 
             const ds = info.leftfamily ?? "Couldn't find";
             let dss;

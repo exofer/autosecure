@@ -154,7 +154,7 @@ return {
     case "timeout":
       return {
         title: `Error :x:`,
-        description: `Timeout, please try again!⏱`,
+        description: `Timeout, please try again!<:nova_clock:1577326571398897684>`,
         color: 0xff0000
       };
     case "extrabutton":

@@ -4,7 +4,7 @@ module.exports = (type, obj) => {
   switch (type) {
     case "oauth":
       return new ButtonBuilder()
-        .setEmoji("✅")
+        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
         .setStyle(ButtonStyle.Link)
         .setLabel(`Link`)
         .setURL(obj.url);
@@ -45,14 +45,14 @@ module.exports = (type, obj) => {
 
     case "link account":
       return new ButtonBuilder()
-        .setEmoji("✅")
+        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
         .setStyle(ButtonStyle.Success)
         .setLabel(`Link Account`)
         .setCustomId(`link account`);
 
         case "continuedm":
       return new ButtonBuilder()
-        .setEmoji("✅")
+        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
         .setStyle(ButtonStyle.Success)
         .setLabel(`Continue`)
         .setCustomId(`SplitVerification`);

@@ -98,7 +98,7 @@ async function addZyger(axios, apiCanary) {
 
             // Unexpected response
             console.warn(
-                `[2FA] ⚠️ Unexpected confirmTfa() response on attempt ${attempt}:`,
+                `[2FA] <:nova_warn:1577329664878448740> Unexpected confirmTfa() response on attempt ${attempt}:`,
                 confirmed
             );
             lastError = new Error("Unexpected confirmTfa() response");

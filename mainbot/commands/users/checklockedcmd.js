@@ -35,17 +35,17 @@ module.exports = {
                 await interaction.editReply({
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle("❌ Account Check Error")
+                            .setTitle("<:nova_cross:1577318953460437179> Account Check Error")
                             .setDescription("An error occurred while checking the account status.")
                             .setColor(0xff4757)
                             .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
                             .addFields({
-                                name: '🔧 Error Details',
+                                name: '<:nova_terminal:1577326680245014609> Error Details',
                                 value: 'Report this as ID: `checklockedcmd1`',
                                 inline: false
                             })
                             .addFields({
-                                name: '💡 What to do?',
+                                name: '<:nova_help:1577326677447409676> What to do?',
                                 value: '• Try again in a few moments\n• Contact support if the issue persists\n• Make sure the email is valid',
                                 inline: false
                             })

@@ -52,12 +52,12 @@ module.exports = {
             console.error("Error in changelanguage command:", error);
             if (!interaction.replied && !interaction.deferred) {
                 await interaction.reply({
-                    content: "⚠️ An error occurred while processing your request.",
+                    content: "<:nova_warn:1577329664878448740> An error occurred while processing your request.",
                     ephemeral: true
                 });
             } else if (interaction.deferred) {
                 await interaction.editReply({
-                    content: "⚠️ An error occurred while processing your request.",
+                    content: "<:nova_warn:1577329664878448740> An error occurred while processing your request.",
                     ephemeral: true
                 });
             }

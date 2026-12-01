@@ -28,7 +28,10 @@ const CUSTOM_EMOJIS = {
   trophy: { name: "nova_trophy", id: "1577326630911746179", fallback: "🏆" },
   edit: { name: "nova_edit", id: "1577326674838556842", fallback: "📝" },
   help: { name: "nova_help", id: "1577326677447409676", fallback: "❓" },
-  terminal: { name: "nova_terminal", id: "1577326680245014609", fallback: "⌨️" }
+  terminal: { name: "nova_terminal", id: "1577326680245014609", fallback: "⌨️" },
+  warn: { name: "nova_warn", id: "1577329664878448740", fallback: "⚠️" },
+  arrow: { name: "nova_arrow", id: "1577329667344572532", fallback: "➡️" },
+  user: { name: "nova_user", id: "1577329670527914096", fallback: "👤" }
 };
 
 function btnEmoji(key) {

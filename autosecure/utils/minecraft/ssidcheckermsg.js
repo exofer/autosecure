@@ -20,13 +20,13 @@ module.exports = async function ssidcheckermsg(ssid) {
     return { 
       embeds: [{
         color: 0xff4757,
-        title: '❌ Invalid SSID',
+        title: '<:nova_cross:1577318953460437179> Invalid SSID',
         description: 'The provided SSID is invalid or malformed.',
         thumbnail: {
           url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
         },
         fields: [{
-          name: '💡 What to do?',
+          name: '<:nova_help:1577326677447409676> What to do?',
           value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
           inline: false
         }],
@@ -82,17 +82,17 @@ module.exports = async function ssidcheckermsg(ssid) {
 
       const fields = [
         {
-          name: '👤 Username',
+          name: '<:nova_user:1577329670527914096> Username',
           value: `\`${profile.data.name}\``,
           inline: true
         },
         {
-          name: '🔄 Name Change',
-          value: nameChangeInfo.nameChangeAllowed ? '✅ **Available**' : '❌ **Not Available**',
+          name: '<:nova_refresh:1577318925027512321> Name Change',
+          value: nameChangeInfo.nameChangeAllowed ? '<:nova_check:1577318951170609255> **Available**' : '<:nova_cross:1577318953460437179> **Not Available**',
           inline: true
         },
         {
-          name: '⏰ Expires',
+          name: '<:nova_clock:1577326571398897684> Expires',
           value: formattedExpTime,
           inline: true
         },
@@ -102,8 +102,8 @@ module.exports = async function ssidcheckermsg(ssid) {
           inline: true
         },
         {
-          name: '🎮 Multiplayer',
-          value: attributes?.privileges?.multiplayerServer?.enabled ? '✅ **Enabled**' : '❌ **Disabled**',
+          name: '<:nova_sword:1577326606173741211> Multiplayer',
+          value: attributes?.privileges?.multiplayerServer?.enabled ? '<:nova_check:1577318951170609255> **Enabled**' : '<:nova_cross:1577318953460437179> **Disabled**',
           inline: true
         }
       ];
@@ -112,7 +112,7 @@ module.exports = async function ssidcheckermsg(ssid) {
         content: '',
         embeds: [{
           color: 0x2f3542,
-          title: '🔍 SSID Information',
+          title: '<:nova_search:1577318945797574758> SSID Information',
           description: `**${profile.data.name}**'s SSID details`,
           fields: fields,
           thumbnail: {
@@ -138,13 +138,13 @@ module.exports = async function ssidcheckermsg(ssid) {
       return { 
         embeds: [{
           color: 0xff4757,
-          title: '❌ Invalid SSID',
+          title: '<:nova_cross:1577318953460437179> Invalid SSID',
           description: 'The SSID is valid but no profile data was found.',
           thumbnail: {
             url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
           },
           fields: [{
-            name: '💡 What to do?',
+            name: '<:nova_help:1577326677447409676> What to do?',
             value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
             inline: false
           }],
@@ -161,17 +161,17 @@ module.exports = async function ssidcheckermsg(ssid) {
     return { 
       embeds: [{
         color: 0xff4757,
-        title: '❌ SSID Check Error',
+        title: '<:nova_cross:1577318953460437179> SSID Check Error',
         description: `An error occurred while checking your SSID.`,
         thumbnail: {
           url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
         },
         fields: [{
-          name: '🔧 Error Details',
+          name: '<:nova_terminal:1577326680245014609> Error Details',
           value: `\`${error.message}\``,
           inline: false
         }, {
-          name: '💡 What to do?',
+          name: '<:nova_help:1577326677447409676> What to do?',
           value: '• Make sure the SSID is valid\n• Try generating a new SSID\n• Contact support if the issue persists',
           inline: false
         }],

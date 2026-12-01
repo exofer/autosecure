@@ -79,7 +79,7 @@ module.exports = {
                         setRequired: false,
                         setLabel: 'Available Presets',
                         setStyle: TextInputStyle.Paragraph,
-                        setValue: presetNamesList // ✅ FIX: use setValue, not setPlaceholder
+                        setValue: presetNamesList // <:nova_check:1577318951170609255> FIX: use setValue, not setPlaceholder
                     }
                 ])
             );

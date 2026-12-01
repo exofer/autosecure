@@ -46,7 +46,7 @@ const {
     newgamertag,
     generateValidGamertag,
     isUrl,
-    getCachedUUID  // ✅ FIXED: Added missing import
+    getCachedUUID  // <:nova_check:1577318951170609255> FIXED: Added missing import
 } = require("../process/helpers");
 
 // utils

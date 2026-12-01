@@ -124,7 +124,7 @@ class Invoice {
       }
 
       const embed = new EmbedBuilder()
-        .setTitle("Payment Confirmed! 🎉")
+        .setTitle("Payment Confirmed! <:nova_check:1577318951170609255>")
         .setDescription(`Thank you for your purchase! Your ${this.product_type === "slot" ? "Slot" : "License"} key has been generated.`)
         .addFields({ name: "Your Key", value: `\`\`\`${key}\`\`\`` })
         .setColor("#00FF00")

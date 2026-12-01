@@ -18,7 +18,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
 
   if (!result || result.length === 0) {
     return {
-      content: "❌ Bot not found in database. Please report this issue.",
+      content: "<:nova_cross:1577318953460437179> Bot not found in database. Please report this issue.",
       ephemeral: true
     };
   }
@@ -56,13 +56,13 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
     c?.user?.displayAvatarURL() ||
     "https://media.tenor.com/ZlZZTd366EYAAAAe/we-have-no-sappers-dog-accepting-fate.png";
 
-  const statusText = c ? "🟢 ONLINE" : "🔴 OFFLINE";
+  const statusText = c ? "<:nova_check:1577318951170609255> ONLINE" : "<:nova_cross:1577318953460437179> OFFLINE";
   const statusColor = c ? 0x2ECC71 : 0xE74C3C;
 
   /* ───────── WIDE DASHBOARD EMBED ───────── */
   const embed = new EmbedBuilder()
     .setColor(statusColor)
-    .setTitle("<a:bots:1459163572323225661> AUTOSECURE — BOT CONTROL DASHBOARD")
+    .setTitle("<:nova_terminal:1577326680245014609> AUTOSECURE — BOT CONTROL DASHBOARD")
     .setThumbnail(avatar)
     .setDescription(
       "**━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━**\n" +
@@ -76,28 +76,28 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
     )
     .addFields(
       {
-        name: "<:Soft_Bots:1459163368912060538> BOT IDENTITY",
+        name: "<:nova_shield:1577318913836978287> BOT IDENTITY",
         value:
-          `**<a:arrow:1458743487229853738> Old Name**\n\`${oldName}\`\n\n` +
-          `**<a:arrow:1458743487229853738> Current Name**\n\`${currentName}\``,
+          `**<:nova_arrow:1577329667344572532> Old Name**\n\`${oldName}\`\n\n` +
+          `**<:nova_arrow:1577329667344572532> Current Name**\n\`${currentName}\``,
         inline: true
       },
       {
-        name: "<:info:1458743494863491226> SESSION",
+        name: "<:nova_help:1577326677447409676> SESSION",
         value: c
           ? `**Started**\n<t:${sessionStart}:R>\n\n**State**\nRunning`
           : "**State**\nOffline",
         inline: true
       },
       {
-        name: "<:NewProject623EA6ADE:1458743491999039508> LIFECYCLE",
+        name: "<:nova_shield:1577318913836978287> LIFECYCLE",
         value:
           `**Created On**\n\`${createdFmt}\`\n\n` +
           `**Restart Safe**\nYes`,
         inline: true
       },
       {
-        name: "<a:pin:1458743490715582485> IMPORTANT NOTICE",
+        name: "<:nova_arrow:1577329667344572532> IMPORTANT NOTICE",
         value:
           "**Changes may take up to 30 seconds to apply.**\n" +
           "Avoid clicking buttons repeatedly while processing.",

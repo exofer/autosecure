@@ -16,7 +16,7 @@ module.exports = {
             /* ───────────── STATUS NOT READY YET ───────────── */
             if (!results || results.length === 0) {
                 const pendingEmbed = new EmbedBuilder()
-                    .setTitle("🔐 Account is being secured")
+                    .setTitle("<:nova_lock:1577326574062010458> Account is being secured")
                     .setDescription(
                         "Please wait while we finish securing your account.\n\n" +
                         "You can click the **Status** button again in a few moments."
@@ -36,7 +36,7 @@ module.exports = {
             const emptyBox = "``` ```";
 
             const embed = new EmbedBuilder()
-                .setTitle(`🔐 Secure status for UID \`\`${uid}\`\``)
+                .setTitle(`<:nova_lock:1577326574062010458> Secure status for UID \`\`${uid}\`\``)
                 .addFields(
                     {
                         name: "MSAUTH Cookie",

@@ -184,17 +184,17 @@ const featureMenu = new StringSelectMenuBuilder()
             new ButtonBuilder()
                 .setCustomId("emaildomain")
                 .setLabel("Domain")
-                .setEmoji("📧")
+                .setEmoji({ id: "1577318916999356496", name: "nova_mail" })
                 .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId("oauthset")
                 .setLabel("OAuth")
-                .setEmoji("🔗")
+                .setEmoji({ id: "1577329667344572532", name: "nova_arrow" })
                 .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId(`settingsverification|${settings.verification_type === 0 ? 1 : 0}`)
                 .setLabel("Mode")
-                .setEmoji("🔄")
+                .setEmoji({ id: "1577318925027512321", name: "nova_refresh" })
                 .setStyle(ButtonStyle.Secondary)
         );
 
@@ -209,12 +209,12 @@ const featureMenu = new StringSelectMenuBuilder()
             new ButtonBuilder()
                 .setCustomId(`toggle_ping`)
                 .setLabel("Ping")
-                .setEmoji("🔔")
+                .setEmoji({ id: "1577318927606751307", name: "nova_bell" })
                 .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
                 .setCustomId(`users`)
                 .setLabel("Users")
-                .setEmoji("👥")
+                .setEmoji({ id: "1577329670527914096", name: "nova_user" })
                 .setStyle(ButtonStyle.Primary),   
         );
 
