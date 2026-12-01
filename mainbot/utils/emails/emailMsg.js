@@ -1,3 +1,4 @@
+const { btnEmoji } = require("../../../autosecure/utils/emojis");
 const { ButtonBuilder, ActionRowBuilder } = require("@discordjs/builders");
 const { queryParams } = require("../../../db/database");
 const { ButtonStyle, EmbedBuilder } = require("discord.js");
@@ -75,13 +76,13 @@ module.exports = async (email, id, current) => {
         notificationButton = new ButtonBuilder()
             .setCustomId("notifier|" + email + "|" + current)
             .setLabel("Enable Notifications & Save")
-            .setEmoji({ name: "🔔" })
+            .setEmoji(btnEmoji("bell"))
             .setStyle(ButtonStyle.Success);
     } else {
         notificationButton = new ButtonBuilder()
             .setCustomId("notifier|" + email + "|" + current)
             .setLabel("Disable Notifications & Remove")
-            .setEmoji({ name: "🔔" })
+            .setEmoji(btnEmoji("bell"))
             .setStyle(ButtonStyle.Danger);
     }
 
@@ -97,7 +98,7 @@ module.exports = async (email, id, current) => {
             let refreshButton = new ButtonBuilder()
                 .setCustomId("refresh|" + email + "|" + current)
                 .setLabel("Refresh")
-                .setEmoji({ name: "🔄" })
+                .setEmoji(btnEmoji("refresh"))
                 .setStyle(ButtonStyle.Primary);
 
             buttons.push(new ActionRowBuilder().addComponents(refreshButton, setupButton));
@@ -107,7 +108,7 @@ module.exports = async (email, id, current) => {
             let refreshButton = new ButtonBuilder()
                 .setCustomId("refresh|" + email + "|" + current)
                 .setLabel("Refresh")
-                .setEmoji({ name: "🔄" })
+                .setEmoji(btnEmoji("refresh"))
                 .setStyle(ButtonStyle.Primary);
 
             buttons.push(new ActionRowBuilder().addComponents(refreshButton));
@@ -144,12 +145,12 @@ module.exports = async (email, id, current) => {
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`move|${email}|1|fastbackward`)
-                    .setEmoji({ name: "⏪" })
+                    .setEmoji(btnEmoji("first"))
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(current === 1),
                 new ButtonBuilder()
                     .setCustomId(`move|${email}|${back}|backward`)
-                    .setEmoji({ name: "◀️" })
+                    .setEmoji(btnEmoji("prev"))
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(current === 1),
                 new ButtonBuilder()
@@ -158,12 +159,12 @@ module.exports = async (email, id, current) => {
                     .setStyle(ButtonStyle.Danger),
                 new ButtonBuilder()
                     .setCustomId(`move|${email}|${next}|forward`)
-                    .setEmoji({ name: "➡️" })
+                    .setEmoji(btnEmoji("next"))
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(current === emails.length),
                 new ButtonBuilder()
                     .setCustomId(`move|${email}|${fastforward}|fastforward`)
-                    .setEmoji({ name: "⏩" })
+                    .setEmoji(btnEmoji("last"))
                     .setStyle(ButtonStyle.Primary)
                     .setDisabled(current === emails.length)
             )
@@ -172,7 +173,7 @@ module.exports = async (email, id, current) => {
         let refreshButton = new ButtonBuilder()
             .setCustomId("refresh|" + email + "|" + current)
             .setLabel("Refresh")
-            .setEmoji({ name: "🔄" })
+            .setEmoji(btnEmoji("refresh"))
             .setStyle(ButtonStyle.Primary);
 
         buttons.push(new ActionRowBuilder().addComponents(notificationButton, refreshButton));

@@ -1,3 +1,4 @@
+const { btnEmoji } = require("../emojis");
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require('discord.js');
 const { queryParams } = require("../../../db/database");
 
@@ -76,12 +77,12 @@ async function getUnclaimedMessage(client, page = 1) {
         const navButtons = [
             new ButtonBuilder()
                 .setCustomId(`unclaimed_move|1|first`)
-                .setEmoji('⏪')
+                .setEmoji(btnEmoji("first"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(page === 1),
             new ButtonBuilder()
                 .setCustomId(`unclaimed_move|${page - 1}|prev`)
-                .setEmoji('◀️')
+                .setEmoji(btnEmoji("prev"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(page === 1),
             new ButtonBuilder()
@@ -90,12 +91,12 @@ async function getUnclaimedMessage(client, page = 1) {
                 .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId(`unclaimed_move|${page + 1}|next`)
-                .setEmoji('▶️')
+                .setEmoji(btnEmoji("next"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(page === totalPages),
             new ButtonBuilder()
                 .setCustomId(`unclaimed_move|${totalPages}|last`)
-                .setEmoji('⏩')
+                .setEmoji(btnEmoji("last"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(page === totalPages)
         ];

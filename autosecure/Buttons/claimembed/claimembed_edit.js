@@ -104,11 +104,11 @@ module.exports = {
         new ActionRowBuilder().addComponents(
           new TextInputBuilder()
             .setCustomId("emoji")
-            .setLabel("Button Emoji (optional, e.g. 🎫)")
+            .setLabel("Button Emoji (optional, blank = Nova Ticket)")
             .setStyle(TextInputStyle.Short)
             .setMaxLength(64)
             .setRequired(false)
-            .setValue(buttonData.emoji || "")
+            .setValue(typeof buttonData.emoji === "string" ? buttonData.emoji : "")
         ),
         new ActionRowBuilder().addComponents(
           new TextInputBuilder()

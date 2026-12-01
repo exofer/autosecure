@@ -4,6 +4,7 @@ const { ButtonStyle, EmbedBuilder } = require("discord.js");
 const { footer } = require("../../../config.json");
 const generate = require("../generate");
 const short = require("short-number");
+const { btnEmoji } = require("../emojis");
 
 module.exports = async (id, current, uid = null) => {
     let embed = new EmbedBuilder()
@@ -79,9 +80,7 @@ module.exports = async (id, current, uid = null) => {
         let addAccountRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`addaccount|${id}`)
-                .setEmoji({
-                    name: '➕'
-                })
+                .setEmoji(btnEmoji("plus"))
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId(`togglenonmc|${id}`)
@@ -327,11 +326,11 @@ module.exports = async (id, current, uid = null) => {
         new ButtonBuilder()
             .setCustomId(`email|${currentAccount.secemail}`)
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji({ name: "📧" }),
+            .setEmoji(btnEmoji("mail")),
         new ButtonBuilder()
             .setCustomId(`auth|${currentAccount.secretkey && currentAccount.secretkey.replace(/\s+/g, '').length > 4 ? currentAccount.secretkey.replace(/\s+/g, '') : '0'}`)
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji({ name: "🔑" }),
+            .setEmoji(btnEmoji("key")),
         new ButtonBuilder()
             .setCustomId(`extrainformation|${currentAccount.uid}`)
             .setLabel("Extra Information")
@@ -344,23 +343,21 @@ module.exports = async (id, current, uid = null) => {
     let fastforward = userAccounts.length;
 
     let secondRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`moveacc|${id}|1|fastbackward`).setEmoji({ name: "⏪" }).setStyle(ButtonStyle.Primary).setDisabled(Number(current) < 2), 
-        new ButtonBuilder().setCustomId(`moveacc|${id}|${back}|backward`).setEmoji({ name: "◀️" }).setStyle(ButtonStyle.Primary).setDisabled(Number(current) < 2),
+        new ButtonBuilder().setCustomId(`moveacc|${id}|1|fastbackward`).setEmoji(btnEmoji("first")).setStyle(ButtonStyle.Primary).setDisabled(Number(current) < 2), 
+        new ButtonBuilder().setCustomId(`moveacc|${id}|${back}|backward`).setEmoji(btnEmoji("prev")).setStyle(ButtonStyle.Primary).setDisabled(Number(current) < 2),
         new ButtonBuilder().setCustomId(`currentacc|${id}`).setLabel(`${current}/${userAccounts.length}`).setStyle(ButtonStyle.Danger),
-        new ButtonBuilder().setCustomId(`moveacc|${id}|${next}|forward`).setEmoji({ name: "➡️" }).setStyle(ButtonStyle.Primary).setDisabled(parseInt(current) >= userAccounts.length),
-        new ButtonBuilder().setCustomId(`moveacc|${id}|${fastforward}|fastforward`).setEmoji({ name: "⏩" }).setStyle(ButtonStyle.Primary).setDisabled(parseInt(current) >= userAccounts.length)
+        new ButtonBuilder().setCustomId(`moveacc|${id}|${next}|forward`).setEmoji(btnEmoji("next")).setStyle(ButtonStyle.Primary).setDisabled(parseInt(current) >= userAccounts.length),
+        new ButtonBuilder().setCustomId(`moveacc|${id}|${fastforward}|fastforward`).setEmoji(btnEmoji("last")).setStyle(ButtonStyle.Primary).setDisabled(parseInt(current) >= userAccounts.length)
     );
 
     let thirdRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`addaccount|${id}`)
-            .setEmoji({
-                name: '➕'
-            })
+            .setEmoji(btnEmoji("plus"))
             .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
             .setCustomId(`search|${id}|${currentAccount.uid}`)
-            .setLabel("🔍")
+            .setEmoji(btnEmoji("search"))
             .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
             .setCustomId(`togglenonmc|${id}`)
@@ -368,13 +365,11 @@ module.exports = async (id, current, uid = null) => {
             .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
             .setCustomId(`downloadaccounts|${id}`)
-            .setEmoji({ name: '📥' })
+            .setEmoji(btnEmoji("download"))
             .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
             .setCustomId(`deleteconfirm|${id}|${current}|${currentAccount.uid}`)
-            .setEmoji({
-                name: '➖'
-            })
+            .setEmoji(btnEmoji("minus"))
             .setStyle(ButtonStyle.Danger)
     );
     

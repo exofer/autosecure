@@ -1,3 +1,4 @@
+const { btnEmoji } = require("../emojis");
 const { queryParams } = require("../../../db/database")
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js")
 
@@ -49,12 +50,12 @@ module.exports = async function editpresetsmsg(botnumber, userid, page) {
     const buttons2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`movepresets|${userid}|${botnumber}|1|fastbackward`)
-            .setEmoji({ name: "⏪" })
+            .setEmoji(btnEmoji("first"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page === 1),
         new ButtonBuilder()
             .setCustomId(`movepresets|${userid}|${botnumber}|${page - 1}|backward`)
-            .setEmoji({ name: "◀️" })
+            .setEmoji(btnEmoji("prev"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page === 1),
         new ButtonBuilder()
@@ -64,12 +65,12 @@ module.exports = async function editpresetsmsg(botnumber, userid, page) {
             .setDisabled(true),
         new ButtonBuilder()
             .setCustomId(`movepresets|${userid}|${botnumber}|${page + 1}|forward`)
-            .setEmoji({ name: "➡️" })
+            .setEmoji(btnEmoji("next"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page === maxPage),
         new ButtonBuilder()
             .setCustomId(`movepresets|${userid}|${botnumber}|${maxPage}|fastforward`)
-            .setEmoji({ name: "⏩" })
+            .setEmoji(btnEmoji("last"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page === maxPage)
     )

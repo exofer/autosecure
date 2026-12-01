@@ -5,6 +5,7 @@ const { queryParams } = require("../../../db/database");
 const generate = require("../utils/generate");
 const getembedautosec = require("../responses/getembedsautosec");
 const statsembed = require("../stats/statsembed");
+const { btnEmoji } = require("../emojis");
  
 
 module.exports = async (acc, uid, client, interaction) => {
@@ -89,11 +90,11 @@ try {
             new ButtonBuilder()
                 .setCustomId(`email|${sec}`)
                 .setStyle(ButtonStyle.Secondary)
-                .setEmoji("📧"),
+                .setEmoji(btnEmoji("mail")),
             new ButtonBuilder()
                 .setCustomId(`auth|${cleanedkey}`)
                 .setStyle(ButtonStyle.Secondary)
-                .setEmoji("🔑")
+                .setEmoji(btnEmoji("key"))
         )
     ];
 

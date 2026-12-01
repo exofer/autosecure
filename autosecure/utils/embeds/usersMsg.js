@@ -1,3 +1,4 @@
+const { btnEmoji } = require("../emojis");
 const { ButtonBuilder, ActionRowBuilder } = require("@discordjs/builders");
 const { StringSelectMenuBuilder } = require("discord.js");
 const { queryParams } = require("../../../db/database");
@@ -39,7 +40,7 @@ module.exports = async (ownerid, current, userid, botnumber) => {
         let row1 = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`adduser|0|${ownerid}|${botnumber}`)
-                .setEmoji({ name: "➕" })
+                .setEmoji(btnEmoji("plus"))
                 .setLabel("Add User")
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
@@ -115,13 +116,13 @@ embed.fields = [
         let moveButtons = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`moveusers|1|${ownerid}|${botnumber}|88`)
-                .setEmoji({ name: "⏪" })
+                .setEmoji(btnEmoji("first"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(current <= 1),
             new ButtonBuilder()
                 .setCustomId(`moveusers|${prev}|${ownerid}|${botnumber}|2222`)
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji({ name: "◀️" })
+                .setEmoji(btnEmoji("prev"))
                 .setDisabled(current <= 1),
             new ButtonBuilder()
                 .setCustomId(`currentusers|${current}|${users.length}|${ownerid}|${botnumber}|222`)
@@ -130,13 +131,13 @@ embed.fields = [
                 .setDisabled(true),
             new ButtonBuilder()
                 .setCustomId(`moveusers|${next}|${ownerid}|${botnumber}|2`)
-                .setEmoji({ name: "➡️" })
+                .setEmoji(btnEmoji("next"))
                 .setStyle(ButtonStyle.Primary)
                 .setDisabled(current >= users.length),
             new ButtonBuilder()
                 .setCustomId(`moveusers|${users.length}|${ownerid}|${botnumber}|22`)
                 .setStyle(ButtonStyle.Primary)
-                .setEmoji({ name: "⏩" })
+                .setEmoji(btnEmoji("last"))
                 .setDisabled(current >= users.length)
         );
 
@@ -170,11 +171,11 @@ embed.fields = [
         let actionButtons = [
             new ButtonBuilder()
                 .setCustomId(`adduser|${users.length}|${ownerid}|${botnumber}`)
-                .setEmoji({ name: '➕' })
+                .setEmoji(btnEmoji("plus"))
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId(`removeuser|${current}|${currentUser.child}|${ownerid}|${botnumber}`)
-                .setEmoji({ name: '➖' })
+                .setEmoji(btnEmoji("minus"))
                 .setStyle(ButtonStyle.Danger)
         ];
 

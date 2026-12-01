@@ -4,6 +4,7 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
+const { btnEmoji, emojiText } = require("../emojis");
 
 const DEFAULT_CLAIM_EMBED = {
   title: "Buy Claim Access",
@@ -20,7 +21,7 @@ const DEFAULT_CLAIM_EMBED = {
 
 const DEFAULT_CLAIM_BUTTON = {
   label: "Open Ticket",
-  emoji: "🎫",
+  emoji: btnEmoji("ticket"),
   style: ButtonStyle.Primary
 };
 
@@ -149,9 +150,13 @@ function buildPublicClaimPayload(config) {
     .setLabel(config.buttonData.label.slice(0, 80))
     .setStyle(config.buttonData.style || ButtonStyle.Primary);
 
-  if (config.buttonData.emoji && String(config.buttonData.emoji).trim()) {
+  if (config.buttonData.emoji) {
     try {
-      openBtn.setEmoji(String(config.buttonData.emoji).trim());
+      if (typeof config.buttonData.emoji === "object" && config.buttonData.emoji.id) {
+        openBtn.setEmoji(config.buttonData.emoji);
+      } else if (typeof config.buttonData.emoji === "string" && config.buttonData.emoji.trim()) {
+        openBtn.setEmoji(config.buttonData.emoji.trim());
+      }
     } catch {
       // Ignore invalid emoji strings
     }
@@ -175,13 +180,18 @@ async function buildClaimEditorMessage(client) {
     [ButtonStyle.Danger]: "Red (Danger)"
   };
 
+  const buttonDisplayEmoji =
+    typeof config.buttonData.emoji === "object" && config.buttonData.emoji?.id
+      ? emojiText("ticket")
+      : config.buttonData.emoji || "";
+
   const settingsSummary = new EmbedBuilder()
     .setTitle("Claim Access Embed Customizer")
     .setColor(0xf59e0b)
     .setDescription("Customize the embed above, then post it to any channel using **Post Here** or `/claimembed action:Post`.")
     .addFields(
       { name: "Color", value: `\`${colorHex}\``, inline: true },
-      { name: "Button", value: `${config.buttonData.emoji ? config.buttonData.emoji + " " : ""}\`${config.buttonData.label}\` (${styleNames[config.buttonData.style] || "Primary"})`, inline: true },
+      { name: "Button", value: `${buttonDisplayEmoji ? buttonDisplayEmoji + " " : ""}\`${config.buttonData.label}\` (${styleNames[config.buttonData.style] || "Primary"})`, inline: true },
       { name: "Ticket Category", value: config.categoryId ? `<#${config.categoryId}> (\`${config.categoryId}\`)` : "`Auto / Current Category`", inline: true }
     );
 

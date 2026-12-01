@@ -335,62 +335,62 @@ const featureMenu = new StringSelectMenuBuilder()
             embed.addFields(
                 {
                     name: "Autosecure",
-                    value: `${settings.auto_secure ? "✅" : "❌"}`,
+                    value: `${settings.auto_secure ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Change IGN",
-                    value: `${settings.change_ign ? "✅" : "❌"}`,
+                    value: `${settings.change_ign ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Disable Multiplayer",
-                    value: `${settings.multiplayer ? "✅" : "❌"}`,
+                    value: `${settings.multiplayer ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Secure non-mc",
-                    value: `${settings.secureifnomc ? "✅" : "❌"}`,
+                    value: `${settings.secureifnomc ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Bancheck",
-                    value: `${settings.checkban ? "✅" : "❌"}`,
+                    value: `${settings.checkban ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Autoquarantine",
-                    value: `${settings.autoquarantine ? "✅" : "❌"}`,
+                    value: `${settings.autoquarantine ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Remove oAuths",
-                    value: `${settings.oauthapps ? "✅" : "❌"}`,
+                    value: `${settings.oauthapps ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Remove Exploit",
-                    value: `${settings.exploit ? "✅" : "❌"}`,
+                    value: `${settings.exploit ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Remove Devices",
-                    value: `${settings.removedevices ? "✅" : "❌"}`,
+                    value: `${settings.removedevices ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Add Zyger 2FA",
-                    value: `${settings.addzyger ? "✅" : "❌"}`,
+                    value: `${settings.addzyger ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Signout",
-                    value: `${settings.signout ? "✅" : "❌"}`,
+                    value: `${settings.signout ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Change Gamertag",
-                    value: `${settings.changegamertag ? "✅" : "❌"}`,
+                    value: `${settings.changegamertag ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
@@ -403,12 +403,12 @@ const featureMenu = new StringSelectMenuBuilder()
                 },
                 {
                     name: "Auto-Notifier",
-                    value: `${settings.subscribemail ? "✅" : "❌"}`,
+                    value: `${settings.subscribemail ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
                 {
                     name: "Change Primary",
-                    value: `${settings.changeprimary ? "✅" : "❌"}`,
+                    value: `${settings.changeprimary ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`,
                     inline: true
                 },
 
@@ -452,7 +452,7 @@ const featureMenu = new StringSelectMenuBuilder()
                 { name: "Security Domain", value: securityEmailDomain, inline: true },
                 { name: "OAuth Link", value: settings.oauth_link || "Not set", inline: true },
                 { name: "Embed Mode", value: verificationMode, inline: true },
-                { name: "Claiming", value: settings.claiming ? "✅" : "❌", inline: true },
+                { name: "Claiming", value: settings.claiming ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
                 { name: "Ping", value: pingValue, inline: true },
                 { name: "After-Secure State", value: afterSecureState, inline: true }
             );
@@ -486,17 +486,17 @@ const featureMenu = new StringSelectMenuBuilder()
             .addFields(
                 {
                     name: "Change Name",
-                    value: settings.changename ? "✅" : "❌",
+                    value: settings.changename ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>",
                     inline: true
                 },
                 {
                     name: "Change DOB/Region",
-                    value: settings.changedob ? "✅" : "❌",
+                    value: settings.changedob ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>",
                     inline: true
                 },
                 {
                     name: "Change PFP",
-                    value: settings.changepfp ? "✅" : "❌",
+                    value: settings.changepfp ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>",
                     inline: true
                 },
                                 {

@@ -3,6 +3,7 @@ const { queryParams } = require("../../db/database");
 const { footer } = require("../../config.json")
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const generate = require("../../autosecure/utils/utils/generate");
+const { btnEmoji } = require("../../autosecure/utils/emojis");
 
 async function checkNotifications(client) {
   const delay = Date.now() - (15 * 60 * 1000);
@@ -264,14 +265,14 @@ async function sendclaimownerembed(client, currentPage) {
         new ButtonBuilder()
           .setCustomId(`email|${hit.acc.secEmail}`)
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("📧"),
+          .setEmoji(btnEmoji("mail")),
         new ButtonBuilder()
           .setCustomId(`auth|${hit.acc.secretkey}`)
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji("🔑"),
+          .setEmoji(btnEmoji("key")),
         new ButtonBuilder()
           .setCustomId(`extrainformation|${hit.uid}`)
-          .setEmoji("🔗")
+          .setEmoji(btnEmoji("shield"))
           .setStyle(ButtonStyle.Success)
       );
 
@@ -291,12 +292,12 @@ async function sendclaimownerembed(client, currentPage) {
   const navButtons = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`moveunclaimed|1|fastbackward`)
-      .setEmoji({ name: "⏪" })
+      .setEmoji(btnEmoji("first"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(page <= 1),
     new ButtonBuilder()
       .setCustomId(`moveunclaimed|${back}|backward`)
-      .setEmoji({ name: "◀️" })
+      .setEmoji(btnEmoji("prev"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(page <= 1),
     new ButtonBuilder()
@@ -305,12 +306,12 @@ async function sendclaimownerembed(client, currentPage) {
       .setStyle(ButtonStyle.Danger),
     new ButtonBuilder()
       .setCustomId(`moveunclaimed|${next}|forward`)
-      .setEmoji({ name: "➡️" })
+      .setEmoji(btnEmoji("next"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(page === totalPages),
     new ButtonBuilder()
       .setCustomId(`moveunclaimed|${fastforward}|fastforward`)
-      .setEmoji({ name: "⏩" })
+      .setEmoji(btnEmoji("last"))
       .setStyle(ButtonStyle.Primary)
       .setDisabled(page === totalPages)
   );

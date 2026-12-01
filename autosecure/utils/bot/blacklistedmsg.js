@@ -1,3 +1,4 @@
+const { btnEmoji } = require("../emojis");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { queryParams } = require('../../../db/database');
 
@@ -53,13 +54,13 @@ module.exports = async function blacklistedmsg(botnumber, client, userid, db, pa
     const paginationRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|fastbackward|${botnumber}|${userid}`)
-            .setEmoji('⏪')
+            .setEmoji(btnEmoji("first"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page <= 1),
         
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|backward|${botnumber}|${userid}`)
-            .setEmoji('◀️')
+            .setEmoji(btnEmoji("prev"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page <= 1),
 
@@ -71,13 +72,13 @@ module.exports = async function blacklistedmsg(botnumber, client, userid, db, pa
         
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|forward|${botnumber}|${userid}`)
-            .setEmoji('▶️')
+            .setEmoji(btnEmoji("next"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page >= totalPages),
         
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|fastforward|${botnumber}|${userid}`)
-            .setEmoji('⏩')
+            .setEmoji(btnEmoji("last"))
             .setStyle(ButtonStyle.Primary)
             .setDisabled(page >= totalPages)
     );
