@@ -58,6 +58,10 @@ try {
 
 
     const embed = await getembedautosec(client, "listaccount", acc, interaction);
+    const skinIgn = acc.newName && acc.newName !== "No Minecraft!" ? acc.newName : (acc.oldName && acc.oldName !== "No Minecraft!" ? acc.oldName : null);
+    if (skinIgn && !embed?.data?.thumbnail?.url && typeof embed?.setThumbnail === "function") {
+        embed.setThumbnail(`https://visage.surgeplay.com/face/128/${encodeURIComponent(skinIgn)}.png`);
+    }
     
     let embeds = [embed];
     if (acc.newName && acc.newName !== "No Minecraft!" && acc.mc && acc.stats) {

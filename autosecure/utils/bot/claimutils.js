@@ -18,7 +18,14 @@ async function handleAutosecureHit(client, interaction, hitData, guildId, channe
             }
         };
 
-        await interaction.user.send({ embeds: hitData.embeds });
+        const embeds = Array.isArray(hitData.embeds) ? hitData.embeds.map((e, i) => {
+            if (i === 0 && name && name !== "No Minecraft!" && !e.thumbnail?.url) {
+                return { ...e, thumbnail: { url: `https://visage.surgeplay.com/face/128/${encodeURIComponent(name)}.png` } };
+            }
+            return e;
+        }) : [];
+
+        await interaction.user.send({ embeds });
         await safeReply({ content: `Sent you the hit in DMs!`, ephemeral: true });
         await claimHitMessager(client, guildId, channelId, interaction, 1, name);
         
@@ -113,10 +120,12 @@ async function handleSSIDOnly(client, interaction, acc, guildId, channelId, name
                     .setStyle(ButtonStyle.Secondary)
             );
 
+            const skinHeadUrl = `https://visage.surgeplay.com/face/128/${encodeURIComponent(name || "Steve")}.png`;
             const msg = {         
                 embeds: [{           
                     title: `Expires: ${formattedExpTime}`,           
                     description: "```" + acc.ssid + "```",           
+                    thumbnail: { url: skinHeadUrl },
                     color: 0xF59E0B       
                 }],         
                 components: [buttonsRow],

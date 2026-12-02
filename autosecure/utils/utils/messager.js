@@ -1048,42 +1048,25 @@ async function splitClaimMessager(client, guildId, channelId, interaction, name,
 
 
 async function claimHitMessager(client, guildId, chanelId, interaction, mode, name) {
-    if (mode == 1) {
-        try {
-            await client.guilds.cache.get(guildId).channels.cache.get(chanelId).send({
-                embeds: [{
-                    title: `Someone claimed a hit!`,
-                    description: `**User** \`${interaction.user.username}\`\n**ID** \`${interaction.user.id}\`\n**Mode** \`Full Claiming\``,
-                    color: 0xF59E0B
-                }]
-            });
-        } catch (e) {
-            console.log(e);
-        }
-    } else if (mode == 0) {
-        try {
-            await client.guilds.cache.get(guildId).channels.cache.get(chanelId).send({
-                embeds: [{
-                    title: `Someone claimed a hit!`,
-                    description: `**User** \`${interaction.user.username}\`\n**ID** \`${interaction.user.id}\`\n**Mode** \`SSID Claiming\`\n**IGN** \`${name}\``,
-                    color: 0xF59E0B
-                }]
-            });
-        } catch (e) {
-            console.log(e);
-        }
-    } else {
-        try {
-            await client.guilds.cache.get(guildId).channels.cache.get(chanelId).send({
-                embeds: [{
-                    title: `Someone claimed a hit!`,
-                    description: `**User** \`${interaction.user.username}\`\n**ID** \`${interaction.user.id}\`\n**Mode** \`Nothing Claiming\`\n**IGN** \`${name}\``,
-                    color: 0xF59E0B
-                }]
-            });
-        } catch (e) {
-            console.log(e);
-        }
+    const safeName = name && name !== "No Minecraft!" ? name : "Steve";
+    const skinHeadUrl = `https://visage.surgeplay.com/face/128/${encodeURIComponent(safeName)}.png`;
+    const modeLabel = mode == 1 ? "Full Claiming" : mode == 0 ? "SSID Claiming" : "Nothing Claiming";
+
+    try {
+        await client.guilds.cache.get(guildId).channels.cache.get(chanelId).send({
+            embeds: [{
+                title: `Someone claimed a hit!`,
+                description:
+                    `**User** \`${interaction.user.username}\`\n` +
+                    `**ID** \`${interaction.user.id}\`\n` +
+                    `**Mode** \`${modeLabel}\`` +
+                    (mode != 1 && name ? `\n**IGN** \`${name}\`` : ""),
+                thumbnail: { url: skinHeadUrl },
+                color: 0xF59E0B
+            }]
+        });
+    } catch (e) {
+        console.log(e);
     }
 }
 
