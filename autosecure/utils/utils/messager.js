@@ -6,6 +6,7 @@ const { queryParams } = require("../../../db/database");
 const getUUID = require("../hypixelapi/getUUID");
 const config = require("../../../config.json");
 const getembedphisher = require("../responses/getembedphisher");
+const { btnEmoji } = require("../emojis");
 
 // Performance optimization: Use username directly with visage instead of fetching UUID
 
@@ -56,22 +57,27 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
     const banButton = new ButtonBuilder()
         .setCustomId(`ban|${interaction.user.id}`)
         .setLabel("Ban")
+        .setEmoji(btnEmoji("cross"))
         .setStyle(ButtonStyle.Danger);
     const kickButton = new ButtonBuilder()
         .setCustomId(`kick|${interaction.user.id}`)
         .setLabel("Kick")
+        .setEmoji(btnEmoji("warn"))
         .setStyle(ButtonStyle.Danger);
     const blacklistButton = new ButtonBuilder()
         .setCustomId(`blacklist|${interaction.user.id}`)
         .setLabel("Blacklist")
+        .setEmoji(btnEmoji("lock"))
         .setStyle(ButtonStyle.Danger);
     const unbanButton = new ButtonBuilder()
         .setCustomId(`unban|${interaction.user.id}`)
         .setLabel("Unban")
+        .setEmoji(btnEmoji("check"))
         .setStyle(ButtonStyle.Primary);
     const unblacklistButton = new ButtonBuilder()
         .setCustomId(`unblacklist|${interaction.user.id}`)
         .setLabel("Unblacklist")
+        .setEmoji(btnEmoji("refresh"))
         .setStyle(ButtonStyle.Primary);
 
     const actionRow1 = new ActionRowBuilder().addComponents(
@@ -82,41 +88,43 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
     const skyblockButton = new ButtonBuilder()
         .setCustomId(`skyblock2|${mcname}`)
         .setLabel("Skyblock")
-        .setEmoji({ id: "1418590280390807704" })
+        .setEmoji(btnEmoji("island"))
         .setStyle(ButtonStyle.Secondary);
     const bedwarsButton = new ButtonBuilder()
         .setCustomId(`bedwars2|${mcname}`)
         .setLabel("Bedwars")
-        .setEmoji({ id: "1416130064608657572" })
+        .setEmoji(btnEmoji("bed"))
         .setStyle(ButtonStyle.Secondary);
     const skywarsButton = new ButtonBuilder()
         .setCustomId(`skywars2|${mcname}`)
         .setLabel("Skywars")
-        .setEmoji({ id: "1418589836398297261" })
+        .setEmoji(btnEmoji("cloud"))
         .setStyle(ButtonStyle.Secondary);
     const duelsButton = new ButtonBuilder()
         .setCustomId(`duels2|${mcname}`)
         .setLabel("Duels")
-        .setEmoji({ id: "1295278858064498709" })
+        .setEmoji(btnEmoji("sword"))
         .setStyle(ButtonStyle.Secondary);
     const actionRow2 = new ActionRowBuilder().addComponents(duelsButton, skywarsButton, skyblockButton, bedwarsButton);
 
 
     const statusButton = new ButtonBuilder()
         .setCustomId(`status|${uid}`)
-        .setLabel('<:nova_clock:1577326571398897684> Status')
+        .setLabel("Status")
+        .setEmoji(btnEmoji("clock"))
         .setStyle(ButtonStyle.Primary)
     const retryButton = new ButtonBuilder()
         .setCustomId(`action|${id}`)
         .setLabel("Retry")
-        .setEmoji("🔁")
+        .setEmoji(btnEmoji("refresh"))
         .setStyle(ButtonStyle.Primary);
     const actionRow3 = new ActionRowBuilder().addComponents(statusButton, retryButton);
 
 
     const dmbutton = new ButtonBuilder()
         .setCustomId(`dm|${interaction.user.id}`)
-        .setLabel('💬 DM')
+        .setLabel("DM")
+        .setEmoji(btnEmoji("mail"))
         .setStyle(ButtonStyle.Primary)
     const actionRow4 = new ActionRowBuilder().addComponents(dmbutton);
 

@@ -2,6 +2,7 @@ const { ActionRowBuilder, ButtonBuilder } = require("@discordjs/builders");
 const { queryParams } = require("../../../db/database");
 const shorten = require('../utils/shorten');
 const axios = require("axios");
+const { btnEmoji } = require("../emojis");
 
 module.exports = async (id, mode = "skyblock", sensored = false, settings = null, autosecdisabled = false) => {
   let stats = await client.queryParams(`SELECT * FROM skyblock_stats WHERE id=?`, [id]);
@@ -374,25 +375,25 @@ module.exports = async (id, mode = "skyblock", sensored = false, settings = null
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setLabel("Skyblock")
-        .setEmoji({ id: "1418590280390807704" })
+        .setEmoji(btnEmoji("island"))
         .setCustomId(`skyblock|${id}|${sensored ? "1" : "0"}|${autosecFlag}`)
         .setStyle(mode == "skyblock" ? 3 : 1)
         .setDisabled(mode == "skyblock" ? true : false),
       new ButtonBuilder()
         .setLabel("Bedwars")
-        .setEmoji({ id: "1416130064608657572" })
+        .setEmoji(btnEmoji("bed"))
         .setCustomId(`bedwars|${id}|${sensored ? "1" : "0"}|${autosecFlag}`)
         .setStyle(mode == "bedwars" ? 3 : 1)
         .setDisabled(mode == "bedwars" ? true : false),
       new ButtonBuilder()
         .setLabel("Skywars")
-        .setEmoji({ id: "1418589836398297261" })
+        .setEmoji(btnEmoji("cloud"))
         .setCustomId(`skywars|${id}|${sensored ? "1" : "0"}|${autosecFlag}`)
         .setStyle(mode == "skywars" ? 3 : 1)
         .setDisabled(mode == "skywars" ? true : false),
       new ButtonBuilder()
         .setLabel("Duels")
-        .setEmoji({ id: "1295278858064498709" })
+        .setEmoji(btnEmoji("sword"))
         .setCustomId(`duels|${id}|${sensored ? "1" : "0"}|${autosecFlag}`)
         .setStyle(mode == "duels" ? 3 : 1)
         .setDisabled(mode == "duels" ? true : false)
@@ -403,6 +404,7 @@ module.exports = async (id, mode = "skyblock", sensored = false, settings = null
     const claimRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setLabel("Claim Account")
+            .setEmoji(btnEmoji("shield"))
             .setStyle(1)
             .setCustomId(`claim|${id}`)
     );

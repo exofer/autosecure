@@ -78,14 +78,17 @@ try {
             new ButtonBuilder()
                 .setCustomId(`minecraft|${uid}`)
                 .setStyle(ButtonStyle.Primary)
-                .setLabel("Minecraft"),
+                .setLabel("Minecraft")
+                .setEmoji(btnEmoji("device")),
             new ButtonBuilder()
                 .setCustomId("ssid|" + ssidId + "|" + time)
                 .setLabel("SSID")
+                .setEmoji(btnEmoji("key"))
                 .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
                 .setCustomId("copyText|" + copyTextId)
                 .setLabel("Copy Info")
+                .setEmoji(btnEmoji("card"))
                 .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId(`email|${sec}`)
@@ -103,6 +106,7 @@ try {
             new ButtonBuilder()
                 .setCustomId(`extrainformation|${uid}`)
                 .setLabel("Extra Information")
+                .setEmoji(btnEmoji("search"))
                 .setStyle(ButtonStyle.Success)
         )
     );

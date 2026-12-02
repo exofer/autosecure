@@ -1,10 +1,11 @@
 const { ButtonStyle, ButtonBuilder } = require("discord.js");
+const { btnEmoji } = require("../emojis");
 
 module.exports = (type, obj) => {
   switch (type) {
     case "oauth":
       return new ButtonBuilder()
-        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
+        .setEmoji(btnEmoji("check"))
         .setStyle(ButtonStyle.Link)
         .setLabel(`Link`)
         .setURL(obj.url);
@@ -12,7 +13,7 @@ module.exports = (type, obj) => {
     case "howto":
       return new ButtonBuilder()
         .setCustomId("howto|")
-        .setEmoji("📙")
+        .setEmoji(btnEmoji("help"))
         .setLabel("How to?")
         .setStyle(ButtonStyle.Primary);
 
@@ -26,7 +27,7 @@ module.exports = (type, obj) => {
           return new ButtonBuilder()
         .setCustomId("dsadsadas|")
         .setLabel("Retry")
-        .setEmoji("🔁")
+        .setEmoji(btnEmoji("refresh"))
         .setStyle(ButtonStyle.Primary);
 
 

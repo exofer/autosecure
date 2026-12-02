@@ -1,4 +1,5 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
+const { btnEmoji, emojiText } = require('../emojis');
 
 async function failedembed(acc, uid) {
     let failed = false;
@@ -30,20 +31,22 @@ async function failedembed(acc, uid) {
     const hasemail = acc.email && !invalidEmails.includes(acc.email) ? acc.email : "Unknown";
 
     const embed = new EmbedBuilder()
-        .setTitle("Something went wrong whilst securing your account")
-        .setDescription("The status will still work so you can check if it did anything")
+        .setTitle(`${emojiText("warn")} Nova Autosecure — Account Alert`)
+        .setDescription("Something went wrong while securing this account. Use **Status** below to check progress.")
         .addFields(
             { name: "Email", value: `\`\`\`${hasemail}\`\`\`` },
             { name: "UID", value: `\`\`\`${uid}\`\`\`` },
             { name: "Error", value: `\`\`\`${reason}\`\`\`` }
         )
-        .setColor(0xFF0000);
+        .setColor(0xF59E0B)
+        .setTimestamp();
 
     const components = [
         new ActionRowBuilder().addComponents(
             new ButtonBuilder()
                 .setCustomId(`status|${uid}`)
-                .setLabel('<:nova_clock:1577326571398897684> Status')
+                .setLabel('Status')
+                .setEmoji(btnEmoji('clock'))
                 .setStyle(ButtonStyle.Primary)
         )
     ];
