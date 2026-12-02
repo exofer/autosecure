@@ -1,4 +1,4 @@
-const { btnEmoji } = require("../emojis");
+const { btnEmoji, emojiText } = require("../emojis");
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { queryParams } = require('../../../db/database');
 
@@ -47,9 +47,9 @@ module.exports = async function blacklistedmsg(botnumber, client, userid, db, pa
 
     const embed = new EmbedBuilder()
         .setColor(0xF59E0B)
-        .setTitle(title)
+        .setTitle(`${emojiText(db === 'blacklisted' ? 'user' : 'mail')} ${title}`)
         .setDescription(description)
-        .setFooter({ text: `Page ${page}/${totalPages}` });
+        .setFooter({ text: `Nova Autosecure • Page ${page}/${totalPages}` });
 
     const paginationRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
@@ -87,12 +87,14 @@ module.exports = async function blacklistedmsg(botnumber, client, userid, db, pa
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|add|${botnumber}|${userid}`)
             .setLabel('Add')
-            .setStyle(ButtonStyle.Success),
+            .setStyle(ButtonStyle.Success)
+            .setEmoji(btnEmoji("plus")),
         
         new ButtonBuilder()
             .setCustomId(`movesystem|${db}|${page}|remove|${botnumber}|${userid}`)
             .setLabel('Remove')
             .setStyle(ButtonStyle.Danger)
+            .setEmoji(btnEmoji("minus"))
             .setDisabled(rows.length === 0)
     );
 

@@ -7,6 +7,7 @@ const {
   EmbedBuilder
 } = require("discord.js");
 const generate = require("../utils/generate");
+const { emojiText, btnEmoji } = require("../emojis");
 
 module.exports = async function showbotmsg(userid, botnumber, id, client) {
   let hidebuttons = false;
@@ -62,7 +63,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
   /* ───────── WIDE DASHBOARD EMBED ───────── */
   const embed = new EmbedBuilder()
     .setColor(statusColor)
-    .setTitle("<:nova_terminal:1577326680245014609> AUTOSECURE — BOT CONTROL DASHBOARD")
+    .setTitle(`${emojiText("terminal")} Nova Autosecure — Bot Control Dashboard`)
     .setThumbnail(avatar)
     .setDescription(
       "**━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━**\n" +
@@ -105,7 +106,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
       }
     )
     .setFooter({
-      text: "Powered by Future Autosecure"
+      text: "Nova Autosecure • Bot Manager"
     })
     .setTimestamp();
 
@@ -141,32 +142,33 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
         .setLabel("Invite Bot")
         .setStyle(ButtonStyle.Link)
         .setURL(inviteLink || "https://phisher.mysellauth.com/")
+        .setEmoji(btnEmoji("arrow"))
         .setDisabled(!c)
     );
   }
 
   row1.addComponents(
-    new ButtonBuilder().setLabel("Edit Bot").setStyle(ButtonStyle.Primary).setCustomId(`editbot|${botnumber}|${id}|${hidebuttons ? 1 : 0}`),
-    new ButtonBuilder().setLabel("Autosecure").setStyle(ButtonStyle.Primary).setCustomId(`editautosecure|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Phisher").setStyle(ButtonStyle.Primary).setCustomId(`editphisher|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Claim").setStyle(ButtonStyle.Primary).setCustomId(`claimusers|${botnumber}|${id}`)
+    new ButtonBuilder().setLabel("Edit Bot").setStyle(ButtonStyle.Primary).setCustomId(`editbot|${botnumber}|${id}|${hidebuttons ? 1 : 0}`).setEmoji(btnEmoji("edit")),
+    new ButtonBuilder().setLabel("Autosecure").setStyle(ButtonStyle.Primary).setCustomId(`editautosecure|${botnumber}|${id}`).setEmoji(btnEmoji("shield")),
+    new ButtonBuilder().setLabel("Phisher").setStyle(ButtonStyle.Primary).setCustomId(`editphisher|${botnumber}|${id}`).setEmoji(btnEmoji("globe")),
+    new ButtonBuilder().setLabel("Claim").setStyle(ButtonStyle.Primary).setCustomId(`claimusers|${botnumber}|${id}`).setEmoji(btnEmoji("user"))
   );
 
   const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setLabel("Edit Embeds").setStyle(ButtonStyle.Secondary).setCustomId(`editembeds|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Edit Buttons").setStyle(ButtonStyle.Secondary).setCustomId(`editbuttons|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Edit Modals").setStyle(ButtonStyle.Secondary).setCustomId(`editmodals|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Edit Presets").setStyle(ButtonStyle.Secondary).setCustomId(`editpresets|${botnumber}|${id}`)
+    new ButtonBuilder().setLabel("Edit Embeds").setStyle(ButtonStyle.Secondary).setCustomId(`editembeds|${botnumber}|${id}`).setEmoji(btnEmoji("card")),
+    new ButtonBuilder().setLabel("Edit Buttons").setStyle(ButtonStyle.Secondary).setCustomId(`editbuttons|${botnumber}|${id}`).setEmoji(btnEmoji("device")),
+    new ButtonBuilder().setLabel("Edit Modals").setStyle(ButtonStyle.Secondary).setCustomId(`editmodals|${botnumber}|${id}`).setEmoji(btnEmoji("terminal")),
+    new ButtonBuilder().setLabel("Edit Presets").setStyle(ButtonStyle.Secondary).setCustomId(`editpresets|${botnumber}|${id}`).setEmoji(btnEmoji("key"))
   );
 
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setLabel("Blacklisted Users").setStyle(ButtonStyle.Success).setCustomId(`blacklistedusers|${botnumber}|${id}`),
-    new ButtonBuilder().setLabel("Blacklisted Emails").setStyle(ButtonStyle.Success).setCustomId(`blacklistedemails|${botnumber}|${id}`)
+    new ButtonBuilder().setLabel("Blacklisted Users").setStyle(ButtonStyle.Success).setCustomId(`blacklistedusers|${botnumber}|${id}`).setEmoji(btnEmoji("cross")),
+    new ButtonBuilder().setLabel("Blacklisted Emails").setStyle(ButtonStyle.Success).setCustomId(`blacklistedemails|${botnumber}|${id}`).setEmoji(btnEmoji("mail"))
   );
 
   if (!hidebuttons) {
     row3.addComponents(
-      new ButtonBuilder().setLabel("Download Config").setStyle(ButtonStyle.Secondary).setCustomId(`botsconfig|${botnumber}|${id}`)
+      new ButtonBuilder().setLabel("Download Config").setStyle(ButtonStyle.Secondary).setCustomId(`botsconfig|${botnumber}|${id}`).setEmoji(btnEmoji("download"))
     );
   }
 

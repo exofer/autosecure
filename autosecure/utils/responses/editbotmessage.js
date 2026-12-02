@@ -3,6 +3,7 @@ const { queryParams } = require('../../../db/database');
 const { codeblock } = require('../../../autosecure/utils/process/helpers');
 const { autosecureMap } = require('../../../mainbot/handlers/botHandler');
 const generate = require('../utils/generate');
+const { emojiText, btnEmoji } = require('../emojis');
 
 async function editbotmsg(client, interaction, botnumber, ownerid) {
 
@@ -56,12 +57,14 @@ if (!readyTimestampMs) {
 }
 
 const embed = new EmbedBuilder()
-    .setTitle("Your Bots Config")
-    .setColor(6016246)
+    .setTitle(`${emojiText("device")} Nova Autosecure — Bot Configuration`)
+    .setColor(0xF59E0B)
     .addFields(
-        { name: "Status", value: `\`\`\`${statusText}\`\`\``, inline: true },
-        { name: "Visibility", value: `\`\`\`${visibility}\`\`\``, inline: true }
-    );
+        { name: `${emojiText("bell")} Status`, value: `\`\`\`${statusText}\`\`\``, inline: true },
+        { name: `${emojiText("globe")} Visibility`, value: `\`\`\`${visibility}\`\`\``, inline: true }
+    )
+    .setFooter({ text: "Nova Autosecure • Bot Manager" })
+    .setTimestamp();
 
 
         const result = await queryParams(
@@ -79,30 +82,36 @@ const row1 = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
         .setLabel('Bot Status')
         .setStyle(ButtonStyle.Primary)
-        .setCustomId(`botstatus|${ownerid}|${botnumber}`),
+        .setCustomId(`botstatus|${ownerid}|${botnumber}`)
+        .setEmoji(btnEmoji('bell')),
     new ButtonBuilder()
         .setLabel('Reload Commands')
         .setStyle(ButtonStyle.Danger)
-        .setCustomId(`reloadcommands|${ownerid}|${botnumber}`),
+        .setCustomId(`reloadcommands|${ownerid}|${botnumber}`)
+        .setEmoji(btnEmoji('refresh')),
     new ButtonBuilder()
         .setLabel('Delete')
         .setStyle(ButtonStyle.Danger)
-        .setCustomId(`deletebot|${ownerid}|${botnumber}`),
+        .setCustomId(`deletebot|${ownerid}|${botnumber}`)
+        .setEmoji(btnEmoji('cross')),
     new ButtonBuilder()
         .setLabel('Download Config')
         .setStyle(ButtonStyle.Secondary)
         .setCustomId(`downloadconfig|${ownerid}|${botnumber}`)
+        .setEmoji(btnEmoji('download'))
 );
 
 const row2 = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
         .setLabel('Restart')
         .setStyle(ButtonStyle.Success)
-        .setCustomId(`action|${generatedid}`),
+        .setCustomId(`action|${generatedid}`)
+        .setEmoji(btnEmoji('refresh')),
     new ButtonBuilder()
         .setLabel('Swap Token')
         .setStyle(ButtonStyle.Success)
         .setCustomId(`changetoken|${ownerid}|${botnumber}`)
+        .setEmoji(btnEmoji('key'))
 );
 
 const components = [row1, row2];

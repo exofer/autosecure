@@ -1,5 +1,6 @@
 const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { EmbedBuilder } = require('discord.js');
+const { emojiText, btnEmoji } = require('../emojis');
 
 /*
 ShowEditEmbeds explanation:
@@ -11,23 +12,23 @@ The User-ID transferred is always the owner-ID, use user id which can sometimes 
 async function showembedphisher(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `Which embed do you want to change?`,
-            description: `For Authenticator & Security:\n* Enter (sec) for it to be replaced by Auth Number or Email.`,
-            color: 0xC8C8C8
+            title: `${emojiText("edit")} Nova Autosecure — Phisher Embeds`,
+            description: `For Authenticator & Security:\n* Enter \`(sec)\` for it to be replaced by Auth Number or Email.`,
+            color: 0xF59E0B
         }],
         components: [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`embeds|main|${botnumber}|${userid}`).setLabel("Verification").setStyle(ButtonStyle.Primary),
-                new ButtonBuilder().setCustomId(`embeds|authenticator|${botnumber}|${userid}`).setLabel("Authenticator").setStyle(ButtonStyle.Primary),
-                new ButtonBuilder().setCustomId(`embeds|sec|${botnumber}|${userid}`).setLabel("Security Email(s)").setStyle(ButtonStyle.Primary)
+                new ButtonBuilder().setCustomId(`embeds|main|${botnumber}|${userid}`).setLabel("Verification").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("shield")),
+                new ButtonBuilder().setCustomId(`embeds|authenticator|${botnumber}|${userid}`).setLabel("Authenticator").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("key")),
+                new ButtonBuilder().setCustomId(`embeds|sec|${botnumber}|${userid}`).setLabel("Security Email(s)").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("mail"))
             ),
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`embeds|res|${botnumber}|${userid}`).setLabel("Final response").setStyle(ButtonStyle.Primary),
-                new ButtonBuilder().setCustomId(`embeds|oauth|${botnumber}|${userid}`).setLabel("oAuth Embed").setStyle(ButtonStyle.Primary),
-                new ButtonBuilder().setCustomId(`embeds|split|${botnumber}|${userid}`).setLabel("Split Verification").setStyle(ButtonStyle.Primary)
+                new ButtonBuilder().setCustomId(`embeds|res|${botnumber}|${userid}`).setLabel("Final response").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("check")),
+                new ButtonBuilder().setCustomId(`embeds|oauth|${botnumber}|${userid}`).setLabel("oAuth Embed").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("globe")),
+                new ButtonBuilder().setCustomId(`embeds|split|${botnumber}|${userid}`).setLabel("Split Verification").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("device"))
             ),
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`embeds|extrabutton|${botnumber}|${userid}`).setLabel("Extra Button").setStyle(ButtonStyle.Primary)
+                new ButtonBuilder().setCustomId(`embeds|extrabutton|${botnumber}|${userid}`).setLabel("Extra Button").setStyle(ButtonStyle.Primary).setEmoji(btnEmoji("plus"))
             )
         ],
         ephemeral: true
@@ -37,8 +38,8 @@ async function showembedphisher(client, interaction, botnumber, userid) {
 async function showembederror(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `Which embed do you want to change?`,
-            color: 0xC8C8C8
+            title: `${emojiText("warn")} Nova Autosecure — Error Embeds`,
+            color: 0xF59E0B
         }],
         components: [
             new ActionRowBuilder().addComponents(

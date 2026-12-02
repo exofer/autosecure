@@ -4,7 +4,7 @@ const createbotmsg = require("../../../autosecure/utils/bot/createbotmsg");
 const { restartbots } = require("../../../autosecure/utils/bot/restartbots");
 const { checkofflinebots } = require("../../../autosecure/utils/process/helpers");
 
-const EMBED_COLOR = 0x40e0d0;
+const EMBED_COLOR = 0xF59E0B;
 const INIT_TIMEOUT = 30_000;
 const INIT_CHECK_INTERVAL = 500;
 

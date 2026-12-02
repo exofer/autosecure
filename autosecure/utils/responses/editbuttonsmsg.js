@@ -1,6 +1,7 @@
 const { queryParams } = require('../../../db/database');
 const defaultButtons = require('./defaultButtons');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { emojiText, btnEmoji } = require("../emojis");
 
 async function editbuttonsmsg(type, botnumber, ownerid) {
   //  console.log(`${type} | Bot: ${botnumber}, ownerid: ${ownerid}`)
@@ -55,7 +56,8 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
     let saveButton = new ButtonBuilder()
         .setCustomId(`savebutton|${type}|${botnumber}|${ownerid}`)
         .setLabel("Save")
-        .setStyle(ButtonStyle.Success);
+        .setStyle(ButtonStyle.Success)
+        .setEmoji(btnEmoji("check"));
 
     let pointButton = new ButtonBuilder()
         .setCustomId('donadhookslol')
@@ -82,22 +84,26 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
     let deleteButton = new ButtonBuilder()
         .setCustomId(`deletebutton|${type}|${botnumber}|${ownerid}`)
         .setLabel("Reset")
-        .setStyle(ButtonStyle.Danger);
+        .setStyle(ButtonStyle.Danger)
+        .setEmoji(btnEmoji("refresh"));
 
     let emojiButton = new ButtonBuilder()
         .setCustomId(`buttonemoji|${type}`)
         .setLabel("Emoji")
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("trophy"));
 
     let colorButton = new ButtonBuilder()
         .setCustomId(`buttoncolor|${type}`)
         .setLabel("Colour")
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("edit"));
 
     let labelButton = new ButtonBuilder()
         .setCustomId(`buttonlabel|${type}`)
         .setLabel("Label")
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("terminal"));
 
     let firstRow = new ActionRowBuilder().addComponents(saveButton, pointButton, showButton);
     let secondRow;
@@ -110,8 +116,8 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
 
     let msg = {
         embeds: [{
-            title: `Editing your ${type} button`,
-            color: 0x49A29F
+            title: `${emojiText("device")} Nova Autosecure — Editing ${type} Button`,
+            color: 0xF59E0B
         }],
         ephemeral: true,
         components: [firstRow, secondRow]

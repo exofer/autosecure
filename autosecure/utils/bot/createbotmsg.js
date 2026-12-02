@@ -9,6 +9,7 @@ const { queryParams } = require("../../../db/database");
 const { autosecureMap } = require("../../../mainbot/handlers/botHandler");
 const showbotmsg = require("../bot/showbotmsg");
 const { initializationStatus } = require("../../../autosecure");
+const { emojiText, btnEmoji } = require("../emojis");
 
 module.exports = async (client, username) => {
   try {
@@ -90,7 +91,8 @@ module.exports = async (client, username) => {
 
       selectMenu.addOptions({
         label,
-        value: key
+        value: key,
+        emoji: btnEmoji(clientInstance ? "check" : "cross")
       });
     });
 
@@ -108,8 +110,10 @@ module.exports = async (client, username) => {
       if (!optionValues.has(newBotKey)) {
         optionValues.add(newBotKey);
         selectMenu.addOptions({
-          label: "<:nova_plus:1577318930673041448> Create a new bot",
-          value: newBotKey
+          label: "Create a new bot",
+          value: newBotKey,
+          description: "Deploy a bot into an available slot",
+          emoji: btnEmoji("plus")
         });
       }
     }
@@ -117,24 +121,26 @@ module.exports = async (client, username) => {
     /* ───────────── PURCHASE SLOT OPTION ───────────── */
     if (slots === 1 && currentUsedSlots === 1) {
       selectMenu.addOptions({
-        label: "<:nova_wallet:1577326602981744832> Purchase an extra bot slot",
-        value: "purchaseslot"
+        label: "Purchase an extra bot slot",
+        value: "purchaseslot",
+        emoji: btnEmoji("wallet")
       });
     }
 
     /* ───────────── EMPTY STATE ───────────── */
     if (selectMenu.options.length === 0) {
       selectMenu.addOptions({
-        label: "<:nova_arrow:1577329667344572532> Create your first bot",
+        label: "Create your first bot",
         value: `newbot|${username}|1`,
-        description: "You don’t have any bots yet"
+        description: "You don’t have any bots yet",
+        emoji: btnEmoji("arrow")
       });
     }
 
     /* ───────────── MAIN EMBED (POLISHED) ───────────── */
     const embed = new EmbedBuilder()
-      .setColor(0x7d5fff)
-      .setTitle("<:nova_terminal:1577326680245014609> Bot Management Panel")
+      .setColor(0xF59E0B)
+      .setTitle(`${emojiText("terminal")} Nova Autosecure — Bot Manager`)
       .setDescription(
         "**Overview**\n" +
         `• **Slots Used:** ${currentUsedSlots} / ${slots}\n` +
@@ -144,10 +150,10 @@ module.exports = async (client, username) => {
         "• Manage an existing bot\n" +
         "• Create a new bot\n" +
         "• Purchase additional slots\n\n" +
-        `<:nova_arrow:1577329667344572532> **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
-        "<:nova_clock:1577326571398897684> *Bot updates may take up to 30 seconds to reflect.*"
+        `${emojiText("arrow")} **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
+        `${emojiText("clock")} *Bot updates may take up to 30 seconds to reflect.*`
       )
-      .setFooter({ text: "AutoSecure Bot Manager" })
+      .setFooter({ text: "Nova Autosecure • Bot Manager" })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(selectMenu);

@@ -1,6 +1,7 @@
 const { EmbedBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, StringSelectMenuBuilder } = require("discord.js");
 const { queryParams } = require("../../../db/database");
 const { codeblock } = require("../process/helpers");
+const { emojiText, btnEmoji } = require("../emojis");
 
 module.exports = async function editphishermsg(botnumber, ownerid, id) {
     const hidebuttons = ownerid !== id;
@@ -61,8 +62,8 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
     }
 
     const embed = new EmbedBuilder()
-        .setTitle("Your Phisher Config")
-        .setDescription(`Aftersecure: ${afterSecureState}`)
+        .setTitle(`${emojiText("globe")} Nova Autosecure — Phisher Config`)
+        .setDescription(`**Aftersecure:** ${afterSecureState}`)
         .setColor(0xF59E0B)
         .addFields(
             { name: "Embed Method", value: verificationMode, inline: true },
@@ -71,7 +72,9 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
             { name: "Hits Channel", value: hitsChannel ? `<#${hitsChannel}>` : "Not set.", inline: true },
             { name: "Logs Channel", value: logsChannel ? `<#${logsChannel}>` : "Not set.", inline: true },
             { name: "Validate username", value: usernameValidation, inline: true }
-        );
+        )
+        .setFooter({ text: "Nova Autosecure • Bot Manager" })
+        .setTimestamp();
 
     if (!hidebuttons) {
         embed.addFields({ name: "Webhook to send account (only owner can see this)", value: settings.webhook ? codeblock(settings.webhook) : "Not set.", inline: true });
@@ -80,27 +83,32 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
     const buttonMode = new ButtonBuilder()
         .setCustomId(`changemode|${botnumber}|${ownerid}|${settings.verification_type === 0 ? 1 : 0}`)
         .setLabel(`Embed Method`)
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("edit"));
 
     const buttonOAuth = new ButtonBuilder()
         .setCustomId(`changeoauth|${botnumber}|${ownerid}`)
         .setLabel(`OAuth`)
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("globe"));
 
     const emailblacklistbutton = new ButtonBuilder()
         .setCustomId(`blacklistemails|${botnumber}|${ownerid}`)
         .setLabel(`Blacklist emails`)
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("mail"));
 
     const validateusername = new ButtonBuilder()
         .setCustomId(`changevalidateusername|${botnumber}|${ownerid}`)
         .setLabel(`Validate username`)
-        .setStyle(ButtonStyle.Primary);
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(btnEmoji("search"));
 
     const webhook = new ButtonBuilder()
         .setCustomId(`changewebhook|${botnumber}|${ownerid}`)
         .setLabel("Change webhook")
-        .setStyle(ButtonStyle.Success);
+        .setStyle(ButtonStyle.Success)
+        .setEmoji(btnEmoji("bell"));
 
     const dropdown = new StringSelectMenuBuilder()
         .setCustomId(`changeaftersecure|${botnumber}|${ownerid}`)
