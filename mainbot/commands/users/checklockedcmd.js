@@ -38,7 +38,6 @@ module.exports = {
                             .setTitle("<:nova_cross:1577318953460437179> Account Check Error")
                             .setDescription("An error occurred while checking the account status.")
                             .setColor(0xff4757)
-                            .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
                             .addFields({
                                 name: '<:nova_terminal:1577326680245014609> Error Details',
                                 value: 'Report this as ID: `checklockedcmd1`',

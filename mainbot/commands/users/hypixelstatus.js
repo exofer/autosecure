@@ -54,9 +54,6 @@ module.exports = {
             color: 0xff4757,
             title: '<:nova_cross:1577318953460437179> Invalid Username',
             description: `Couldn't fetch UUID for \`${input}\`.`,
-            thumbnail: {
-              url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
-            },
             fields: [{
               name: '<:nova_help:1577326677447409676> What to do?',
               value: '• Make sure the username is correct\n• Check for typos in the username\n• The player might not exist',
@@ -84,9 +81,6 @@ module.exports = {
           color: 0xffa502,
           title: '<:nova_warn:1577329664878448740> Status Check Failed',
           description: `Couldn't fetch status for \`${name}\`.`,
-          thumbnail: {
-            url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
-          },
           fields: [{
             name: '<:nova_help:1577326677447409676> What to do?',
             value: '• The player might be offline\n• Try again in a few moments\n• Check if the username/UUID is correct',
@@ -133,9 +127,6 @@ module.exports = {
             color: 0xff4757,
             title: '<:nova_cross:1577318953460437179> Status Check Error',
             description: 'An error occurred while checking the player status.',
-            thumbnail: {
-              url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
-            },
             fields: [{
               name: '<:nova_terminal:1577326680245014609> Error Details',
               value: `\`${error.message}\``,

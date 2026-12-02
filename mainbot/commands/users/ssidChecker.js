@@ -27,9 +27,6 @@ callback: async (client, interaction) => {
         color: 0xff4757,
         title: '<:nova_cross:1577318953460437179> SSID Check Error',
         description: `An error occurred while checking your SSID.`,
-        thumbnail: {
-          url: 'https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'
-        },
         fields: [{
           name: '<:nova_terminal:1577326680245014609> Error Details',
           value: `\`${error.message}\``,

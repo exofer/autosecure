@@ -10,8 +10,7 @@ module.exports = async function checklockedmsg(email) {
         .setTitle("<:nova_cross:1577318953460437179> Invalid Email")
         .setDescription(`The email \`${email}\` is not valid.`)
         .setColor(0xff4757)
-        .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
-        .addFields({
+            .addFields({
           name: '<:nova_help:1577326677447409676> What to do?',
           value: '• Make sure the email format is correct\n• Check for typos in the email address\n• Use a valid email format (e.g., user@example.com)',
           inline: false
@@ -30,8 +29,7 @@ module.exports = async function checklockedmsg(email) {
       .setTitle("<:nova_warn:1577329664878448740> Account Check Error")
       .setDescription("An error occurred while checking the account status.")
       .setColor(0xffa502)
-      .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
-      .addFields([
+        .addFields([
         {
           name: "<:nova_terminal:1577326680245014609> Error Details",
           value: errortext
@@ -64,7 +62,6 @@ module.exports = async function checklockedmsg(email) {
     .setTitle(`<:nova_search:1577318945797574758> Account Status Check`)
     .setDescription(`**${email}** account information`)
     .setColor(islockedobj.locked ? 0xff4757 : 0x2ed573)
-    .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
     .addFields(
       { name: "<:nova_mail:1577318916999356496> Email", value: `\`${email}\``, inline: false },
       { name: "<:nova_lock:1577326574062010458> Locked", value: islockedobj.locked ? "<:nova_cross:1577318953460437179> **Yes**" : "<:nova_check:1577318951170609255> **No**", inline: true },

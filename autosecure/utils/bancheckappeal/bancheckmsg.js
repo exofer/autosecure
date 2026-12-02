@@ -11,7 +11,6 @@ module.exports = async function bancheckmsg(ssid) {
           .setColor(0xff4757)
           .setTitle('<:nova_cross:1577318953460437179> Invalid Input')
           .setDescription('Please provide a valid SSID (minimum 8 characters).')
-          .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
           .setFooter({ text: 'Ban Checker • Autosecure' })
           .setTimestamp()
       ],

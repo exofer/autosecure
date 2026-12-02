@@ -29,7 +29,6 @@ module.exports = {
                         .setTitle("<:nova_cross:1577318953460437179> Appeal Error")
                         .setDescription("An error occurred while processing your appeal request.")
                         .setColor(0xff4757)
-                        .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
                         .addFields({
                             name: '<:nova_terminal:1577326680245014609> Error Details',
                             value: 'Report this as ID: `appeal1`',

@@ -18,7 +18,6 @@ async function appealmsg(userid, ssid) {
                     .setTitle("<:nova_cross:1577318953460437179> Invalid Minecraft Account")
                     .setDescription("The provided SSID is invalid or the account doesn't exist.")
                     .setColor(0xff4757)
-                    .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
                     .addFields({
                         name: '<:nova_help:1577326677447409676> What to do?',
                         value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
@@ -51,8 +50,7 @@ async function appealmsg(userid, ssid) {
                         .setTitle("<:nova_warn:1577329664878448740> Appeal System Error")
                         .setDescription(`**Error:** ${responseData.error}\n\nThis isn't your fault, please make a ticket or DM me ASAP.`)
                         .setColor(0xffa502)
-                        .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
-                        .addFields({
+                            .addFields({
                             name: '<:nova_terminal:1577326680245014609> Error Details',
                             value: `Server returned status: ${response.status}`,
                             inline: false
@@ -69,8 +67,7 @@ async function appealmsg(userid, ssid) {
                         .setTitle("<:nova_cross:1577318953460437179> Unknown Error")
                         .setDescription("An unknown error occurred while processing your appeal.")
                         .setColor(0xff4757)
-                        .setThumbnail('https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif')
-                        .addFields({
+                            .addFields({
                             name: '<:nova_terminal:1577326680245014609> Error Details',
                             value: `Server returned status: ${response.status}`,
                             inline: false
