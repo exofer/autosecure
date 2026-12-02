@@ -6,6 +6,7 @@ const generate = require("../../../autosecure/utils/generate");
 const { roleid, guildid, notifierWebhook } = require("../../../config.json");
 const axios = require("axios"); 
 const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
+const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../../../autosecure/utils/logoHelper");
 
 module.exports = {
   name: "trial",
@@ -110,9 +111,7 @@ module.exports = {
       const embed = new EmbedBuilder()
   .setColor(0xF59E0B)
   .setTitle("<:nova_shield:1577318913836978287> Trial Activated Successfully")
-  .setThumbnail(
-    "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399"
-  )
+  .setThumbnail(NOVA_LOGO_URL)
   .setDescription(
     "**Welcome to Nova Autosecure!**\n\n" +
     "Your temporary trial has been activated with full access.\n\n" +
@@ -124,15 +123,14 @@ module.exports = {
   )
   .setFooter({
     text: "Nova Autosecure • Trial Manager",
-    iconURL:
-      "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399",
+    iconURL: NOVA_LOGO_URL,
   })
   .setTimestamp();
 
       try {
 
         await autosecurelogs(client, "trial", interaction.user.id, null, null, null, expiryTimestamp)
-        await interaction.user.send({ embeds: [embed] });
+        await interaction.user.send({ embeds: [embed], files: [getNovaLogoAttachment()] });
       } catch (dmError) {
         console.error("Could not DM user:", dmError);
         await interaction.editReply({

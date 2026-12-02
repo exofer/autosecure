@@ -1,5 +1,6 @@
 const { EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require("discord.js");
 const { emojiText, btnEmoji } = require("../../autosecure/utils/emojis");
+const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../../autosecure/utils/logoHelper");
 
 async function purchasepanel() {
   const msg = {};
@@ -7,6 +8,7 @@ async function purchasepanel() {
     new EmbedBuilder()
       .setColor(0xF59E0B)
       .setTitle(`${emojiText("card")} Nova Autosecure — Storefront`)
+      .setThumbnail(NOVA_LOGO_URL)
       .setDescription(
         [
           "Select a plan below to open a private checkout thread with instant automated delivery.",
@@ -52,6 +54,7 @@ async function purchasepanel() {
       .setEmoji(btnEmoji("plus"))
   );
   msg.components = [row];
+  msg.files = [getNovaLogoAttachment()];
   return msg;
 }
 

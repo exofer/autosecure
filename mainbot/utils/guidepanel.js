@@ -5,10 +5,12 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const { emojiText, btnEmoji } = require("../../autosecure/utils/emojis");
+const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../../autosecure/utils/logoHelper");
 
 function createhelppanel() {
   const embed = new EmbedBuilder()
     .setTitle(`${emojiText("help")} Nova Autosecure — Help Panel`)
+    .setThumbnail(NOVA_LOGO_URL)
     .setDescription(
       [
         "Welcome to **Nova Autosecure**.",
@@ -90,6 +92,7 @@ function createhelppanel() {
   return {
     embeds: [embed],
     components: [row1, row2, row3],
+    files: [getNovaLogoAttachment()],
   };
 }
 

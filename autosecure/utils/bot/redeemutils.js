@@ -3,9 +3,9 @@ const { queryParams } = require("../../../db/database");
 const { roleid, guildid } = require("../../../config.json");
 const { autosecurelogs } = require("../embeds/autosecurelogs");
 const quicksetupmsg = require("../embeds/quicksetupmsg");
+const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../logoHelper");
 
-const THUMBNAIL =
-  "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399";
+const THUMBNAIL = NOVA_LOGO_URL;
 
 const BIG_DIVIDER = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
 const SMALL_DIVIDER = "──────────────────────────────";
@@ -164,7 +164,7 @@ async function redeemLicense(client, interaction, license, licenseData) {
   }
 
   try {
-    await interaction.user.send({ embeds: [dmEmbed] });
+    await interaction.user.send({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
     if (newSetup) await interaction.user.send(newSetup);
   } catch {
     const fallback = new EmbedBuilder()
@@ -180,7 +180,7 @@ async function redeemLicense(client, interaction, license, licenseData) {
       )
       .setFooter({ text: "Nova Autosecure • License Manager" });
 
-    return interaction.editReply({ embeds: [fallback] });
+    return interaction.editReply({ embeds: [fallback], files: [getNovaLogoAttachment()] });
   }
 
   await autosecurelogs(
@@ -206,7 +206,7 @@ async function redeemLicense(client, interaction, license, licenseData) {
     )
     .setFooter({ text: "Nova Autosecure • License Manager" });
 
-  await interaction.editReply({ embeds: [replyEmbed] });
+  await interaction.editReply({ embeds: [replyEmbed], files: [getNovaLogoAttachment()] });
 }
 
 async function redeemSlotKey(client, interaction, slotkey) {
@@ -253,9 +253,9 @@ async function redeemSlotKey(client, interaction, slotkey) {
     .setTimestamp();
 
   try {
-    await interaction.user.send({ embeds: [dmEmbed] });
+    await interaction.user.send({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
   } catch {
-    return interaction.editReply({ embeds: [dmEmbed] });
+    return interaction.editReply({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
   }
 
   await interaction.editReply({ embeds: [dmEmbed] });
