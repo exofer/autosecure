@@ -94,9 +94,16 @@ module.exports = {
 
         await interaction.deferReply({ ephemeral: true });
 
-        const secEmail = `${generate(16)}@${domains[0]}`;
+        const chosenDomain = (settings?.domain && settings.domain.trim()) || (Array.isArray(domains) && domains.find(d => d && d.trim())) || "";
+        if (!chosenDomain) {
+            return interaction.editReply({
+                content: "No email domain is configured! Set one in `/config` or `config.json`.",
+                ephemeral: true
+            });
+        }
+        const secEmail = `${generate(16)}@${chosenDomain}`;
         const password = generate(16);
-        if (!secEmail.includes('@') || secEmail.length > 254) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(secEmail) || secEmail.length > 254) {
             return interaction.editReply({
                 content: "Generated security email is invalid!",
                 ephemeral: true
