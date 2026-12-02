@@ -33,7 +33,7 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
         author: {
             name: `${settings.userId ? hideText(settings.userId) : 'Unknown'} | ${settings.discordId || 'Unknown ID'}`
         },
-        color: 2829617
+        color: 0xF59E0B
     };
 
     // Only add thumbnail if skinAttachment is valid

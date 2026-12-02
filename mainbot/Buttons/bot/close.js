@@ -45,7 +45,7 @@ module.exports = {
 
 
             const transcriptEmbed = new EmbedBuilder()
-                .setColor(0xc8a2c8)
+                .setColor(0xF59E0B)
                 .setTitle('Transcript')
                 .setDescription(`\`${channel.name}\` has been closed`)
                 .addFields(

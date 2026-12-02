@@ -22,19 +22,19 @@ module.exports = {
       
       if (blacklistCheck.length > 0) {
         const embed = new EmbedBuilder()
-          .setColor('#5f9ea0')
+          .setColor(0xF59E0B)
           .setDescription(`**You are blacklisted from using Autosecure!**\nReason: ${blacklistCheck[0].reason || "No reason provided"}`);
         return interaction.editReply({ embeds: [embed] });
       }
 
       // Sometimes useful
         if (usedCheck.length > 0) {
-        const embed = new EmbedBuilder().setColor('#5f9ea0').setDescription("**Invalid license key-**");
+        const embed = new EmbedBuilder().setColor(0xF59E0B).setDescription("**Invalid license key-**");
         return interaction.editReply({ embeds: [embed] });
       }
 
       if (licenseData.length === 0 && slots.length === 0) {
-        const embed = new EmbedBuilder().setColor('#5f9ea0').setDescription("**Invalid slot/subscription license!** Contact support!");
+        const embed = new EmbedBuilder().setColor(0xF59E0B).setDescription("**Invalid slot/subscription license!** Contact support!");
         return interaction.editReply({ embeds: [embed] });
       }
 
@@ -42,7 +42,7 @@ module.exports = {
       if (slots.length > 0) {
         let d = await access(interaction.user.id);
         if (!d) {
-          const embed = new EmbedBuilder().setColor('#5f9ea0').setDescription("You need to buy a license first to use this bot slot!");
+          const embed = new EmbedBuilder().setColor(0xF59E0B).setDescription("You need to buy a license first to use this bot slot!");
           return interaction.editReply({ embeds: [embed] });
         }
         await redeemSlotKey(client, interaction, slots[0].unusedslots);
@@ -54,7 +54,7 @@ module.exports = {
       await redeemLicense(client, interaction, license, licenseData[0]);
     } catch (error) {
       console.error("Error in licensemodal:", error);
-      const embed = new EmbedBuilder().setColor('#5f9ea0').setDescription("**An error occurred while processing the license.**");
+      const embed = new EmbedBuilder().setColor(0xF59E0B).setDescription("**An error occurred while processing the license.**");
       await interaction.editReply({ embeds: [embed] });
     }
   }

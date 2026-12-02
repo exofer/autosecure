@@ -35,7 +35,7 @@ const checkLicenses = async (client) => {
             const expirationEmbed = new EmbedBuilder()
                 .setTitle('Your subscription has expired!')
                 .setDescription('Please renew your subscription to regain access.')
-                .setColor('#5f9ea0');
+                .setColor(0xF59E0B);
             
             try {
                 await sendMessageWithEmbed(client, user_id, expirationEmbed);

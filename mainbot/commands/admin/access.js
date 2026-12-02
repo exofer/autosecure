@@ -1883,7 +1883,7 @@ async function handleViewUsers(client, interaction) {
 
     const embed = {
       title: 'All Users with Access',
-      color: 0x0099ff,
+      color: 0xF59E0B,
       description: userDetails.map(user => `${user.username} - Expires: ${user.expiry}`).join('\n'),
       timestamp: new Date()
     };

@@ -108,13 +108,13 @@ module.exports = {
 
       // New embed style
       const embed = new EmbedBuilder()
-  .setColor(0x5f9ea0)
+  .setColor(0xF59E0B)
   .setTitle("<:nova_shield:1577318913836978287> Trial Activated Successfully")
   .setThumbnail(
     "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399"
   )
   .setDescription(
-    "**Welcome to Future AutoSecure!**\n\n" +
+    "**Welcome to Nova Autosecure!**\n\n" +
     "Your temporary trial has been activated with full access.\n\n" +
     "━━━━━━━━━━━━━━\n" +
     "<:nova_check:1577318951170609255> **Status:** Active\n" +
@@ -123,7 +123,7 @@ module.exports = {
     "━━━━━━━━━━━━━━"
   )
   .setFooter({
-    text: "Powered by Future AutoSecure",
+    text: "Nova Autosecure • Trial Manager",
     iconURL:
       "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399",
   })

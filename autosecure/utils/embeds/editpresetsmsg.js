@@ -1,4 +1,4 @@
-const { btnEmoji } = require("../emojis");
+const { btnEmoji, emojiText } = require("../emojis");
 const { queryParams } = require("../../../db/database")
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js")
 
@@ -20,9 +20,9 @@ module.exports = async function editpresetsmsg(botnumber, userid, page) {
     const presets = allPresets.slice(startIndex, startIndex + itemsPerPage)
 
     let embed = {
-        title: "Manage your presets!",
-        color: 0xc8a2c8,
-        footer: { text: `Page ${page}/${maxPage}` },
+        title: `${emojiText("key")} Nova Autosecure — Presets`,
+        color: 0xF59E0B,
+        footer: { text: `Nova Autosecure • Page ${page}/${maxPage}` },
         description: presets.length
             ? presets.map((p, i) => `${startIndex + i + 1} | ${p.name}`).join("\n")
             : "Nothing found for this page"
@@ -31,19 +31,23 @@ module.exports = async function editpresetsmsg(botnumber, userid, page) {
     const buttons1 = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId(`createpreset1|${userid}|${botnumber}`)
-            .setLabel("+ Create")
+            .setLabel("Create")
+            .setEmoji(btnEmoji("plus"))
             .setStyle(ButtonStyle.Success),
         new ButtonBuilder()
             .setCustomId(`editpreset1|${userid}|${botnumber}|${page}`)
             .setLabel("Edit")
+            .setEmoji(btnEmoji("edit"))
             .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
             .setCustomId(`deletepreset1|${userid}|${botnumber}|${page}`)
             .setLabel("Delete")
+            .setEmoji(btnEmoji("cross"))
             .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
         .setCustomId(`presetex|${userid}|${botnumber}|${page}`)
         .setLabel("Show example")
+        .setEmoji(btnEmoji("search"))
         .setStyle(ButtonStyle.Secondary)
     )
 
