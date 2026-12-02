@@ -1,5 +1,6 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder } = require("discord.js");
 const getbotnumber = require("../../../db/getbotnumber");
+const { emojiText, btnEmoji } = require("../../utils/emojis");
 
 module.exports = {
     name: "editembeds",
@@ -14,16 +15,19 @@ module.exports = {
                     label: 'Phisher Embeds',
                     description: 'Edit phisher related embeds',
                     value: 'phisher',
+                    emoji: btnEmoji('globe'),
                 },
                 {
                     label: 'Phisher Error',
                     description: 'Edit phisher error embeds',
                     value: 'error',
+                    emoji: btnEmoji('warn'),
                 },
                 {
                     label: 'Autosecure Embeds',
                     description: 'Edit autosecure embeds',
                     value: 'autosecure',
+                    emoji: btnEmoji('shield'),
                 }
             ]);
 
@@ -32,8 +36,8 @@ module.exports = {
 
         return interaction.reply({
             embeds: [{
-                title: `Select which type of embeds to edit!`,
-                color: 0xC8C8C8
+                title: `${emojiText("edit")} Nova Autosecure — Select Embed Category`,
+                color: 0xF59E0B
             }],
             components: [row],
             ephemeral: true

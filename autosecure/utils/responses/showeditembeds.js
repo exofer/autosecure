@@ -73,13 +73,13 @@ async function showembederror(client, interaction, botnumber, userid) {
 async function showembedautosec(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `Which embed do you want to change?`,
-            color: 0xC8C8C8
+            title: `${emojiText("shield")} Nova Autosecure — Autosecure Embeds`,
+            color: 0xF59E0B
         }],
         components: [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`embeds|listaccount|${botnumber}|${userid}`).setLabel("List account").setStyle(ButtonStyle.Success),
-                new ButtonBuilder().setCustomId(`embeds|statsmsg|${botnumber}|${userid}`).setLabel("Stats overview").setStyle(ButtonStyle.Success)
+                new ButtonBuilder().setCustomId(`embeds|listaccount|${botnumber}|${userid}`).setLabel("List account").setStyle(ButtonStyle.Success).setEmoji(btnEmoji("user")),
+                new ButtonBuilder().setCustomId(`embeds|statsmsg|${botnumber}|${userid}`).setLabel("Stats overview").setStyle(ButtonStyle.Success).setEmoji(btnEmoji("trophy"))
             )
         ],
         ephemeral: true
@@ -89,8 +89,8 @@ async function showembedautosec(client, interaction, botnumber, userid) {
 async function showeditdm(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `Which embed do you want to change?`,
-            color: 0xC8C8C8
+            title: `${emojiText("mail")} Nova Autosecure — DM Embeds`,
+            color: 0xF59E0B
         }],
         components: [
             new ActionRowBuilder().addComponents(

@@ -290,7 +290,7 @@ async function sendFullConfigToUser(user_id, client, istrial = false) {
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle('Failed to generate a backup of your full config. Please report this issue.')
-                .setColor('#5f9ea0');
+                .setColor(0xF59E0B);
             await user.send({ embeds: [failedEmbed] });
         } catch (dmError) {
             console.error(`Failed to send failure DM to user ${user_id}:`, dmError);
@@ -308,7 +308,7 @@ async function sendFullConfigToUser(user_id, client, istrial = false) {
 
         const configEmbed = new EmbedBuilder()
             .setTitle(title)
-            .setColor('#5f9ea0');
+            .setColor(0xF59E0B);
 
         await user.send({
             embeds: [configEmbed],
@@ -319,7 +319,7 @@ async function sendFullConfigToUser(user_id, client, istrial = false) {
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle('Failed to send your config file. Please check your DM settings.')
-                .setColor('#5f9ea0');
+                .setColor(0xF59E0B);
             await user.send({ embeds: [failedEmbed] });
         } catch (dmError) {
             console.error(`Failed to send failure DM to user ${user_id}:`, dmError);
@@ -351,7 +351,7 @@ async function sendBotConfigToUser(user_id, botnumber, client) {
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle(`Failed to generate a backup of your config for bot ${botnumber}, please report this.`)
-                .setColor('#5f9ea0');
+                .setColor(0xF59E0B);
             await user.send({ embeds: [failedEmbed] });
         } catch (dmError) {
             console.error(`Failed to send failure DM to user ${user_id}:`, dmError);
@@ -364,7 +364,7 @@ async function sendBotConfigToUser(user_id, botnumber, client) {
         const attachment = new AttachmentBuilder(buffer, { name: `bot${botnumber}_config_${user_id}.json` });
 const configEmbed = new EmbedBuilder()
     .setTitle(`You've recently deleted bot ${botnumber}. Use \`/config load mode: bot\` to restore it, if needed!`)
-    .setColor('#5f9ea0')
+    .setColor(0xF59E0B)
     .setTimestamp()
 
 
@@ -377,7 +377,7 @@ const configEmbed = new EmbedBuilder()
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle(`Failed to send your bot ${botnumber} config file, please check your DM settings.`)
-                .setColor('#5f9ea0');
+                .setColor(0xF59E0B);
             await user.send({ embeds: [failedEmbed] });
         } catch (dmError) {
             console.error(`Failed to send failure DM to user ${user_id}:`, dmError);

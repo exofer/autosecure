@@ -95,16 +95,16 @@ async function redeemLicense(client, interaction, license, licenseData) {
     : "`Never`";
 
   const dmEmbed = new EmbedBuilder()
-    .setColor(0x5f9ea0)
+    .setColor(0xF59E0B)
     .setThumbnail(THUMBNAIL)
-    .setFooter({ text: "Powered by Future Autosecure" })
+    .setFooter({ text: "Nova Autosecure • License Manager" })
     .setTimestamp();
 
   let newSetup = null;
 
   if (isExtension) {
     dmEmbed
-      .setTitle("<:nova_refresh:1577318925027512321> AUT OSECURE — SUBSCRIPTION EXTENDED")
+      .setTitle("<:nova_refresh:1577318925027512321> NOVA AUTOSECURE — SUBSCRIPTION EXTENDED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
         "<:nova_check:1577318951170609255> **SUBSCRIPTION STATUS**\n" +
@@ -168,7 +168,7 @@ async function redeemLicense(client, interaction, license, licenseData) {
     if (newSetup) await interaction.user.send(newSetup);
   } catch {
     const fallback = new EmbedBuilder()
-      .setColor(0x5f9ea0)
+      .setColor(0xF59E0B)
       .setThumbnail(THUMBNAIL)
       .setTitle("<:nova_check:1577318951170609255> ACCESS GRANTED")
       .setDescription(
@@ -178,7 +178,7 @@ async function redeemLicense(client, interaction, license, licenseData) {
         "Please use `/license` to view details.\n" +
         `${BIG_DIVIDER}`
       )
-      .setFooter({ text: "Powered by Future Autosecure" });
+      .setFooter({ text: "Nova Autosecure • License Manager" });
 
     return interaction.editReply({ embeds: [fallback] });
   }
@@ -194,17 +194,17 @@ async function redeemLicense(client, interaction, license, licenseData) {
   );
 
   const replyEmbed = new EmbedBuilder()
-    .setColor(0x5f9ea0)
+    .setColor(0xF59E0B)
     .setThumbnail(THUMBNAIL)
     .setTitle("<:nova_shield:1577318913836978287> LICENSE STATUS UPDATED")
     .setDescription(
       `${BIG_DIVIDER}\n` +
       (isExtension
         ? `<:nova_refresh:1577318925027512321> **Your subscription has been extended**\n\nNew expiry: ${expiryTimestamp}`
-        : `<:nova_check:1577318951170609255> **You now own Future Autosecure**\n\nExpiry: ${expiryTimestamp}`) +
+        : `<:nova_check:1577318951170609255> **You now own Nova Autosecure**\n\nExpiry: ${expiryTimestamp}`) +
       `\n${BIG_DIVIDER}`
     )
-    .setFooter({ text: "Powered by Future Autosecure" });
+    .setFooter({ text: "Nova Autosecure • License Manager" });
 
   await interaction.editReply({ embeds: [replyEmbed] });
 }
@@ -239,7 +239,7 @@ async function redeemSlotKey(client, interaction, slotkey) {
   const currentSlots = updated[0]?.slots || 0;
 
   const dmEmbed = new EmbedBuilder()
-    .setColor(0x5f9ea0)
+    .setColor(0xF59E0B)
     .setThumbnail(THUMBNAIL)
     .setTitle("<:nova_plus:1577318930673041448> BOT SLOT UNLOCKED")
     .setDescription(
@@ -249,7 +249,7 @@ async function redeemSlotKey(client, interaction, slotkey) {
       "Use `/bots` to deploy or manage bots.\n" +
       `${BIG_DIVIDER}`
     )
-    .setFooter({ text: "Powered by Future Autosecure" })
+    .setFooter({ text: "Nova Autosecure • License Manager" })
     .setTimestamp();
 
   try {

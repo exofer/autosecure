@@ -1,5 +1,6 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const getbotnumber = require("../../../db/getbotnumber");
+const { emojiText, btnEmoji } = require("../../utils/emojis");
 
 module.exports = {
     name: "editbuttons",
@@ -13,37 +14,43 @@ module.exports = {
 
         return interaction.reply({
             embeds: [{
-                title: `Which Button do you want to change?`,
-                color: 0xC8C8C8
+                title: `${emojiText("device")} Nova Autosecure — Select Button to Edit`,
+                color: 0xF59E0B
             }],
             components: [
                 new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
                         .setCustomId(`changebutton|link account|${botnumber}|${id}`)
                         .setLabel("Link Account Button")
-                        .setStyle(ButtonStyle.Primary),
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("user")),
                     new ButtonBuilder()
                         .setCustomId(`changebutton|extrabutton|${botnumber}|${id}`)
                         .setLabel("Extra Button")
-                        .setStyle(ButtonStyle.Primary),
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("plus")),
                     new ButtonBuilder()
                         .setCustomId(`changebutton|code|${botnumber}|${id}`)
                         .setLabel("Submit Code Button")
                         .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("key"))
                 ),
                 new ActionRowBuilder().addComponents(
                     new ButtonBuilder()
                         .setCustomId(`changebutton|oauth|${botnumber}|${id}`)
                         .setLabel("OAuth Button")
-                        .setStyle(ButtonStyle.Primary),
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("globe")),
                     new ButtonBuilder()
                         .setCustomId(`changebutton|howto|${botnumber}|${id}`)
                         .setLabel("How To Button")
-                        .setStyle(ButtonStyle.Primary),
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("help")),
                     new ButtonBuilder()
                         .setCustomId(`changebutton|howtoauth|${botnumber}|${id}`)
                         .setLabel("How To Button [Authenticator]")
                         .setStyle(ButtonStyle.Primary)
+                        .setEmoji(btnEmoji("shield"))
                 ),
                 new ActionRowBuilder().addComponents(
                     new ButtonBuilder()

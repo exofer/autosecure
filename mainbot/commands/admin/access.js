@@ -1173,18 +1173,18 @@ async function handleremoveslot(client, interaction) {
   const newSlotCount = existing[0].slots - 1;
   if (newSlotCount < 1){
     let cantembed = new EmbedBuilder()
-    .setColor('#5f9ea0')
+    .setColor(0xF59E0B)
     .setDescription("User already has 1 bot")
     return interaction.reply({ embeds: [cantembed], ephemeral: true });
   }
   await queryParams("UPDATE slots SET slots = ? WHERE user_id = ?", [newSlotCount, userId]);
 
   const embed = new EmbedBuilder()
-    .setColor('#5f9ea0')
+    .setColor(0xF59E0B)
     .setDescription("## Removed bot slot!");
 
   const dmembed = new EmbedBuilder()
-    .setColor('#5f9ea0')
+    .setColor(0xF59E0B)
     .setDescription("A Lifetime Bot Slot was removed from your account.")
     .addFields({ name: "Updated slots", value: `\`\`\`${newSlotCount}\`\`\``, inline: false });
 
@@ -1193,7 +1193,7 @@ async function handleremoveslot(client, interaction) {
   } catch (e) {
     console.error("Failed to DM user:", e);
     const fixembed = new EmbedBuilder()
-      .setColor('#5f9ea0')
+      .setColor(0xF59E0B)
       .setDescription(`**Removed slot but couldn't dm!**`);
     return interaction.reply({ embeds: [fixembed], ephemeral: true });
   }
@@ -1266,7 +1266,7 @@ async function handlecreateslotkey(client, interaction) {
     try {
       const userObj = await client.users.fetch(userid);
       const dmembed = new EmbedBuilder()
-        .setColor('#5f9ea0')
+        .setColor(0xF59E0B)
         .setDescription(`You've been gifted an extra Lifetime Bot Slot by <@${interaction.user.id}>`)
         .addFields({ name: "Updated slots", value: `\`\`\`${currentSlots || 0}\`\`\``, inline: false })
       await userObj.send({ embeds: [dmembed] });
@@ -1325,7 +1325,7 @@ async function handleremoveuser(client, interaction) {
     const removalEmbed = new EmbedBuilder()
       .setTitle('Your access to Autosecure has been removed!')
       .setDescription(`Reason: ${reason}`)
-      .setColor('#5f9ea0');
+      .setColor(0xF59E0B);
     
 
     
@@ -1368,7 +1368,7 @@ async function handleDeleteAll(client, interaction) {
   const embed2 = new EmbedBuilder()
       .setTitle('Delete all Unused Licenses!')
       .setDescription('This action cannot be undone.')
-      .setColor('#5f9ea0');
+      .setColor(0xF59E0B);
 
   const button = new ButtonBuilder()
       .setCustomId('deletealllicenses')

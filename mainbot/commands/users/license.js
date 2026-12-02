@@ -2,6 +2,7 @@ const { queryParams } = require("../../../db/database");
 const hasAccess = require("../../../db/access");
 const { discordServer, footer1 } = require("../../../config.json");
 const isOwner = require("../../../db/isOwner");
+const { emojiText } = require("../../../autosecure/utils/emojis");
 
 module.exports = {
     name: "license",
@@ -51,7 +52,7 @@ module.exports = {
                     networthValue = info2[0].networth;
                 }
                 const embed = {
-                    title: `License Information`,
+                    title: `${emojiText("shield")} Nova Autosecure — License Information`,
                     color: 0xF59E0B,
                     fields: [
                         {

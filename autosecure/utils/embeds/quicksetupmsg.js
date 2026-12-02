@@ -5,6 +5,7 @@ const {
   ButtonStyle
 } = require("discord.js");
 const config = require("../../../config.json");
+const { emojiText, btnEmoji } = require("../emojis");
 
 const THUMBNAIL =
   "https://cdn.discordapp.com/attachments/1457511997724823677/1458728958064590963/static.png?ex=69620435&is=6960b2b5&hm=7f832b953ca1e3d6069b608b3a70bf31acc2f2b88168550588eb99fb92eb0399";
@@ -13,12 +14,12 @@ const DIVIDER = "━━━━━━━━━━━━━━━━━━━━━
 
 async function quicksetupmsg(ephemeral = false, showFooter = true) {
   const embed = new EmbedBuilder()
-    .setColor(0x5f9ea0)
-    .setTitle("<:nova_arrow:1577329667344572532> AutoSecure — First Time Setup")
+    .setColor(0xF59E0B)
+    .setTitle(`${emojiText("arrow")} Nova Autosecure — First Time Setup`)
     .setThumbnail(THUMBNAIL)
     .setDescription(
       `${DIVIDER}\n` +
-      "Welcome to **Future AutoSecure**.\n" +
+      "Welcome to **Nova Autosecure**.\n" +
       "Follow the steps below to get your system online quickly and correctly.\n" +
       `${DIVIDER}`
     )
@@ -49,7 +50,7 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
           "• Use `/set` to configure required channels\n" +
           "• **Server, Logs & Hits** channels are mandatory\n" +
           "• Missing setup will block features\n\n" +
-          "ℹ️ Use the buttons below for detailed examples",
+          `${emojiText("help")} Use the buttons below for detailed examples`,
         inline: false
       },
       {
@@ -64,30 +65,34 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
 
   if (showFooter) {
     embed.setFooter({
-      text: "Powered by Future AutoSecure • Use /guides for advanced setup"
+      text: "Nova Autosecure • Use /guide for advanced setup"
     });
   }
 
   const buttons = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("seecommands")
-      .setLabel("<:nova_edit:1577326674838556842> Commands")
-      .setStyle(ButtonStyle.Success),
+      .setLabel("Commands")
+      .setStyle(ButtonStyle.Success)
+      .setEmoji(btnEmoji("edit")),
 
     new ButtonBuilder()
       .setCustomId("seeverification")
-      .setLabel("<:nova_lock:1577326574062010458> Verification")
-      .setStyle(ButtonStyle.Primary),
+      .setLabel("Verification")
+      .setStyle(ButtonStyle.Primary)
+      .setEmoji(btnEmoji("lock")),
 
     new ButtonBuilder()
       .setCustomId("seechannels")
-      .setLabel("<:nova_terminal:1577326680245014609> Channels")
-      .setStyle(ButtonStyle.Secondary),
+      .setLabel("Channels")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(btnEmoji("terminal")),
 
     new ButtonBuilder()
       .setCustomId("seeclaiming")
-      .setLabel("👑 Claiming")
+      .setLabel("Claiming")
       .setStyle(ButtonStyle.Secondary)
+      .setEmoji(btnEmoji("trophy"))
   );
 
   return {

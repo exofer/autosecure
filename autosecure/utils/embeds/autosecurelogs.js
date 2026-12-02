@@ -31,7 +31,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
     }
 
     let embed;
-    const color = 0x5f9ea0;
+    const color = 0xF59E0B;
 
     if (reason === "config") {
         embed = new EmbedBuilder()
@@ -99,7 +99,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
     } else if (reason === "guide") {
         embed = new EmbedBuilder()
             .setTitle('Guide Opened')
-            .setDescription(`<@${usBoter}> (\`${user}\`) has visited the guide!`);
+            .setDescription(`<@${user}> (\`${user}\`) has visited the guide!`);
     } else if (reason === "blacklist") {
         embed = new EmbedBuilder()
             .setTitle('New user blacklisted!')
