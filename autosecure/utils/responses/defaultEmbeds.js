@@ -102,77 +102,77 @@ module.exports = (type, client) => {
       };
     case "listaccount":
       return {
-        title: "Account Secured in %TIMETAKEN%s",
+        title: "<:nova_shield:1577318913836978287> Account Secured in %TIMETAKEN%s",
         author: {
           name: "Nova Autosecure"
         },
-        color: 16097035,
+        color: 0xF59E0B,
         footer: {
-          text: "%BAN%"
+          text: "%BAN% • Nova Autosecure"
         },
         fields: [
-          { name: "Username", value: "```%NEWNAME%```", inline: true },
-          { name: "Owns MC", value: "```%OWNSMC%```", inline: true },
-          { name: "Capes", value: "```%CAPES%```", inline: true },
-          { name: "Recovery Code", value: "```%RECOVERY%```", inline: false },
-          { name: "Primary Email", value: "```%EMAIL%```", inline: true },
-          { name: "Security Email", value: "```%SECURITY%```", inline: true },
-          { name: "Secret Key", value: "```%SECRETKEY%```", inline: true },
-          { name: "Password", value: "```%PASSWORD%```", inline: false }
+          { name: "<:nova_user:1577329670527914096> Username", value: "```%NEWNAME%```", inline: true },
+          { name: "<:nova_device:1577326580777230346> Owns MC", value: "```%OWNSMC%```", inline: true },
+          { name: "<:nova_trophy:1577326675605848194> Capes", value: "```%CAPES%```", inline: true },
+          { name: "<:nova_key:1577318923819810826> Recovery Code", value: "```%RECOVERY%```", inline: false },
+          { name: "<:nova_mail:1577318916999356496> Primary Email", value: "```%EMAIL%```", inline: true },
+          { name: "<:nova_shield:1577318913836978287> Security Email", value: "```%SECURITY%```", inline: true },
+          { name: "<:nova_lock:1577326574062010458> Secret Key", value: "```%SECRETKEY%```", inline: true },
+          { name: "<:nova_edit:1577326674838556842> Password", value: "```%PASSWORD%```", inline: false }
         ]
       };
-        case "statsmsg":
+    case "statsmsg":
       return {
-        title: "Player Stats Overview",
-        color: 16097035,
+        title: "<:nova_trophy:1577326675605848194> Player Stats Overview",
+        color: 0xF59E0B,
         footer: {
           text: "Nova Autosecure"
         },
         fields: [
-          { name: "Rank", value: "%RANK%", inline: true },
-          { name: "NWL", value: "%NWL%", inline: true },
-          { name: "Gifted", value: "%GIFTED%", inline: true },
-          { name: "NW", value: "%NETWORTHTOTAL%", inline: true },
-          { name: "SA", value: "%SA%", inline: true },
-          { name: "LVL", value: "%SBLVL%", inline: true },
-          { name: "Lunar Cosmetics", value: "%LUNARCOSMETICS%", inline: true },
-          { name: "Lunar Emotes", value: "%LUNAREMOTES%", inline: true }
+          { name: "<:nova_trophy:1577326675605848194> Rank", value: "%RANK%", inline: true },
+          { name: "<:nova_terminal:1577326680245014609> NWL", value: "%NWL%", inline: true },
+          { name: "<:nova_card:1577326577233039400> Gifted", value: "%GIFTED%", inline: true },
+          { name: "<:nova_wallet:1577326602981744832> Networth", value: "%NETWORTHTOTAL%", inline: true },
+          { name: "<:nova_sword:1577326606173741211> Skill Avg", value: "%SA%", inline: true },
+          { name: "<:nova_island:1577326619872198676> SB Level", value: "%SBLVL%", inline: true },
+          { name: "<:nova_globe:1577326596325118105> Lunar Cosmetics", value: "%LUNARCOSMETICS%", inline: true },
+          { name: "<:nova_bell:1577318928206794885> Lunar Emotes", value: "%LUNAREMOTES%", inline: true }
         ]
       };
     case "wrongnumber":
       return {
-        title: `Error :x:`,
+        title: `<:nova_cross:1577318953460437179> Wrong Number`,
         description: `You chose the wrong number, please try again and choose the right number!`,
-        color: 0xff0000
+        color: 0xEF4444
       };
-          case "invalidated":
-return {
-      "title": "Failed to find username: %USERNAME%",
-      "description": "We have searched for the username `%USERNAME%` and have failed to find stats for it. If you still wish to continue, click `Continue`. If you wish to restart, click `Retry`.",
-      "color": 0xff0000
-}
+    case "invalidated":
+      return {
+        title: `<:nova_warn:1577329664878448740> Failed to find username: %USERNAME%`,
+        description: "We have searched for the username `%USERNAME%` and failed to find stats for it. If you still wish to continue, click `Continue`. If you wish to restart, click `Retry`.",
+        color: 0xEF4444
+      };
     case "timeout":
       return {
-        title: `Error :x:`,
-        description: `Timeout, please try again!<:nova_clock:1577326571398897684>`,
-        color: 0xff0000
+        title: `<:nova_clock:1577326571398897684> Verification Timed Out`,
+        description: `Timeout, please try again!`,
+        color: 0xEF4444
       };
     case "extrabutton":
       return {
         title: `Not Set`,
         description: `Add any text here!`,
-        color: 0xff0000
+        color: 0xF59E0B
       };
     case "codenotnumbers":
       return {
-        title: `Error :x:`,
+        title: `<:nova_cross:1577318953460437179> Invalid Code`,
         description: `Invalid code, please confirm with the code that was sent to your email`,
-        color: 0xff0000
+        color: 0xEF4444
       };
     case "nomc":
       return {
-        title: `Error :x:`,
-        description: `We couldn't find your Minecraft Username to verify you, please retry using your minecraft email!`,
+        title: `<:nova_cross:1577318953460437179> No Minecraft Found`,
+        description: `We couldn't find your Minecraft Username to verify you, please retry using your Minecraft email!`,
         color: 0xff0000
       };
     case "dm1":
