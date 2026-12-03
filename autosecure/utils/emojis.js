@@ -1,3 +1,5 @@
+const axios = require("axios");
+
 const CUSTOM_EMOJIS = {
   shield: { name: "nova_shield", id: "1577318913836978287", fallback: "🛡️" },
   mail: { name: "nova_mail", id: "1577318916999356496", fallback: "📧" },
@@ -34,20 +36,129 @@ const CUSTOM_EMOJIS = {
   user: { name: "nova_user", id: "1577329670527914096", fallback: "👤" }
 };
 
-function btnEmoji(key) {
-  const entry = CUSTOM_EMOJIS[key];
+const MAINBOT_APP_ID = "1497847149738590268";
+const botEmojiMap = new Map(); // appId -> { [key]: { id, name } }
+const keyByName = Object.fromEntries(
+  Object.entries(CUSTOM_EMOJIS).map(([k, v]) => [v.name, k])
+);
+
+async function syncBotEmojis(client) {
+  const appId = client?.user?.id;
+  const token = client?.token;
+  if (!appId || !token) return;
+
+  if (appId === MAINBOT_APP_ID) {
+    botEmojiMap.set(appId, CUSTOM_EMOJIS);
+    return;
+  }
+
+  try {
+    const existingRes = await axios.get(
+      `https://discord.com/api/v10/applications/${appId}/emojis`,
+      { headers: { Authorization: `Bot ${token}` }, timeout: 15000 }
+    );
+    const existingItems = existingRes?.data?.items || [];
+    const byName = new Map(existingItems.map((e) => [e.name, e]));
+    const resolved = {};
+
+    for (const [key, entry] of Object.entries(CUSTOM_EMOJIS)) {
+      const found = byName.get(entry.name);
+      if (found) {
+        resolved[key] = { id: found.id, name: found.name, fallback: entry.fallback };
+        continue;
+      }
+
+      try {
+        const imgRes = await axios.get(
+          `https://cdn.discordapp.com/emojis/${entry.id}.png?size=128&quality=lossless`,
+          { responseType: "arraybuffer", timeout: 15000 }
+        );
+        const b64 = Buffer.from(imgRes.data).toString("base64");
+        const created = await axios.post(
+          `https://discord.com/api/v10/applications/${appId}/emojis`,
+          { name: entry.name, image: `data:image/png;base64,${b64}` },
+          { headers: { Authorization: `Bot ${token}`, "Content-Type": "application/json" }, timeout: 15000 }
+        );
+        if (created?.data?.id) {
+          resolved[key] = { id: created.data.id, name: created.data.name, fallback: entry.fallback };
+        }
+        await new Promise((r) => setTimeout(r, 150));
+      } catch (uploadErr) {
+        console.warn(`[EMOJIS] Failed syncing ${entry.name} for bot ${appId}:`, uploadErr?.response?.data || uploadErr.message);
+      }
+    }
+
+    botEmojiMap.set(appId, resolved);
+    console.log(`[EMOJIS] Synced ${Object.keys(resolved).length}/${Object.keys(CUSTOM_EMOJIS).length} Nova emojis for bot ${appId}`);
+  } catch (err) {
+    console.error(`[EMOJIS] Could not sync emojis for bot ${appId}:`, err?.response?.data || err.message);
+  }
+}
+
+function resolveEntry(key, client = null) {
+  const base = CUSTOM_EMOJIS[key];
+  if (!base) return null;
+
+  const appId = client?.user?.id;
+  if (appId && appId !== MAINBOT_APP_ID) {
+    const appEmojis = botEmojiMap.get(appId);
+    if (appEmojis && appEmojis[key]) {
+      return appEmojis[key];
+    }
+    return { id: null, name: base.name, fallback: base.fallback };
+  }
+  return base;
+}
+
+function btnEmoji(key, client = null) {
+  const entry = resolveEntry(key, client);
   if (!entry) return undefined;
+  if (!entry.id) return entry.fallback;
   return { id: entry.id, name: entry.name };
 }
 
-function emojiText(key) {
-  const entry = CUSTOM_EMOJIS[key];
+function emojiText(key, client = null) {
+  const entry = resolveEntry(key, client);
   if (!entry) return "";
+  if (!entry.id) return entry.fallback || "";
   return `<:${entry.name}:${entry.id}>`;
+}
+
+function remapEmojiString(str, client) {
+  if (typeof str !== "string" || !str.includes("nova_")) return str;
+  const appId = client?.user?.id;
+  if (!appId || appId === MAINBOT_APP_ID) return str;
+
+  return str.replace(/<:(nova_[a-z0-9_]+):(\d+)>/g, (full, name) => {
+    const key = keyByName[name];
+    if (!key) return full;
+    return emojiText(key, client);
+  });
+}
+
+function remapBotEmojis(obj, client) {
+  const appId = client?.user?.id;
+  if (!obj || !appId || appId === MAINBOT_APP_ID) return obj;
+
+  if (typeof obj === "string") return remapEmojiString(obj, client);
+  if (Array.isArray(obj)) return obj.map((item) => remapBotEmojis(item, client));
+  if (typeof obj === "object") {
+    if (obj.id && obj.name && keyByName[obj.name]) {
+      return btnEmoji(keyByName[obj.name], client);
+    }
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      out[k] = remapBotEmojis(v, client);
+    }
+    return out;
+  }
+  return obj;
 }
 
 module.exports = {
   CUSTOM_EMOJIS,
   btnEmoji,
-  emojiText
+  emojiText,
+  syncBotEmojis,
+  remapBotEmojis,
 };

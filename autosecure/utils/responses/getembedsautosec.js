@@ -1,6 +1,7 @@
 const defaultEmbeds = require("./defaultEmbeds");
 const { queryParams } = require("../../../db/database");
 const shorten = require("short-number");
+const { remapBotEmojis } = require("../emojis");
 
 const safeShort = (n) => {
   const num = typeof n === "number" ? n : Number(n);
@@ -195,7 +196,7 @@ Password: ${acc?.password || "None"}`;
             }
         }
 
-        return msg;
+        return remapBotEmojis(msg, client);
     } catch (error) {
         console.error(`Error in getembedautosec: ${error.message}`, error);
         return `Username: ${acc?.newName || "Unknown"}

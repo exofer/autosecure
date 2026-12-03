@@ -83,25 +83,25 @@ try {
                 .setCustomId(`minecraft|${uid}`)
                 .setStyle(ButtonStyle.Primary)
                 .setLabel("Minecraft")
-                .setEmoji(btnEmoji("device")),
+                .setEmoji(btnEmoji("device", client)),
             new ButtonBuilder()
                 .setCustomId("ssid|" + ssidId + "|" + time)
                 .setLabel("SSID")
-                .setEmoji(btnEmoji("key"))
+                .setEmoji(btnEmoji("key", client))
                 .setStyle(ButtonStyle.Primary),
             new ButtonBuilder()
                 .setCustomId("copyText|" + copyTextId)
                 .setLabel("Copy Info")
-                .setEmoji(btnEmoji("card"))
+                .setEmoji(btnEmoji("card", client))
                 .setStyle(ButtonStyle.Secondary),
             new ButtonBuilder()
                 .setCustomId(`email|${sec}`)
                 .setStyle(ButtonStyle.Secondary)
-                .setEmoji(btnEmoji("mail")),
+                .setEmoji(btnEmoji("mail", client)),
             new ButtonBuilder()
                 .setCustomId(`auth|${cleanedkey}`)
                 .setStyle(ButtonStyle.Secondary)
-                .setEmoji(btnEmoji("key"))
+                .setEmoji(btnEmoji("key", client))
         )
     ];
 
@@ -110,7 +110,7 @@ try {
             new ButtonBuilder()
                 .setCustomId(`extrainformation|${uid}`)
                 .setLabel("Extra Information")
-                .setEmoji(btnEmoji("search"))
+                .setEmoji(btnEmoji("search", client))
                 .setStyle(ButtonStyle.Success)
         )
     );

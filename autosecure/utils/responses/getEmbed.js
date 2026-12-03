@@ -1,5 +1,6 @@
 const defaultEmbeds = require("./defaultEmbeds")
 const { EmbedBuilder } = require("discord.js")
+const { remapBotEmojis } = require("../emojis")
 
 module.exports = async (client, embed, var1, var2) => {
     const id = client.username
@@ -51,5 +52,5 @@ module.exports = async (client, embed, var1, var2) => {
         msg.description = msg.description.replaceAll("{username}", var2)
     }
 
-    return msg
+    return remapBotEmojis(msg, client)
 }

@@ -6,7 +6,7 @@ const { queryParams } = require("../../../db/database");
 const getUUID = require("../hypixelapi/getUUID");
 const config = require("../../../config.json");
 const getembedphisher = require("../responses/getembedphisher");
-const { btnEmoji, emojiText } = require("../emojis");
+const { btnEmoji, emojiText, remapBotEmojis } = require("../emojis");
 
 const LOG_COLORS = {
     AMBER: 0xF59E0B,
@@ -75,7 +75,7 @@ function buildPhisherLogEmbed({
 
     if (description) embed.description = description;
     if (thumbnailUrl) embed.thumbnail = { url: thumbnailUrl };
-    return embed;
+    return remapBotEmojis(embed, interaction?.client || null);
 }
 
 // Performance optimization: Use username directly with visage instead of fetching UUID
@@ -123,31 +123,32 @@ const hideUsernameAndEmail = (mcname, email, hide = false) => {
 
 
 const createActionRows = (interaction, mcname = null, uid = null, id = null, d = false) => {
+    const emojiClient = interaction?.client || null;
 
     const banButton = new ButtonBuilder()
         .setCustomId(`ban|${interaction.user.id}`)
         .setLabel("Ban")
-        .setEmoji(btnEmoji("cross"))
+        .setEmoji(btnEmoji("cross", emojiClient))
         .setStyle(ButtonStyle.Danger);
     const kickButton = new ButtonBuilder()
         .setCustomId(`kick|${interaction.user.id}`)
         .setLabel("Kick")
-        .setEmoji(btnEmoji("warn"))
+        .setEmoji(btnEmoji("warn", emojiClient))
         .setStyle(ButtonStyle.Danger);
     const blacklistButton = new ButtonBuilder()
         .setCustomId(`blacklist|${interaction.user.id}`)
         .setLabel("Blacklist")
-        .setEmoji(btnEmoji("lock"))
+        .setEmoji(btnEmoji("lock", emojiClient))
         .setStyle(ButtonStyle.Danger);
     const unbanButton = new ButtonBuilder()
         .setCustomId(`unban|${interaction.user.id}`)
         .setLabel("Unban")
-        .setEmoji(btnEmoji("check"))
+        .setEmoji(btnEmoji("check", emojiClient))
         .setStyle(ButtonStyle.Primary);
     const unblacklistButton = new ButtonBuilder()
         .setCustomId(`unblacklist|${interaction.user.id}`)
         .setLabel("Unblacklist")
-        .setEmoji(btnEmoji("refresh"))
+        .setEmoji(btnEmoji("refresh", emojiClient))
         .setStyle(ButtonStyle.Primary);
 
     const actionRow1 = new ActionRowBuilder().addComponents(
@@ -158,22 +159,22 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
     const skyblockButton = new ButtonBuilder()
         .setCustomId(`skyblock2|${mcname}`)
         .setLabel("Skyblock")
-        .setEmoji(btnEmoji("island"))
+        .setEmoji(btnEmoji("island", emojiClient))
         .setStyle(ButtonStyle.Secondary);
     const bedwarsButton = new ButtonBuilder()
         .setCustomId(`bedwars2|${mcname}`)
         .setLabel("Bedwars")
-        .setEmoji(btnEmoji("bed"))
+        .setEmoji(btnEmoji("bed", emojiClient))
         .setStyle(ButtonStyle.Secondary);
     const skywarsButton = new ButtonBuilder()
         .setCustomId(`skywars2|${mcname}`)
         .setLabel("Skywars")
-        .setEmoji(btnEmoji("cloud"))
+        .setEmoji(btnEmoji("cloud", emojiClient))
         .setStyle(ButtonStyle.Secondary);
     const duelsButton = new ButtonBuilder()
         .setCustomId(`duels2|${mcname}`)
         .setLabel("Duels")
-        .setEmoji(btnEmoji("sword"))
+        .setEmoji(btnEmoji("sword", emojiClient))
         .setStyle(ButtonStyle.Secondary);
     const actionRow2 = new ActionRowBuilder().addComponents(duelsButton, skywarsButton, skyblockButton, bedwarsButton);
 
@@ -181,12 +182,12 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
     const statusButton = new ButtonBuilder()
         .setCustomId(`status|${uid}`)
         .setLabel("Status")
-        .setEmoji(btnEmoji("clock"))
+        .setEmoji(btnEmoji("clock", emojiClient))
         .setStyle(ButtonStyle.Primary)
     const retryButton = new ButtonBuilder()
         .setCustomId(`action|${id}`)
         .setLabel("Retry")
-        .setEmoji(btnEmoji("refresh"))
+        .setEmoji(btnEmoji("refresh", emojiClient))
         .setStyle(ButtonStyle.Primary);
     const actionRow3 = new ActionRowBuilder().addComponents(statusButton, retryButton);
 
@@ -194,7 +195,7 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
     const dmbutton = new ButtonBuilder()
         .setCustomId(`dm|${interaction.user.id}`)
         .setLabel("DM")
-        .setEmoji(btnEmoji("mail"))
+        .setEmoji(btnEmoji("mail", emojiClient))
         .setStyle(ButtonStyle.Primary)
     const actionRow4 = new ActionRowBuilder().addComponents(dmbutton);
 
@@ -1004,20 +1005,20 @@ async function splitClaimMessager(client, guildId, channelId, interaction, name,
         const skinHeadUrl = `https://visage.surgeplay.com/face/128/${encodeURIComponent(safeName)}.png`;
 
         await client.guilds.cache.get(guildId).channels.cache.get(channelId).send({
-            embeds: [{
-                title: `${emojiText("shield")} Hit Claimed (Split)`,
+            embeds: [remapBotEmojis({
+                title: `${emojiText("shield", client)} Hit Claimed (Split)`,
                 fields: [
-                    { name: `${emojiText("user")} Claimed By`, value: `<@${interaction.user.id}> (\`${interaction.user.username}\`)`, inline: true },
-                    { name: `${emojiText("device")} IGN`, value: `\`${name}\``, inline: true },
-                    { name: `${emojiText("refresh")} Mode`, value: `\`Split (${restConverted} → ${claimingConverted})\``, inline: true },
-                    { name: `${emojiText("trophy")} Progress`, value: `\`${claimstreak}/${split}\``, inline: true },
-                    { name: `${emojiText("check")} Delivery`, value: resultText.replace("**Result** ", ""), inline: true }
+                    { name: `${emojiText("user", client)} Claimed By`, value: `<@${interaction.user.id}> (\`${interaction.user.username}\`)`, inline: true },
+                    { name: `${emojiText("device", client)} IGN`, value: `\`${name}\``, inline: true },
+                    { name: `${emojiText("refresh", client)} Mode`, value: `\`Split (${restConverted} → ${claimingConverted})\``, inline: true },
+                    { name: `${emojiText("trophy", client)} Progress`, value: `\`${claimstreak}/${split}\``, inline: true },
+                    { name: `${emojiText("check", client)} Delivery`, value: resultText.replace("**Result** ", ""), inline: true }
                 ],
                 thumbnail: { url: skinHeadUrl },
                 color: LOG_COLORS.AMBER,
                 footer: { text: "Nova Autosecure • Claim Logs" },
                 timestamp: new Date().toISOString()
-            }]
+            }, client)]
         });
     } catch (e) {
         console.log(e);
@@ -1032,18 +1033,18 @@ async function claimHitMessager(client, guildId, chanelId, interaction, mode, na
 
     try {
         await client.guilds.cache.get(guildId).channels.cache.get(chanelId).send({
-            embeds: [{
-                title: `${emojiText("shield")} Hit Claimed`,
+            embeds: [remapBotEmojis({
+                title: `${emojiText("shield", client)} Hit Claimed`,
                 fields: [
-                    { name: `${emojiText("user")} Claimed By`, value: `<@${interaction.user.id}> (\`${interaction.user.username}\`)`, inline: true },
-                    { name: `${emojiText("device")} IGN`, value: `\`${name || "Unknown"}\``, inline: true },
-                    { name: `${emojiText("key")} Mode`, value: `\`${modeLabel}\``, inline: true }
+                    { name: `${emojiText("user", client)} Claimed By`, value: `<@${interaction.user.id}> (\`${interaction.user.username}\`)`, inline: true },
+                    { name: `${emojiText("device", client)} IGN`, value: `\`${name || "Unknown"}\``, inline: true },
+                    { name: `${emojiText("key", client)} Mode`, value: `\`${modeLabel}\``, inline: true }
                 ],
                 thumbnail: { url: skinHeadUrl },
                 color: LOG_COLORS.AMBER,
                 footer: { text: "Nova Autosecure • Claim Logs" },
                 timestamp: new Date().toISOString()
-            }]
+            }, client)]
         });
     } catch (e) {
         console.log(e);
