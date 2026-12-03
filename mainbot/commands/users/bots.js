@@ -3,6 +3,7 @@ const { initializationStatus } = require("../../../autosecure");
 const createbotmsg = require("../../../autosecure/utils/bot/createbotmsg");
 const { restartbots } = require("../../../autosecure/utils/bot/restartbots");
 const { checkofflinebots } = require("../../../autosecure/utils/process/helpers");
+const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
 
 const EMBED_COLOR = 0xF59E0B;
 const INIT_TIMEOUT = 30_000;
@@ -63,6 +64,7 @@ module.exports = {
                 });
 
                 const restartMessage = await restartbots(userId, offlineBots);
+                autosecurelogs(client, "bot_restart", userId, null, null, null, null, offlineBots.length).catch(() => {});
 
                 await interaction.editReply({
                     embeds: [

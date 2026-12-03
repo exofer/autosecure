@@ -166,6 +166,19 @@ module.exports = {
           required: false
         }
       ]
+    },
+    {
+      name: "setlog",
+      description: "Set the main Nova Autosecure Discord log channel [OWNER]",
+      type: 1,
+      options: [
+        {
+          name: "channel",
+          description: "Target log channel (defaults to current channel)",
+          type: 7,
+          required: false
+        }
+      ]
     }
   ],
 
@@ -321,6 +334,22 @@ module.exports = {
             .setDescription(desc)
             .setTimestamp()
         ],
+        ephemeral: true
+      });
+    }
+
+    if (subcommand === "setlog") {
+      const targetChannel = interaction.options.getChannel("channel") || interaction.channel;
+      if (!targetChannel || !targetChannel.isTextBased?.()) {
+        return interaction.reply({ content: "Please choose a valid text channel.", ephemeral: true });
+      }
+      await queryParams(
+        `INSERT OR REPLACE INTO botsettings(key, value) VALUES(?, ?)`,
+        ["main_log_channel", targetChannel.id]
+      );
+      await autosecurelogs(client, "startbots", client.user.id);
+      return interaction.reply({
+        content: `<:nova_check:1577318951170609255> Main Discord log channel set to <#${targetChannel.id}>.`,
         ephemeral: true
       });
     }

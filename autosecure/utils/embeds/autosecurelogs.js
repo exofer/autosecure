@@ -1,10 +1,21 @@
 const { EmbedBuilder, AttachmentBuilder } = require("discord.js");
 const config = require("../../../config.json");
+const { queryParams } = require("../../../db/database");
 const { saveFullConfig } = require("../bot/configutils");
 const { codeblock } = require("../process/helpers");
-const { text } = require("stream/consumers");
+const { emojiText } = require("../emojis");
 
 let neededclient;
+
+async function resolveLogChannelId() {
+    try {
+        const rows = await queryParams(`SELECT value FROM botsettings WHERE key = ?`, ["main_log_channel"]);
+        if (rows && rows.length > 0 && rows[0].value) {
+            return rows[0].value.trim();
+        }
+    } catch {}
+    return (config.log || "").trim();
+}
 
 async function autosecurelogs(client, reason, user, seconduser, botid, blacklistreason, generatetext, botamount) {
     if (!client) {
@@ -17,14 +28,19 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
     const start = Date.now();
     while (!client.readyAt) {
         if (Date.now() - start > timeout) {
-            console.log(`Client is not ready after 30s, ddos?`);
+            console.log(`Client is not ready after 30s`);
             return;
         }
         await new Promise(resolve => setTimeout(resolve, 500));
     }
 
-    const logChannelId = config.log;
-    const logChannel = client.channels.cache.get(logChannelId);
+    const logChannelId = await resolveLogChannelId();
+    if (!logChannelId) return;
+
+    const logChannel =
+        client.channels.cache.get(logChannelId) ||
+        await client.channels.fetch(logChannelId).catch(() => null);
+
     if (!logChannel) {
         console.error(`Log channel with ID ${logChannelId} not found.`);
         return;
@@ -35,13 +51,15 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
 
     if (reason === "config") {
         embed = new EmbedBuilder()
-            .setTitle('Autosaved backup config!')
+            .setTitle(`${emojiText("download")} Config Backup Generated`)
             .setDescription(`Generated config backup for expired user: <@${user}> (\`${user}\`)`)
-            .setColor(color);
+            .setColor(color)
+            .setFooter({ text: "Nova Autosecure • System Logs" })
+            .setTimestamp();
 
         try {
-            const config = await saveFullConfig(user);
-            const buffer = Buffer.from(JSON.stringify(config, null, 2));
+            const fullCfg = await saveFullConfig(user);
+            const buffer = Buffer.from(JSON.stringify(fullCfg, null, 2));
             const attachment = new AttachmentBuilder(buffer, { name: `full_config_${user}.json` });
 
             const message = await logChannel.send({
@@ -53,174 +71,175 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
                 await message.pin();
             } catch (pinError) {
                 console.error(`Failed to pin config backup message for user ${user}:`, pinError);
-                const pinErrorEmbed = new EmbedBuilder()
-                    .setTitle('Pin Failed')
-                    .setDescription(`Could not pin the backup message for <@${user}>`)
-                    .setColor(0xFFA500);
-                await logChannel.send({ embeds: [pinErrorEmbed] });
             }
-
         } catch (error) {
             console.error(`Failed to generate or send config backup for user ${user}:`, error);
             const errorEmbed = new EmbedBuilder()
-                .setTitle('Config Backup Failed')
+                .setTitle(`${emojiText("warn")} Config Backup Failed`)
                 .setDescription(`Failed to generate backup for <@${user}>`)
-                .setColor(0xFF0000);
+                .setColor(0xFF0000)
+                .setFooter({ text: "Nova Autosecure • System Logs" })
+                .setTimestamp();
             await logChannel.send({ embeds: [errorEmbed] });
         }
         return;
     }
 
     if (reason === "transfer") {
-        console.log(`Transferring license!`);
         if (botid === "failed") {
             embed = new EmbedBuilder()
-                .setTitle(`License transfer failed, fix: ${config.owners[0]}`)
-                .setDescription(`<@${user}> (\`${user}\`) > <@${seconduser}> (\`${seconduser}\`).`);
+                .setTitle(`${emojiText("warn")} License Transfer Failed`)
+                .setDescription(`<@${user}> (\`${user}\`) → <@${seconduser}> (\`${seconduser}\`)`);
         } else {
             embed = new EmbedBuilder()
-                .setTitle('License transfer')
-                .setDescription(`<@${user}> (\`${user}\`) > <@${seconduser}> (\`${seconduser}\`).`)
+                .setTitle(`${emojiText("refresh")} License Transferred`)
+                .setDescription(`<@${user}> (\`${user}\`) → <@${seconduser}> (\`${seconduser}\`)`)
                 .addFields(
-                    { name: 'Old Key', value: `${botid}` },
-                    { name: 'New Key', value: `${blacklistreason}` }
+                    { name: "Old Key", value: codeblock(botid), inline: true },
+                    { name: "New Key", value: codeblock(blacklistreason), inline: true }
                 );
         }
     } else if (reason === "start") {
         embed = new EmbedBuilder()
-            .setTitle('New bot started!')
-            .setDescription(`<@${user}> (\`${user}\`) has started a new bot.`)
-            .addFields({ name: 'Bot ID', value: `${botid}` });
+            .setTitle(`${emojiText("check")} Bot Started`)
+            .setDescription(`<@${user}> (\`${user}\`) started a bot instance.`)
+            .addFields({ name: "Bot ID", value: `\`${botid}\``, inline: true });
     } else if (reason === "stop") {
         embed = new EmbedBuilder()
-            .setTitle('Bot has been stopped!')
-            .setDescription(`<@${user}> (\`${user}\`) stopped a bot.`)
-            .addFields({ name: 'Bot ID', value: `${botid}` });
+            .setTitle(`${emojiText("cross")} Bot Stopped`)
+            .setDescription(`<@${user}> (\`${user}\`) stopped a bot instance.`)
+            .addFields({ name: "Bot ID", value: `\`${botid}\``, inline: true });
+    } else if (reason === "bot_restart") {
+        embed = new EmbedBuilder()
+            .setTitle(`${emojiText("refresh")} Bot Restarted`)
+            .setDescription(`<@${user}> (\`${user}\`) restarted **${botamount || 1}** offline bot(s).`);
     } else if (reason === "guide") {
         embed = new EmbedBuilder()
-            .setTitle('Guide Opened')
-            .setDescription(`<@${user}> (\`${user}\`) has visited the guide!`);
+            .setTitle(`${emojiText("help")} Guide Opened`)
+            .setDescription(`<@${user}> (\`${user}\`) opened the setup guide.`);
     } else if (reason === "blacklist") {
         embed = new EmbedBuilder()
-            .setTitle('New user blacklisted!')
-            .setDescription(`<@${user}> (\`${user}\`) has been blacklisted by <@${seconduser}> (\`${seconduser}\`).`)
-            .addFields({ name: 'Reason', value: `${blacklistreason}` });
+            .setTitle(`${emojiText("lock")} User Blacklisted`)
+            .setDescription(`<@${user}> (\`${user}\`) was blacklisted by <@${seconduser}> (\`${seconduser}\`).`)
+            .addFields({ name: "Reason", value: `${blacklistreason || "No reason provided"}` });
     } else if (reason === "remove") {
         embed = new EmbedBuilder()
-            .setTitle('Access removed!')
-            .setDescription(`<@${user}> (\`${user}\`) has been removed access by <@${seconduser}> (\`${seconduser}\`).`)
-            .addFields({ name: 'Reason', value: `${blacklistreason}` });
+            .setTitle(`${emojiText("cross")} Access Removed`)
+            .setDescription(`<@${user}> (\`${user}\`) had access removed by <@${seconduser}> (\`${seconduser}\`).`)
+            .addFields({ name: "Reason", value: `${blacklistreason || "No reason provided"}` });
     } else if (reason === "generatelicenses") {
-        let [amount, duration] = generatetext.split('|');
+        const [amount, duration] = String(generatetext || "1|30").split("|");
         embed = new EmbedBuilder()
-            .setTitle('New license keys!')
-            .setDescription(`<@${user}> (\`${user}\`) has generated new Autosecure licenses.`)
+            .setTitle(`${emojiText("key")} License Keys Generated`)
+            .setDescription(`<@${user}> (\`${user}\`) generated new Nova Autosecure licenses.`)
             .addFields(
-                { name: 'Amount', value: `${amount}`, inline: true },
-                { name: "Duration", value: `${duration}d`, inline: true }
+                { name: "Amount", value: `\`${amount}\``, inline: true },
+                { name: "Duration", value: `\`${duration}d\``, inline: true }
             );
     } else if (reason === "extendlicenses") {
-        let [extAmount, extDuration] = generatetext.split('|');
+        const [extAmount, extDuration] = String(generatetext || "0|0").split("|");
         embed = new EmbedBuilder()
-            .setTitle('All Licenses extended!')
-            .setDescription(`<@${user}> (\`${user}\`) extended all licenses!`)
+            .setTitle(`${emojiText("clock")} All Licenses Extended`)
+            .setDescription(`<@${user}> (\`${user}\`) extended all active licenses.`)
             .addFields(
-                { name: 'Amount affected', value: `${extAmount}`, inline: true },
-                { name: "Duration", value: `${extDuration}d`, inline: true }
+                { name: "Licenses Affected", value: `\`${extAmount}\``, inline: true },
+                { name: "Duration Added", value: `\`${extDuration}d\``, inline: true }
             );
     } else if (reason === "unblacklist") {
         embed = new EmbedBuilder()
-            .setTitle('Blacklist removed!')
-            .setDescription(`<@${user}> (\`${user}\`) has been unblacklisted by <@${seconduser}> (\`${seconduser}\`).`);
+            .setTitle(`${emojiText("check")} Blacklist Removed`)
+            .setDescription(`<@${user}> (\`${user}\`) was unblacklisted by <@${seconduser}> (\`${seconduser}\`).`);
     } else if (reason === "deletelicense") {
         embed = new EmbedBuilder()
-            .setTitle('License key deleted!')
-            .setDescription(`<@${user}> (\`${user}\`) has deleted key \`${generatetext}\`.`);
+            .setTitle(`${emojiText("cross")} License Key Deleted`)
+            .setDescription(`<@${user}> (\`${user}\`) deleted key \`${generatetext}\`.`);
     } else if (reason === "deletealllicenses") {
         embed = new EmbedBuilder()
-            .setTitle('All License Keys deleted!')
-            .setDescription(`<@${user}> (\`${user}\`) has deleted all keys!`);
+            .setTitle(`${emojiText("warn")} All License Keys Deleted`)
+            .setDescription(`<@${user}> (\`${user}\`) deleted all unused license keys.`);
     } else if (reason === "trial") {
         embed = new EmbedBuilder()
-            .setTitle('New trial')
-            .setDescription(`<@${user}> (\`${user}\`) has claimed a trial!`)
-            .addFields({ name: 'Expires', value: `<t:${generatetext}:R>` });
+            .setTitle(`${emojiText("shield")} New Trial Activated`)
+            .setDescription(`<@${user}> (\`${user}\`) claimed a trial.`)
+            .addFields(
+                { name: "Expires", value: `<t:${generatetext}:R>`, inline: true },
+                ...(botid ? [{ name: "Trial Key", value: `\`${botid}\``, inline: true }] : [])
+            );
+    } else if (reason === "expired") {
+        embed = new EmbedBuilder()
+            .setTitle(`${emojiText("clock")} License Expired`)
+            .setDescription(`<@${user}> (\`${user}\`)'s ${botid ? "trial" : "subscription"} expired and was cleaned up.`);
     } else if (reason === "issue") {
         embed = new EmbedBuilder()
-            .setTitle(`<@${user}> (\`${user}\`) has encountered the recovery issue!`)
-            .setDescription(`\`\`\`${generatetext}\`\`\``);
+            .setTitle(`${emojiText("warn")} Recovery Issue`)
+            .setDescription(`<@${user}> (\`${user}\`) encountered a recovery issue:\n${codeblock(generatetext || "Unknown")}`);
     } else if (reason === "redeem") {
         embed = new EmbedBuilder()
-            .setTitle('New license claimed!')
-            .setDescription(`${generatetext}`);
+            .setTitle(`${emojiText("check")} License Claimed`)
+            .setDescription(`<@${user}> (\`${user}\`) — ${generatetext || "Subscription updated"}`);
     } else if (reason === "redeemslot") {
-        let keytext = codeblock(user)
-        let slotstext = codeblock(botid)
         embed = new EmbedBuilder()
-            .setTitle('New extra bot key claimed!')
+            .setTitle(`${emojiText("plus")} Extra Bot Slot Claimed`)
             .addFields(
-                {
-                    name: 'Key',
-                    value: `${keytext}`,
-                    inline: true
-                },
-                {
-                    name: 'User',
-                    value: `<@${seconduser}> (\`${seconduser}\`)`,
-                    inline: true
-                },
-                {
-                    name: 'Updated slots',
-                    value: `${slotstext}`,
-                    inline: true
-                }
-            )
-    }
-    else if (reason === "initialize") {
+                { name: "Key", value: codeblock(user), inline: true },
+                { name: "User", value: `<@${seconduser}> (\`${seconduser}\`)`, inline: true },
+                { name: "Updated Slots", value: codeblock(botid), inline: true }
+            );
+    } else if (reason === "purchase") {
         embed = new EmbedBuilder()
-            .setTitle(`Initialized ${botamount} bots!`)
-            .addFields({ name: 'Time', value: `\`\`\`${generatetext}s\`\`\`` });
+            .setTitle(`${emojiText("card")} Storefront Invoice Created`)
+            .setDescription(`<@${user}> (\`${user}\`) opened a checkout invoice.`)
+            .addFields(
+                { name: "Product", value: `\`${seconduser || "license"}\``, inline: true },
+                { name: "Amount", value: `\`${generatetext || "N/A"}\``, inline: true },
+                { name: "Invoice", value: `\`${botid || "N/A"}\``, inline: true }
+            );
+    } else if (reason === "promo") {
+        embed = new EmbedBuilder()
+            .setTitle(`${emojiText("trophy")} Promo Code Applied`)
+            .setDescription(`<@${user}> (\`${user}\`) applied promo code \`${seconduser}\` (**${generatetext}% off**) to invoice \`${botid}\`.`);
+    } else if (reason === "initialize") {
+        embed = new EmbedBuilder()
+            .setTitle(`${emojiText("terminal")} Bots Initialized`)
+            .setDescription(`Initialized **${botamount}** user bot(s).`)
+            .addFields({ name: "Startup Time", value: `\`${generatetext}s\``, inline: true });
     } else if (reason === "startbots") {
         embed = new EmbedBuilder()
-            .setTitle('Starting Autosecure...')
-            .setDescription(`<@${user}> (\`${user}\`) has been started as the main Autosecure bot.`)
-            .setFooter({ text: "If it goes down, blame tuff_future1!" });
+            .setTitle(`${emojiText("terminal")} Controller Bot Started`)
+            .setDescription(`<@${user}> (\`${user}\`) is online as the main Nova Autosecure controller.`);
     } else if (reason === "secure") {
         embed = new EmbedBuilder()
-            .setTitle('New secure')
-            .setDescription(`<@${user}> (\`${user}\`) has secured a new account!`)
-            .addFields({ name: 'UID', value: `\`\`\`${generatetext}\`\`\`` });
+            .setTitle(`${emojiText("shield")} New Account Secured`)
+            .setDescription(`<@${user}> (\`${user}\`) secured an account.`)
+            .addFields({ name: "UID", value: `\`${generatetext}\``, inline: true });
     } else if (reason === "refreshkey") {
         embed = new EmbedBuilder()
-            .setTitle("Refreshing Key!")
-            .setTimestamp();
+            .setTitle(`${emojiText("refresh")} Refreshing Hypixel Key`);
     } else if (reason === "newkey") {
-        let text = codeblock(user);
         const converted = `<t:${Math.floor(seconduser / 1000)}:R>`;
-
         embed = new EmbedBuilder()
-            .setTitle("Generated new Hypixel API-Key")
+            .setTitle(`${emojiText("key")} New Hypixel API Key`)
             .addFields(
-                { name: `Key`, value: text },
-                { name: `Expiration`, value: converted }
-            )
-            .setTimestamp();
-    } else if (reason === "indian") {
-        let text = codeblock(seconduser)
-        let text2 = codeblock(botid)
+                { name: "Key", value: codeblock(user) },
+                { name: "Expiration", value: converted }
+            );
+    } else if (reason === "indian" || reason === "security_flag") {
         embed = new EmbedBuilder()
-            .setTitle("New indian!")
+            .setTitle(`${emojiText("warn")} Moderation Flag`)
             .setDescription(`<@${user}> (\`${user}\`)`)
             .addFields(
-                { name: `Flagged message`, value: text },
-                { name: `Action taken`, value: text2 }
-            )
+                { name: "Flagged Message", value: codeblock(seconduser) },
+                { name: "Action Taken", value: codeblock(botid) }
+            );
     } else {
         console.log(`not found within logs: ${reason}`);
         return;
     }
 
-    embed.setColor(color);
+    embed
+        .setColor(color)
+        .setFooter({ text: "Nova Autosecure • System Logs" })
+        .setTimestamp();
 
     try {
         await logChannel.send({ embeds: [embed] });
@@ -231,10 +250,11 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
 
 async function initializelogs(discordClient) {
     neededclient = discordClient;
-    console.log(`Initiailized LOGS`)
+    console.log(`Initiailized LOGS`);
 }
 
 module.exports = {
     autosecurelogs,
-    initializelogs
-}
+    initializelogs,
+    resolveLogChannelId
+};

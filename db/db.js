@@ -400,6 +400,10 @@ accountsbyuser: `CREATE TABLE IF NOT EXISTS accountsbyuser(
     expires_at INTEGER,
     created_by TEXT,
     created_at INTEGER
+  )`,
+  botsettings: `CREATE TABLE IF NOT EXISTS botsettings(
+    key TEXT PRIMARY KEY,
+    value TEXT
   )`
 };
 

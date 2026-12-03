@@ -12,6 +12,7 @@ const {
 const { v4: uuidv4 } = require('uuid');
 const bip39 = require('bip39');
 const generateuid = require("../../../autosecure/utils/generateuid");
+const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
 const {
   Invoice,
   invoicesMap,
@@ -80,6 +81,15 @@ async function purchasethread(interaction, mode) {
 
     // Send invoice message
     await sendInvoiceMessage(thread, interaction.user, invoice, mode, usdPrice);
+    autosecurelogs(
+      interaction.client,
+      "purchase",
+      interaction.user.id,
+      mode,
+      invoiceId,
+      null,
+      `${ltcAmount.toFixed(6)} LTC ($${usdPrice.toFixed(2)})`
+    ).catch(() => {});
 
     return interaction.editReply({
       content: `<:nova_check:1577318951170609255> Purchase thread created: <#${thread.id}>`

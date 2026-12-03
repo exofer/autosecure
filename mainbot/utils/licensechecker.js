@@ -44,6 +44,7 @@ const checkLicenses = async (client) => {
             }
             
             try {
+                await autosecurelogs(client, "expired", user_id, null, istrialflag, null, null);
                 await deleteuser(client, user_id);
             } catch (error) {
                 console.error(`Failed to delete user ${user_id} after expiry:`, error);

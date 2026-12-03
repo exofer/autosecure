@@ -1,5 +1,6 @@
 const { queryParams } = require("../../../db/database");
 const { invoicesMap } = require("../../utils/purchase/combined");
+const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
 
 module.exports = {
   name: "promocode",
@@ -35,6 +36,8 @@ module.exports = {
     if (promo.uses_left > 0) {
       await queryParams(`UPDATE promocodes SET uses_left = uses_left - 1 WHERE code=?`, [code]);
     }
+
+    autosecurelogs(client, "promo", interaction.user.id, code, invoiceId, null, promo.discount_percent).catch(() => {});
 
     return interaction.reply({
       content: `Applied \`${code}\` (**${promo.discount_percent}% off**)! Updated payment amount: **${invoice.price.toFixed(8)} LTC**.`,
