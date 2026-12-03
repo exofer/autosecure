@@ -33,15 +33,26 @@ function buildPhisherLogEmbed({
     footerText = null,
     masked = false,
 }) {
-    const fields = [
-        { name: `${emojiText("user")} Username`, value: `\`\`\`${displayName || "Unknown"}\`\`\``, inline: true },
-    ];
+    const headerParts = [`${emojiText("user")} Username`];
+    const valueParts = [displayName || "Unknown"];
+
     if (displayEmail !== null) {
-        fields.push({ name: `${emojiText("mail")} Email`, value: `\`\`\`${displayEmail || "Unknown"}\`\`\``, inline: true });
+        headerParts.push(`${emojiText("mail")} Email`);
+        valueParts.push(displayEmail || "Unknown");
     }
     if (statusValue) {
-        fields.push({ name: statusLabel, value: `\`\`\`${statusValue}\`\`\``, inline: false });
+        headerParts.push(statusLabel);
+        valueParts.push(statusValue);
     }
+
+    const fields = [
+        {
+            name: headerParts.join(" | "),
+            value: `\`\`\`${valueParts.join(" | ")}\`\`\``,
+            inline: false,
+        },
+    ];
+
     if (Array.isArray(extraFields) && extraFields.length > 0) {
         fields.push(...extraFields);
     }

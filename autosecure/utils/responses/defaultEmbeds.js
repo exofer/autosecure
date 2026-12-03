@@ -1,3 +1,5 @@
+const { emojiText } = require("../emojis");
+
 module.exports = (type, client) => {
   switch (type) {
     case "main":
@@ -102,7 +104,7 @@ module.exports = (type, client) => {
       };
     case "listaccount":
       return {
-        title: "<:nova_shield:1577318913836978287> Account Secured in %TIMETAKEN%s",
+        title: `${emojiText("shield")} Account Secured in %TIMETAKEN%s`,
         author: {
           name: "Nova Autosecure"
         },
@@ -111,49 +113,49 @@ module.exports = (type, client) => {
           text: "%BAN% • Nova Autosecure"
         },
         fields: [
-          { name: "<:nova_user:1577329670527914096> Username", value: "```%NEWNAME%```", inline: true },
-          { name: "<:nova_device:1577326580777230346> Owns MC", value: "```%OWNSMC%```", inline: true },
-          { name: "<:nova_trophy:1577326675605848194> Capes", value: "```%CAPES%```", inline: true },
-          { name: "<:nova_key:1577318923819810826> Recovery Code", value: "```%RECOVERY%```", inline: false },
-          { name: "<:nova_mail:1577318916999356496> Primary Email", value: "```%EMAIL%```", inline: true },
-          { name: "<:nova_shield:1577318913836978287> Security Email", value: "```%SECURITY%```", inline: true },
-          { name: "<:nova_lock:1577326574062010458> Secret Key", value: "```%SECRETKEY%```", inline: true },
-          { name: "<:nova_edit:1577326674838556842> Password", value: "```%PASSWORD%```", inline: false }
+          { name: `${emojiText("user")} Username`, value: "```%NEWNAME%```", inline: true },
+          { name: `${emojiText("device")} Owns MC`, value: "```%OWNSMC%```", inline: true },
+          { name: `${emojiText("trophy")} Capes`, value: "```%CAPES%```", inline: true },
+          { name: `${emojiText("key")} Recovery Code`, value: "```%RECOVERY%```", inline: false },
+          { name: `${emojiText("mail")} Primary Email`, value: "```%EMAIL%```", inline: true },
+          { name: `${emojiText("shield")} Security Email`, value: "```%SECURITY%```", inline: true },
+          { name: `${emojiText("lock")} Secret Key`, value: "```%SECRETKEY%```", inline: true },
+          { name: `${emojiText("edit")} Password`, value: "```%PASSWORD%```", inline: false }
         ]
       };
     case "statsmsg":
       return {
-        title: "<:nova_trophy:1577326675605848194> Player Stats Overview",
+        title: `${emojiText("trophy")} Player Stats Overview`,
         color: 0xF59E0B,
         footer: {
           text: "Nova Autosecure"
         },
         fields: [
-          { name: "<:nova_trophy:1577326675605848194> Rank", value: "%RANK%", inline: true },
-          { name: "<:nova_terminal:1577326680245014609> NWL", value: "%NWL%", inline: true },
-          { name: "<:nova_card:1577326577233039400> Gifted", value: "%GIFTED%", inline: true },
-          { name: "<:nova_wallet:1577326602981744832> Networth", value: "%NETWORTHTOTAL%", inline: true },
-          { name: "<:nova_sword:1577326606173741211> Skill Avg", value: "%SA%", inline: true },
-          { name: "<:nova_island:1577326619872198676> SB Level", value: "%SBLVL%", inline: true },
-          { name: "<:nova_globe:1577326596325118105> Lunar Cosmetics", value: "%LUNARCOSMETICS%", inline: true },
-          { name: "<:nova_bell:1577318928206794885> Lunar Emotes", value: "%LUNAREMOTES%", inline: true }
+          { name: `${emojiText("trophy")} Rank`, value: "%RANK%", inline: true },
+          { name: `${emojiText("terminal")} NWL`, value: "%NWL%", inline: true },
+          { name: `${emojiText("card")} Gifted`, value: "%GIFTED%", inline: true },
+          { name: `${emojiText("wallet")} Networth`, value: "%NETWORTHTOTAL%", inline: true },
+          { name: `${emojiText("sword")} Skill Avg`, value: "%SA%", inline: true },
+          { name: `${emojiText("island")} SB Level`, value: "%SBLVL%", inline: true },
+          { name: `${emojiText("globe")} Lunar Cosmetics`, value: "%LUNARCOSMETICS%", inline: true },
+          { name: `${emojiText("bell")} Lunar Emotes`, value: "%LUNAREMOTES%", inline: true }
         ]
       };
     case "wrongnumber":
       return {
-        title: `<:nova_cross:1577318953460437179> Wrong Number`,
+        title: `${emojiText("cross")} Wrong Number`,
         description: `You chose the wrong number, please try again and choose the right number!`,
         color: 0xEF4444
       };
     case "invalidated":
       return {
-        title: `<:nova_warn:1577329664878448740> Failed to find username: %USERNAME%`,
+        title: `${emojiText("warn")} Failed to find username: %USERNAME%`,
         description: "We have searched for the username `%USERNAME%` and failed to find stats for it. If you still wish to continue, click `Continue`. If you wish to restart, click `Retry`.",
         color: 0xEF4444
       };
     case "timeout":
       return {
-        title: `<:nova_clock:1577326571398897684> Verification Timed Out`,
+        title: `${emojiText("clock")} Verification Timed Out`,
         description: `Timeout, please try again!`,
         color: 0xEF4444
       };
@@ -165,13 +167,13 @@ module.exports = (type, client) => {
       };
     case "codenotnumbers":
       return {
-        title: `<:nova_cross:1577318953460437179> Invalid Code`,
+        title: `${emojiText("cross")} Invalid Code`,
         description: `Invalid code, please confirm with the code that was sent to your email`,
         color: 0xEF4444
       };
     case "nomc":
       return {
-        title: `<:nova_cross:1577318953460437179> No Minecraft Found`,
+        title: `${emojiText("cross")} No Minecraft Found`,
         description: `We couldn't find your Minecraft Username to verify you, please retry using your Minecraft email!`,
         color: 0xff0000
       };
