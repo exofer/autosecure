@@ -58,7 +58,7 @@ const AuthView = {
       <div class="sc-auth-gate">
         <section class="sc-card sc-auth-card" aria-label="Authentication">
           <div class="sc-auth-brand">
-            <img src="/assets/secured-cat-logo.svg" alt="secured.cat" width="42" height="42">
+            <img src="/assets/secured-cat-logo.png" alt="secured.cat" width="42" height="42" style="border-radius:10px;object-fit:cover;display:block;">
             <div>
               <h1 class="sc-page-title" style="font-size:1.35rem;">secured.cat</h1>
               <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Sign in with Discord or your dashboard account.</p>
