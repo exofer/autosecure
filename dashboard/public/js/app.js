@@ -204,8 +204,8 @@ const App = {
     const isAdmin = user ? user.isAdmin : API.isAdmin;
     if (roleEl) {
       roleEl.innerHTML = isAdmin 
-        ? '<re-icon icon="crown" size="13" aria-hidden="true"></re-icon> Owner / Admin' 
-        : '<re-icon icon="user" size="13" aria-hidden="true"></re-icon> Standard License';
+        ? '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Owner / Admin' 
+        : '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#user"/></svg> Standard License';
       roleEl.style.color = isAdmin ? '#fbbf24' : '#10b981';
     }
 

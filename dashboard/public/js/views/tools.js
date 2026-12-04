@@ -9,37 +9,37 @@ const ToolsView = {
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><re-icon icon="designtools" size="18" aria-hidden="true"></re-icon> Minecraft & Security Tools</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#tools"/></svg> Minecraft & Security Tools</span>
           <span class="badge-tag info">Utilities Suite</span>
         </div>
 
         <div class="tabs-header" style="margin-top:14px;">
           <button class="tab-btn ${this.activeTool === 'ssid' ? 'active' : ''}" onclick="ToolsView.switchTool('ssid')">
-            <re-icon icon="user-id" size="15" aria-hidden="true"></re-icon> SSID Checker
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#user-id"/></svg> SSID Checker
           </button>
           <button class="tab-btn ${this.activeTool === 'skin' ? 'active' : ''}" onclick="ToolsView.switchTool('skin')">
-            <re-icon icon="tshirt" size="15" aria-hidden="true"></re-icon> Change Skin
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#tshirt"/></svg> Change Skin
           </button>
           <button class="tab-btn ${this.activeTool === 'ign' ? 'active' : ''}" onclick="ToolsView.switchTool('ign')">
-            <re-icon icon="pen-writing" size="15" aria-hidden="true"></re-icon> Change IGN
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#pen-writing"/></svg> Change IGN
           </button>
           <button class="tab-btn ${this.activeTool === 'hypixel' ? 'active' : ''}" onclick="ToolsView.switchTool('hypixel')">
-            <re-icon icon="gamepad" size="15" aria-hidden="true"></re-icon> Hypixel Stats & Status
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Hypixel Stats & Status
           </button>
           <button class="tab-btn ${this.activeTool === 'cosmetics' ? 'active' : ''}" onclick="ToolsView.switchTool('cosmetics')">
-            <re-icon icon="magic-star" size="15" aria-hidden="true"></re-icon> Cosmetics
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> Cosmetics
           </button>
           <button class="tab-btn ${this.activeTool === 'ban' ? 'active' : ''}" onclick="ToolsView.switchTool('ban')">
-            <re-icon icon="ban" size="15" aria-hidden="true"></re-icon> Ban Check
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#ban"/></svg> Ban Check
           </button>
           <button class="tab-btn ${this.activeTool === 'locked' ? 'active' : ''}" onclick="ToolsView.switchTool('locked')">
-            <re-icon icon="security-user" size="15" aria-hidden="true"></re-icon> Check Lock
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Check Lock
           </button>
           <button class="tab-btn ${this.activeTool === 'otp' ? 'active' : ''}" onclick="ToolsView.switchTool('otp')">
-            <re-icon icon="sms" size="15" aria-hidden="true"></re-icon> Request OTP
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#sms"/></svg> Request OTP
           </button>
           <button class="tab-btn ${this.activeTool === 'quarantine' ? 'active' : ''}" onclick="ToolsView.switchTool('quarantine')">
-            <re-icon icon="shield-alert" size="15" aria-hidden="true"></re-icon> Quarantine Vault
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-alert"/></svg> Quarantine Vault
           </button>
         </div>
 
@@ -55,7 +55,7 @@ const ToolsView = {
                 <textarea id="tool-ssid-input" class="form-textarea" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="height:90px;"></textarea>
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runSSIDCheck()">
-                <re-icon icon="search" size="15" aria-hidden="true"></re-icon> Inspect SSID
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg> Inspect SSID
               </button>
             </div>
             <div id="tool-ssid-result" style="margin-top:20px;display:none;"></div>
@@ -83,7 +83,7 @@ const ToolsView = {
                 </select>
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runChangeSkin()">
-                <re-icon icon="paintbrush" size="15" aria-hidden="true"></re-icon> Update Skin
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#paintbrush"/></svg> Update Skin
               </button>
             </div>
           </div>
@@ -103,7 +103,7 @@ const ToolsView = {
                 <input type="text" id="tool-ign-newname" class="form-input" placeholder="3-16 characters" maxlength="16" />
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runChangeIGN()">
-                <re-icon icon="check" size="15" aria-hidden="true"></re-icon> Change Name
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg> Change Name
               </button>
             </div>
           </div>
@@ -130,7 +130,7 @@ const ToolsView = {
                 <input type="text" id="tool-cosmetics-ssid" class="form-input" placeholder="SSID Token" />
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runCosmeticsCheck()">
-                <re-icon icon="magic-star" size="15" aria-hidden="true"></re-icon> Fetch Cosmetics
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> Fetch Cosmetics
               </button>
             </div>
             <div id="tool-cosmetics-result" style="margin-top:20px;display:none;"></div>
@@ -147,7 +147,7 @@ const ToolsView = {
                 <input type="text" id="tool-ban-ssid" class="form-input" placeholder="SSID Token" />
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runBanCheck()">
-                <re-icon icon="judge" size="15" aria-hidden="true"></re-icon> Check Ban Status
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#judge"/></svg> Check Ban Status
               </button>
             </div>
             <div id="tool-ban-result" style="margin-top:20px;display:none;"></div>
@@ -164,7 +164,7 @@ const ToolsView = {
                 <input type="email" id="tool-locked-email" class="form-input" placeholder="user@outlook.com" />
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runLockCheck()">
-                <re-icon icon="shield" size="15" aria-hidden="true"></re-icon> Verify Account Status
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Verify Account Status
               </button>
             </div>
             <div id="tool-locked-result" style="margin-top:20px;display:none;"></div>
@@ -181,7 +181,7 @@ const ToolsView = {
                 <input type="email" id="tool-reqotp-email" class="form-input" placeholder="target@outlook.com" />
               </div>
               <button class="btn btn-primary" onclick="ToolsView.runRequestOTP()">
-                <re-icon icon="paper-plane" size="15" aria-hidden="true"></re-icon> Send OTP
+                <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#paper-plane"/></svg> Send OTP
               </button>
             </div>
             <div id="tool-reqotp-result" style="margin-top:20px;display:none;"></div>
@@ -194,7 +194,7 @@ const ToolsView = {
                 Quarantined accounts are isolated and protected from lock triggers.
               </p>
               <button class="btn btn-primary btn-sm" onclick="ToolsView.openAddQuarantineModal()">
-                <re-icon icon="plus" size="14" aria-hidden="true"></re-icon> Quarantine Account
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Quarantine Account
               </button>
             </div>
             <div id="tool-quarantine-table-container"></div>
@@ -226,7 +226,7 @@ const ToolsView = {
       if (!res.valid) {
         resultBox.innerHTML = `
           <div style="padding:16px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-md);color:#f87171;">
-            <re-icon icon="close-circle" size="16" aria-hidden="true"></re-icon> <b>Invalid or Expired SSID</b>
+            <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#close-circle"/></svg> <b>Invalid or Expired SSID</b>
             <div style="font-size:0.8rem;margin-top:6px;color:var(--text-muted);">${res.error || 'Token rejected'}</div>
           </div>
         `;
@@ -243,7 +243,7 @@ const ToolsView = {
             <div>
               <h3 style="font-size:1.15rem;font-weight:700;">${p.name}</h3>
               <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin:4px 0;">UUID: ${p.id}</div>
-              <span class="badge-tag success"><re-icon icon="check" size="12" aria-hidden="true"></re-icon> Valid Token</span>
+              <span class="badge-tag success"><svg class="sc-ic" width="12" height="12" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg> Valid Token</span>
               <span class="badge-tag info">${res.isExpired ? 'Expired' : 'Active Session'}</span>
             </div>
           </div>
@@ -330,9 +330,9 @@ const ToolsView = {
             </div>
             <div>
               ${status?.online ? `
-                <span class="badge-tag success"><re-icon icon="record" size="10" aria-hidden="true"></re-icon> Online (${status.game || 'In Game'})</span>
+                <span class="badge-tag success"><svg class="sc-ic" width="10" height="10" aria-hidden="true"><use href="/assets/icons/sprite.svg#record"/></svg> Online (${status.game || 'In Game'})</span>
               ` : `
-                <span class="badge-tag danger"><re-icon icon="record" size="10" aria-hidden="true"></re-icon> Offline</span>
+                <span class="badge-tag danger"><svg class="sc-ic" width="10" height="10" aria-hidden="true"><use href="/assets/icons/sprite.svg#record"/></svg> Offline</span>
               `}
             </div>
           </div>
@@ -425,7 +425,7 @@ const ToolsView = {
       resultBox.innerHTML = `
         <div style="padding:18px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-            <re-icon icon="${d.locked ? 'lock' : 'check-circle'}" size="20" style="color:${d.locked ? '#ef4444' : '#10b981'};" aria-hidden="true"></re-icon>
+            <svg class="sc-ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#${d.locked ? 'lock' : 'check-circle'}"/></svg>
             <h4 style="font-size:1rem;font-weight:700;">Account Lock Status: ${d.locked ? 'LOCKED / SUSPENDED' : 'CLEAN / ACTIVE'}</h4>
           </div>
           <div style="font-size:0.85rem;color:var(--text-muted);display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;">
@@ -469,7 +469,7 @@ const ToolsView = {
       } else if (res.success) {
         resultBox.innerHTML = `
           <div style="padding:14px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-md);color:#34d399;">
-            <re-icon icon="check-circle" size="16" aria-hidden="true"></re-icon> OTP request dispatched successfully! Check inbox.
+            <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#check-circle"/></svg> OTP request dispatched successfully! Check inbox.
           </div>
         `;
       } else {
@@ -501,7 +501,7 @@ const ToolsView = {
       if (!list.length) {
         container.innerHTML = `
           <div style="text-align:center;padding:40px;color:var(--text-dim);">
-            <re-icon icon="shield" size="32" style="margin-bottom:10px;opacity:0.4;" aria-hidden="true"></re-icon>
+            <svg class="sc-ic" width="32" height="32" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
             <p>No accounts currently in quarantine.</p>
           </div>
         `;

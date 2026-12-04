@@ -23,10 +23,10 @@ const Toasts = {
     else if (type === 'warning') icon = 'alert-circle';
 
     toast.innerHTML = `
-      <re-icon icon="${icon}" size="18" aria-hidden="true"></re-icon>
+      <svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#${icon}"/></svg>
       <div style="flex:1;">${message}</div>
       <button class="toast-close-btn" style="background:none;border:none;color:var(--text-dim);cursor:pointer;margin-left:8px;padding:4px;display:flex;align-items:center;" aria-label="Close notification">
-        <re-icon icon="x" size="14" aria-hidden="true"></re-icon>
+        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg>
       </button>
     `;
 

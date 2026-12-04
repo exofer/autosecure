@@ -5,9 +5,9 @@ const ProxiesView = {
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><re-icon icon="server" size="18" aria-hidden="true"></re-icon> Rotating Proxy Manager</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> Rotating Proxy Manager</span>
           <button class="btn btn-primary btn-sm" onclick="ProxiesView.openAddProxyModal()">
-            <re-icon icon="plus" size="14" aria-hidden="true"></re-icon> Add Proxy
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Proxy
           </button>
         </div>
 
@@ -36,7 +36,7 @@ const ProxiesView = {
       if (!proxies.length) {
         container.innerHTML = `
           <div style="text-align:center;padding:40px;color:var(--text-dim);">
-            <re-icon icon="globe" size="48" style="margin-bottom:12px;opacity:0.4;" aria-hidden="true"></re-icon>
+            <svg class="sc-ic" width="48" height="48" aria-hidden="true"><use href="/assets/icons/sprite.svg#globe"/></svg>
             <h4>No custom proxies configured</h4>
             <p style="font-size:0.85rem;margin-top:4px;">Add a proxy formatted as <code>host:port:user:pass</code> to protect requests.</p>
           </div>
@@ -64,10 +64,10 @@ const ProxiesView = {
                   <td style="text-align:right;">
                     <div class="btn-group" style="justify-content:flex-end;">
                       <button class="btn btn-secondary btn-sm" onclick="ProxiesView.testProxy('${p.rowid}', '${p.proxy}')">
-                        <re-icon icon="flask" size="14" aria-hidden="true"></re-icon> Test
+                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#flask"/></svg> Test
                       </button>
                       <button class="btn btn-danger btn-sm" onclick="ProxiesView.deleteProxy('${p.rowid}')" title="Delete Proxy" aria-label="Delete Proxy">
-                        <re-icon icon="trash" size="14" aria-hidden="true"></re-icon>
+                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
                       </button>
                     </div>
                   </td>
@@ -131,16 +131,16 @@ const ProxiesView = {
       if (res.success) {
         statusCell.innerHTML = `
           <span class="badge-tag success">
-            <re-icon icon="check" size="14" aria-hidden="true"></re-icon> Online (${res.latencyMs}ms) - IP: ${res.ip}
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg> Online (${res.latencyMs}ms) - IP: ${res.ip}
           </span>
         `;
         Toasts.success(`Proxy working! IP: ${res.ip} (${res.latencyMs}ms)`);
       } else {
-        statusCell.innerHTML = `<span class="badge-tag danger"><re-icon icon="x" size="14" aria-hidden="true"></re-icon> Failed</span>`;
+        statusCell.innerHTML = `<span class="badge-tag danger"><svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Failed</span>`;
         Toasts.error(res.error || 'Proxy test failed');
       }
     } catch (err) {
-      if (statusCell) statusCell.innerHTML = `<span class="badge-tag danger"><re-icon icon="x" size="14" aria-hidden="true"></re-icon> Error</span>`;
+      if (statusCell) statusCell.innerHTML = `<span class="badge-tag danger"><svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Error</span>`;
       Toasts.error(err.message);
     }
   },

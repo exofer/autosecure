@@ -158,6 +158,662 @@
         "grid"
       ],
       "component": "LayersGridIcon"
+    },
+    {
+      "name": "copy",
+      "label": "Copy",
+      "group": "actions",
+      "tags": [
+        "duplicate",
+        "clipboard"
+      ],
+      "component": "CopyIcon"
+    },
+    {
+      "name": "x",
+      "label": "Close",
+      "group": "actions",
+      "tags": [
+        "close",
+        "cancel",
+        "remove"
+      ],
+      "component": "XIcon"
+    },
+    {
+      "name": "plus",
+      "label": "Plus",
+      "group": "actions",
+      "tags": [
+        "add",
+        "new",
+        "create"
+      ],
+      "component": "PlusIcon"
+    },
+    {
+      "name": "trash",
+      "label": "Trash",
+      "group": "actions",
+      "tags": [
+        "delete",
+        "remove"
+      ],
+      "component": "TrashIcon"
+    },
+    {
+      "name": "check-circle",
+      "label": "Check Circle",
+      "group": "status",
+      "tags": [
+        "success",
+        "done",
+        "verified"
+      ],
+      "component": "CheckCircleIcon"
+    },
+    {
+      "name": "check",
+      "label": "Check",
+      "group": "actions",
+      "tags": [
+        "confirm",
+        "done"
+      ],
+      "component": "CheckIcon"
+    },
+    {
+      "name": "lock",
+      "label": "Lock",
+      "group": "status",
+      "tags": [
+        "secure",
+        "private",
+        "password"
+      ],
+      "component": "LockIcon"
+    },
+    {
+      "name": "search",
+      "label": "Search",
+      "group": "actions",
+      "tags": [
+        "find",
+        "lookup"
+      ],
+      "component": "SearchIcon"
+    },
+    {
+      "name": "key",
+      "label": "Key",
+      "group": "status",
+      "tags": [
+        "access",
+        "token",
+        "secure"
+      ],
+      "component": "KeyIcon"
+    },
+    {
+      "name": "crown",
+      "label": "Crown",
+      "group": "status",
+      "tags": [
+        "owner",
+        "admin",
+        "vip"
+      ],
+      "component": "CrownIcon"
+    },
+    {
+      "name": "ban",
+      "label": "Ban",
+      "group": "status",
+      "tags": [
+        "block",
+        "forbidden",
+        "disable"
+      ],
+      "component": "BanIcon"
+    },
+    {
+      "name": "refresh",
+      "label": "Refresh",
+      "group": "actions",
+      "tags": [
+        "reload",
+        "sync"
+      ],
+      "component": "RefreshIcon"
+    },
+    {
+      "name": "play",
+      "label": "Play",
+      "group": "actions",
+      "tags": [
+        "start",
+        "run"
+      ],
+      "component": "PlayIcon"
+    },
+    {
+      "name": "floppy",
+      "label": "Save",
+      "group": "actions",
+      "tags": [
+        "save",
+        "disk"
+      ],
+      "component": "FloppyIcon"
+    },
+    {
+      "name": "upload",
+      "label": "Upload",
+      "group": "actions",
+      "tags": [
+        "import",
+        "export"
+      ],
+      "component": "UploadIcon"
+    },
+    {
+      "name": "shield-alert",
+      "label": "Shield Alert",
+      "group": "status",
+      "tags": [
+        "warning",
+        "security"
+      ],
+      "component": "ShieldAlertIcon"
+    },
+    {
+      "name": "server",
+      "label": "Server",
+      "group": "status",
+      "tags": [
+        "proxy",
+        "vps",
+        "host"
+      ],
+      "component": "ServerIcon"
+    },
+    {
+      "name": "user",
+      "label": "User",
+      "group": "users",
+      "tags": [
+        "person",
+        "profile"
+      ],
+      "component": "UserIcon"
+    },
+    {
+      "name": "user-add",
+      "label": "Add User",
+      "group": "users",
+      "tags": [
+        "invite",
+        "new user"
+      ],
+      "component": "UserAddIcon"
+    },
+    {
+      "name": "user-minus",
+      "label": "Remove User",
+      "group": "users",
+      "tags": [
+        "kick",
+        "remove user"
+      ],
+      "component": "UserMinusIcon"
+    },
+    {
+      "name": "user-edit",
+      "label": "Edit User",
+      "group": "users",
+      "tags": [
+        "profile edit"
+      ],
+      "component": "UserEditIcon"
+    },
+    {
+      "name": "user-id",
+      "label": "User ID",
+      "group": "users",
+      "tags": [
+        "ssid",
+        "badge",
+        "identity"
+      ],
+      "component": "UserIdIcon"
+    },
+    {
+      "name": "tag",
+      "label": "Tag",
+      "group": "status",
+      "tags": [
+        "label",
+        "badge"
+      ],
+      "component": "TagIcon"
+    },
+    {
+      "name": "sms",
+      "label": "Message",
+      "group": "communication",
+      "tags": [
+        "chat",
+        "otp",
+        "text"
+      ],
+      "component": "SmsIcon"
+    },
+    {
+      "name": "slider-horizontal",
+      "label": "Sliders",
+      "group": "actions",
+      "tags": [
+        "filter",
+        "tune"
+      ],
+      "component": "SliderHorizontalIcon"
+    },
+    {
+      "name": "record",
+      "label": "Record",
+      "group": "status",
+      "tags": [
+        "dot",
+        "live",
+        "target"
+      ],
+      "component": "RecordIcon"
+    },
+    {
+      "name": "pen-writing",
+      "label": "Edit",
+      "group": "actions",
+      "tags": [
+        "write",
+        "rename"
+      ],
+      "component": "PenWritingIcon"
+    },
+    {
+      "name": "home",
+      "label": "Home",
+      "group": "navigation",
+      "tags": [
+        "house",
+        "main"
+      ],
+      "component": "HomeIcon"
+    },
+    {
+      "name": "coins",
+      "label": "Coins",
+      "group": "status",
+      "tags": [
+        "networth",
+        "money",
+        "balance"
+      ],
+      "component": "CoinsIcon"
+    },
+    {
+      "name": "code-file",
+      "label": "Code File",
+      "group": "files",
+      "tags": [
+        "json",
+        "script",
+        "export"
+      ],
+      "component": "CodeFileIcon"
+    },
+    {
+      "name": "bookmark",
+      "label": "Bookmark",
+      "group": "actions",
+      "tags": [
+        "save",
+        "pin"
+      ],
+      "component": "BookmarkIcon"
+    },
+    {
+      "name": "arrow-right",
+      "label": "Arrow Right",
+      "group": "navigation",
+      "tags": [
+        "next",
+        "forward"
+      ],
+      "component": "ArrowRightIcon"
+    },
+    {
+      "name": "arrow-swap-horizontal",
+      "label": "Swap",
+      "group": "actions",
+      "tags": [
+        "exchange",
+        "switch"
+      ],
+      "component": "ArrowSwapHorizontalIcon"
+    },
+    {
+      "name": "chevron-right",
+      "label": "Chevron Right",
+      "group": "navigation",
+      "tags": [
+        "arrow",
+        "next"
+      ],
+      "component": "ChevronRightIcon"
+    },
+    {
+      "name": "chevron-left",
+      "label": "Chevron Left",
+      "group": "navigation",
+      "tags": [
+        "arrow",
+        "back"
+      ],
+      "component": "ChevronLeftIcon"
+    },
+    {
+      "name": "chevron-down",
+      "label": "Chevron Down",
+      "group": "navigation",
+      "tags": [
+        "arrow",
+        "expand"
+      ],
+      "component": "ChevronDownIcon"
+    },
+    {
+      "name": "undo",
+      "label": "Undo",
+      "group": "actions",
+      "tags": [
+        "revert",
+        "back"
+      ],
+      "component": "UndoIcon"
+    },
+    {
+      "name": "tshirt",
+      "label": "Cape",
+      "group": "status",
+      "tags": [
+        "skin",
+        "cosmetic",
+        "cape"
+      ],
+      "component": "TshirtIcon"
+    },
+    {
+      "name": "tasks",
+      "label": "Tasks",
+      "group": "status",
+      "tags": [
+        "checklist",
+        "queue"
+      ],
+      "component": "TasksIcon"
+    },
+    {
+      "name": "stopwatch",
+      "label": "Stopwatch",
+      "group": "status",
+      "tags": [
+        "timer",
+        "uptime",
+        "cooldown"
+      ],
+      "component": "StopwatchIcon"
+    },
+    {
+      "name": "star",
+      "label": "Star",
+      "group": "status",
+      "tags": [
+        "favorite",
+        "rating"
+      ],
+      "component": "StarIcon"
+    },
+    {
+      "name": "rocket",
+      "label": "Rocket",
+      "group": "status",
+      "tags": [
+        "launch",
+        "boost",
+        "fast"
+      ],
+      "component": "RocketIcon"
+    },
+    {
+      "name": "paper-plane",
+      "label": "Send",
+      "group": "actions",
+      "tags": [
+        "dispatch",
+        "submit",
+        "message"
+      ],
+      "component": "PaperPlaneIcon"
+    },
+    {
+      "name": "paintbrush",
+      "label": "Style",
+      "group": "actions",
+      "tags": [
+        "theme",
+        "design",
+        "color"
+      ],
+      "component": "PaintbrushIcon"
+    },
+    {
+      "name": "menu",
+      "label": "Menu",
+      "group": "navigation",
+      "tags": [
+        "hamburger",
+        "drawer"
+      ],
+      "component": "MenuIcon"
+    },
+    {
+      "name": "maximize",
+      "label": "Maximize",
+      "group": "actions",
+      "tags": [
+        "expand",
+        "fullscreen"
+      ],
+      "component": "MaximizeIcon"
+    },
+    {
+      "name": "list",
+      "label": "List",
+      "group": "actions",
+      "tags": [
+        "logs",
+        "rows"
+      ],
+      "component": "ListIcon"
+    },
+    {
+      "name": "lightbulb",
+      "label": "Tip",
+      "group": "status",
+      "tags": [
+        "idea",
+        "hint",
+        "guide"
+      ],
+      "component": "LightbulbIcon"
+    },
+    {
+      "name": "judge",
+      "label": "Rules",
+      "group": "status",
+      "tags": [
+        "gavel",
+        "policy",
+        "moderation"
+      ],
+      "component": "JudgeIcon"
+    },
+    {
+      "name": "info-circle",
+      "label": "Info",
+      "group": "status",
+      "tags": [
+        "help",
+        "details"
+      ],
+      "component": "InfoCircleIcon"
+    },
+    {
+      "name": "incognito",
+      "label": "Incognito",
+      "group": "status",
+      "tags": [
+        "stealth",
+        "private"
+      ],
+      "component": "IncognitoIcon"
+    },
+    {
+      "name": "heart",
+      "label": "Heart",
+      "group": "status",
+      "tags": [
+        "like",
+        "favorite"
+      ],
+      "component": "HeartIcon"
+    },
+    {
+      "name": "globe",
+      "label": "Globe",
+      "group": "navigation",
+      "tags": [
+        "network",
+        "domain",
+        "web"
+      ],
+      "component": "GlobeIcon"
+    },
+    {
+      "name": "gift",
+      "label": "Gift",
+      "group": "status",
+      "tags": [
+        "reward",
+        "bonus",
+        "claim"
+      ],
+      "component": "GiftIcon"
+    },
+    {
+      "name": "flask",
+      "label": "Lab",
+      "group": "actions",
+      "tags": [
+        "test",
+        "experiment"
+      ],
+      "component": "FlaskIcon"
+    },
+    {
+      "name": "code",
+      "label": "Code",
+      "group": "actions",
+      "tags": [
+        "embed",
+        "json",
+        "api"
+      ],
+      "component": "CodeIcon"
+    },
+    {
+      "name": "close-circle",
+      "label": "Error Circle",
+      "group": "status",
+      "tags": [
+        "fail",
+        "error",
+        "close"
+      ],
+      "component": "CloseCircleIcon"
+    },
+    {
+      "name": "book",
+      "label": "Guide",
+      "group": "navigation",
+      "tags": [
+        "docs",
+        "help",
+        "manual"
+      ],
+      "component": "BookIcon"
+    },
+    {
+      "name": "alert-triangle",
+      "label": "Warning",
+      "group": "status",
+      "tags": [
+        "caution",
+        "alert"
+      ],
+      "component": "AlertTriangleIcon"
+    },
+    {
+      "name": "alert-circle",
+      "label": "Alert Circle",
+      "group": "status",
+      "tags": [
+        "notice",
+        "warning"
+      ],
+      "component": "AlertCircleIcon"
+    },
+    {
+      "name": "cube",
+      "label": "Minecraft",
+      "group": "status",
+      "tags": [
+        "minecraft",
+        "box",
+        "block"
+      ],
+      "component": "CubeIcon"
+    },
+    {
+      "name": "feed",
+      "label": "Feed",
+      "group": "status",
+      "tags": [
+        "activity",
+        "history",
+        "stream"
+      ],
+      "component": "FeedIcon"
+    },
+    {
+      "name": "video",
+      "label": "Video",
+      "group": "status",
+      "tags": [
+        "camera",
+        "demo"
+      ],
+      "component": "VideoIcon"
     }
   ]
 }

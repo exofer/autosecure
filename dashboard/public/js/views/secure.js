@@ -7,29 +7,29 @@ const SecureView = {
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><re-icon icon="lock" size="18" aria-hidden="true"></re-icon> Account Securing Studio</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg> Account Securing Studio</span>
           <span class="badge-tag info">Live Engine</span>
         </div>
 
         <!-- Securing Tabs -->
         <div class="tabs-header" style="margin-top:14px;">
           <button class="tab-btn active" id="sec-tab-btn-otp" onclick="SecureView.switchTab('otp')">
-            <re-icon icon="sms" size="15" aria-hidden="true"></re-icon> OTP Secure
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#sms"/></svg> OTP Secure
           </button>
           <button class="tab-btn" id="sec-tab-btn-rec" onclick="SecureView.switchTab('rec')">
-            <re-icon icon="key" size="15" aria-hidden="true"></re-icon> Recovery Code
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Recovery Code
           </button>
           <button class="tab-btn" id="sec-tab-btn-zyger" onclick="SecureView.switchTab('zyger')">
-            <re-icon icon="shield" size="15" aria-hidden="true"></re-icon> Zyger (TOTP)
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Zyger (TOTP)
           </button>
           <button class="tab-btn" id="sec-tab-btn-bulk-rec" onclick="SecureView.switchTab('bulk-rec')">
-            <re-icon icon="layers" size="15" aria-hidden="true"></re-icon> Bulk Recovery
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#layers-grid"/></svg> Bulk Recovery
           </button>
           <button class="tab-btn" id="sec-tab-btn-bulk-otp" onclick="SecureView.switchTab('bulk-otp')">
-            <re-icon icon="tasks" size="15" aria-hidden="true"></re-icon> Bulk OTP
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#tasks"/></svg> Bulk OTP
           </button>
           <button class="tab-btn" id="sec-tab-btn-rules" onclick="SecureView.switchTab('rules')">
-            <re-icon icon="slider-horizontal" size="15" aria-hidden="true"></re-icon> Securing Rules & Profile
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#slider-horizontal"/></svg> Securing Rules & Profile
           </button>
         </div>
 
@@ -53,7 +53,7 @@ const SecureView = {
                 <input type="text" id="otp-sec-ign" class="form-input" placeholder="3-16 characters" />
               </div>
               <button type="submit" id="btn-submit-otp" class="btn btn-primary" style="width:100%;padding:12px;">
-                <re-icon icon="shield" size="16" aria-hidden="true"></re-icon> Execute OTP Secure
+                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Execute OTP Secure
               </button>
             </form>
           </div>
@@ -77,7 +77,7 @@ const SecureView = {
                 <input type="text" id="rec-sec-ign" class="form-input" placeholder="3-16 characters" />
               </div>
               <button type="submit" id="btn-submit-rec" class="btn btn-primary" style="width:100%;padding:12px;">
-                <re-icon icon="key" size="16" aria-hidden="true"></re-icon> Execute Recovery Code Secure
+                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Execute Recovery Code Secure
               </button>
             </form>
           </div>
@@ -105,7 +105,7 @@ const SecureView = {
                 <input type="text" id="zyger-sec-ign" class="form-input" placeholder="3-16 characters" />
               </div>
               <button type="submit" id="btn-submit-zyger" class="btn btn-primary" style="width:100%;padding:12px;">
-                <re-icon icon="lock" size="16" aria-hidden="true"></re-icon> Execute Zyger Secure
+                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg> Execute Zyger Secure
               </button>
             </form>
           </div>
@@ -121,7 +121,7 @@ const SecureView = {
                           placeholder="victim1@outlook.com:ABCDE-FGHIJ-KLMNO-PQRST-UVWXY&#10;victim2@outlook.com:12345-67890-ABCDE-FGHIJ-KLMNO:NewIgn"></textarea>
               </div>
               <button class="btn btn-primary" onclick="SecureView.submitBulkRec()">
-                <re-icon icon="play" size="14" aria-hidden="true"></re-icon> Start Bulk Securing
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Start Bulk Securing
               </button>
 
               <div id="bulk-rec-results" style="margin-top:20px;display:none;">
@@ -154,7 +154,7 @@ const SecureView = {
                           placeholder="victim1@outlook.com:482910&#10;victim2@outlook.com:918234:CoolPlayer"></textarea>
               </div>
               <button class="btn btn-primary" onclick="SecureView.submitBulkOtp()">
-                <re-icon icon="play" size="14" aria-hidden="true"></re-icon> Start Bulk OTP Securing
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Start Bulk OTP Securing
               </button>
 
               <div id="bulk-otp-results" style="margin-top:20px;display:none;">
@@ -224,7 +224,7 @@ const SecureView = {
         title: 'Account Secured!',
         bodyHtml: `
           <div style="text-align:center;padding:20px 0;">
-            <re-icon icon="check-circle" size="48" style="color:#10b981;margin-bottom:12px;" aria-hidden="true"></re-icon>
+            <svg class="sc-ic" width="48" height="48" aria-hidden="true"><use href="/assets/icons/sprite.svg#check-circle"/></svg>
             <h3>Account Successfully Secured</h3>
             <p style="color:var(--text-muted);margin:8px 0;">UID: <code>${res.uid}</code></p>
             <p style="font-size:0.85rem;color:var(--text-dim);">The account credentials have been saved to your dashboard accounts.</p>
@@ -256,7 +256,7 @@ const SecureView = {
         title: 'Account Secured via Recovery Code!',
         bodyHtml: `
           <div style="text-align:center;padding:20px 0;">
-            <re-icon icon="check-circle" size="48" style="color:#10b981;margin-bottom:12px;" aria-hidden="true"></re-icon>
+            <svg class="sc-ic" width="48" height="48" aria-hidden="true"><use href="/assets/icons/sprite.svg#check-circle"/></svg>
             <h3>Account Successfully Secured</h3>
             <p style="color:var(--text-muted);margin:8px 0;">UID: <code>${res.uid}</code></p>
           </div>
@@ -375,7 +375,7 @@ const SecureView = {
             <!-- Automation Toggles -->
             <div>
               <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:14px;color:var(--primary);">
-                <re-icon icon="gear" size="16" aria-hidden="true"></re-icon> Security Automations
+                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#settings"/></svg> Security Automations
               </h4>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <label class="form-checkbox-label">
@@ -428,7 +428,7 @@ const SecureView = {
             <!-- Profile & Personalization -->
             <div>
               <h4 style="font-size:0.95rem;font-weight:600;margin-bottom:14px;color:var(--primary);">
-                <re-icon icon="user-edit" size="16" aria-hidden="true"></re-icon> Profile Alteration
+                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#user-edit"/></svg> Profile Alteration
               </h4>
               <div class="form-group">
                 <label class="form-label">Email Prefix</label>
@@ -459,7 +459,7 @@ const SecureView = {
 
           <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-color);display:flex;justify-content:flex-end;">
             <button type="submit" class="btn btn-primary">
-              <re-icon icon="floppy" size="16" aria-hidden="true"></re-icon> Save Rules & Profile
+              <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#floppy"/></svg> Save Rules & Profile
             </button>
           </div>
         </form>
