@@ -410,7 +410,10 @@ const AccountsView = {
           <!-- Card Footer Actions -->
           <div class="account-card-footer">
             <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="AccountsView.inspectAccount('${acc.uid}')">
-              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg> Inspect
+              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Open
+            </button>
+            <button class="btn btn-secondary btn-sm" title="Share Account" onclick="event.stopPropagation(); App.navigate('account', { uid: '${acc.uid}' }).then(() => AccountDetailView.openShareModal())">
+              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
             </button>
             <button class="btn btn-secondary btn-sm" title="Transfer Account" onclick="AccountsView.openMoveModal('${acc.uid}')">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
@@ -592,6 +595,10 @@ const AccountsView = {
   },
 
   async inspectAccount(uid) {
+    App.navigate('account', { uid });
+  },
+
+  async openInspectModalFallback(uid) {
     try {
       const res = await API.get(`/api/accounts/${uid}`);
       const acc = res.data;

@@ -73,6 +73,20 @@ try {
       WHERE user_id IS NULL OR user_id = '';
     `);
   }
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS account_shares (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      share_token TEXT UNIQUE NOT NULL,
+      uid TEXT NOT NULL,
+      owner_user_id TEXT NOT NULL,
+      passcode_hash TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER,
+      views INTEGER DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS idx_account_shares_uid ON account_shares(uid);
+    CREATE INDEX IF NOT EXISTS idx_account_shares_token ON account_shares(share_token);
+  `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);
 }

@@ -2,6 +2,19 @@ const express = require('express');
 const router = express.Router();
 const { query, get, run } = require('../db');
 const { insertAccountRecord } = require('../services/secureService');
+const { hashPasscode, generateShareToken, getFullAccountDetails } = require('../services/shareService');
+
+function assertAccountAccess(uid, user) {
+  const account = get('SELECT * FROM accounts WHERE uid = ?', [uid]);
+  if (!account) return { status: 404, error: 'Account not found' };
+  if (!user.isAdmin) {
+    const owned = get('SELECT 1 FROM accountsbyuser WHERE uid = ? AND user_id = ?', [uid, user.id]);
+    if (account.user_id !== user.id || !owned) {
+      return { status: 403, error: 'Access denied to this account' };
+    }
+  }
+  return { account };
+}
 
 router.get('/', (req, res) => {
   try {
@@ -204,41 +217,95 @@ router.get('/', (req, res) => {
 router.get('/:uid', (req, res) => {
   try {
     const { uid } = req.params;
-    const account = get('SELECT * FROM accounts WHERE uid = ?', [uid]);
-
-    if (!account) {
-      return res.status(404).json({ success: false, error: 'Account not found' });
+    const access = assertAccountAccess(uid, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ success: false, error: access.error });
     }
 
-    // Strict permission check
-    if (!req.user.isAdmin) {
-      const owned = get('SELECT 1 FROM accountsbyuser WHERE uid = ? AND user_id = ?', [uid, req.user.id]);
-      if (account.user_id !== req.user.id || !owned) {
-        return res.status(403).json({ success: false, error: 'Access denied to this account' });
-      }
+    const details = getFullAccountDetails(uid);
+    res.json({ success: true, data: details });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// List share links for an account
+router.get('/:uid/shares', (req, res) => {
+  try {
+    const { uid } = req.params;
+    const access = assertAccountAccess(uid, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ success: false, error: access.error });
     }
 
-    const extra = get('SELECT * FROM extrainformation WHERE uid = ?', [uid]);
-    const status = get('SELECT * FROM status WHERE uid = ?', [uid]);
-    const quarantined = get('SELECT * FROM quarantine WHERE uuid = ? OR name = ?', [uid, account.username]);
+    const shares = query(
+      'SELECT id, share_token, uid, created_at, expires_at, views FROM account_shares WHERE uid = ? ORDER BY id DESC',
+      [uid]
+    );
+    res.json({ success: true, data: shares });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
 
-    let parsedStats = null;
-    if (account.stats_id && account.stats_id !== 'null') {
-      try {
-        parsedStats = JSON.parse(account.stats_id);
-      } catch (e) {}
+// Create a passcode-protected shareable link for an account
+router.post('/:uid/share', (req, res) => {
+  try {
+    const { uid } = req.params;
+    const access = assertAccountAccess(uid, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ success: false, error: access.error });
     }
+
+    const { passcode, expiresInHours } = req.body || {};
+    const cleanPasscode = String(passcode || '').trim();
+    if (cleanPasscode.length < 4 || cleanPasscode.length > 64) {
+      return res.status(400).json({ success: false, error: 'Passcode must be between 4 and 64 characters' });
+    }
+
+    const shareToken = generateShareToken();
+    const passcodeHash = hashPasscode(cleanPasscode);
+    const createdAt = Date.now();
+    const hours = Number(expiresInHours);
+    const expiresAt = Number.isFinite(hours) && hours > 0 ? createdAt + Math.round(hours * 3600 * 1000) : null;
+
+    const result = run(
+      'INSERT INTO account_shares (share_token, uid, owner_user_id, passcode_hash, created_at, expires_at, views) VALUES (?, ?, ?, ?, ?, ?, 0)',
+      [shareToken, uid, req.user.id, passcodeHash, createdAt, expiresAt]
+    );
 
     res.json({
       success: true,
       data: {
-        ...account,
-        stats: parsedStats,
-        extra: extra || null,
-        status: status || null,
-        quarantine: quarantined || null
+        id: result.lastInsertRowid,
+        share_token: shareToken,
+        uid,
+        url: `/share/${shareToken}`,
+        created_at: createdAt,
+        expires_at: expiresAt,
+        views: 0
       }
     });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Revoke a share link
+router.delete('/:uid/share/:shareId', (req, res) => {
+  try {
+    const { uid, shareId } = req.params;
+    const access = assertAccountAccess(uid, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ success: false, error: access.error });
+    }
+
+    const del = run('DELETE FROM account_shares WHERE id = ? AND uid = ?', [shareId, uid]);
+    if (!del.changes) {
+      return res.status(404).json({ success: false, error: 'Share link not found' });
+    }
+
+    res.json({ success: true });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

@@ -86,6 +86,9 @@ app.get('/api/auth/me', authMiddleware, (req, res) => {
   });
 });
 
+// Public passcode-protected share endpoints (accessible without dashboard login)
+app.use('/api/share', require('./routes/share'));
+
 // Apply auth middleware to all other /api routes
 app.use('/api', authMiddleware);
 

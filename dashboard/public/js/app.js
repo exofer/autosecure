@@ -14,7 +14,9 @@ const App = {
     admin: { name: 'Admin', icon: 'shield-lock', title: 'Owner Control Center' },
     guide: { name: 'Guide', icon: 'book', title: 'Documentation & Setup' },
     leaderboard: { name: 'Leaderboard', icon: 'trophy', title: 'Leaderboard' },
-    settings: { name: 'Settings', icon: 'settings', title: 'Settings' }
+    settings: { name: 'Settings', icon: 'settings', title: 'Settings' },
+    account: { name: 'Account', icon: 'accounts', title: 'Account Profile' },
+    share: { name: 'Shared Account', icon: 'lock', title: 'Shared Account' }
   },
 
   async init() {
@@ -23,6 +25,13 @@ const App = {
     }
     Toasts.init();
     Modal.init();
+
+    // Check if visiting a public /share/<token> URL directly
+    const pathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
+    if (pathMatch) {
+      await this.navigate('share', { token: decodeURIComponent(pathMatch[1]) }, false);
+      return;
+    }
 
     // Verify authentication session (safe fallback if offline/preview)
     try {
@@ -33,8 +42,7 @@ const App = {
     }
 
     // Initial navigation
-    const hash = window.location.hash.replace('#', '') || 'overview';
-    this.navigate(hash);
+    this.navigateFromHash();
 
     // Restore desktop sidebar collapsed preference
     if (localStorage.getItem('sidebar_collapsed') === 'true') {
@@ -61,11 +69,24 @@ const App = {
 
     // Listen to hash changes
     window.addEventListener('hashchange', () => {
-      const newHash = window.location.hash.replace('#', '') || 'overview';
-      if (newHash !== this.currentView) {
-        this.navigate(newHash, {}, false);
-      }
+      this.navigateFromHash();
     });
+  },
+
+  navigateFromHash() {
+    const raw = (window.location.hash || '').replace(/^#/, '');
+    if (raw.startsWith('account/')) {
+      const uid = decodeURIComponent(raw.slice('account/'.length));
+      this.navigate('account', { uid }, false);
+      return;
+    }
+    if (raw.startsWith('share/')) {
+      const token = decodeURIComponent(raw.slice('share/'.length));
+      this.navigate('share', { token }, false);
+      return;
+    }
+    const viewKey = raw || 'overview';
+    this.navigate(viewKey, {}, false);
   },
 
   async navigate(viewKey, params = {}, updateHash = true) {
@@ -73,13 +94,21 @@ const App = {
     this.currentView = viewKey;
 
     if (updateHash) {
-      window.location.hash = viewKey;
+      if (viewKey === 'account' && params.uid) {
+        window.location.hash = `account/${encodeURIComponent(params.uid)}`;
+      } else if (viewKey === 'share' && params.token) {
+        window.location.hash = `share/${encodeURIComponent(params.token)}`;
+      } else {
+        window.location.hash = viewKey;
+      }
     }
+
+    const navActiveKey = viewKey === 'account' ? 'accounts' : viewKey;
 
     // Update active state in desktop sidebar & mobile drawer
     document.querySelectorAll('.nav-item').forEach(el => {
       const icon = el.querySelector('re-icon');
-      if (el.getAttribute('data-view') === viewKey) {
+      if (el.getAttribute('data-view') === navActiveKey) {
         el.classList.add('active');
         el.setAttribute('aria-current', 'page');
         if (icon) icon.setAttribute('weight', 'filled');
@@ -164,6 +193,12 @@ const App = {
         break;
       case 'settings':
         SettingsView.render();
+        break;
+      case 'account':
+        await AccountDetailView.render(params.uid);
+        break;
+      case 'share':
+        await AccountDetailView.renderSharedPage(params.token);
         break;
       default:
         OverviewView.render();
