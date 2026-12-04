@@ -1,0 +1,163 @@
+{
+  "name": "secured-cat-icons",
+  "style": "secured-cat-duotone",
+  "framework": "svg",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "overview",
+      "label": "Overview",
+      "group": "navigation",
+      "tags": [
+        "dashboard",
+        "grid",
+        "home"
+      ],
+      "component": "OverviewIcon"
+    },
+    {
+      "name": "accounts",
+      "label": "Accounts",
+      "group": "navigation",
+      "tags": [
+        "users",
+        "profile",
+        "members"
+      ],
+      "component": "AccountsIcon"
+    },
+    {
+      "name": "tools",
+      "label": "Tools",
+      "group": "navigation",
+      "tags": [
+        "wrench",
+        "utilities",
+        "build"
+      ],
+      "component": "ToolsIcon"
+    },
+    {
+      "name": "mails",
+      "label": "Mails",
+      "group": "navigation",
+      "tags": [
+        "inbox",
+        "email",
+        "envelope"
+      ],
+      "component": "MailsIcon"
+    },
+    {
+      "name": "leaderboard",
+      "label": "Leaderboard",
+      "group": "navigation",
+      "tags": [
+        "trophy",
+        "rank",
+        "top"
+      ],
+      "component": "LeaderboardIcon"
+    },
+    {
+      "name": "discord",
+      "label": "Discord",
+      "group": "navigation",
+      "tags": [
+        "chat",
+        "community",
+        "message"
+      ],
+      "component": "DiscordIcon"
+    },
+    {
+      "name": "purchase",
+      "label": "Purchase",
+      "group": "navigation",
+      "tags": [
+        "ticket",
+        "licence",
+        "billing"
+      ],
+      "component": "PurchaseIcon"
+    },
+    {
+      "name": "settings",
+      "label": "Settings",
+      "group": "navigation",
+      "tags": [
+        "preferences",
+        "gear",
+        "config"
+      ],
+      "component": "SettingsIcon"
+    },
+    {
+      "name": "shield-check",
+      "label": "Shield Check",
+      "group": "status",
+      "tags": [
+        "security",
+        "reclaimed",
+        "verified"
+      ],
+      "component": "ShieldCheckIcon"
+    },
+    {
+      "name": "bot-slot",
+      "label": "Bot Slot",
+      "group": "status",
+      "tags": [
+        "bot",
+        "automation",
+        "fleet"
+      ],
+      "component": "BotSlotIcon"
+    },
+    {
+      "name": "horizon-sun",
+      "label": "Horizon",
+      "group": "appearance",
+      "tags": [
+        "sun",
+        "horizon",
+        "theme"
+      ],
+      "component": "HorizonSunIcon"
+    },
+    {
+      "name": "moon-calm",
+      "label": "Calm",
+      "group": "appearance",
+      "tags": [
+        "moon",
+        "calm",
+        "static"
+      ],
+      "component": "MoonCalmIcon"
+    },
+    {
+      "name": "sparkles",
+      "label": "Sparkles",
+      "group": "appearance",
+      "tags": [
+        "iridescence",
+        "end",
+        "glow"
+      ],
+      "component": "SparklesIcon"
+    },
+    {
+      "name": "layers-grid",
+      "label": "Layers",
+      "group": "appearance",
+      "tags": [
+        "layers",
+        "grainient",
+        "overworld",
+        "grid"
+      ],
+      "component": "LayersGridIcon"
+    }
+  ]
+}

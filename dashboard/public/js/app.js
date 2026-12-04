@@ -76,14 +76,16 @@ const App = {
       window.location.hash = viewKey;
     }
 
-    // Update active state in desktop sidebar (Reicon: filled for active, outline for inactive)
+    // Update active state in desktop sidebar & mobile drawer
     document.querySelectorAll('.nav-item').forEach(el => {
       const icon = el.querySelector('re-icon');
       if (el.getAttribute('data-view') === viewKey) {
         el.classList.add('active');
+        el.setAttribute('aria-current', 'page');
         if (icon) icon.setAttribute('weight', 'filled');
       } else {
         el.classList.remove('active');
+        el.removeAttribute('aria-current');
         if (icon) icon.setAttribute('weight', 'outline');
       }
     });
@@ -179,8 +181,8 @@ const App = {
         </header>
         <section class="sc-card sc-bots-panel">
           <div class="sc-empty-center sc-bots-empty">
-            <div class="sc-icon-tile" aria-hidden="true">
-              <re-icon icon="trophy" size="18" weight="outline"></re-icon>
+            <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+              <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#leaderboard"/></svg>
             </div>
             <p class="sc-empty-title">No rankings yet</p>
             <p class="sc-empty-sub">Placeholder leaderboard preview for secured.cat.</p>

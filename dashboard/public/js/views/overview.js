@@ -80,8 +80,8 @@ const OverviewView = {
             </div>
 
             <div class="sc-empty-center">
-              <div class="sc-icon-tile" aria-hidden="true">
-                <re-icon icon="shield" size="18" weight="outline"></re-icon>
+              <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+                <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
               </div>
               <p class="sc-empty-title">No secured accounts yet.</p>
             </div>
@@ -113,8 +113,8 @@ const OverviewView = {
             <h2 class="sc-panel-title">Your bots</h2>
           </div>
           <div class="sc-empty-center sc-bots-empty">
-            <div class="sc-icon-tile" aria-hidden="true">
-              <re-icon icon="gamepad" size="18" weight="outline"></re-icon>
+            <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+              <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
             </div>
             <p class="sc-empty-title">No bots yet</p>
             <p class="sc-empty-sub">Bot slots will appear here when connected.</p>

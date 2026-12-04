@@ -11,12 +11,12 @@ const SettingsView = {
   ],
 
   backgrounds: [
-    { id: 'horizon', name: 'Horizon', icon: 'sun', animated: true },
-    { id: 'calm', name: 'Calm', icon: 'moon', animated: false },
-    { id: 'iridescence', name: 'Iridescence', icon: 'magic-star', animated: true },
-    { id: 'dot-grid', name: 'Dot Grid', icon: 'grid', animated: true },
-    { id: 'grainient', name: 'Grainient', icon: 'layers', animated: true },
-    { id: 'overworld', name: 'Overworld', icon: 'globe', animated: true },
+    { id: 'horizon', name: 'Horizon', icon: 'horizon-sun', animated: true },
+    { id: 'calm', name: 'Calm', icon: 'moon-calm', animated: false },
+    { id: 'iridescence', name: 'Iridescence', icon: 'sparkles', animated: true },
+    { id: 'dot-grid', name: 'Dot Grid', icon: 'overview', animated: true },
+    { id: 'grainient', name: 'Grainient', icon: 'layers-grid', animated: true },
+    { id: 'overworld', name: 'Overworld', icon: 'horizon-sun', animated: true },
     { id: 'end', name: 'End', icon: 'sparkles', animated: true }
   ],
 
@@ -135,7 +135,7 @@ const SettingsView = {
                   onclick="SettingsView.setBackground('${bg.id}')"
                 >
                   <span class="sc-bg-preview sc-bg-preview--${bg.id}" aria-hidden="true"></span>
-                  <re-icon icon="${bg.icon}" size="14" weight="${selected ? 'filled' : 'outline'}" aria-hidden="true"></re-icon>
+                  <svg class="sc-ic" width="16" height="16" data-icon-state="${selected ? 'active' : 'default'}" aria-hidden="true"><use href="/assets/icons/sprite.svg#${bg.icon}"/></svg>
                   <span class="sc-preset-label">${bg.name}</span>
                 </button>
               `;

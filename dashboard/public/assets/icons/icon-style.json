@@ -1,0 +1,82 @@
+{
+  "name": "secured-cat-duotone",
+  "grid": 24,
+  "live": 20,
+  "paint": "fill",
+  "minBar": 2.0,
+  "stroke": { "width": 2, "linecap": "round", "linejoin": "round" },
+  "radius": { "outer": 2.5, "inner": 1.2 },
+  "prefix": "sc-ic",
+  "tones": {
+    "detail": { "fallback": "currentColor", "fallbackOpacity": 1 },
+    "body": { "fallback": "currentColor", "fallbackOpacity": 0.36 }
+  },
+  "palette": {
+    "light": {
+      "default":  { "detail": "#A496AE", "body": "#3D3247" },
+      "hover":    { "detail": "#F7F3F8", "body": "#534461" },
+      "active":   { "detail": { "hex": "#F06BCB", "token": "--primary" }, "body": { "hex": "#F4B6E1", "token": "--primary-blush" } },
+      "disabled": { "detail": "#5C4F66", "body": "#251E2C" }
+    },
+    "dark": {
+      "default":  { "detail": { "hex": "#A496AE", "token": "--text-muted" }, "body": "#3D3247" },
+      "hover":    { "detail": { "hex": "#F7F3F8", "token": "--text-main" }, "body": "#534461" },
+      "active":   { "detail": { "hex": "#F06BCB", "token": "--primary" }, "body": { "hex": "#F4B6E1", "token": "--primary-blush" } },
+      "disabled": { "detail": "#5C4F66", "body": "#251E2C" }
+    }
+  },
+  "illustration": {
+    "sizes": [48],
+    "tones": {
+      "body": ["#F4B6E1", "#D94BA8"],
+      "detail": ["#F06BCB", "#C43393"],
+      "accent": ["#F7F3F8", "#F4B6E1"]
+    }
+  },
+  "sizes": [16, 18, 24, 48],
+  "darkMode": "class",
+  "darkSelector": ["body", ".dark"],
+  "rendering": "geometricPrecision",
+  "primaryCheck": true,
+  "context": {
+    "font": "Inter, sans-serif",
+    "radius": 10,
+    "brand": "#F06BCB",
+    "onBrand": "#09070B",
+    "surface": "#100D14",
+    "sidebar": "#0C0910",
+    "text": "#F7F3F8",
+    "border": "rgba(190, 145, 190, 0.18)",
+    "surfaceDark": "#100D14",
+    "sidebarDark": "#0C0910",
+    "textDark": "#F7F3F8",
+    "borderDark": "rgba(190, 145, 190, 0.18)"
+  },
+  "rationale": [
+    {
+      "decision": "paint: fill (duotone-filled) with detail + body tones",
+      "because": "User requested duotone filled with rose #F06BCB and pale blush #F4B6E1 two-tone construction.",
+      "source": "user-request"
+    },
+    {
+      "decision": "active palette detail #F06BCB (--primary) and body #F4B6E1 (--primary-blush)",
+      "because": "Matches secured.cat rose-pink primary accent and pale blush secondary accent.",
+      "source": "dashboard/public/css/styles.css:2185-2196"
+    },
+    {
+      "decision": "default inactive detail #A496AE (--text-muted) and body #3D3247 on #09070B/#100D14",
+      "because": "Preserves low-contrast subdued gray-lavender on dark plum-black rail and plum cards.",
+      "source": "dashboard/public/css/styles.css:2198-2199"
+    },
+    {
+      "decision": "radius outer 2.5, inner 1.2 on 24x24 grid (20 live)",
+      "because": "Derived from --radius-md 10px and 14px card radius (~0.2x on 24 grid).",
+      "source": "dashboard/public/css/styles.css:45-46"
+    },
+    {
+      "decision": "sizes 16, 18, 24, 48",
+      "because": "Matches 16px/18px rail & card icons, 24px standard, and 48px empty state tiles.",
+      "source": "dashboard/public/index.html:28-56"
+    }
+  ]
+}
