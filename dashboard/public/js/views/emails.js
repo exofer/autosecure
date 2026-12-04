@@ -86,7 +86,7 @@ const EmailsView = {
               ${email.sender || 'Unknown Sender'}
             </span>
             <span style="font-size:0.7rem;color:var(--text-dim);white-space:nowrap;">
-              ${email.time ? new Date(parseInt(email.time, 10) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+              ${email.time ? new Date(Number(email.time) > 1e12 ? Number(email.time) : Number(email.time) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
             </span>
           </div>
           <div style="font-size:0.78rem;font-weight:500;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;">
@@ -144,7 +144,7 @@ const EmailsView = {
             <span style="color:var(--text-dim);">To:</span>
             <span style="font-family:var(--font-mono);color:var(--text-muted);">${email.receiver}</span>
             <span style="color:var(--text-dim);">Date:</span>
-            <span style="color:var(--text-muted);">${email.time ? new Date(parseInt(email.time, 10) * 1000).toLocaleString() : 'N/A'}</span>
+            <span style="color:var(--text-muted);">${email.time ? new Date(Number(email.time) > 1e12 ? Number(email.time) : Number(email.time) * 1000).toLocaleString() : 'N/A'}</span>
           </div>
         </div>
 
