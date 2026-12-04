@@ -94,14 +94,18 @@ const AccountsView = {
               </button>
             </div>
 
-            <button class="btn btn-primary btn-sm" onclick="AccountsView.openAddAccountModal()">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Account
+            <button class="btn btn-primary btn-sm" onclick="AccountsView.openSecureAccountModal()">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Secure an Account
+            </button>
+
+            <button class="btn btn-secondary btn-sm" onclick="AccountsView.openAddAccountModal()">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Manual
             </button>
 
             <!-- Export Dropdown -->
             <div class="dropdown" style="position:relative;display:inline-block;">
               <button class="btn btn-secondary btn-sm" onclick="AccountsView.toggleExportDropdown()">
-                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export <svg class="sc-ic" width="11" height="11" aria-hidden="true"><use href="/assets/icons/sprite.svg#chevron-down"/></svg>
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#code-file"/></svg> Export <svg class="sc-ic" width="11" height="11" aria-hidden="true"><use href="/assets/icons/sprite.svg#chevron-down"/></svg>
               </button>
               <div id="export-dropdown-menu" style="display:none;position:absolute;right:0;top:100%;margin-top:6px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);z-index:40;min-width:190px;overflow:hidden;">
                 <a href="/api/accounts/export/download?format=txt&scope=${this.state.scope}" target="_blank" class="nav-item" style="margin:0;border-radius:0;padding:10px 14px;font-size:0.8rem;">
@@ -922,6 +926,180 @@ const AccountsView = {
       this.loadAccounts();
     } catch (err) {
       Toasts.error(err.message);
+    }
+  },
+
+  openSecureAccountModal(defaultType = 'otp') {
+    const bodyHtml = `
+      <div class="form-group">
+        <label class="form-label" for="acc-secure-type">Secure Type</label>
+        <select id="acc-secure-type" class="form-input" onchange="AccountsView.onSecureTypeChange(this.value)">
+          <option value="otp" ${defaultType === 'otp' ? 'selected' : ''}>OTP Secure (Email + Verification Code)</option>
+          <option value="rec" ${defaultType === 'rec' ? 'selected' : ''}>Recovery Code (25-Character Code)</option>
+          <option value="zyger" ${defaultType === 'zyger' ? 'selected' : ''}>Zyger (Password + 2FA TOTP Secret)</option>
+          <option value="bulk-rec" ${defaultType === 'bulk-rec' ? 'selected' : ''}>Bulk Recovery Codes (Multiple Lines)</option>
+          <option value="bulk-otp" ${defaultType === 'bulk-otp' ? 'selected' : ''}>Bulk OTP (Multiple Lines)</option>
+        </select>
+      </div>
+      <div id="acc-secure-fields"></div>
+      <div id="acc-secure-result" style="display:none;margin-top:12px;"></div>
+    `;
+
+    Modal.open({
+      title: 'Secure an Account',
+      bodyHtml,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary btn-sm" onclick="Modal.close(); App.navigate('secure');">Securing Rules</button>
+        <div style="flex:1;"></div>
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" id="btn-acc-secure-submit" class="btn btn-primary" onclick="AccountsView.submitSecureAccount()">Run Secure</button>
+      `,
+      maxWidth: '560px',
+      onOpen: () => this.onSecureTypeChange(defaultType)
+    });
+  },
+
+  onSecureTypeChange(type) {
+    const container = document.getElementById('acc-secure-fields');
+    const resultBox = document.getElementById('acc-secure-result');
+    if (resultBox) {
+      resultBox.style.display = 'none';
+      resultBox.innerHTML = '';
+    }
+    if (!container) return;
+
+    if (type === 'otp') {
+      container.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-email">Account Email *</label>
+          <input type="email" id="acc-sec-email" class="form-input" placeholder="user@outlook.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-otp">One-Time Verification Code (OTP) *</label>
+          <input type="text" id="acc-sec-otp" class="form-input" placeholder="6–7 digit code" maxlength="7" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="acc-sec-ign">New Minecraft IGN (Optional)</label>
+          <input type="text" id="acc-sec-ign" class="form-input" placeholder="3–16 characters" />
+        </div>
+      `;
+    } else if (type === 'rec') {
+      container.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-email">Account Email *</label>
+          <input type="email" id="acc-sec-email" class="form-input" placeholder="user@outlook.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-rec">25-Character Recovery Code *</label>
+          <input type="text" id="acc-sec-rec" class="form-input" style="font-family:var(--font-mono);" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="acc-sec-ign">New Minecraft IGN (Optional)</label>
+          <input type="text" id="acc-sec-ign" class="form-input" placeholder="3–16 characters" />
+        </div>
+      `;
+    } else if (type === 'zyger') {
+      container.innerHTML = `
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-email">Account Email *</label>
+          <input type="email" id="acc-sec-email" class="form-input" placeholder="user@outlook.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-pass">Password *</label>
+          <input type="password" id="acc-sec-pass" class="form-input" placeholder="Current Microsoft password" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="acc-sec-secret">2FA TOTP Secret Key *</label>
+          <input type="text" id="acc-sec-secret" class="form-input" style="font-family:var(--font-mono);" placeholder="Base32 2FA secret key" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="acc-sec-ign">New Minecraft IGN (Optional)</label>
+          <input type="text" id="acc-sec-ign" class="form-input" placeholder="3–16 characters" />
+        </div>
+      `;
+    } else if (type === 'bulk-rec') {
+      container.innerHTML = `
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="acc-sec-lines">Lines (email:recoverycode or email:recoverycode:mcign) *</label>
+          <textarea id="acc-sec-lines" class="form-input" rows="5" style="font-family:var(--font-mono);" placeholder="user1@outlook.com:XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#10;user2@outlook.com:YYYYY-YYYYY-YYYYY-YYYYY-YYYYY:NewIGN"></textarea>
+        </div>
+      `;
+    } else if (type === 'bulk-otp') {
+      container.innerHTML = `
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="acc-sec-lines">Lines (email:otp or email:otp:mcign) *</label>
+          <textarea id="acc-sec-lines" class="form-input" rows="5" style="font-family:var(--font-mono);" placeholder="user1@outlook.com:524183&#10;user2@outlook.com:918273:NewIGN"></textarea>
+        </div>
+      `;
+    }
+  },
+
+  async submitSecureAccount() {
+    const type = document.getElementById('acc-secure-type')?.value || 'otp';
+    const btn = document.getElementById('btn-acc-secure-submit');
+    const resultBox = document.getElementById('acc-secure-result');
+
+    let endpoint = '/api/secure/otp';
+    let payload = {};
+
+    if (type === 'otp') {
+      const email = document.getElementById('acc-sec-email')?.value.trim() || '';
+      const otp = document.getElementById('acc-sec-otp')?.value.trim() || '';
+      const mcign = document.getElementById('acc-sec-ign')?.value.trim() || '';
+      if (!email || !otp) return Toasts.warning('Email and OTP are required');
+      endpoint = '/api/secure/otp';
+      payload = { email, otp, mcign: mcign || null };
+    } else if (type === 'rec') {
+      const email = document.getElementById('acc-sec-email')?.value.trim() || '';
+      const recoveryCode = document.getElementById('acc-sec-rec')?.value.trim() || '';
+      const mcign = document.getElementById('acc-sec-ign')?.value.trim() || '';
+      if (!email || !recoveryCode) return Toasts.warning('Email and Recovery Code are required');
+      endpoint = '/api/secure/rec';
+      payload = { email, recoveryCode, mcign: mcign || null };
+    } else if (type === 'zyger') {
+      const email = document.getElementById('acc-sec-email')?.value.trim() || '';
+      const password = document.getElementById('acc-sec-pass')?.value.trim() || '';
+      const secretKey = document.getElementById('acc-sec-secret')?.value.trim() || '';
+      const mcign = document.getElementById('acc-sec-ign')?.value.trim() || '';
+      if (!email || !password || !secretKey) return Toasts.warning('Email, Password, and Secret Key are required');
+      endpoint = '/api/secure/zyger';
+      payload = { email, password, secretKey, mcign: mcign || null };
+    } else if (type === 'bulk-rec' || type === 'bulk-otp') {
+      const lines = document.getElementById('acc-sec-lines')?.value.trim() || '';
+      if (!lines) return Toasts.warning('Enter at least one line');
+      endpoint = type === 'bulk-rec' ? '/api/secure/bulk-rec' : '/api/secure/bulk-otp';
+      payload = { lines };
+    }
+
+    App.buttonLoading(btn, 'Securing...');
+    try {
+      const res = await API.post(endpoint, payload);
+      Toasts.success(res.message || 'Securing completed!');
+      this.loadAccounts();
+
+      if (type.startsWith('bulk-') && Array.isArray(res.results) && resultBox) {
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `
+          <div class="sc-info-rows">
+            ${res.results.map(r => `
+              <div class="sc-info-row">
+                <span class="sc-info-key">${AccountDetailView.escapeHtml(r.email)}</span>
+                <span class="badge-tag ${r.success ? 'success' : 'danger'}">${r.success ? 'Secured' : AccountDetailView.escapeHtml(r.error || 'Failed')}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        Modal.close();
+      }
+    } catch (err) {
+      if (resultBox) {
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = `<div class="sc-auth-error">${AccountDetailView.escapeHtml(err.message || 'Securing failed')}</div>`;
+      }
+      Toasts.error(err.message || 'Securing failed');
+    } finally {
+      App.buttonReset(btn);
     }
   }
 };
