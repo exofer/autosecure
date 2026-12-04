@@ -47,11 +47,14 @@ const LicenseView = {
         <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Purchase plans">
           <div class="sc-panel-head">
             <div>
-              <h2 class="sc-panel-title">Purchase Licence &amp; Add-ons</h2>
-              <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Select a plan to generate an order reference or open checkout.</p>
+              <h2 class="sc-panel-title">Purchase Licence</h2>
+              <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Select a plan to open a ticket in our Discord server and complete your purchase.</p>
             </div>
-            ${plansData.shopLink ? `
-              <a href="${AccountDetailView.escapeHtml(plansData.shopLink)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Storefront</a>
+            ${plansData.discordServer ? `
+              <a href="${AccountDetailView.escapeHtml(plansData.discordServer)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
+                Join Discord Server
+              </a>
             ` : ''}
           </div>
           <div class="sc-plans-grid">
@@ -60,7 +63,7 @@ const LicenseView = {
                 <div class="sc-plan-head">
                   <span class="sc-micro-label">${AccountDetailView.escapeHtml(p.badge)}</span>
                   <div class="sc-plan-name">${AccountDetailView.escapeHtml(p.name)}</div>
-                  <div class="sc-plan-price">$${Number(p.priceUsd).toFixed(2)}</div>
+                  <div class="sc-plan-price">$${Number(p.priceUsd)}</div>
                 </div>
                 <ul class="sc-plan-features">
                   ${p.features.map(f => `
@@ -71,8 +74,8 @@ const LicenseView = {
                   `).join('')}
                 </ul>
                 <button type="button" class="btn ${p.id === 'quarterly' ? 'btn-primary' : 'btn-secondary'} btn-sm" style="width:100%;" onclick="LicenseView.createOrder('${AccountDetailView.escapeHtml(p.id)}')">
-                  <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg>
-                  Purchase ${AccountDetailView.escapeHtml(p.name)}
+                  <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
+                  Purchase in Discord
                 </button>
               </div>
             `).join('')}
@@ -190,9 +193,9 @@ const LicenseView = {
     try {
       const res = await API.post('/api/license/order', { planId });
       const o = res.data;
-      Toasts.success(`Order ${o.order_ref} created for ${o.plan_name} ($${Number(o.amount_usd).toFixed(2)})`);
-      if (o.shopLink) {
-        window.open(o.shopLink, '_blank', 'noopener');
+      Toasts.success(`Order ${o.order_ref} created ($${Number(o.amount_usd)}). Redirecting to Discord...`);
+      if (o.discordServer) {
+        window.open(o.discordServer, '_blank', 'noopener');
       }
       this.render();
     } catch (err) {
@@ -227,30 +230,35 @@ const LicenseView = {
   openRecoveryModal() {
     const bodyHtml = `
       <div class="form-group">
-        <label class="form-label">Old Discord User ID *</label>
-        <input type="text" id="rec-old-user-id" class="form-input" placeholder="Previous Discord ID" required />
+        <label class="form-label" for="rec-license-key">Old Account License Key *</label>
+        <input type="text" id="rec-license-key" class="form-input" placeholder="Enter your old account's license key" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="rec-old-user-id">Old Discord User ID (optional verification)</label>
+        <input type="text" id="rec-old-user-id" class="form-input" placeholder="Previous Discord ID (must match license owner)" />
       </div>
       <p style="font-size:0.75rem;color:var(--text-dim);">
-        All accounts, bot slots, and license records belonging to this ID will be transferred to your active session.
+        Your old license key is verified against the database before transferring accounts, bot slots, and licenses to prevent impersonation.
       </p>
     `;
 
     Modal.open({
-      title: 'Recover Account Data',
+      title: 'Transfer Data Using Old License',
       bodyHtml,
       footerHtml: `
         <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
-        <button class="btn btn-primary" onclick="LicenseView.submitRecovery()">Execute Transfer</button>
+        <button class="btn btn-primary" onclick="LicenseView.submitRecovery()">Verify &amp; Transfer</button>
       `
     });
   },
 
   async submitRecovery() {
-    const oldUserId = document.getElementById('rec-old-user-id').value.trim();
-    if (!oldUserId) return Toasts.warning('Old User ID required');
+    const licenseKey = document.getElementById('rec-license-key')?.value.trim() || '';
+    const oldUserId = document.getElementById('rec-old-user-id')?.value.trim() || '';
+    if (!licenseKey) return Toasts.warning('Old account license key is required');
 
     try {
-      const res = await API.post('/api/license/recover', { oldUserId });
+      const res = await API.post('/api/license/recover', { licenseKey, oldUserId });
       Modal.close();
       Toasts.success(res.message || 'Data transferred successfully!');
       this.render();

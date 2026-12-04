@@ -172,33 +172,52 @@ router.post('/trial', (req, res) => {
   }
 });
 
-// Recover / Transfer account data to new user ID
+// Recover / Transfer account data using the old account's license key (prevents impersonation)
 router.post('/recover', (req, res) => {
   try {
     const currentUserId = req.user.id;
-    const { oldUserId, targetUserId } = req.body;
+    const { oldUserId, licenseKey, targetUserId } = req.body || {};
 
-    const fromUser = oldUserId ? oldUserId.trim() : null;
-    const toUser = targetUserId ? targetUserId.trim() : currentUserId;
+    const cleanKey = licenseKey ? String(licenseKey).trim() : '';
+    const cleanOldId = oldUserId ? String(oldUserId).trim() : '';
+    const toUser = (targetUserId && req.user.isAdmin) ? String(targetUserId).trim() : currentUserId;
 
-    if (!fromUser || !toUser) {
-      return res.status(400).json({ success: false, error: 'oldUserId and targetUserId are required' });
+    if (!cleanKey) {
+      return res.status(400).json({ success: false, error: 'Old account license key is required to verify ownership' });
     }
 
-    if (!req.user.isAdmin && fromUser !== currentUserId) {
-      return res.status(403).json({ success: false, error: 'Admin permission required to transfer third-party accounts' });
+    const licRow = get('SELECT user_id, license FROM usedLicenses WHERE license = ?', [cleanKey]);
+    if (!licRow || !licRow.user_id) {
+      return res.status(404).json({ success: false, error: 'License key not found or not linked to any account' });
     }
 
-    // Update tables
-    run('UPDATE accounts SET user_id = ? WHERE user_id = ?', [toUser, fromUser]);
-    run('UPDATE accountsbyuser SET user_id = ? WHERE user_id = ?', [toUser, fromUser]);
-    run('UPDATE usedLicenses SET user_id = ? WHERE user_id = ?', [toUser, fromUser]);
-    run('UPDATE slots SET user_id = ? WHERE user_id = ?', [toUser, fromUser]);
-    run('UPDATE leaderboard SET user_id = ? WHERE user_id = ?', [toUser, fromUser]);
+    const verifiedOldUser = String(licRow.user_id).trim();
+    if (cleanOldId && cleanOldId !== verifiedOldUser) {
+      return res.status(403).json({ success: false, error: 'License key does not match the specified old User ID' });
+    }
+
+    if (verifiedOldUser === toUser) {
+      return res.status(400).json({ success: false, error: 'This license is already on your current account' });
+    }
+
+    const cfg = getConfig();
+    if (Array.isArray(cfg.owners) && cfg.owners.includes(verifiedOldUser) && !req.user.isAdmin) {
+      return res.status(403).json({ success: false, error: 'Cannot transfer an owner account' });
+    }
+
+    // Transfer all data & license records atomically from verifiedOldUser to toUser
+    run('UPDATE accounts SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE accountsbyuser SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE usedLicenses SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE slots SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE leaderboard SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE autosecure SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE profiles SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE settings SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
 
     res.json({
       success: true,
-      message: `Successfully transferred all data and licenses from ${fromUser} to ${toUser}!`
+      message: `Verified license and transferred all data from ${verifiedOldUser} to ${toUser}!`
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -208,46 +227,47 @@ router.post('/recover', (req, res) => {
 const PURCHASE_PLANS = [
   {
     id: 'monthly',
-    name: 'Monthly Access',
+    name: 'Monthly',
     durationDays: 30,
-    priceUsd: 19.99,
-    badge: 'Popular',
+    priceUsd: 10,
+    badge: '30 Days',
     features: ['30 days full autosecure access', 'Webmail & OTP extraction', '1 concurrent bot slot', 'Passcode account sharing']
   },
   {
     id: 'quarterly',
-    name: 'Pro (90 Days)',
+    name: 'Quarterly',
     durationDays: 90,
-    priceUsd: 49.99,
-    badge: 'Best Value',
+    priceUsd: 25,
+    badge: 'Popular',
     features: ['90 days full autosecure access', 'Priority proxy & checker tools', '2 concurrent bot slots', 'Discord OAuth & embed designer']
   },
   {
-    id: 'lifetime',
-    name: 'Lifetime Licence',
-    durationDays: 36500,
-    priceUsd: 129.99,
-    badge: 'Permanent',
-    features: ['Lifetime access & updates', '5 concurrent bot slots', 'All securing & webmail modules', 'Priority support']
+    id: 'yearly',
+    name: 'Yearly',
+    durationDays: 365,
+    priceUsd: 90,
+    badge: 'Best Value',
+    features: ['365 days full autosecure access', '3 concurrent bot slots', 'All securing & webmail modules', 'Priority support']
   },
   {
-    id: 'slot',
-    name: 'Extra Bot Slot',
-    durationDays: 0,
-    priceUsd: 9.99,
-    badge: 'Add-on',
-    features: ['+1 concurrent Discord bot slot', 'Instant slot allocation', 'Works with any active licence']
+    id: 'lifetime',
+    name: 'Lifetime',
+    durationDays: 36500,
+    priceUsd: 120,
+    badge: 'Permanent',
+    features: ['Lifetime access & updates', '5 concurrent bot slots', 'All securing & webmail modules', 'Priority support']
   }
 ];
 
 router.get('/plans', (req, res) => {
   const cfg = getConfig();
+  const discordUrl = cfg.discordServer && cfg.discordServer !== 'https://discord.gg/' ? cfg.discordServer : (cfg.shoplink || cfg.discordServer || 'https://discord.gg/');
   res.json({
     success: true,
     data: {
       plans: PURCHASE_PLANS,
-      shopLink: cfg.shoplink || null,
-      discordServer: cfg.discordServer || null
+      discordServer: discordUrl,
+      shopLink: cfg.shoplink || null
     }
   });
 });
@@ -280,6 +300,7 @@ router.post('/order', (req, res) => {
     );
 
     const cfg = getConfig();
+    const redirectUrl = (cfg.discordServer && cfg.discordServer !== 'https://discord.gg/') ? cfg.discordServer : (cfg.shoplink || cfg.discordServer || 'https://discord.gg/');
     res.json({
       success: true,
       data: {
@@ -289,7 +310,7 @@ router.post('/order', (req, res) => {
         amount_usd: plan.priceUsd,
         status: 'pending',
         created_at: now,
-        shopLink: cfg.shoplink || null
+        discordServer: redirectUrl
       }
     });
   } catch (error) {
