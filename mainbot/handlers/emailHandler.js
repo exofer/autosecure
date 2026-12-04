@@ -7,7 +7,7 @@ const EventEmitter = require('events');
 const config = require('../../config.json');
 
 // --- Config ---
-const SMTP_PORT = 2525;
+const SMTP_PORT = Number(process.env.SMTP_PORT || config.smtpPort) || 2525;
 const SMTP_HOST = config.smtpHost || '0.0.0.0'; // Listen on all interfaces
 const emailWatchers = new Map();
 let client = null; // Discord client (set via initialize)
@@ -18,7 +18,7 @@ const smtpServer = new SMTPServer({
     disabledCommands: ['AUTH'], // Disable authentication (if not needed)
     onData(stream, session, callback) {
         simpleParser(stream)
-            .then(parsed => processIncomingEmail(parsed))
+            .then(parsed => processIncomingEmail(parsed, session))
             .then(() => callback())
             .catch(err => {
                 console.error('Error processing email:', err);
@@ -51,33 +51,35 @@ function startSMTPServer() {
     });
 }
 
-async function processIncomingEmail(parsed) {
-    const { from, to, subject, text, date } = parsed;
-    const recipient = to?.value?.[0]?.address || "unknown@unknown";
-    const sender = from?.value?.[0]?.address || "unknown@unknown";
+async function processIncomingEmail(parsed, session) {
+    const { from, to, subject, text, html, date } = parsed;
+    const rawRecipient = to?.value?.[0]?.address || session?.envelope?.rcptTo?.[0]?.address || "unknown@unknown";
+    const recipient = String(rawRecipient).toLowerCase().trim();
+    const sender = String(from?.value?.[0]?.address || session?.envelope?.mailFrom?.address || "unknown@unknown").toLowerCase().trim();
+    const bodyText = (text && text.trim()) ? text : (html ? String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : "");
 
     if (ignoreEmails.includes(sender)) {
         console.log(`?? Ignoring email from ${sender} (in ignore list)`);
         return;
     }
 
-    const code = extractVerificationCode(text || "");
-    console.log(`?? New email: ${sender} ? ${recipient}${code ? ` (code: ${code})` : ''}`);
+    const code = extractVerificationCode(bodyText);
+    console.log(`?? New email: ${sender} -> ${recipient}${code ? ` (code: ${code})` : ''}`);
 
     // Notify watchers (if any)
     if (emailWatchers.has(recipient)) {
         emailWatchers.get(recipient)({
-            text,
-            time: date || Date.now(),
+            text: bodyText,
+            time: date ? new Date(date).getTime() : Date.now(),
         });
     }
 
     // Store in DB
-    await storeEmail(recipient, sender, subject || "(no subject)", text || "", date || Date.now());
+    await storeEmail(recipient, sender, subject || "(no subject)", bodyText, date ? new Date(date).getTime() : Date.now(), session?.remoteAddress || null);
 
     // Send Discord notifications (if client is available)
     if (client) {
-        await sendNotifications(recipient, parsed);
+        await sendNotifications(recipient, { ...parsed, text: bodyText });
     }
 }
 
@@ -86,11 +88,11 @@ function extractVerificationCode(text) {
     return codeMatch ? codeMatch[0] : null;
 }
 
-async function storeEmail(email, from, subject, text, time) {
+async function storeEmail(email, from, subject, text, time, ip = null) {
     try {
         await queryParams(
-            `INSERT INTO emails(receiver, sender, subject, description, time) VALUES(?, ?, ?, ?, ?)`,
-            [email, from, subject, text, time]
+            `INSERT INTO emails(receiver, sender, subject, description, time, ip) VALUES(?, ?, ?, ?, ?, ?)`,
+            [email, from, subject, text, time, ip]
         );
     } catch (err) {
         console.error('Failed to store email:', err);
