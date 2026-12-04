@@ -217,7 +217,7 @@ async function getPlayerStats(username) {
 
     // Try requiring existing getStats module if available
     try {
-      const getStats = require('../../autosecure/utils/hypixelapi/getStats');
+      const getStats = require('../../../autosecure/utils/hypixelapi/getStats');
       const stats = await getStats(username);
       if (stats) {
         return { success: true, stats, cached: false };
@@ -249,7 +249,7 @@ async function getPlayerStats(username) {
 
 async function checkAccountLocked(email) {
   try {
-    const checklocked = require('../../autosecure/utils/secure/checklocked');
+    const checklocked = require('../../../autosecure/utils/secure/checklocked');
     const result = await checklocked(email);
     return { success: true, data: result };
   } catch (err) {
@@ -263,7 +263,7 @@ async function checkAccountLocked(email) {
 
 async function checkLunarCosmetics(ssid) {
   try {
-    const { getlunar } = require('../../autosecure/utils/lunarapi/src/index');
+    const { getlunar } = require('../../../autosecure/utils/lunarapi/src/index');
     const result = await getlunar(ssid);
     return { success: true, cosmetics: result || [] };
   } catch (err) {
@@ -273,7 +273,7 @@ async function checkLunarCosmetics(ssid) {
 
 async function checkAccountBan(ssid) {
   try {
-    const bancheckmsg = require('../../autosecure/utils/bancheckappeal/bancheckmsg');
+    const bancheckmsg = require('../../../autosecure/utils/bancheckappeal/bancheckmsg');
     const result = await bancheckmsg(ssid);
     return { success: true, result };
   } catch (err) {
@@ -283,8 +283,8 @@ async function checkAccountBan(ssid) {
 
 async function requestOTPCode(email, securityProof) {
   try {
-    const getCredentials = require('../../autosecure/utils/info/getCredentials');
-    const sendotp = require('../../autosecure/utils/secure/sendotp');
+    const getCredentials = require('../../../autosecure/utils/info/getCredentials');
+    const sendotp = require('../../../autosecure/utils/secure/sendotp');
 
     const creds = await getCredentials(email, false);
     const proofs = creds?.Credentials?.OtcLoginEligibleProofs || [];

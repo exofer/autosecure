@@ -149,9 +149,9 @@ async function secureWithOTP({ userId, email, otp, mcign }) {
   const settings = getOrCreateUserSecureConfig(userId);
 
   try {
-    const getCredentials = require('../../autosecure/utils/info/getCredentials');
-    const login = require('../../autosecure/utils/secure/login');
-    const secure = require('../../autosecure/utils/secure/recodesecure');
+    const getCredentials = require('../../../autosecure/utils/info/getCredentials');
+    const login = require('../../../autosecure/utils/secure/login');
+    const secure = require('../../../autosecure/utils/secure/recodesecure');
 
     const creds = await getCredentials(email, false);
     const proofs = creds?.Credentials?.OtcLoginEligibleProofs || [];
@@ -210,7 +210,7 @@ async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign }) {
   const domain = (config.domains && config.domains[0]) || 'exodev.sbs';
 
   try {
-    const recoveryCodeSecure = require('../../autosecure/utils/secure/recoveryCodeSecure');
+    const recoveryCodeSecure = require('../../../autosecure/utils/secure/recoveryCodeSecure');
     const secEmail = `${crypto.randomBytes(8).toString('hex')}@${domain}`;
     const password = crypto.randomBytes(8).toString('hex');
 
@@ -256,9 +256,9 @@ async function secureWithZyger({ userId, email, password, secretKey, mcign }) {
   const settings = getOrCreateUserSecureConfig(userId);
 
   try {
-    const generateotp = require('../../autosecure/utils/secure/codefromsecret');
-    const login = require('../../autosecure/utils/secure/login');
-    const secure = require('../../autosecure/utils/secure/recodesecure');
+    const generateotp = require('../../../autosecure/utils/secure/codefromsecret');
+    const login = require('../../../autosecure/utils/secure/login');
+    const secure = require('../../../autosecure/utils/secure/recodesecure');
 
     const otpResult = await generateotp(secretKey);
     if (!otpResult || !otpResult.otp) {
