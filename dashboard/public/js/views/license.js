@@ -5,38 +5,102 @@ const LicenseView = {
     container.innerHTML = App.waveDots('Loading license & billing credentials...', 'lg');
 
     try {
-      const res = await API.get('/api/license');
+      const [res, plansRes, ordersRes] = await Promise.all([
+        API.get('/api/license'),
+        API.get('/api/license/plans').catch(() => ({ data: { plans: [] } })),
+        API.get('/api/license/orders').catch(() => ({ data: [] }))
+      ]);
       const lic = res.data;
+      const plansData = plansRes.data || {};
+      const plans = plansData.plans || [];
+      const orders = ordersRes.data || [];
 
       container.innerHTML = `
         <!-- Active Plan Banner -->
-        <div class="card" style="background:linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(59,130,246,0.06) 100%);border-color:rgba(99,102,241,0.3);">
-          <div class="card-body" style="padding:28px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
-              <div>
-                <span class="badge-tag ${lic.isExpired ? 'danger' : 'success'}" style="margin-bottom:10px;">
-                  ${lic.isOwner ? '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg>MASTER OWNER' : (lic.isTrial ? 'FREE TRIAL' : (lic.isExpired ? 'EXPIRED' : 'ACTIVE SUBSCRIPTION'))}
-                </span>
-                <h2 style="font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;">
-                  ${lic.isOwner ? 'Master Lifetime Access' : (lic.isTrial ? 'Autosecure 12H Trial' : 'Autosecure Monthly License')}
-                </h2>
-                <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);margin-top:6px;">
-                  Key: <code>${lic.licenseKey || 'No Active License Key'}</code>
-                </div>
+        <div class="sc-card sc-detail-section" style="margin-bottom:20px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+            <div>
+              <span class="badge-tag ${lic.isExpired ? 'danger' : 'success'}" style="margin-bottom:10px;">
+                ${lic.isOwner ? '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> MASTER OWNER' : (lic.isTrial ? 'FREE TRIAL' : (lic.hasLicense && !lic.isExpired ? 'ACTIVE SUBSCRIPTION' : 'NO ACTIVE LICENCE'))}
+              </span>
+              <h1 class="sc-page-title" style="font-size:1.5rem;">
+                ${lic.isOwner ? 'Master Lifetime Access' : (lic.isTrial ? 'secured.cat 12H Trial' : (lic.hasLicense ? 'secured.cat Subscription' : 'Choose a Plan'))}
+              </h1>
+              <div style="font-family:var(--font-mono);font-size:0.85rem;color:var(--text-muted);margin-top:6px;">
+                Key: <code>${lic.licenseKey || 'No Active License Key'}</code>
               </div>
+            </div>
 
-              <div style="text-align:right;">
-                <div style="font-size:0.8rem;color:var(--text-dim);">Subscription Expiration</div>
-                <div style="font-size:1.4rem;font-weight:700;color:${lic.isExpired ? '#f87171' : '#34d399'};">
-                  ${lic.isOwner ? 'Never (Lifetime)' : (lic.expiresAt ? new Date(lic.expiresAt).toLocaleDateString() : 'N/A')}
-                </div>
-                <div style="font-size:0.75rem;color:var(--text-dim);margin-top:2px;">
-                  ${lic.isOwner ? 'Permanent' : (lic.daysRemaining ? `${lic.daysRemaining} days remaining` : '')}
-                </div>
+            <div style="text-align:right;">
+              <div style="font-size:0.8rem;color:var(--text-dim);">Subscription Expiration</div>
+              <div style="font-size:1.4rem;font-weight:700;color:${lic.isExpired ? '#f87171' : 'var(--primary)'};">
+                ${lic.isOwner ? 'Never (Lifetime)' : (lic.expiresAt ? new Date(lic.expiresAt).toLocaleDateString() : 'N/A')}
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-dim);margin-top:2px;">
+                ${lic.isOwner ? 'Permanent' : (lic.daysRemaining ? `${lic.daysRemaining} days remaining` : '')}
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Purchase Plans Grid -->
+        <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Purchase plans">
+          <div class="sc-panel-head">
+            <div>
+              <h2 class="sc-panel-title">Purchase Licence &amp; Add-ons</h2>
+              <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Select a plan to generate an order reference or open checkout.</p>
+            </div>
+            ${plansData.shopLink ? `
+              <a href="${AccountDetailView.escapeHtml(plansData.shopLink)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Storefront</a>
+            ` : ''}
+          </div>
+          <div class="sc-plans-grid">
+            ${plans.map(p => `
+              <div class="sc-plan-card ${p.id === 'quarterly' ? 'is-featured' : ''}">
+                <div class="sc-plan-head">
+                  <span class="sc-micro-label">${AccountDetailView.escapeHtml(p.badge)}</span>
+                  <div class="sc-plan-name">${AccountDetailView.escapeHtml(p.name)}</div>
+                  <div class="sc-plan-price">$${Number(p.priceUsd).toFixed(2)}</div>
+                </div>
+                <ul class="sc-plan-features">
+                  ${p.features.map(f => `
+                    <li>
+                      <svg class="sc-ic" width="13" height="13" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg>
+                      <span>${AccountDetailView.escapeHtml(f)}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+                <button type="button" class="btn ${p.id === 'quarterly' ? 'btn-primary' : 'btn-secondary'} btn-sm" style="width:100%;" onclick="LicenseView.createOrder('${AccountDetailView.escapeHtml(p.id)}')">
+                  <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg>
+                  Purchase ${AccountDetailView.escapeHtml(p.name)}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        ${orders.length ? `
+          <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Recent orders">
+            <div class="sc-panel-head">
+              <h2 class="sc-panel-title">Recent Orders</h2>
+              <span class="sc-micro-label">HISTORY</span>
+            </div>
+            <div class="sc-info-rows">
+              ${orders.map(o => `
+                <div class="sc-info-row">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <code class="sc-cred-val is-accent">${AccountDetailView.escapeHtml(o.order_ref)}</code>
+                    <span class="sc-info-val">${AccountDetailView.escapeHtml(o.plan_name)}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="sc-info-val">$${Number(o.amount_usd).toFixed(2)}</span>
+                    <span class="badge-tag ${o.status === 'completed' ? 'success' : 'warning'}">${AccountDetailView.escapeHtml(o.status)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:18px;margin-bottom:24px;">
           <div class="stat-card">
@@ -119,6 +183,20 @@ const LicenseView = {
       `;
     } catch (err) {
       container.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`;
+    }
+  },
+
+  async createOrder(planId) {
+    try {
+      const res = await API.post('/api/license/order', { planId });
+      const o = res.data;
+      Toasts.success(`Order ${o.order_ref} created for ${o.plan_name} ($${Number(o.amount_usd).toFixed(2)})`);
+      if (o.shopLink) {
+        window.open(o.shopLink, '_blank', 'noopener');
+      }
+      this.render();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to create order');
     }
   },
 

@@ -209,26 +209,63 @@ const App = {
     }
   },
 
-  renderLeaderboardPlaceholder() {
+  async renderLeaderboardPlaceholder() {
     const container = document.getElementById('view-content');
     if (!container) return;
-    container.innerHTML = `
-      <div class="sc-page">
-        <header class="sc-settings-header">
-          <h1 class="sc-page-title">Leaderboard</h1>
-          <p class="sc-page-subtitle">Monthly rankings preview.</p>
-        </header>
-        <section class="sc-card sc-bots-panel">
-          <div class="sc-empty-center sc-bots-empty">
-            <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
-              <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#leaderboard"/></svg>
-            </div>
-            <p class="sc-empty-title">No rankings yet</p>
-            <p class="sc-empty-sub">Placeholder leaderboard preview for secured.cat.</p>
+    container.innerHTML = App.waveDots('Loading leaderboard...', 'lg');
+
+    try {
+      const res = await API.get('/api/stats/leaderboard');
+      const rows = res.data || [];
+
+      if (!rows.length) {
+        container.innerHTML = `
+          <div class="sc-page">
+            <header class="sc-settings-header">
+              <h1 class="sc-page-title">Leaderboard</h1>
+              <p class="sc-page-subtitle">Top secured accounts and Skyblock networth rankings.</p>
+            </header>
+            <section class="sc-card sc-bots-panel">
+              <div class="sc-empty-center sc-bots-empty">
+                <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+                  <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#leaderboard"/></svg>
+                </div>
+                <p class="sc-empty-title">No rankings yet</p>
+                <p class="sc-empty-sub">Rankings will appear once accounts are secured.</p>
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
-    `;
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="sc-page">
+          <header class="sc-settings-header">
+            <h1 class="sc-page-title">Leaderboard</h1>
+            <p class="sc-page-subtitle">Top secured accounts and Skyblock networth rankings.</p>
+          </header>
+          <section class="sc-card sc-detail-section">
+            <div class="sc-info-rows">
+              ${rows.map(r => `
+                <div class="sc-info-row">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="badge-tag ${r.rank <= 3 ? 'warning' : ''}">#${r.rank}</span>
+                    <code class="sc-cred-val">${AccountDetailView.escapeHtml(r.user_id)}</code>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:16px;">
+                    <span class="sc-share-meta">${r.amount} accounts</span>
+                    <span class="sc-info-val" style="color:var(--primary);">${OverviewView.formatCoins(r.networth)}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    } catch (err) {
+      container.innerHTML = `<div class="sc-page"><section class="sc-card sc-detail-section"><p class="sc-empty-sub">${AccountDetailView.escapeHtml(err.message)}</p></section></div>`;
+    }
   },
 
   async onAuthenticated(user) {

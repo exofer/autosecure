@@ -205,4 +205,96 @@ router.post('/recover', (req, res) => {
   }
 });
 
+const PURCHASE_PLANS = [
+  {
+    id: 'monthly',
+    name: 'Monthly Access',
+    durationDays: 30,
+    priceUsd: 19.99,
+    badge: 'Popular',
+    features: ['30 days full autosecure access', 'Webmail & OTP extraction', '1 concurrent bot slot', 'Passcode account sharing']
+  },
+  {
+    id: 'quarterly',
+    name: 'Pro (90 Days)',
+    durationDays: 90,
+    priceUsd: 49.99,
+    badge: 'Best Value',
+    features: ['90 days full autosecure access', 'Priority proxy & checker tools', '2 concurrent bot slots', 'Discord OAuth & embed designer']
+  },
+  {
+    id: 'lifetime',
+    name: 'Lifetime Licence',
+    durationDays: 36500,
+    priceUsd: 129.99,
+    badge: 'Permanent',
+    features: ['Lifetime access & updates', '5 concurrent bot slots', 'All securing & webmail modules', 'Priority support']
+  },
+  {
+    id: 'slot',
+    name: 'Extra Bot Slot',
+    durationDays: 0,
+    priceUsd: 9.99,
+    badge: 'Add-on',
+    features: ['+1 concurrent Discord bot slot', 'Instant slot allocation', 'Works with any active licence']
+  }
+];
+
+router.get('/plans', (req, res) => {
+  const cfg = getConfig();
+  res.json({
+    success: true,
+    data: {
+      plans: PURCHASE_PLANS,
+      shopLink: cfg.shoplink || null,
+      discordServer: cfg.discordServer || null
+    }
+  });
+});
+
+router.get('/orders', (req, res) => {
+  try {
+    const rows = query(
+      'SELECT id, order_ref, plan_id, plan_name, amount_usd, status, created_at FROM purchase_orders WHERE user_id = ? OR web_user_id = ? ORDER BY id DESC LIMIT 20',
+      [req.user.id, req.user.webUserId]
+    );
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/order', (req, res) => {
+  try {
+    const { planId } = req.body || {};
+    const plan = PURCHASE_PLANS.find(p => p.id === planId);
+    if (!plan) {
+      return res.status(400).json({ success: false, error: 'Invalid plan selected' });
+    }
+
+    const orderRef = `SC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const now = Date.now();
+    run(
+      'INSERT INTO purchase_orders (order_ref, user_id, web_user_id, plan_id, plan_name, amount_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [orderRef, req.user.id, req.user.webUserId || null, plan.id, plan.name, plan.priceUsd, 'pending', now]
+    );
+
+    const cfg = getConfig();
+    res.json({
+      success: true,
+      data: {
+        order_ref: orderRef,
+        plan_id: plan.id,
+        plan_name: plan.name,
+        amount_usd: plan.priceUsd,
+        status: 'pending',
+        created_at: now,
+        shopLink: cfg.shoplink || null
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 module.exports = router;

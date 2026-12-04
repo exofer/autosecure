@@ -120,6 +120,18 @@ try {
       expires_at INTEGER NOT NULL,
       FOREIGN KEY (user_id) REFERENCES dashboard_users(id) ON DELETE CASCADE
     );
+
+    CREATE TABLE IF NOT EXISTS purchase_orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_ref TEXT UNIQUE NOT NULL,
+      user_id TEXT NOT NULL,
+      web_user_id INTEGER,
+      plan_id TEXT NOT NULL,
+      plan_name TEXT NOT NULL,
+      amount_usd REAL NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      created_at INTEGER NOT NULL
+    );
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);

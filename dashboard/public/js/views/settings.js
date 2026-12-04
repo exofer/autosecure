@@ -224,11 +224,27 @@ const SettingsView = {
               <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.unlinkDiscord()">Unlink Discord</button>
             </div>
           ` : `
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                Link via Discord OAuth2
+                1. Link via Discord OAuth2
               </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.generateLinkCode()">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
+                2. Generate Bot Link Code
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.refreshUserStatus()">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
+                Refresh Status
+              </button>
+            </div>
+            <div id="sc-link-code-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);margin-bottom:6px;">
+              <div class="sc-micro-label" style="margin-bottom:4px;">BOT VERIFICATION CODE (VALID 15 MINS)</div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <code id="sc-link-code-val" class="sc-cred-val is-accent" style="font-size:1rem;"></code>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('/link ' + document.getElementById('sc-link-code-val').textContent, 'Bot Command')">Copy /link Command</button>
+              </div>
+              <p class="sc-helper-note" style="margin-top:6px;">Run <code>/link <span id="sc-link-code-cmd"></span></code> in the Discord bot, then click Refresh Status.</p>
             </div>
             <form class="sc-inline-share-form" onsubmit="SettingsView.linkDiscord(); return false;">
               <input type="text" id="link-discord-id" class="form-input" placeholder="Discord User ID (17–20 digits)" pattern="\\d{17,20}" required />
@@ -279,13 +295,27 @@ const SettingsView = {
   async generateLinkCode() {
     try {
       const res = await API.post('/api/auth/link-code', {});
-      const note = document.getElementById('sc-link-code-note');
-      if (note && res.data?.code) {
-        note.innerHTML = `Verification code: <code class="sc-cred-val is-accent">${AccountDetailView.escapeHtml(res.data.code)}</code> (valid for 15 minutes)`;
+      const code = res.data?.code;
+      const box = document.getElementById('sc-link-code-box');
+      const val = document.getElementById('sc-link-code-val');
+      const cmd = document.getElementById('sc-link-code-cmd');
+      if (box && val && code) {
+        val.textContent = code;
+        if (cmd) cmd.textContent = code;
+        box.style.display = 'block';
       }
-      Toasts.success('Link code generated.');
+      Toasts.success(`Code ${code} generated. Run /link ${code} in Discord.`);
     } catch (err) {
       Toasts.error(err.message || 'Failed to generate code');
+    }
+  },
+
+  async refreshUserStatus() {
+    const me = await API.checkMe();
+    if (me) {
+      App.updateUserBadge(me);
+      this.render();
+      Toasts.success(me.discordId ? `Synced with Discord (${me.discordUsername || me.discordId})` : 'Status refreshed.');
     }
   },
 

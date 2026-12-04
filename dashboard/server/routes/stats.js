@@ -100,6 +100,73 @@ router.get('/overview', async (req, res) => {
       leaderboard = query('SELECT user_id, networth, amount FROM leaderboard ORDER BY networth DESC, amount DESC LIMIT 8');
     } catch (e) {}
 
+    // User's bots summary
+    let bots = [];
+    try {
+      bots = query(
+        isAdmin
+          ? 'SELECT id, botnumber, lastsavedname, user_id FROM autosecure ORDER BY id DESC LIMIT 10'
+          : 'SELECT id, botnumber, lastsavedname, user_id FROM autosecure WHERE user_id = ? ORDER BY id DESC LIMIT 10',
+        isAdmin ? [] : [userId]
+      );
+    } catch (e) {}
+
+    // Cadence & highlights from accounts.time (stored as epoch seconds)
+    const period = ['week', 'month', 'year'].includes(req.query.period) ? req.query.period : 'week';
+    const nowSec = Math.floor(Date.now() / 1000);
+    const windowSec = period === 'year' ? 365 * 86400 : (period === 'month' ? 30 * 86400 : 7 * 86400);
+    let cadence = [];
+    let bestDay = null;
+    let bestMonth = null;
+    let topAccount = null;
+
+    try {
+      const timeRows = query(
+        isAdmin
+          ? 'SELECT uid, username, ownsmc, time FROM accounts WHERE time IS NOT NULL'
+          : 'SELECT DISTINCT a.uid, a.username, a.ownsmc, a.time FROM accounts a INNER JOIN accountsbyuser u ON a.uid = u.uid WHERE u.user_id = ? AND a.user_id = ? AND a.time IS NOT NULL',
+        userPairParams
+      );
+
+      const dayCounts = {};
+      const monthCounts = {};
+      const bucketCount = period === 'year' ? 12 : (period === 'month' ? 10 : 7);
+      const bucketSec = Math.ceil(windowSec / bucketCount);
+      const buckets = Array.from({ length: bucketCount }, (_, i) => ({
+        label: period === 'year' ? `M${i + 1}` : (period === 'month' ? `P${i + 1}` : `D${i + 1}`),
+        count: 0
+      }));
+
+      for (const r of timeRows) {
+        let t = Number(r.time);
+        if (!Number.isFinite(t) || t <= 0) continue;
+        if (t > 1e12) t = Math.floor(t / 1000);
+        const d = new Date(t * 1000);
+        const dayKey = d.toISOString().slice(0, 10);
+        const monthKey = d.toISOString().slice(0, 7);
+        dayCounts[dayKey] = (dayCounts[dayKey] || 0) + 1;
+        monthCounts[monthKey] = (monthCounts[monthKey] || 0) + 1;
+
+        const age = nowSec - t;
+        if (age >= 0 && age <= windowSec) {
+          const idx = Math.min(bucketCount - 1, Math.max(0, bucketCount - 1 - Math.floor(age / bucketSec)));
+          buckets[idx].count += 1;
+        }
+      }
+
+      cadence = buckets;
+
+      const bestDayEntry = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
+      if (bestDayEntry) bestDay = { date: bestDayEntry[0], count: bestDayEntry[1] };
+
+      const bestMonthEntry = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0];
+      if (bestMonthEntry) bestMonth = { month: bestMonthEntry[0], count: bestMonthEntry[1] };
+
+      if (recentAccounts.length) {
+        topAccount = recentAccounts[0];
+      }
+    } catch (e) {}
+
     // System info
     const uptimeSec = os.uptime();
     const systemInfo = {
@@ -121,7 +188,12 @@ router.get('/overview', async (req, res) => {
         capesCount,
         totalNetworth,
         activeBots,
-        quarantineCount,
+        onlineBots: activeBots,
+        bots,
+        cadence,
+        topAccount,
+        bestDay,
+        bestMonth,
         recentAccounts,
         leaderboard,
         systemInfo,
@@ -130,6 +202,26 @@ router.get('/overview', async (req, res) => {
           isAdmin: req.user.isAdmin
         }
       }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Dedicated Leaderboard endpoint
+router.get('/leaderboard', (req, res) => {
+  try {
+    const rows = query(
+      'SELECT user_id, networth, amount FROM leaderboard ORDER BY networth DESC, amount DESC LIMIT 25'
+    );
+    res.json({
+      success: true,
+      data: rows.map((r, idx) => ({
+        rank: idx + 1,
+        user_id: r.user_id,
+        networth: Number(r.networth) || 0,
+        amount: Number(r.amount) || 0
+      }))
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
