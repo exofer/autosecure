@@ -1,253 +1,143 @@
-// Overview View Module
+// Overview View Module — secured.cat
 const OverviewView = {
-  async render() {
+  selectedPeriod: 'week',
+
+  render() {
     const container = document.getElementById('view-content');
-    container.innerHTML = App.waveDots('Loading dashboard overview...', 'lg');
+    if (!container) return;
 
-    try {
-      const res = await API.get('/api/stats/overview');
-      const data = res.data;
+    container.innerHTML = `
+      <div class="sc-page">
+        <!-- Header -->
+        <header class="sc-overview-header">
+          <div class="sc-greeting-block">
+            <h1 class="sc-page-title">Good morning, Aria</h1>
+            <p class="sc-page-subtitle">Your dashboard overview.</p>
+          </div>
 
-      container.innerHTML = `
-        <!-- Top Stats Row -->
-        <div class="grid-stats stagger-in">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Total Secured</span>
-              <div class="stat-icon primary"><re-icon icon="shield" size="15" aria-hidden="true"></re-icon></div>
+          <div class="sc-header-right">
+            <div class="sc-header-divider" aria-hidden="true"></div>
+            <div class="sc-licence-pill" aria-label="Licence status">
+              <span class="sc-status-dot" aria-hidden="true"></span>
+              <div class="sc-licence-copy">
+                <span class="sc-licence-label">Active Licence</span>
+                <span class="sc-licence-sub">Pro preview · 28 days left</span>
+              </div>
             </div>
-            <div class="stat-value">${data.totalAccounts}</div>
-            <div class="stat-sub">Accounts registered</div>
           </div>
+        </header>
 
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Owns Minecraft</span>
-              <div class="stat-icon success"><re-icon icon="three-d-cube" size="15" aria-hidden="true"></re-icon></div>
+        <!-- 5-Cell KPI Strip -->
+        <section class="sc-card sc-kpi-strip" aria-label="Key metrics">
+          <div class="sc-kpi-cell">
+            <div class="sc-kpi-value is-accent">0</div>
+            <div class="sc-kpi-label">ACCOUNTS SECURED</div>
+          </div>
+          <div class="sc-kpi-cell">
+            <div class="sc-kpi-value">0</div>
+            <div class="sc-kpi-label">SKYBLOCK NET WORTH</div>
+          </div>
+          <div class="sc-kpi-cell">
+            <div class="sc-kpi-value">0 / 0</div>
+            <div class="sc-kpi-label">BOTS ONLINE</div>
+          </div>
+          <div class="sc-kpi-cell">
+            <div class="sc-kpi-value">0.0</div>
+            <div class="sc-kpi-label">DAILY AVERAGE</div>
+          </div>
+          <div class="sc-kpi-cell">
+            <div class="sc-kpi-value">14</div>
+            <div class="sc-kpi-label">DAYS ACTIVE</div>
+          </div>
+        </section>
+
+        <!-- Main Two-Column Card (60% / 40%) -->
+        <section class="sc-card sc-main-split" aria-label="Activity and reclaimed summary">
+          <div class="sc-panel-cadence">
+            <div class="sc-panel-head">
+              <h2 class="sc-panel-title">Secure cadence</h2>
+              <div class="sc-segmented" role="tablist" aria-label="Cadence timeframe">
+                <button type="button" class="sc-seg-btn ${this.selectedPeriod === 'week' ? 'active' : ''}" role="tab" aria-selected="${this.selectedPeriod === 'week'}" onclick="OverviewView.setPeriod('week')">Week</button>
+                <button type="button" class="sc-seg-btn ${this.selectedPeriod === 'month' ? 'active' : ''}" role="tab" aria-selected="${this.selectedPeriod === 'month'}" onclick="OverviewView.setPeriod('month')">Month</button>
+                <button type="button" class="sc-seg-btn ${this.selectedPeriod === 'year' ? 'active' : ''}" role="tab" aria-selected="${this.selectedPeriod === 'year'}" onclick="OverviewView.setPeriod('year')">Year</button>
+              </div>
             </div>
-            <div class="stat-value">${data.ownsMcCount}</div>
-            <div class="stat-sub">Valid MC licenses</div>
-          </div>
 
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Special Capes</span>
-              <div class="stat-icon warning"><re-icon icon="tshirt" size="15" aria-hidden="true"></re-icon></div>
-            </div>
-            <div class="stat-value">${data.capesCount}</div>
-            <div class="stat-sub">Rare/vanity capes</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Total Networth</span>
-              <div class="stat-icon info"><re-icon icon="coins" size="15" aria-hidden="true"></re-icon></div>
-            </div>
-            <div class="stat-value">${this.formatCoins(data.totalNetworth)}</div>
-            <div class="stat-sub">Skyblock valuation</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Active Bots</span>
-              <div class="stat-icon primary"><re-icon icon="gamepad" size="15" aria-hidden="true"></re-icon></div>
-            </div>
-            <div class="stat-value">${data.activeBots}</div>
-            <div class="stat-sub">Configured bot slots</div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Quarantined</span>
-              <div class="stat-icon danger"><re-icon icon="lock" size="15" aria-hidden="true"></re-icon></div>
-            </div>
-            <div class="stat-value">${data.quarantineCount}</div>
-            <div class="stat-sub">Secured from lock</div>
-          </div>
-        </div>
-
-        <!-- Quick Actions Bar -->
-        <div class="card" style="margin-bottom:24px;">
-          <div class="card-header">
-            <span class="card-title"><re-icon icon="bolt" size="15" aria-hidden="true"></re-icon> Quick Operations</span>
-          </div>
-          <div class="card-body" style="display:flex;flex-wrap:wrap;gap:12px;">
-            <button class="btn btn-primary" onclick="App.navigate('secure')">
-              <re-icon icon="key" size="15" aria-hidden="true"></re-icon> Secure Account
-            </button>
-            <button class="btn btn-secondary" onclick="App.navigate('emails')">
-              <re-icon icon="envelope-open" size="15" aria-hidden="true"></re-icon> Open Mailbox
-            </button>
-            <button class="btn btn-secondary" onclick="App.navigate('tools', { tool: 'ssid' })">
-              <re-icon icon="user-id" size="15" aria-hidden="true"></re-icon> SSID Lookup
-            </button>
-            <button class="btn btn-secondary" onclick="App.navigate('tools', { tool: 'hypixel' })">
-              <re-icon icon="gamepad" size="15" aria-hidden="true"></re-icon> Hypixel Stats
-            </button>
-            <button class="btn btn-secondary" onclick="App.navigate('bots')">
-              <re-icon icon="plus" size="15" aria-hidden="true"></re-icon> Bot Fleet
-            </button>
-            <button class="btn btn-secondary" onclick="App.navigate('builder')">
-              <re-icon icon="palette" size="15" aria-hidden="true"></re-icon> Embed Designer
-            </button>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(420px, 1fr));gap:24px;">
-          <!-- Recent Accounts -->
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-header">
-              <span class="card-title"><re-icon icon="history" size="15" aria-hidden="true"></re-icon> Recent Secured Accounts</span>
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('accounts')">View All</button>
-            </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-wrapper" style="border:none;border-radius:0;">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>IGN</th>
-                      <th>Email</th>
-                      <th>MC</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${(data.recentAccounts && data.recentAccounts.length) ? data.recentAccounts.map(acc => `
-                      <tr>
-                        <td>
-                          <div style="display:flex;align-items:center;gap:8px;">
-                            <img src="https://visage.surgeplay.com/bust/${acc.username}?y=-40" 
-                                 onerror="this.src='https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'"
-                                 style="width:24px;height:24px;border-radius:4px;" />
-                            <span style="font-weight:600;">${acc.username || 'Unknown'}</span>
-                          </div>
-                        </td>
-                        <td style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.78rem;">
-                          ${acc.email || 'N/A'}
-                        </td>
-                        <td>
-                          <span class="badge-tag ${acc.ownsmc && !acc.ownsmc.includes('Failed') ? 'success' : 'danger'}">
-                            ${acc.ownsmc || 'None'}
-                          </span>
-                        </td>
-                        <td>
-                          <button class="btn btn-secondary btn-sm" onclick="AccountsView.inspectAccount('${acc.uid}')">
-                            <re-icon icon="search" size="15" aria-hidden="true"></re-icon>
-                          </button>
-                        </td>
-                      </tr>
-                    `).join('') : `
-                      <tr>
-                        <td colspan="4" style="text-align:center;padding:28px;color:var(--text-dim);">
-                          No accounts secured yet.
-                        </td>
-                      </tr>
-                    `}
-                  </tbody>
-                </table>
+            <div class="sc-chart-box">
+              <div class="sc-chart-grid" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <div class="sc-chart-empty">
+                <p id="sc-cadence-empty-msg">${this.getPeriodEmptyText()}</p>
               </div>
             </div>
           </div>
 
-          <!-- Top Networth Leaderboard -->
-          <div class="card" style="margin-bottom:0;">
-            <div class="card-header">
-              <span class="card-title"><re-icon icon="trophy" size="15" aria-hidden="true"></re-icon> Top Leaderboard</span>
-              <span class="badge-tag info">Live Rankings</span>
+          <div class="sc-panel-reclaimed">
+            <div class="sc-panel-head">
+              <h2 class="sc-panel-title">Reclaimed</h2>
+              <span class="sc-micro-label">LATEST</span>
             </div>
-            <div class="card-body" style="padding:0;">
-              <div class="table-wrapper" style="border:none;border-radius:0;">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Rank</th>
-                      <th>User ID</th>
-                      <th>Accounts</th>
-                      <th>Networth</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${(data.leaderboard && data.leaderboard.length) ? data.leaderboard.map((lb, index) => `
-                      <tr>
-                        <td>
-                          <span class="badge-tag ${index === 0 ? 'warning' : 'info'}">
-                            #${index + 1}
-                          </span>
-                        </td>
-                        <td style="font-family:var(--font-mono);font-size:0.78rem;">
-                          ${lb.user_id}
-                        </td>
-                        <td style="font-weight:600;">${lb.amount || 0}</td>
-                        <td style="font-weight:700;color:#34d399;">
-                          ${OverviewView.formatCoins(lb.networth)}
-                        </td>
-                      </tr>
-                    `).join('') : `
-                      <tr>
-                        <td colspan="4" style="text-align:center;padding:28px;color:var(--text-dim);">
-                          No leaderboard data yet.
-                        </td>
-                      </tr>
-                    `}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- System Health Footer Widget -->
-        <div class="card" style="margin-top:24px;">
-          <div class="card-header">
-            <span class="card-title"><re-icon icon="server" size="15" aria-hidden="true"></re-icon> System Health & Host Specs</span>
-            <span class="status-pill"><span class="status-dot"></span> Online</span>
-          </div>
-          <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:16px;">
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-dim);">Platform</div>
-              <div style="font-weight:600;">${data.systemInfo?.platform} (${data.systemInfo?.arch})</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-dim);">Node.js</div>
-              <div style="font-weight:600;">${data.systemInfo?.nodeVersion}</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-dim);">Memory Usage</div>
-              <div style="font-weight:600;">${data.systemInfo?.totalMemMB - data.systemInfo?.freeMemMB} / ${data.systemInfo?.totalMemMB} MB</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-dim);">CPU Cores</div>
-              <div style="font-weight:600;">${data.systemInfo?.cpuCount} Cores</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem;color:var(--text-dim);">Host Uptime</div>
-              <div style="font-weight:600;">${data.systemInfo?.uptimeHours} hours</div>
+            <div class="sc-empty-center">
+              <div class="sc-icon-tile" aria-hidden="true">
+                <re-icon icon="shield" size="18" weight="outline"></re-icon>
+              </div>
+              <p class="sc-empty-title">No secured accounts yet.</p>
             </div>
           </div>
-        </div>
-      `;
-    } catch (err) {
-      container.innerHTML = `
-        <div class="card" style="border-color:var(--danger);">
-          <div class="card-body" style="text-align:center;padding:40px;">
-            <re-icon icon="alert-triangle" size="22" style="color:var(--danger);margin-bottom:12px;" aria-hidden="true"></re-icon>
-            <h3 style="color:var(--danger);">Failed to load overview data</h3>
-            <p style="color:var(--text-muted);margin:10px 0;">${err.message}</p>
-            <button class="btn btn-secondary" onclick="OverviewView.render()">Retry</button>
+        </section>
+
+        <!-- Three-Column Summary Strip -->
+        <section class="sc-card sc-summary-strip" aria-label="Highlights">
+          <div class="sc-summary-cell">
+            <span class="sc-micro-label">TOP ACCOUNT</span>
+            <div class="sc-summary-value">&mdash;</div>
+            <span class="sc-summary-caption">No data yet</span>
           </div>
-        </div>
-      `;
-    }
+          <div class="sc-summary-cell">
+            <span class="sc-micro-label">BEST DAY</span>
+            <div class="sc-summary-value">&mdash;</div>
+            <span class="sc-summary-caption">No data yet</span>
+          </div>
+          <div class="sc-summary-cell">
+            <span class="sc-micro-label">BEST MONTH</span>
+            <div class="sc-summary-value">&mdash;</div>
+            <span class="sc-summary-caption">No data yet</span>
+          </div>
+        </section>
+
+        <!-- Wide Your Bots Empty State Card -->
+        <section class="sc-card sc-bots-panel" aria-label="Your bots">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">Your bots</h2>
+          </div>
+          <div class="sc-empty-center sc-bots-empty">
+            <div class="sc-icon-tile" aria-hidden="true">
+              <re-icon icon="gamepad" size="18" weight="outline"></re-icon>
+            </div>
+            <p class="sc-empty-title">No bots yet</p>
+            <p class="sc-empty-sub">Bot slots will appear here when connected.</p>
+          </div>
+        </section>
+      </div>
+    `;
   },
 
-  formatCoins(num) {
-    if (!num) return '0';
-    const n = parseFloat(num);
-    if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2) + 'B';
-    if (n >= 1_000_000) return (n / 1_000_000).toFixed(2) + 'M';
-    if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K';
-    return n.toLocaleString();
+  getPeriodEmptyText() {
+    if (this.selectedPeriod === 'month') return 'No secure history in this month.';
+    if (this.selectedPeriod === 'year') return 'No secure history in this year.';
+    return 'No secure history in this period.';
+  },
+
+  setPeriod(period) {
+    this.selectedPeriod = period;
+    document.querySelectorAll('.sc-seg-btn').forEach((btn) => {
+      const isMatch = btn.textContent.trim().toLowerCase() === period;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+    });
+    const msg = document.getElementById('sc-cadence-empty-msg');
+    if (msg) msg.textContent = this.getPeriodEmptyText();
   }
 };
-
-window.OverviewView = OverviewView;

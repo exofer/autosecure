@@ -10,18 +10,27 @@ const App = {
     bots: { name: 'Bot Fleet', icon: 'gamepad', title: 'Bot Fleet Manager' },
     builder: { name: 'Designer', icon: 'magic-star', title: 'Discord UI Designer' },
     proxies: { name: 'Proxies', icon: 'server', title: 'Proxy Manager' },
-    license: { name: 'License', icon: 'ticket-alt', title: 'License & Subscription' },
+    license: { name: 'Purchase', icon: 'ticket-alt', title: 'Purchase & Licence' },
     admin: { name: 'Admin', icon: 'shield-lock', title: 'Owner Control Center' },
-    guide: { name: 'Guide', icon: 'book', title: 'Documentation & Setup' }
+    guide: { name: 'Guide', icon: 'book', title: 'Documentation & Setup' },
+    leaderboard: { name: 'Leaderboard', icon: 'trophy', title: 'Leaderboard' },
+    settings: { name: 'Settings', icon: 'settings', title: 'Settings' }
   },
 
   async init() {
+    if (typeof SettingsView !== 'undefined') {
+      SettingsView.applyTheme();
+    }
     Toasts.init();
     Modal.init();
 
-    // Verify authentication session
-    const me = await API.checkMe();
-    this.updateUserBadge(me);
+    // Verify authentication session (safe fallback if offline/preview)
+    try {
+      const me = await API.checkMe();
+      this.updateUserBadge(me);
+    } catch (_) {
+      this.updateUserBadge(null);
+    }
 
     // Initial navigation
     const hash = window.location.hash.replace('#', '') || 'overview';
@@ -94,7 +103,10 @@ const App = {
     // Close mobile more sheet if open
     this.closeMobileMore();
 
-    // Update topbar title
+    // Update document title
+    document.title = `secured.cat | ${this.views[viewKey].name}`;
+
+    // Update topbar title if present
     const titleEl = document.getElementById('page-title-text');
     if (titleEl) {
       titleEl.textContent = this.views[viewKey].title;
@@ -145,9 +157,37 @@ const App = {
       case 'guide':
         GuideView.render();
         break;
+      case 'leaderboard':
+        this.renderLeaderboardPlaceholder();
+        break;
+      case 'settings':
+        SettingsView.render();
+        break;
       default:
-        await OverviewView.render();
+        OverviewView.render();
     }
+  },
+
+  renderLeaderboardPlaceholder() {
+    const container = document.getElementById('view-content');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="sc-page">
+        <header class="sc-settings-header">
+          <h1 class="sc-page-title">Leaderboard</h1>
+          <p class="sc-page-subtitle">Monthly rankings preview.</p>
+        </header>
+        <section class="sc-card sc-bots-panel">
+          <div class="sc-empty-center sc-bots-empty">
+            <div class="sc-icon-tile" aria-hidden="true">
+              <re-icon icon="trophy" size="18" weight="outline"></re-icon>
+            </div>
+            <p class="sc-empty-title">No rankings yet</p>
+            <p class="sc-empty-sub">Placeholder leaderboard preview for secured.cat.</p>
+          </div>
+        </section>
+      </div>
+    `;
   },
 
   updateUserBadge(user) {
@@ -284,26 +324,37 @@ const App = {
     });
   },
 
+  toggleMobileMenu() {
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const btn = document.getElementById('mobile-menu-toggle');
+    if (!drawer) return;
+    const isHidden = drawer.hasAttribute('hidden');
+    if (isHidden) {
+      drawer.removeAttribute('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    } else {
+      drawer.setAttribute('hidden', '');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  },
+
   // Mobile "More Tools" Bottom Drawer
   toggleMobileMore() {
-    const backdrop = document.getElementById('mobile-more-backdrop');
-    if (!backdrop) return;
-    if (backdrop.classList.contains('open')) {
-      this.closeMobileMore();
-    } else {
-      this.openMobileMore();
-    }
+    this.toggleMobileMenu();
   },
 
   openMobileMore() {
-    const backdrop = document.getElementById('mobile-more-backdrop');
-    if (backdrop) {
-      backdrop.classList.add('open');
-      document.body.style.overflow = 'hidden'; // lock background scrolling
-    }
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const btn = document.getElementById('mobile-menu-toggle');
+    if (drawer) drawer.removeAttribute('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
   },
 
   closeMobileMore() {
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const btn = document.getElementById('mobile-menu-toggle');
+    if (drawer) drawer.setAttribute('hidden', '');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
     const backdrop = document.getElementById('mobile-more-backdrop');
     if (backdrop && backdrop.classList.contains('open')) {
       backdrop.classList.remove('open');

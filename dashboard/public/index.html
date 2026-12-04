@@ -3,251 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nova Autosecure | Web Management Dashboard</title>
-  <link rel="icon" type="image/png" href="/assets/favicon.png">
-  
-  <!-- Google Fonts: Inter -->
+  <title>secured.cat | Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/secured-cat-favicon.svg">
+
+  <!-- Fonts (reused from project) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  
-  <!-- Reicon Icon Library (CDN & Local Inlined Script) -->
+
+  <!-- Reicon Web Component -->
   <script src="/vendor/reicon.js"></script>
-  
-  <!-- Custom Stylesheet -->
+
+  <!-- Main Stylesheet -->
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-  <div class="app-container" id="app-root">
-    <!-- Desktop Sidebar Navigation -->
-    <aside class="sidebar" id="main-sidebar">
-      <div class="sidebar-header">
-        <div class="brand-icon" style="overflow:hidden;padding:0;">
-          <img src="/assets/nova-logo.png" alt="Nova Autosecure" style="width:100%;height:100%;object-fit:cover;display:block;">
-        </div>
-        <div class="brand-text">
-          <h1>Nova Autosecure</h1>
-          <span class="badge">Nova v2.0</span>
-        </div>
-        <button class="sidebar-collapse-toggle" onclick="App.toggleSidebarCollapse()" title="Toggle Compact Sidebar" aria-label="Toggle Compact Sidebar">
-          <re-icon icon="chevron-left" size="14" id="collapse-icon" aria-hidden="true"></re-icon>
+<body data-accent="rose" data-bg="horizon">
+  <!-- Background Visual Layer -->
+  <div id="sc-bg-layer" class="sc-bg-layer" aria-hidden="true"></div>
+  <div class="sc-bottom-glow" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Fixed Left Navigation Rail -->
+    <aside class="sc-rail" id="main-sidebar" aria-label="Primary navigation">
+      <a href="#overview" class="sc-rail-brand" onclick="App.navigate('overview'); return false;" aria-label="secured.cat home" data-tooltip="secured.cat">
+        <img src="/assets/secured-cat-logo.svg" alt="secured.cat" width="34" height="34">
+      </a>
+
+      <nav class="sc-rail-nav" aria-label="Dashboard sections">
+        <button type="button" class="sc-rail-item nav-item active" data-view="overview" onclick="App.navigate('overview')" aria-label="Overview" data-tooltip="Overview">
+          <re-icon icon="grid" size="18" weight="filled" aria-hidden="true"></re-icon>
         </button>
-      </div>
 
-      <!-- Quick Nav Filter Input -->
-      <div class="sidebar-search-container">
-        <div class="sidebar-search-box">
-          <re-icon icon="search" size="14" aria-hidden="true"></re-icon>
-          <input type="text" id="sidebar-filter-input" placeholder="Search views... (/)" oninput="App.filterNav(this.value)" autocomplete="off" />
-          <kbd class="search-kbd">/</kbd>
-        </div>
-      </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="accounts" onclick="App.navigate('accounts')" aria-label="Accounts" data-tooltip="Accounts">
+          <re-icon icon="users" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
 
-      <!-- Navigation Links -->
-      <div class="nav-links-scrollable" id="nav-links-container">
-        <div class="nav-section">
-          <div class="nav-section-title">Core Operations</div>
-          <a class="nav-item active" data-view="overview" onclick="App.navigate('overview')">
-            <re-icon icon="grid" size="18" weight="filled" aria-hidden="true"></re-icon>
-            <span>Overview</span>
-          </a>
-          <a class="nav-item" data-view="accounts" onclick="App.navigate('accounts')">
-            <re-icon icon="users" size="18" aria-hidden="true"></re-icon>
-            <span>Accounts</span>
-          </a>
-          <a class="nav-item" data-view="secure" onclick="App.navigate('secure')">
-            <re-icon icon="shield" size="18" aria-hidden="true"></re-icon>
-            <span>Securing Studio</span>
-          </a>
-        </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="tools" onclick="App.navigate('tools')" aria-label="Tools" data-tooltip="Tools">
+          <re-icon icon="designtools" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
 
-        <div class="nav-section">
-          <div class="nav-section-title">Communications</div>
-          <a class="nav-item" data-view="emails" onclick="App.navigate('emails')">
-            <re-icon icon="envelope" size="18" aria-hidden="true"></re-icon>
-            <span>Webmail Inbox</span>
-          </a>
-          <a class="nav-item" data-view="tools" onclick="App.navigate('tools')">
-            <re-icon icon="designtools" size="18" aria-hidden="true"></re-icon>
-            <span>Minecraft Tools</span>
-          </a>
-        </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="emails" onclick="App.navigate('emails')" aria-label="Mails" data-tooltip="Mails">
+          <re-icon icon="inbox" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
 
-        <div class="nav-section">
-          <div class="nav-section-title">Configuration</div>
-          <a class="nav-item" data-view="bots" onclick="App.navigate('bots')">
-            <re-icon icon="gamepad" size="18" aria-hidden="true"></re-icon>
-            <span>Bot Fleet</span>
-          </a>
-          <a class="nav-item" data-view="builder" onclick="App.navigate('builder')">
-            <re-icon icon="magic-star" size="18" aria-hidden="true"></re-icon>
-            <span>Discord Designer</span>
-          </a>
-          <a class="nav-item" data-view="proxies" onclick="App.navigate('proxies')">
-            <re-icon icon="server" size="18" aria-hidden="true"></re-icon>
-            <span>Proxies</span>
-          </a>
-        </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="leaderboard" onclick="App.navigate('leaderboard')" aria-label="Leaderboard" data-tooltip="Leaderboard">
+          <re-icon icon="trophy" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
 
-        <div class="nav-section">
-          <div class="nav-section-title">System & Access</div>
-          <a class="nav-item" data-view="license" onclick="App.navigate('license')">
-            <re-icon icon="ticket-alt" size="18" aria-hidden="true"></re-icon>
-            <span>License & Billing</span>
-          </a>
-          <a class="nav-item" id="nav-item-admin" data-view="admin" onclick="App.navigate('admin')">
-            <re-icon icon="shield-lock" size="18" aria-hidden="true"></re-icon>
-            <span>Owner Console</span>
-          </a>
-          <a class="nav-item" data-view="guide" onclick="App.navigate('guide')">
-            <re-icon icon="book" size="18" aria-hidden="true"></re-icon>
-            <span>Documentation</span>
-          </a>
-        </div>
-      </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="builder" onclick="App.navigate('builder')" aria-label="Discord" data-tooltip="Discord">
+          <re-icon icon="message" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
 
-      <!-- User Session Card in Footer -->
-      <div class="sidebar-footer">
-        <div class="user-card" onclick="App.openUserSwitchModal()" title="Click to Switch User / Login">
-          <div class="user-avatar">
-            <re-icon icon="user" size="16" aria-hidden="true"></re-icon>
-          </div>
-          <div class="user-info">
-            <div class="user-id-text" id="sidebar-user-id">Loading ID...</div>
-            <div class="user-role-badge" id="sidebar-user-role">
-              <span class="user-live-dot"></span> Active
-            </div>
-          </div>
-          <re-icon icon="arrow-right" size="14" class="switch-icon" style="color:var(--text-dim);" aria-hidden="true" title="Switch Account"></re-icon>
-        </div>
+        <button type="button" class="sc-rail-item nav-item" data-view="license" onclick="App.navigate('license')" aria-label="Purchase" data-tooltip="Purchase">
+          <re-icon icon="ticket-alt" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
+
+        <button type="button" class="sc-rail-item nav-item" data-view="settings" onclick="App.navigate('settings')" aria-label="Settings" data-tooltip="Settings">
+          <re-icon icon="settings" size="18" weight="outline" aria-hidden="true"></re-icon>
+        </button>
+      </nav>
+
+      <div class="sc-rail-footer">
+        <div class="sc-rail-divider" role="separator"></div>
+        <button type="button" class="sc-avatar-btn" onclick="App.navigate('settings')" aria-label="Account profile and settings" data-tooltip="Profile">
+          <span class="sc-avatar-circle" id="rail-avatar-initials">A</span>
+        </button>
       </div>
     </aside>
 
-    <!-- Main Content Shell -->
-    <div class="main-wrapper">
-      <!-- Topbar Header -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <div class="mobile-brand-mark" onclick="App.navigate('overview')">
-            <div class="brand-icon small" style="overflow:hidden;padding:0;">
-              <img src="/assets/nova-logo.png" alt="Nova Autosecure" style="width:100%;height:100%;object-fit:cover;display:block;">
-            </div>
-            <span class="brand-name-mobile">Nova Autosecure</span>
-          </div>
-
-          <h2 class="page-title" id="page-title-text">Dashboard Overview</h2>
-        </div>
-
-        <div class="topbar-right">
-          <div class="status-pill" title="Real-time SQLite database sync">
-            <span class="status-dot"></span>
-            <span class="status-label">Database Connected</span>
-          </div>
-
-          <a href="/landing" target="_blank" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:6px;border-color:rgba(245,158,11,0.3);color:var(--primary);" title="View Nova Autosecure Landing Page" aria-label="View Nova Autosecure Landing Page">
-            <re-icon icon="globe" size="14" aria-hidden="true"></re-icon>
-            <span class="btn-text-desktop">Landing Page</span>
-          </a>
-
-          <button class="btn btn-secondary btn-sm" onclick="App.openUserSwitchModal()" title="Switch session user" aria-label="Switch user session">
-            <re-icon icon="user-id" size="15" aria-hidden="true"></re-icon>
-            <span class="btn-text-desktop">Switch User</span>
-          </button>
-        </div>
+    <!-- Main Workspace -->
+    <main class="main-wrapper">
+      <!-- Compact Mobile Header & Collapsible Menu -->
+      <header class="sc-mobile-bar">
+        <a href="#overview" class="sc-mobile-brand" onclick="App.navigate('overview'); return false;">
+          <img src="/assets/secured-cat-logo.svg" alt="secured.cat" width="28" height="28">
+          <span>secured.cat</span>
+        </a>
+        <button type="button" class="sc-mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu" onclick="App.toggleMobileMenu()">
+          <re-icon icon="menu" size="18" aria-hidden="true"></re-icon>
+          <span>Menu</span>
+        </button>
       </header>
 
+      <nav id="mobile-nav-drawer" class="sc-mobile-drawer" aria-label="Mobile navigation" hidden>
+        <button type="button" class="sc-mobile-nav-item nav-item active" data-view="overview" onclick="App.navigate('overview')">
+          <re-icon icon="grid" size="16" aria-hidden="true"></re-icon> Overview
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="accounts" onclick="App.navigate('accounts')">
+          <re-icon icon="users" size="16" aria-hidden="true"></re-icon> Accounts
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="tools" onclick="App.navigate('tools')">
+          <re-icon icon="designtools" size="16" aria-hidden="true"></re-icon> Tools
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="emails" onclick="App.navigate('emails')">
+          <re-icon icon="inbox" size="16" aria-hidden="true"></re-icon> Mails
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="leaderboard" onclick="App.navigate('leaderboard')">
+          <re-icon icon="trophy" size="16" aria-hidden="true"></re-icon> Leaderboard
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="builder" onclick="App.navigate('builder')">
+          <re-icon icon="message" size="16" aria-hidden="true"></re-icon> Discord
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="license" onclick="App.navigate('license')">
+          <re-icon icon="ticket-alt" size="16" aria-hidden="true"></re-icon> Purchase
+        </button>
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="settings" onclick="App.navigate('settings')">
+          <re-icon icon="settings" size="16" aria-hidden="true"></re-icon> Settings
+        </button>
+      </nav>
+
       <!-- Dynamic View Container -->
-      <main class="content-container" id="view-content">
-        <!-- Rendered dynamically by views -->
-      </main>
-    </div>
+      <div class="content-area" id="view-content">
+        <!-- Views injected dynamically -->
+      </div>
+    </main>
   </div>
 
-  <!-- Mobile Bottom App Dock (Native App Experience) -->
-  <nav class="mobile-bottom-dock" id="mobile-bottom-dock" aria-label="Mobile Navigation">
-    <button class="dock-item active" data-dock-view="overview" onclick="App.navigate('overview')" aria-label="Overview">
-      <re-icon icon="grid" size="20" weight="filled" aria-hidden="true"></re-icon>
-      <span>Overview</span>
-    </button>
-    <button class="dock-item" data-dock-view="accounts" onclick="App.navigate('accounts')" aria-label="Accounts">
-      <re-icon icon="users" size="20" aria-hidden="true"></re-icon>
-      <span>Accounts</span>
-    </button>
-    <button class="dock-center-action" data-dock-view="secure" onclick="App.navigate('secure')" title="Securing Studio" aria-label="Securing Studio">
-      <div class="dock-center-circle">
-        <re-icon icon="shield" size="22" aria-hidden="true"></re-icon>
-      </div>
-      <span>Secure</span>
-    </button>
-    <button class="dock-item" data-dock-view="emails" onclick="App.navigate('emails')" aria-label="Webmail Inbox">
-      <re-icon icon="envelope" size="20" aria-hidden="true"></re-icon>
-      <span>Inbox</span>
-    </button>
-    <button class="dock-item" id="dock-btn-more" onclick="App.toggleMobileMore()" title="All Tools" aria-label="All Tools">
-      <re-icon icon="more-h" size="20" aria-hidden="true"></re-icon>
-      <span>More</span>
-    </button>
-  </nav>
-
-  <!-- Mobile "More" Bottom Sheet Drawer -->
-  <div class="mobile-more-backdrop" id="mobile-more-backdrop" onclick="App.closeMobileMore()">
-    <div class="mobile-more-sheet" onclick="event.stopPropagation()">
-      <div class="sheet-grabber-bar">
-        <div class="sheet-grabber"></div>
-      </div>
-      <div class="sheet-header">
-        <div class="sheet-title">
-          <re-icon icon="layers" size="18" style="color:var(--primary);" aria-hidden="true"></re-icon>
-          <span>All Features & Tools</span>
-        </div>
-        <button class="sheet-close-btn" onclick="App.closeMobileMore()" aria-label="Close menu">
-          <re-icon icon="x" size="18" aria-hidden="true"></re-icon>
+  <!-- Global Modal Container -->
+  <div class="modal-backdrop" id="global-modal-backdrop" onclick="if(event.target === this) Modal.close()">
+    <div class="modal-container" id="global-modal-container">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title-text">Modal Title</span>
+        <button class="modal-close" onclick="Modal.close()" aria-label="Close modal">
+          <re-icon icon="x" size="16" aria-hidden="true"></re-icon>
         </button>
       </div>
-
-      <div class="sheet-grid">
-        <div class="sheet-grid-item" onclick="App.navigate('bots');App.closeMobileMore();">
-          <div class="sheet-item-icon warning"><re-icon icon="gamepad" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Bot Fleet</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('tools');App.closeMobileMore();">
-          <div class="sheet-item-icon info"><re-icon icon="designtools" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">MC Tools</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('builder');App.closeMobileMore();">
-          <div class="sheet-item-icon primary"><re-icon icon="magic-star" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Designer</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('proxies');App.closeMobileMore();">
-          <div class="sheet-item-icon success"><re-icon icon="server" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Proxies</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('license');App.closeMobileMore();">
-          <div class="sheet-item-icon warning"><re-icon icon="ticket-alt" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">License</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('admin');App.closeMobileMore();">
-          <div class="sheet-item-icon danger"><re-icon icon="shield-lock" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Console</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.navigate('guide');App.closeMobileMore();">
-          <div class="sheet-item-icon info"><re-icon icon="book" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Guide</span>
-        </div>
-        <div class="sheet-grid-item" onclick="App.openUserSwitchModal();App.closeMobileMore();">
-          <div class="sheet-item-icon secondary"><re-icon icon="user-id" size="20" aria-hidden="true"></re-icon></div>
-          <span class="sheet-item-label">Switch User</span>
-        </div>
-      </div>
+      <div class="modal-body" id="modal-body-content"></div>
+      <div class="modal-footer" id="modal-footer-content"></div>
     </div>
   </div>
 
-  <!-- Toast and Modal Engine Scripts -->
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
   <script src="/js/components/toasts.js"></script>
   <script src="/js/components/modal.js"></script>
   <script src="/js/api.js"></script>
 
-  <!-- View Modules -->
+  <!-- Views -->
   <script src="/js/views/overview.js"></script>
   <script src="/js/views/accounts.js"></script>
   <script src="/js/views/secure.js"></script>
@@ -259,8 +153,9 @@
   <script src="/js/views/license.js"></script>
   <script src="/js/views/admin.js"></script>
   <script src="/js/views/guide.js"></script>
+  <script src="/js/views/settings.js"></script>
 
-  <!-- App Bootstrap -->
+  <!-- App Controller -->
   <script src="/js/app.js"></script>
 </body>
 </html>
