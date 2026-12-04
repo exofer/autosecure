@@ -38,26 +38,31 @@ const Modal = {
   open({ title = '', bodyHtml = '', footerHtml = '', maxWidth = null, onOpen = null }) {
     if (!this.backdrop) this.init();
 
-    document.getElementById('global-modal-title').textContent = title;
-    document.getElementById('global-modal-body').innerHTML = bodyHtml;
-    
-    const footerEl = document.getElementById('global-modal-footer');
-    if (footerHtml) {
-      footerEl.innerHTML = footerHtml;
-      footerEl.style.display = 'flex';
-    } else {
-      footerEl.innerHTML = '';
-      footerEl.style.display = 'none';
+    const titleEl = document.getElementById('global-modal-title') || document.getElementById('modal-title-text');
+    const bodyEl = document.getElementById('global-modal-body') || document.getElementById('modal-body-content');
+    const footerEl = document.getElementById('global-modal-footer') || document.getElementById('modal-footer-content');
+    const box = document.getElementById('global-modal-box') || document.getElementById('global-modal-container');
+
+    if (titleEl) titleEl.textContent = title;
+    if (bodyEl) bodyEl.innerHTML = bodyHtml;
+
+    if (footerEl) {
+      if (footerHtml) {
+        footerEl.innerHTML = footerHtml;
+        footerEl.style.display = 'flex';
+      } else {
+        footerEl.innerHTML = '';
+        footerEl.style.display = 'none';
+      }
     }
 
-    const box = document.getElementById('global-modal-box');
-    if (maxWidth) {
-      box.style.maxWidth = maxWidth;
-    } else {
-      box.style.maxWidth = '650px';
+    if (box) {
+      box.style.maxWidth = maxWidth || '650px';
     }
 
-    this.backdrop.classList.add('open');
+    if (this.backdrop) {
+      this.backdrop.classList.add('open');
+    }
     if (typeof onOpen === 'function') onOpen();
   },
 

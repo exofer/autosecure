@@ -3487,3 +3487,39 @@ body[data-bg="grainient"] .sc-bg-layer {
     grid-template-columns: 1fr;
   }
 }
+
+.sc-meta-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.sc-meta-list strong {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.sc-muted-text {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.sc-inline-share-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-inline-share-form .form-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.sc-inline-share-form .sc-share-expiry-select {
+  flex: 0 0 auto;
+  width: 150px;
+  min-width: 130px;
+}

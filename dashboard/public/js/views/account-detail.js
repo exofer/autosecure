@@ -28,6 +28,100 @@ const AccountDetailView = {
     return new Date(ms).toLocaleString();
   },
 
+  parseDeepJson(raw) {
+    let val = raw;
+    for (let i = 0; i < 3; i++) {
+      if (typeof val !== 'string') break;
+      const trimmed = val.trim();
+      if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return null;
+      if ((trimmed.startsWith('{') || trimmed.startsWith('[') || trimmed.startsWith('"'))) {
+        try {
+          val = JSON.parse(trimmed);
+          continue;
+        } catch (_) {
+          break;
+        }
+      }
+      break;
+    }
+    return val;
+  },
+
+  formatOgoHtml(raw) {
+    const parsed = this.parseDeepJson(raw);
+    if (!parsed) return '<span class="sc-muted-text">N/A</span>';
+    if (typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const fullName = [parsed.firstname, parsed.lastname].filter(Boolean).join(' ');
+      const parts = [];
+      if (parsed.email) parts.push(`<div><strong>Email:</strong> ${this.escapeHtml(parsed.email)}</div>`);
+      if (fullName) parts.push(`<div><strong>Name:</strong> ${this.escapeHtml(fullName)}</div>`);
+      if (parsed.birthday) parts.push(`<div><strong>DOB:</strong> ${this.escapeHtml(parsed.birthday)}</div>`);
+      if (parsed.country) parts.push(`<div><strong>Country:</strong> ${this.escapeHtml(parsed.country)}</div>`);
+      return parts.length ? `<div class="sc-meta-list">${parts.join('')}</div>` : '<span class="sc-muted-text">N/A</span>';
+    }
+    return this.escapeHtml(String(parsed));
+  },
+
+  formatGamertagHtml(newGt, oldGt) {
+    const parsed = this.parseDeepJson(newGt);
+    if (parsed && typeof parsed === 'object') {
+      if (parsed.gamertag) return this.escapeHtml(parsed.gamertag);
+      if (parsed.success === false && parsed.reason) {
+        return `<span class="sc-muted-text">${this.escapeHtml(parsed.reason)}</span>`;
+      }
+    }
+    if (typeof parsed === 'string' && parsed.trim()) return this.escapeHtml(parsed);
+    if (oldGt && String(oldGt).trim()) return this.escapeHtml(oldGt);
+    return '<span class="sc-muted-text">N/A</span>';
+  },
+
+  formatCardsHtml(raw) {
+    const parsed = this.parseDeepJson(raw);
+    if (!parsed || (Array.isArray(parsed) && parsed.length === 0)) {
+      return '<span class="sc-muted-text">None</span>';
+    }
+    if (Array.isArray(parsed)) {
+      const items = parsed.map(c => {
+        const name = c?.paymentMethod?.display?.name || c?.details?.defaultDisplayName || c?.paymentMethod?.paymentMethodType || 'Payment Method';
+        const last4 = c?.details?.lastFourDigits ? ` •••• ${c.details.lastFourDigits}` : '';
+        const status = c?.status ? ` (${c.status})` : '';
+        return `<div>${this.escapeHtml(name + last4 + status)}</div>`;
+      });
+      return `<div class="sc-meta-list">${items.join('')}</div>`;
+    }
+    return this.escapeHtml(String(parsed));
+  },
+
+  formatArrayFieldHtml(raw, key = null) {
+    let parsed = this.parseDeepJson(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && key && Array.isArray(parsed[key])) {
+      parsed = parsed[key];
+    }
+    if (!parsed || (Array.isArray(parsed) && parsed.length === 0)) {
+      return '<span class="sc-muted-text">None</span>';
+    }
+    if (Array.isArray(parsed)) {
+      const items = parsed.map(item => {
+        if (typeof item === 'string') return `<div>${this.escapeHtml(item)}</div>`;
+        if (item && typeof item === 'object') {
+          const label = item.name || item.title || item.displayName || item.deviceName || item.city || item.country || item.id || 'Item';
+          return `<div>${this.escapeHtml(String(label))}</div>`;
+        }
+        return `<div>${this.escapeHtml(String(item))}</div>`;
+      });
+      return `<div class="sc-meta-list">${items.join('')}</div>`;
+    }
+    return this.escapeHtml(String(parsed));
+  },
+
+  formatSsidHtml(raw) {
+    if (!raw || raw === 'None' || raw === "Couldn't Get!") {
+      return '<span class="sc-muted-text">Unavailable</span>';
+    }
+    const s = String(raw);
+    return `<code class="sc-cred-val">${this.escapeHtml(s.length > 32 ? s.slice(0, 32) + '...' : s)}</code>`;
+  },
+
   async render(uid) {
     const container = document.getElementById('view-content');
     if (!container) return;
@@ -202,14 +296,14 @@ const AccountDetailView = {
             </div>
             ${extra ? `
               <div class="sc-meta-grid">
-                ${this.renderMetaItem('Original Email (OGO)', extra.ogo || 'N/A')}
-                ${this.renderMetaItem('Xbox Gamertag', extra.newgamertag || extra.gtg || 'N/A')}
-                ${this.renderMetaItem('Linked Cards', extra.cards || 'None')}
-                ${this.renderMetaItem('Subscriptions', extra.subscriptions || 'None')}
-                ${this.renderMetaItem('Addresses', extra.addresses || 'None')}
-                ${this.renderMetaItem('Devices', extra.devices || 'None')}
+                ${this.renderMetaItem('Original Account (OGO)', this.formatOgoHtml(extra.ogo), true)}
+                ${this.renderMetaItem('Xbox Gamertag', this.formatGamertagHtml(extra.newgamertag, extra.gtg), true)}
+                ${this.renderMetaItem('Payment Methods / Cards', this.formatCardsHtml(extra.cards), true)}
+                ${this.renderMetaItem('Subscriptions', this.formatArrayFieldHtml(extra.subscriptions), true)}
+                ${this.renderMetaItem('Addresses', this.formatArrayFieldHtml(extra.addresses), true)}
+                ${this.renderMetaItem('Devices', this.formatArrayFieldHtml(extra.devices, 'devices'), true)}
                 ${this.renderMetaItem('Creation Date', extra.creationdate || 'N/A')}
-                ${this.renderMetaItem('SSID Token', extra.ssid ? `${extra.ssid.substring(0, 28)}...` : 'None')}
+                ${this.renderMetaItem('SSID Token', this.formatSsidHtml(extra.ssid), true)}
               </div>
             ` : `
               <p class="sc-empty-sub">No extra metadata captured for this account.</p>
@@ -237,11 +331,11 @@ const AccountDetailView = {
     `;
   },
 
-  renderMetaItem(label, value) {
+  renderMetaItem(label, value, isHtml = false) {
     return `
       <div class="sc-meta-item">
         <span class="sc-micro-label">${label}</span>
-        <div class="sc-meta-val">${this.escapeHtml(value)}</div>
+        <div class="sc-meta-val">${isHtml ? value : this.escapeHtml(value)}</div>
       </div>
     `;
   },
@@ -252,13 +346,23 @@ const AccountDetailView = {
         <div class="sc-panel-head">
           <div>
             <h2 class="sc-panel-title">Shareable Links</h2>
-            <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Create passcode-protected links to share this account's statistics and details.</p>
+            <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Create a passcode-protected link to share this account's statistics and details.</p>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" onclick="AccountDetailView.openShareModal()">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg>
-            New Share Link
-          </button>
         </div>
+
+        <form class="sc-inline-share-form" onsubmit="AccountDetailView.createShareLink(true); return false;">
+          <input type="password" id="inline-share-passcode" class="form-input" placeholder="Set passcode (4–64 chars)" minlength="4" maxlength="64" required />
+          <select id="inline-share-expiry" class="form-input sc-share-expiry-select">
+            <option value="0">Never expires</option>
+            <option value="24">24 hours</option>
+            <option value="168">7 days</option>
+            <option value="720">30 days</option>
+          </select>
+          <button type="submit" id="btn-inline-create-share" class="btn btn-primary btn-sm">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
+            Create Share Link
+          </button>
+        </form>
 
         <div id="sc-shares-list">
           ${this.renderSharesListHtml()}
@@ -332,10 +436,10 @@ const AccountDetailView = {
     });
   },
 
-  async createShareLink() {
-    const passInput = document.getElementById('share-passcode-input');
-    const expSelect = document.getElementById('share-expiry-select');
-    const btn = document.getElementById('btn-create-share-link');
+  async createShareLink(fromInline = false) {
+    const passInput = document.getElementById(fromInline ? 'inline-share-passcode' : 'share-passcode-input');
+    const expSelect = document.getElementById(fromInline ? 'inline-share-expiry' : 'share-expiry-select');
+    const btn = document.getElementById(fromInline ? 'btn-inline-create-share' : 'btn-create-share-link');
     const passcode = passInput ? passInput.value.trim() : '';
 
     if (passcode.length < 4 || passcode.length > 64) {
@@ -357,6 +461,10 @@ const AccountDetailView = {
       if (resultBox && resultUrl) {
         resultUrl.value = fullUrl;
         resultBox.style.display = 'block';
+      }
+
+      if (fromInline && passInput) {
+        passInput.value = '';
       }
 
       this.shares.unshift(res.data);
