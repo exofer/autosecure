@@ -1,38 +1,78 @@
-const { isOwner, get, query, getConfig } = require('./db');
+const { isOwner, get } = require('./db');
 
-function authMiddleware(req, res, next) {
-  // Check headers, query, or cookies for user identification
-  let userId = req.headers['x-user-id'] || 
-               req.cookies?.user_id || 
-               req.query?.user_id;
+const SESSION_COOKIE_NAME = 'sc_session';
 
-  const config = getConfig();
-  const defaultOwner = config.owners && config.owners[0] ? config.owners[0] : '1456875723494002908';
+function buildUserObject(row) {
+  if (!row) return null;
+  const discordId = row.discord_id ? String(row.discord_id).trim() : null;
+  const admin = Boolean(row.is_admin) || (discordId ? isOwner(discordId) : false);
+  const effectiveId = discordId || `web_${row.id}`;
 
-  // If no user ID provided, default to the primary owner for seamless experience
-  if (!userId) {
-    userId = defaultOwner;
-  }
+  const blacklistCheck = discordId
+    ? get(
+        `SELECT reason FROM autosecureblacklist WHERE user_id = ?
+         UNION
+         SELECT 'Blacklisted' as reason FROM blacklisted WHERE user_id = ?`,
+        [discordId, discordId]
+      )
+    : null;
 
-  userId = String(userId).trim();
-  const admin = isOwner(userId);
-
-  // Check if user is blacklisted
-  const blacklistCheck = get(
-    `SELECT reason FROM autosecureblacklist WHERE user_id = ? 
-     UNION 
-     SELECT 'Blacklisted' as reason FROM blacklisted WHERE user_id = ?`,
-    [userId, userId]
-  );
-
-  req.user = {
-    id: userId,
+  return {
+    webUserId: row.id,
+    username: row.username,
+    email: row.email || null,
+    id: effectiveId,
+    discordId,
+    discordUsername: row.discord_username || null,
+    discordAvatar: row.discord_avatar || null,
     isOwner: admin,
     isAdmin: admin,
     isBlacklisted: !!blacklistCheck,
-    blacklistReason: blacklistCheck ? blacklistCheck.reason : null
+    blacklistReason: blacklistCheck ? blacklistCheck.reason : null,
+    createdAt: row.created_at
   };
+}
 
+function getSessionFromRequest(req) {
+  const bearer = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7).trim()
+    : null;
+  const token = bearer || req.cookies?.[SESSION_COOKIE_NAME] || null;
+  if (!token) return null;
+
+  const row = get(
+    `SELECT s.id as session_id, s.session_token, s.expires_at,
+            u.id, u.username, u.email, u.discord_id, u.discord_username, u.discord_avatar, u.is_admin, u.created_at
+     FROM dashboard_sessions s
+     JOIN dashboard_users u ON u.id = s.user_id
+     WHERE s.session_token = ?`,
+    [token]
+  );
+
+  if (!row) return null;
+  if (row.expires_at && Date.now() > row.expires_at) {
+    return null;
+  }
+
+  return {
+    sessionId: row.session_id,
+    sessionToken: row.session_token,
+    user: buildUserObject(row)
+  };
+}
+
+function authMiddleware(req, res, next) {
+  const session = getSessionFromRequest(req);
+  if (!session) {
+    return res.status(401).json({
+      success: false,
+      error: 'Authentication required. Please log in.'
+    });
+  }
+
+  req.sessionId = session.sessionId;
+  req.sessionToken = session.sessionToken;
+  req.user = session.user;
   next();
 }
 
@@ -40,13 +80,16 @@ function requireAdmin(req, res, next) {
   if (!req.user || !req.user.isAdmin) {
     return res.status(403).json({
       success: false,
-      error: 'Admin access required. Your Discord ID is not registered as an owner in config.json.'
+      error: 'Admin access required.'
     });
   }
   next();
 }
 
 module.exports = {
+  SESSION_COOKIE_NAME,
+  buildUserObject,
+  getSessionFromRequest,
   authMiddleware,
   requireAdmin
 };

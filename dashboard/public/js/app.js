@@ -1,6 +1,7 @@
 // Main Application Router & Controller
 const App = {
   currentView: 'overview',
+  currentUser: null,
   views: {
     overview: { name: 'Overview', icon: 'grid', title: 'Dashboard Overview' },
     accounts: { name: 'Accounts', icon: 'users', title: 'Account Management' },
@@ -33,13 +34,16 @@ const App = {
       return;
     }
 
-    // Verify authentication session (safe fallback if offline/preview)
-    try {
-      const me = await API.checkMe();
-      this.updateUserBadge(me);
-    } catch (_) {
-      this.updateUserBadge(null);
+    // Verify authentication session
+    const me = await API.checkMe();
+    if (!me) {
+      this.handleUnauthorized();
+      return;
     }
+
+    document.body.classList.remove('auth-locked');
+    this.currentUser = me;
+    this.updateUserBadge(me);
 
     // Initial navigation
     this.navigateFromHash();
@@ -227,13 +231,44 @@ const App = {
     `;
   },
 
+  async onAuthenticated(user) {
+    this.currentUser = user;
+    document.body.classList.remove('auth-locked');
+    this.updateUserBadge(user);
+    this.navigateFromHash();
+  },
+
+  handleUnauthorized() {
+    this.currentUser = null;
+    document.body.classList.add('auth-locked');
+    document.title = 'secured.cat | Sign in';
+    if (typeof AuthView !== 'undefined') {
+      AuthView.render();
+    }
+  },
+
+  async logout() {
+    try {
+      await API.logout();
+    } catch (_) {}
+    this.handleUnauthorized();
+    Toasts.info('Signed out.');
+  },
+
   updateUserBadge(user) {
+    this.currentUser = user;
+    const avatarEl = document.getElementById('rail-avatar-initials');
+    if (avatarEl) {
+      const letter = (user?.username || user?.discordUsername || 'U')[0].toUpperCase();
+      avatarEl.textContent = letter;
+    }
+
     const idEl = document.getElementById('sidebar-user-id');
     const roleEl = document.getElementById('sidebar-user-role');
     const adminNav = document.getElementById('nav-item-admin');
 
     if (idEl) {
-      idEl.textContent = user ? user.id : API.currentUserId;
+      idEl.textContent = user ? (user.username || user.id) : '';
     }
 
     const isAdmin = user ? user.isAdmin : API.isAdmin;

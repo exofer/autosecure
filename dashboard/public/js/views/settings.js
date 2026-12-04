@@ -58,6 +58,9 @@ const SettingsView = {
   setTab(tab) {
     this.activeTab = tab;
     this.render();
+    if (tab === 'sessions') {
+      this.loadSessions();
+    }
   },
 
   render() {
@@ -152,28 +155,123 @@ const SettingsView = {
   },
 
   renderAccountPlaceholder() {
+    const u = (typeof App !== 'undefined' && App.currentUser) ? App.currentUser : {};
+    const esc = (v) => AccountDetailView.escapeHtml(v);
+    const hasDiscord = Boolean(u.discordId);
+
     return `
-      <section class="sc-card sc-settings-card" aria-label="Account summary">
-        <div class="sc-settings-card-head">
-          <h2 class="sc-micro-label">ACCOUNT</h2>
-          <p class="sc-settings-desc">Visual preview profile. Account changes are disabled in this preview.</p>
-        </div>
-        <div class="sc-info-rows">
-          <div class="sc-info-row">
-            <span class="sc-info-key">Display name</span>
-            <span class="sc-info-val">Aria</span>
+      <div class="sc-settings-stack">
+        <section class="sc-card sc-settings-card" aria-label="Account summary">
+          <div class="sc-panel-head">
+            <div class="sc-settings-card-head">
+              <h2 class="sc-micro-label">ACCOUNT</h2>
+              <p class="sc-settings-desc">Your registered secured.cat dashboard profile.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.logout()">
+              Sign out
+            </button>
           </div>
-          <div class="sc-info-row">
-            <span class="sc-info-key">Workspace</span>
-            <span class="sc-info-val">secured.cat</span>
+          <div class="sc-info-rows">
+            <div class="sc-info-row">
+              <span class="sc-info-key">Username</span>
+              <span class="sc-info-val">${esc(u.username || 'User')}</span>
+            </div>
+            <div class="sc-info-row">
+              <span class="sc-info-key">Email</span>
+              <span class="sc-info-val">${esc(u.email || 'Not set')}</span>
+            </div>
+            <div class="sc-info-row">
+              <span class="sc-info-key">Access level</span>
+              <span class="sc-info-val">${u.isAdmin ? 'Owner / Admin' : 'Standard User'}</span>
+            </div>
           </div>
-          <div class="sc-info-row">
-            <span class="sc-info-key">Plan</span>
-            <span class="sc-info-val">Pro preview</span>
+        </section>
+
+        <section class="sc-card sc-settings-card" aria-label="Discord account linking">
+          <div class="sc-panel-head">
+            <div class="sc-settings-card-head">
+              <h2 class="sc-micro-label">DISCORD LINKING</h2>
+              <p class="sc-settings-desc">Link your Discord ID to sync accounts secured with the Discord bot to your dashboard.</p>
+            </div>
+            ${hasDiscord ? `
+              <span class="badge-tag success">Linked</span>
+            ` : `
+              <span class="badge-tag">Not linked</span>
+            `}
           </div>
-        </div>
-      </section>
+
+          ${hasDiscord ? `
+            <div class="sc-info-rows">
+              <div class="sc-info-row">
+                <span class="sc-info-key">Discord ID</span>
+                <code class="sc-cred-val">${esc(u.discordId)}</code>
+              </div>
+              <div class="sc-info-row">
+                <span class="sc-info-key">Discord Username</span>
+                <span class="sc-info-val">${esc(u.discordUsername || 'Linked')}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-danger btn-sm" onclick="SettingsView.unlinkDiscord()">Unlink Discord</button>
+            </div>
+          ` : `
+            <form class="sc-inline-share-form" onsubmit="SettingsView.linkDiscord(); return false;">
+              <input type="text" id="link-discord-id" class="form-input" placeholder="Discord User ID (17–20 digits)" pattern="\\d{17,20}" required />
+              <input type="text" id="link-discord-username" class="form-input" placeholder="Discord username (optional)" maxlength="64" />
+              <button type="submit" id="btn-link-discord" class="btn btn-primary btn-sm">Link Discord</button>
+            </form>
+            <div class="sc-settings-footer">
+              <p class="sc-helper-note" id="sc-link-code-note">Or generate a temporary verification code for bot linking.</p>
+              <button type="button" class="sc-reset-btn" onclick="SettingsView.generateLinkCode()">Generate Link Code</button>
+            </div>
+          `}
+        </section>
+      </div>
     `;
+  },
+
+  async linkDiscord() {
+    const idEl = document.getElementById('link-discord-id');
+    const userEl = document.getElementById('link-discord-username');
+    const btn = document.getElementById('btn-link-discord');
+    const discordId = idEl ? idEl.value.trim() : '';
+    const discordUsername = userEl ? userEl.value.trim() : '';
+
+    App.buttonLoading(btn, 'Linking...');
+    try {
+      const user = await API.linkDiscord(discordId, discordUsername);
+      App.updateUserBadge(user);
+      Toasts.success('Discord account linked!');
+      this.render();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to link Discord account');
+    } finally {
+      App.buttonReset(btn);
+    }
+  },
+
+  async unlinkDiscord() {
+    try {
+      const user = await API.unlinkDiscord();
+      App.updateUserBadge(user);
+      Toasts.info('Discord account unlinked.');
+      this.render();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to unlink Discord account');
+    }
+  },
+
+  async generateLinkCode() {
+    try {
+      const res = await API.post('/api/auth/link-code', {});
+      const note = document.getElementById('sc-link-code-note');
+      if (note && res.data?.code) {
+        note.innerHTML = `Verification code: <code class="sc-cred-val is-accent">${AccountDetailView.escapeHtml(res.data.code)}</code> (valid for 15 minutes)`;
+      }
+      Toasts.success('Link code generated.');
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to generate code');
+    }
   },
 
   renderSessionsPlaceholder() {
@@ -181,15 +279,50 @@ const SettingsView = {
       <section class="sc-card sc-settings-card" aria-label="Active sessions">
         <div class="sc-settings-card-head">
           <h2 class="sc-micro-label">SESSIONS</h2>
-          <p class="sc-settings-desc">Current browser session preview.</p>
+          <p class="sc-settings-desc">Active browser sessions signed into your account.</p>
         </div>
-        <div class="sc-info-rows">
-          <div class="sc-info-row">
-            <span class="sc-info-key">Current device</span>
-            <span class="sc-info-val">This browser · Active now</span>
-          </div>
+        <div id="sc-sessions-list" class="sc-info-rows">
+          <div class="sc-info-row"><span class="sc-info-key">Loading sessions...</span></div>
         </div>
       </section>
     `;
+  },
+
+  async loadSessions() {
+    const listEl = document.getElementById('sc-sessions-list');
+    if (!listEl) return;
+    try {
+      const res = await API.get('/api/auth/sessions');
+      const rows = res.data || [];
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="sc-info-row"><span class="sc-info-key">No active sessions.</span></div>`;
+        return;
+      }
+      listEl.innerHTML = rows.map(s => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+            <span class="sc-info-val">${AccountDetailView.escapeHtml((s.user_agent || 'Browser').slice(0, 64))}${s.isCurrent ? ' (Current)' : ''}</span>
+            <span class="sc-share-meta">Signed in ${AccountDetailView.formatDate(s.created_at)}</span>
+          </div>
+          ${s.isCurrent ? `
+            <span class="badge-tag success">Active</span>
+          ` : `
+            <button type="button" class="btn btn-danger btn-sm" onclick="SettingsView.revokeSession(${s.id})">Revoke</button>
+          `}
+        </div>
+      `).join('');
+    } catch (err) {
+      listEl.innerHTML = `<div class="sc-info-row"><span class="sc-info-key">${AccountDetailView.escapeHtml(err.message)}</span></div>`;
+    }
+  },
+
+  async revokeSession(sessionId) {
+    try {
+      await API.delete(`/api/auth/sessions/${sessionId}`);
+      Toasts.success('Session revoked.');
+      this.loadSessions();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to revoke session');
+    }
   }
 };

@@ -6,12 +6,14 @@ const OverviewView = {
     const container = document.getElementById('view-content');
     if (!container) return;
 
+    const displayName = (typeof App !== 'undefined' && App.currentUser?.username) ? App.currentUser.username : 'User';
+
     container.innerHTML = `
       <div class="sc-page">
         <!-- Header -->
         <header class="sc-overview-header">
           <div class="sc-greeting-block">
-            <h1 class="sc-page-title">Good morning, Aria</h1>
+            <h1 class="sc-page-title">Good morning, ${AccountDetailView.escapeHtml(displayName)}</h1>
             <p class="sc-page-subtitle">Your dashboard overview.</p>
           </div>
 

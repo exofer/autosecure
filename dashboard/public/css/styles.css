@@ -3523,3 +3523,54 @@ body[data-bg="grainient"] .sc-bg-layer {
   width: 150px;
   min-width: 130px;
 }
+
+/* ==========================================================================
+   Authentication Gate (Login & Register)
+   ========================================================================== */
+body.auth-locked .sc-rail,
+body.auth-locked .sc-mobile-bar,
+body.auth-locked .sc-mobile-drawer {
+  display: none !important;
+}
+
+body.auth-locked .main-wrapper {
+  margin-left: 0;
+}
+
+.sc-auth-gate {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sc-auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sc-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sc-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sc-auth-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+  font-size: 0.84rem;
+}

@@ -34,57 +34,8 @@ app.get('/landing', (req, res) => {
   res.sendFile(path.join(publicDir, 'landing.html'));
 });
 
-// Auth switch / session status endpoint
-app.post('/api/auth/session', (req, res) => {
-  try {
-    const { userId, licenseKey } = req.body;
-    let targetUserId = userId;
-
-    if (licenseKey && !targetUserId) {
-      // Look up user from license
-      const row = get('SELECT user_id FROM usedLicenses WHERE license = ?', [licenseKey.trim()]);
-      if (row) {
-        targetUserId = row.user_id;
-      } else {
-        return res.status(404).json({ success: false, error: 'License key not found or not yet redeemed' });
-      }
-    }
-
-    if (!targetUserId) {
-      const config = getConfig();
-      targetUserId = config.owners && config.owners[0] ? config.owners[0] : '1456875723494002908';
-    }
-
-    targetUserId = String(targetUserId).trim();
-    const admin = isOwner(targetUserId);
-
-    // Set cookie
-    res.cookie('user_id', targetUserId, {
-      maxAge: 30 * 24 * 60 * 60 * 1000,
-      httpOnly: false,
-      sameSite: 'lax'
-    });
-
-    res.json({
-      success: true,
-      user: {
-        id: targetUserId,
-        isAdmin: admin,
-        isOwner: admin
-      }
-    });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-// Current user info
-app.get('/api/auth/me', authMiddleware, (req, res) => {
-  res.json({
-    success: true,
-    user: req.user
-  });
-});
+// Authentication, registration, sessions & Discord account linking
+app.use('/api/auth', require('./routes/auth'));
 
 // Public passcode-protected share endpoints (accessible without dashboard login)
 app.use('/api/share', require('./routes/share'));

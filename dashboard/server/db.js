@@ -86,6 +86,40 @@ try {
     );
     CREATE INDEX IF NOT EXISTS idx_account_shares_uid ON account_shares(uid);
     CREATE INDEX IF NOT EXISTS idx_account_shares_token ON account_shares(share_token);
+
+    CREATE TABLE IF NOT EXISTS dashboard_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT UNIQUE NOT NULL,
+      email TEXT UNIQUE,
+      password_hash TEXT NOT NULL,
+      discord_id TEXT UNIQUE,
+      discord_username TEXT,
+      discord_avatar TEXT,
+      is_admin INTEGER DEFAULT 0,
+      created_at INTEGER NOT NULL,
+      last_login_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_dashboard_users_discord ON dashboard_users(discord_id);
+
+    CREATE TABLE IF NOT EXISTS dashboard_sessions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      session_token TEXT UNIQUE NOT NULL,
+      user_id INTEGER NOT NULL,
+      user_agent TEXT,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES dashboard_users(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_token ON dashboard_sessions(session_token);
+
+    CREATE TABLE IF NOT EXISTS discord_link_codes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      code TEXT UNIQUE NOT NULL,
+      user_id INTEGER NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES dashboard_users(id) ON DELETE CASCADE
+    );
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);
