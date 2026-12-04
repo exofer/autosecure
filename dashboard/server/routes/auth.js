@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
 const { get, query, run, getConfig } = require('../db');
-const { SESSION_COOKIE_NAME, buildUserObject, authMiddleware } = require('../auth');
+const { SESSION_COOKIE_NAME, buildUserObject, getSessionFromRequest, authMiddleware } = require('../auth');
 const { hashPasscode, verifyPasscode } = require('../services/shareService');
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -239,32 +239,86 @@ router.delete('/sessions/:sessionId', authMiddleware, (req, res) => {
   }
 });
 
-// Optional Discord OAuth2 start (if discordClientId & discordClientSecret are configured in config.json)
-router.get('/discord', authMiddleware, (req, res) => {
+function getDiscordOAuthConfig(req) {
   const cfg = getConfig();
-  if (!cfg.discordClientId || !cfg.discordClientSecret) {
-    return res.redirect('/#settings');
+  let clientId = cfg.discordClientId || process.env.DISCORD_CLIENT_ID || '';
+  if (!clientId && Array.isArray(cfg.tokens) && cfg.tokens[0]) {
+    try {
+      const part = String(cfg.tokens[0]).split('.')[0];
+      const decoded = Buffer.from(part, 'base64').toString('utf8');
+      if (/^\d{17,20}$/.test(decoded)) clientId = decoded;
+    } catch (_) {}
   }
+  const clientSecret = cfg.discordClientSecret || process.env.DISCORD_CLIENT_SECRET || '';
   const redirectUri = cfg.discordRedirectUri || `${req.protocol}://${req.get('host')}/api/auth/discord/callback`;
+  return { clientId, clientSecret, redirectUri };
+}
+
+function makeUniqueUsername(base) {
+  const cleaned = String(base || 'discord_user').replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 24) || 'discord_user';
+  let candidate = cleaned.length >= 3 ? cleaned : `${cleaned}_cat`;
+  let suffix = 1;
+  while (get('SELECT id FROM dashboard_users WHERE LOWER(username) = LOWER(?)', [candidate])) {
+    candidate = `${cleaned.slice(0, 24)}_${suffix++}`;
+  }
+  return candidate;
+}
+
+// Public OAuth provider capabilities
+router.get('/providers', (req, res) => {
+  const { clientId, clientSecret, redirectUri } = getDiscordOAuthConfig(req);
+  res.json({
+    success: true,
+    data: {
+      discordOAuthEnabled: Boolean(clientId && clientSecret),
+      discordClientId: clientId || null,
+      redirectUri
+    }
+  });
+});
+
+// Discord OAuth2 start — supports both logging in and linking an existing account
+router.get('/discord', (req, res) => {
+  const { clientId, clientSecret, redirectUri } = getDiscordOAuthConfig(req);
+  if (!clientId || !clientSecret) {
+    return res.redirect('/#auth?oauth_error=not_configured');
+  }
+
+  const state = crypto.randomBytes(16).toString('base64url');
+  res.cookie('sc_oauth_state', state, {
+    maxAge: 10 * 60 * 1000,
+    httpOnly: true,
+    sameSite: 'lax'
+  });
+
   const url = new URL('https://discord.com/api/oauth2/authorize');
-  url.searchParams.set('client_id', cfg.discordClientId);
+  url.searchParams.set('client_id', clientId);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', 'identify');
+  url.searchParams.set('state', state);
   res.redirect(url.toString());
 });
 
-router.get('/discord/callback', authMiddleware, async (req, res) => {
+// Discord OAuth2 callback — logs in / auto-registers by Discord ID, or links if already signed in
+router.get('/discord/callback', async (req, res) => {
   try {
-    const { code } = req.query;
-    const cfg = getConfig();
-    if (!code || !cfg.discordClientId || !cfg.discordClientSecret) {
-      return res.redirect('/#settings');
+    const { code, state } = req.query;
+    const expectedState = req.cookies?.sc_oauth_state;
+    res.clearCookie('sc_oauth_state');
+
+    if (!code || !state || !expectedState || state !== expectedState) {
+      return res.redirect('/#auth?oauth_error=invalid_state');
     }
-    const redirectUri = cfg.discordRedirectUri || `${req.protocol}://${req.get('host')}/api/auth/discord/callback`;
+
+    const { clientId, clientSecret, redirectUri } = getDiscordOAuthConfig(req);
+    if (!clientId || !clientSecret) {
+      return res.redirect('/#auth?oauth_error=not_configured');
+    }
+
     const body = new URLSearchParams({
-      client_id: cfg.discordClientId,
-      client_secret: cfg.discordClientSecret,
+      client_id: clientId,
+      client_secret: clientSecret,
       grant_type: 'authorization_code',
       code: String(code),
       redirect_uri: redirectUri
@@ -276,21 +330,60 @@ router.get('/discord/callback', authMiddleware, async (req, res) => {
       body
     });
     const tokenJson = await tokenRes.json();
-    if (!tokenJson.access_token) return res.redirect('/#settings');
+    if (!tokenJson.access_token) {
+      return res.redirect('/#auth?oauth_error=token_exchange_failed');
+    }
 
     const userRes = await fetch('https://discord.com/api/users/@me', {
       headers: { Authorization: `Bearer ${tokenJson.access_token}` }
     });
     const dUser = await userRes.json();
-    if (!dUser?.id) return res.redirect('/#settings');
+    if (!dUser?.id) {
+      return res.redirect('/#auth?oauth_error=profile_fetch_failed');
+    }
 
-    run(
-      'UPDATE dashboard_users SET discord_id = ?, discord_username = ?, discord_avatar = ? WHERE id = ?',
-      [dUser.id, dUser.username || null, dUser.avatar || null, req.user.webUserId]
-    );
-    res.redirect('/#settings');
+    const dTag = dUser.global_name || dUser.username || null;
+    const existingSession = getSessionFromRequest(req);
+
+    // Case 1: User is already signed in -> link Discord account to their web user
+    if (existingSession) {
+      const conflict = get(
+        'SELECT id FROM dashboard_users WHERE discord_id = ? AND id != ?',
+        [dUser.id, existingSession.user.webUserId]
+      );
+      if (conflict) {
+        return res.redirect('/#settings?oauth_error=already_linked');
+      }
+      run(
+        'UPDATE dashboard_users SET discord_id = ?, discord_username = ?, discord_avatar = ? WHERE id = ?',
+        [dUser.id, dTag, dUser.avatar || null, existingSession.user.webUserId]
+      );
+      return res.redirect('/#settings');
+    }
+
+    // Case 2: Not signed in -> log in or auto-register using Discord ID from bot database
+    let userRow = get('SELECT * FROM dashboard_users WHERE discord_id = ?', [dUser.id]);
+    const now = Date.now();
+
+    if (userRow) {
+      run(
+        'UPDATE dashboard_users SET discord_username = ?, discord_avatar = ?, last_login_at = ? WHERE id = ?',
+        [dTag, dUser.avatar || null, now, userRow.id]
+      );
+    } else {
+      const username = makeUniqueUsername(dUser.username || dTag);
+      const randomPassHash = hashPasscode(crypto.randomBytes(24).toString('hex'));
+      const result = run(
+        'INSERT INTO dashboard_users (username, email, password_hash, discord_id, discord_username, discord_avatar, is_admin, created_at, last_login_at) VALUES (?, NULL, ?, ?, ?, ?, 0, ?, ?)',
+        [username, randomPassHash, dUser.id, dTag, dUser.avatar || null, now, now]
+      );
+      userRow = get('SELECT * FROM dashboard_users WHERE id = ?', [result.lastInsertRowid]);
+    }
+
+    createSession(res, userRow.id, req);
+    res.redirect('/#overview');
   } catch (_) {
-    res.redirect('/#settings');
+    res.redirect('/#auth?oauth_error=callback_failed');
   }
 });
 

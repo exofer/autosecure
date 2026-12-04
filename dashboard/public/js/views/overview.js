@@ -2,11 +2,26 @@
 const OverviewView = {
   selectedPeriod: 'week',
 
-  render() {
+  async render() {
     const container = document.getElementById('view-content');
     if (!container) return;
 
-    const displayName = (typeof App !== 'undefined' && App.currentUser?.username) ? App.currentUser.username : 'User';
+    const u = (typeof App !== 'undefined' && App.currentUser) ? App.currentUser : {};
+    const displayName = u.username || 'User';
+
+    let stats = { totalAccounts: 0, totalNetworth: 0, activeBots: 0, onlineBots: 0, recentAccounts: [] };
+    try {
+      const res = await API.get('/api/stats/overview');
+      if (res.success && res.data) stats = res.data;
+    } catch (_) {}
+
+    const totalAccounts = Number(stats.totalAccounts) || 0;
+    const networth = AccountDetailView.formatCoins(stats.totalNetworth || 0);
+    const botsOnline = `${stats.onlineBots || 0} / ${stats.activeBots || 0}`;
+    const lic = u.license;
+    const licLabel = lic ? (lic.active ? 'Active Licence' : 'Expired Licence') : (u.discordId ? 'Linked Discord' : 'Dashboard Account');
+    const licSub = lic && lic.expiry ? `Expires ${new Date(lic.expiry).toLocaleDateString()}` : (u.discordId ? `ID ${u.discordId}` : 'Link Discord to sync bot DB');
+    const latestAcc = Array.isArray(stats.recentAccounts) && stats.recentAccounts[0] ? stats.recentAccounts[0] : null;
 
     container.innerHTML = `
       <div class="sc-page">
@@ -22,8 +37,8 @@ const OverviewView = {
             <div class="sc-licence-pill" aria-label="Licence status">
               <span class="sc-status-dot" aria-hidden="true"></span>
               <div class="sc-licence-copy">
-                <span class="sc-licence-label">Active Licence</span>
-                <span class="sc-licence-sub">Pro preview · 28 days left</span>
+                <span class="sc-licence-label">${AccountDetailView.escapeHtml(licLabel)}</span>
+                <span class="sc-licence-sub">${AccountDetailView.escapeHtml(licSub)}</span>
               </div>
             </div>
           </div>
@@ -32,15 +47,15 @@ const OverviewView = {
         <!-- 5-Cell KPI Strip -->
         <section class="sc-card sc-kpi-strip" aria-label="Key metrics">
           <div class="sc-kpi-cell">
-            <div class="sc-kpi-value is-accent">0</div>
+            <div class="sc-kpi-value is-accent">${totalAccounts}</div>
             <div class="sc-kpi-label">ACCOUNTS SECURED</div>
           </div>
           <div class="sc-kpi-cell">
-            <div class="sc-kpi-value">0</div>
+            <div class="sc-kpi-value">${networth}</div>
             <div class="sc-kpi-label">SKYBLOCK NET WORTH</div>
           </div>
           <div class="sc-kpi-cell">
-            <div class="sc-kpi-value">0 / 0</div>
+            <div class="sc-kpi-value">${botsOnline}</div>
             <div class="sc-kpi-label">BOTS ONLINE</div>
           </div>
           <div class="sc-kpi-cell">
@@ -48,7 +63,7 @@ const OverviewView = {
             <div class="sc-kpi-label">DAILY AVERAGE</div>
           </div>
           <div class="sc-kpi-cell">
-            <div class="sc-kpi-value">14</div>
+            <div class="sc-kpi-value">1</div>
             <div class="sc-kpi-label">DAYS ACTIVE</div>
           </div>
         </section>
@@ -82,10 +97,19 @@ const OverviewView = {
             </div>
 
             <div class="sc-empty-center">
-              <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
-                <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
-              </div>
-              <p class="sc-empty-title">No secured accounts yet.</p>
+              ${latestAcc ? `
+                <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+                  <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
+                </div>
+                <p class="sc-empty-title">${AccountDetailView.escapeHtml(latestAcc.username || latestAcc.uid)}</p>
+                <p class="sc-empty-sub">${AccountDetailView.escapeHtml(latestAcc.ownsmc || 'Secured')}</p>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('account', { uid: '${AccountDetailView.escapeHtml(latestAcc.uid)}' })">Open Account</button>
+              ` : `
+                <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
+                  <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
+                </div>
+                <p class="sc-empty-title">No secured accounts yet.</p>
+              `}
             </div>
           </div>
         </section>

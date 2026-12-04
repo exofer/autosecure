@@ -17,6 +17,30 @@ function buildUserObject(row) {
       )
     : null;
 
+  let license = null;
+  let botAccountsCount = 0;
+  if (discordId) {
+    try {
+      const licRow = get(
+        'SELECT license, expiry, istrial FROM usedLicenses WHERE user_id = ? ORDER BY expiry DESC LIMIT 1',
+        [discordId]
+      );
+      if (licRow) {
+        const expMs = Number(licRow.expiry) > 1e12 ? Number(licRow.expiry) : Number(licRow.expiry) * 1000;
+        license = {
+          active: Number.isFinite(expMs) ? expMs > Date.now() : true,
+          expiry: expMs || null,
+          isTrial: Boolean(licRow.istrial)
+        };
+      }
+      const accCountRow = get(
+        'SELECT COUNT(DISTINCT uid) as cnt FROM accountsbyuser WHERE user_id = ?',
+        [discordId]
+      );
+      botAccountsCount = accCountRow?.cnt || 0;
+    } catch (_) {}
+  }
+
   return {
     webUserId: row.id,
     username: row.username,
@@ -25,6 +49,8 @@ function buildUserObject(row) {
     discordId,
     discordUsername: row.discord_username || null,
     discordAvatar: row.discord_avatar || null,
+    license,
+    botAccountsCount,
     isOwner: admin,
     isAdmin: admin,
     isBlacklisted: !!blacklistCheck,

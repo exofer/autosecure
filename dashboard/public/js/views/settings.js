@@ -184,6 +184,14 @@ const SettingsView = {
               <span class="sc-info-key">Access level</span>
               <span class="sc-info-val">${u.isAdmin ? 'Owner / Admin' : 'Standard User'}</span>
             </div>
+            <div class="sc-info-row">
+              <span class="sc-info-key">Bot Licence (from DB)</span>
+              <span class="sc-info-val">${u.license ? (u.license.active ? `Active${u.license.isTrial ? ' (Trial)' : ''}` : 'Expired') : 'None'}</span>
+            </div>
+            <div class="sc-info-row">
+              <span class="sc-info-key">Bot Accounts Linked</span>
+              <span class="sc-info-val">${u.botAccountsCount || 0}</span>
+            </div>
           </div>
         </section>
 
@@ -212,9 +220,16 @@ const SettingsView = {
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-danger btn-sm" onclick="SettingsView.unlinkDiscord()">Unlink Discord</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">Link via Discord OAuth2</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.unlinkDiscord()">Unlink Discord</button>
             </div>
           ` : `
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
+                Link via Discord OAuth2
+              </button>
+            </div>
             <form class="sc-inline-share-form" onsubmit="SettingsView.linkDiscord(); return false;">
               <input type="text" id="link-discord-id" class="form-input" placeholder="Discord User ID (17–20 digits)" pattern="\\d{17,20}" required />
               <input type="text" id="link-discord-username" class="form-input" placeholder="Discord username (optional)" maxlength="64" />
