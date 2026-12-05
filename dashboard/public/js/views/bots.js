@@ -1,5 +1,6 @@
 // Bot Fleet Manager View Module
 const BotsView = {
+  defaultDomain: '',
   async render() {
     const container = document.getElementById('view-content');
     container.innerHTML = `
@@ -32,7 +33,8 @@ const BotsView = {
 
     try {
       const res = await API.get('/api/bots');
-      const { bots, usedSlots, maxSlots } = res.data;
+      const { bots, usedSlots, maxSlots, defaultDomain } = res.data;
+      this.defaultDomain = defaultDomain || '';
 
       statsRow.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
@@ -79,7 +81,7 @@ const BotsView = {
                     <span class="badge-tag primary" style="font-size:0.8rem;">Bot #${b.botnumber || b.id}</span>
                   </td>
                   <td><code>${b.prefix || 'old'}</code></td>
-                  <td>${b.domain || 'exodev.sbs'}</td>
+                  <td>${b.domain || this.defaultDomain || '—'}</td>
                   <td style="font-family:var(--font-mono);font-size:0.75rem;">${b.server_id || 'Global'}</td>
                   <td>
                     <span style="font-size:0.8rem;color:var(--text-muted);">${b.activity || 'Playing /help'}</span>
@@ -118,12 +120,12 @@ const BotsView = {
         <input type="password" id="add-bot-token" class="form-input" placeholder="OTk3..." required />
       </div>
       <div class="form-group">
-        <label class="form-label">Command Prefix</label>
-        <input type="text" id="add-bot-prefix" class="form-input" value="old" placeholder="e.g. old or !" />
+        <label class="form-label">Email Prefix</label>
+        <input type="text" id="add-bot-prefix" class="form-input" value="old" placeholder="e.g. old or sec" />
       </div>
       <div class="form-group">
         <label class="form-label">Securing Domain</label>
-        <input type="text" id="add-bot-domain" class="form-input" value="exodev.sbs" />
+        <input type="text" id="add-bot-domain" class="form-input" value="${this.defaultDomain}" placeholder="Domain from config.json" />
       </div>
       <div class="form-group">
         <label class="form-label">Default Activity Text</label>

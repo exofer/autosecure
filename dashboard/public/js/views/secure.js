@@ -436,7 +436,7 @@ const SecureView = {
               </div>
               <div class="form-group">
                 <label class="form-label">Securing Domain</label>
-                <input type="text" id="rule-domain" class="form-input" value="${c.domain || 'exodev.sbs'}" />
+                <input type="text" id="rule-domain" class="form-input" value="${c.domain || ''}" placeholder="Domain from config.json" />
               </div>
               <div class="form-group">
                 <label class="form-label">Custom Display Name</label>

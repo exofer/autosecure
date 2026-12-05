@@ -1,4 +1,4 @@
-const { query, get, run, getConfig } = require('../db');
+const { query, get, run, getConfig, getDefaultDomain } = require('../db');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -21,8 +21,8 @@ function getOrCreateUserSecureConfig(userId) {
         changeprimary, secureifnomc, addzyger, subscribemail, changedob, 
         changename, changepfp, changelanguage, language, prefix, dob, name, 
         pfp, domain
-      ) VALUES (?, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 'en-US', 'old', '2000-01-01', 'Player', 'https://share.creavite.co/695a48d25e75e9c085840eac.png', 'exodev.sbs')`,
-      [userId]
+      ) VALUES (?, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 'en-US', 'old', '2000-01-01', 'Player', 'https://share.creavite.co/695a48d25e75e9c085840eac.png', ?)`,
+      [userId, getDefaultDomain()]
     );
     conf = get('SELECT * FROM secureconfig WHERE user_id = ?', [userId]);
   }
@@ -207,7 +207,7 @@ async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign }) {
 
   const settings = getOrCreateUserSecureConfig(userId);
   const config = getConfig();
-  const domain = (config.domains && config.domains[0]) || 'exodev.sbs';
+  const domain = getDefaultDomain();
 
   try {
     const recoveryCodeSecure = require('../../../autosecure/utils/secure/recoveryCodeSecure');

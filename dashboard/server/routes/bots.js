@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run, queueBotSync } = require('../db');
+const { query, get, run, getDefaultDomain, queueBotSync } = require('../db');
 
 // List bots
 router.get('/', (req, res) => {
@@ -25,7 +25,8 @@ router.get('/', (req, res) => {
       data: {
         bots,
         usedSlots: bots.length,
-        maxSlots
+        maxSlots,
+        defaultDomain: getDefaultDomain()
       }
     });
   } catch (error) {
@@ -37,7 +38,8 @@ router.get('/', (req, res) => {
 router.post('/', (req, res) => {
   try {
     const userId = req.user.id;
-    const { token, prefix = 'old', domain = 'exodev.sbs', server_id = '', activity = '' } = req.body;
+    const defaultDomain = getDefaultDomain();
+    const { token, prefix = 'old', domain = defaultDomain, server_id = '', activity = '' } = req.body;
 
     if (!token) {
       return res.status(400).json({ success: false, error: 'Bot token is required' });

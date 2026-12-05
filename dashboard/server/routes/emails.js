@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run, getConfig } = require('../db');
+const { query, get, run, getConfig, getDefaultDomain } = require('../db');
 
 function extractCodeFromText(text) {
   if (!text) return null;
@@ -94,7 +94,7 @@ router.get('/meta/registered', (req, res) => {
     const notifier = query('SELECT email FROM email_notifier WHERE user_id = ?', [userId]);
 
     const config = getConfig();
-    const domains = config.domains || ['exodev.sbs'];
+    const domains = (config.domains && config.domains.length) ? config.domains : (getDefaultDomain() ? [getDefaultDomain()] : []);
 
     res.json({
       success: true,

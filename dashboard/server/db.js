@@ -272,6 +272,14 @@ function queueBotSync(eventType, userId, botnumber = 1, payload = null) {
   }
 }
 
+function getDefaultDomain() {
+  const cfg = getConfig();
+  if (Array.isArray(cfg.domains) && cfg.domains.find(Boolean)) return cfg.domains.find(Boolean);
+  if (Array.isArray(cfg.domain) && cfg.domain.find(Boolean)) return cfg.domain.find(Boolean);
+  if (typeof cfg.domain === 'string' && cfg.domain.trim()) return cfg.domain.trim();
+  return '';
+}
+
 module.exports = {
   db,
   query,
@@ -279,5 +287,6 @@ module.exports = {
   run,
   isOwner,
   getConfig,
+  getDefaultDomain,
   queueBotSync
 };
