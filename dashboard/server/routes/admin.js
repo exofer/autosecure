@@ -4,9 +4,39 @@ const crypto = require('crypto');
 const os = require('os');
 const { query, get, run, getConfig } = require('../db');
 const { requireAdmin } = require('../auth');
+const { API_TIERS, generateApiKey } = require('../middleware/apiKeyAuth');
 
 // Protect all admin routes
 router.use(requireAdmin);
+
+// Audit log helper & automatic mutating-action recorder
+function logAdminAction(req, action, target = '', details = '') {
+  try {
+    run(
+      'INSERT INTO admin_audit_logs (admin_id, admin_username, action, target, details, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [
+        String(req.user?.id || 'unknown'),
+        String(req.user?.username || ''),
+        String(action),
+        String(target || '').slice(0, 120),
+        String(details || '').slice(0, 300),
+        String(req.ip || req.socket?.remoteAddress || ''),
+        Date.now()
+      ]
+    );
+  } catch (_) {}
+}
+
+router.use((req, res, next) => {
+  if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
+    res.on('finish', () => {
+      if (res.statusCode < 400) {
+        logAdminAction(req, `${req.method} ${req.path}`, req.params?.id || req.body?.user_id || req.body?.userId || '', JSON.stringify(req.body || {}));
+      }
+    });
+  }
+  next();
+});
 
 function generateKey(prefix = 'Exo-') {
   return `${prefix}${crypto.randomBytes(8).toString('hex')}`;
@@ -298,6 +328,184 @@ router.post('/system/restart', (req, res) => {
       success: true,
       message: 'Restart command executed (PM2 service triggered)'
     });
+  }
+});
+
+// ============================================================================
+// Web Users Management
+// ============================================================================
+router.get('/web-users', (req, res) => {
+  try {
+    const users = query(
+      `SELECT u.id, u.username, u.email, u.discord_id, u.discord_username, u.is_admin, u.created_at, u.last_login_at,
+              (SELECT COUNT(*) FROM dashboard_sessions s WHERE s.user_id = u.id AND s.expires_at > ?) as active_sessions
+       FROM dashboard_users u
+       ORDER BY u.id DESC`,
+      [Date.now()]
+    );
+    res.json({ success: true, data: users });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/web-users/:id/role', (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === req.user.webUserId) {
+      return res.status(400).json({ success: false, error: 'Cannot change your own admin status' });
+    }
+    const isAdmin = req.body?.isAdmin ? 1 : 0;
+    const upd = run('UPDATE dashboard_users SET is_admin = ? WHERE id = ?', [isAdmin, targetId]);
+    if (!upd.changes) return res.status(404).json({ success: false, error: 'Web user not found' });
+    res.json({ success: true, message: isAdmin ? 'Promoted to Admin' : 'Demoted to Standard User' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/web-users/:id', (req, res) => {
+  try {
+    const targetId = Number(req.params.id);
+    if (targetId === req.user.webUserId) {
+      return res.status(400).json({ success: false, error: 'Cannot delete your own active account' });
+    }
+    const del = run('DELETE FROM dashboard_users WHERE id = ?', [targetId]);
+    if (!del.changes) return res.status(404).json({ success: false, error: 'Web user not found' });
+    res.json({ success: true, message: 'Web user and sessions deleted' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
+// Purchase Orders Management
+// ============================================================================
+router.get('/orders', (req, res) => {
+  try {
+    const orders = query('SELECT * FROM purchase_orders ORDER BY id DESC LIMIT 100');
+    res.json({ success: true, data: orders });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/orders/:id/approve', (req, res) => {
+  try {
+    const order = get('SELECT * FROM purchase_orders WHERE id = ?', [req.params.id]);
+    if (!order) return res.status(404).json({ success: false, error: 'Order not found' });
+    if (order.status === 'completed') {
+      return res.status(400).json({ success: false, error: 'Order is already completed' });
+    }
+
+    const durationMap = { monthly: 30, quarterly: 90, yearly: 365, lifetime: 36500 };
+    const days = durationMap[order.plan_id] || 30;
+    const key = generateKey();
+    const expiryMs = Date.now() + days * 24 * 60 * 60 * 1000;
+
+    const existing = get('SELECT * FROM usedLicenses WHERE user_id = ?', [order.user_id]);
+    if (existing) {
+      const currentExp = Math.max(Date.now(), parseInt(existing.expiry, 10) || Date.now());
+      const nextExp = String(currentExp + days * 24 * 60 * 60 * 1000);
+      run('UPDATE usedLicenses SET expiry = ?, istrial = 0 WHERE user_id = ?', [nextExp, order.user_id]);
+    } else {
+      run('INSERT INTO usedLicenses (license, user_id, expiry, istrial) VALUES (?, ?, ?, 0)', [key, order.user_id, String(expiryMs)]);
+    }
+
+    run('UPDATE purchase_orders SET status = ? WHERE id = ?', ['completed', order.id]);
+    res.json({ success: true, message: `Order ${order.order_ref} approved (${days} days applied to ${order.user_id})` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/orders/:id/cancel', (req, res) => {
+  try {
+    const upd = run('UPDATE purchase_orders SET status = ? WHERE id = ?', ['cancelled', req.params.id]);
+    if (!upd.changes) return res.status(404).json({ success: false, error: 'Order not found' });
+    res.json({ success: true, message: 'Order cancelled' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
+// Global API Keys Management
+// ============================================================================
+router.get('/apikeys', (req, res) => {
+  try {
+    const keys = query(
+      `SELECT id, key_prefix, name, user_id, tier, rate_limit_per_min, daily_quota, monthly_quota,
+              requests_today, requests_month, is_active, created_at, last_used_at
+       FROM api_keys ORDER BY id DESC LIMIT 100`
+    );
+    res.json({ success: true, data: keys });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/apikeys', (req, res) => {
+  try {
+    const { name = 'Admin Issued Key', tier = 'pro', userId } = req.body || {};
+    const tierSpec = API_TIERS[tier] || API_TIERS.pro;
+    const ownerId = String(userId || req.user.id).trim();
+    const { fullKey, prefix, hash } = generateApiKey();
+    const today = new Date().toISOString().slice(0, 10);
+    const month = today.slice(0, 7);
+    const now = Date.now();
+
+    const result = run(
+      `INSERT INTO api_keys (
+        key_hash, key_prefix, name, user_id, tier, rate_limit_per_min, daily_quota, monthly_quota,
+        requests_today, requests_month, last_reset_day, last_reset_month, is_active, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, 1, ?)`,
+      [hash, prefix, String(name).trim().slice(0, 48) || 'API Key', ownerId, tierSpec.id, tierSpec.rateLimitPerMin, tierSpec.dailyQuota, tierSpec.monthlyQuota, today, month, now]
+    );
+    res.json({ success: true, data: { id: result.lastInsertRowid, apiKey: fullKey, key_prefix: prefix, tier: tierSpec.id, user_id: ownerId } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/apikeys/:id', (req, res) => {
+  try {
+    const upd = run('UPDATE api_keys SET is_active = 0 WHERE id = ?', [req.params.id]);
+    if (!upd.changes) return res.status(404).json({ success: false, error: 'API key not found' });
+    res.json({ success: true, message: 'API key revoked' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
+// Share Links & Audit Log
+// ============================================================================
+router.get('/shares', (req, res) => {
+  try {
+    const shares = query('SELECT id, share_token, uid, owner_user_id, created_at, expires_at, views FROM account_shares ORDER BY id DESC LIMIT 100');
+    res.json({ success: true, data: shares });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/shares/:id', (req, res) => {
+  try {
+    const del = run('DELETE FROM account_shares WHERE id = ?', [req.params.id]);
+    if (!del.changes) return res.status(404).json({ success: false, error: 'Share link not found' });
+    res.json({ success: true, message: 'Share link revoked' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/audit', (req, res) => {
+  try {
+    const logs = query('SELECT * FROM admin_audit_logs ORDER BY id DESC LIMIT 100');
+    res.json({ success: true, data: logs });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 

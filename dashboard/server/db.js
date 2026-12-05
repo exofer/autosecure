@@ -177,6 +177,18 @@ try {
       created_at INTEGER NOT NULL,
       finished_at INTEGER
     );
+
+    CREATE TABLE IF NOT EXISTS admin_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      admin_id TEXT NOT NULL,
+      admin_username TEXT,
+      action TEXT NOT NULL,
+      target TEXT,
+      details TEXT,
+      ip TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_logs(created_at);
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);

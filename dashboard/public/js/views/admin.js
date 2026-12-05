@@ -7,20 +7,15 @@ const AdminView = {
 
     if (!API.isAdmin) {
       container.innerHTML = `
-        <div class="card" style="border-color:var(--danger);max-width:600px;margin:40px auto;">
-          <div class="card-body" style="text-align:center;padding:40px;">
-            <svg class="sc-ic" width="48" height="48" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg>
-            <h3 style="color:var(--danger);">Admin Console Locked</h3>
-            <p style="color:var(--text-muted);margin:12px 0;">
-              Your current Discord ID (<code>${API.currentUserId}</code>) is not registered in <code>config.json</code> under <code>owners</code>.
-            </p>
-            <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:18px;">
-              To access admin privileges, switch your session ID to the primary owner ID (<code>1456875723494002908</code>) using the user switcher in the top bar.
-            </p>
-            <button class="btn btn-primary" onclick="App.openUserSwitchModal()">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Switch User Session
-            </button>
+        <div class="sc-card" style="border-color:var(--danger);max-width:540px;margin:40px auto;padding:36px;text-align:center;">
+          <div class="sc-icon-tile" data-icon-state="active" style="margin:0 auto 14px;" aria-hidden="true">
+            <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg>
           </div>
+          <h2 class="sc-page-title" style="font-size:1.35rem;color:#f87171;">Admin Access Denied</h2>
+          <p class="sc-page-subtitle" style="margin:10px 0 18px;">
+            Your account does not have owner or administrator privileges. Link an authorized owner Discord account in Settings to access this panel.
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('settings')">Go to Settings</button>
         </div>
       `;
       return;
@@ -29,22 +24,37 @@ const AdminView = {
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Master Owner Control Center</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> secured.cat Admin Control Center</span>
           <span class="badge-tag danger"><svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Superadmin</span>
         </div>
 
-        <div class="tabs-header" style="margin-top:14px;">
+        <div class="tabs-header" style="margin-top:14px;flex-wrap:wrap;">
           <button class="tab-btn active" id="admin-tab-btn-keys" onclick="AdminView.switchTab('keys')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Key Generation & Licenses
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Keys
           </button>
           <button class="tab-btn" id="admin-tab-btn-users" onclick="AdminView.switchTab('users')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#accounts"/></svg> Users & Bot Slots
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#accounts"/></svg> Bot Users
+          </button>
+          <button class="tab-btn" id="admin-tab-btn-webusers" onclick="AdminView.switchTab('webusers')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#user"/></svg> Web Users
+          </button>
+          <button class="tab-btn" id="admin-tab-btn-orders" onclick="AdminView.switchTab('orders')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg> Orders
+          </button>
+          <button class="tab-btn" id="admin-tab-btn-apikeys" onclick="AdminView.switchTab('apikeys')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#code"/></svg> API Keys
+          </button>
+          <button class="tab-btn" id="admin-tab-btn-shares" onclick="AdminView.switchTab('shares')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#globe"/></svg> Share Links
           </button>
           <button class="tab-btn" id="admin-tab-btn-blacklist" onclick="AdminView.switchTab('blacklist')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#ban"/></svg> Blacklist Manager
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#ban"/></svg> Blacklist
+          </button>
+          <button class="tab-btn" id="admin-tab-btn-audit" onclick="AdminView.switchTab('audit')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#list"/></svg> Audit Log
           </button>
           <button class="tab-btn" id="admin-tab-btn-system" onclick="AdminView.switchTab('system')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> System & Bot Engine
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> System
           </button>
         </div>
 
@@ -121,6 +131,42 @@ const AdminView = {
               ${App.waveDots('Inspecting system telemetry...', 'md')}
             </div>
           </div>
+
+          <!-- TAB 5: WEB USERS -->
+          <div id="admin-tab-content-webusers" style="display:none;">
+            <div id="admin-webusers-container">${App.waveDots('Loading web users...', 'md')}</div>
+          </div>
+
+          <!-- TAB 6: ORDERS -->
+          <div id="admin-tab-content-orders" style="display:none;">
+            <div id="admin-orders-container">${App.waveDots('Loading orders...', 'md')}</div>
+          </div>
+
+          <!-- TAB 7: API KEYS -->
+          <div id="admin-tab-content-apikeys" style="display:none;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+              <input type="text" id="admin-apikey-name" class="form-input" placeholder="Key label" style="max-width:200px;" />
+              <input type="text" id="admin-apikey-userid" class="form-input" placeholder="Target User/Discord ID" style="max-width:220px;" />
+              <select id="admin-apikey-tier" class="form-input" style="max-width:170px;">
+                <option value="starter">Starter (30/min)</option>
+                <option value="pro" selected>Pro (120/min)</option>
+                <option value="enterprise">Enterprise (600/min)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="AdminView.issueApiKey()">Issue API Key</button>
+            </div>
+            <div id="admin-apikey-created" style="display:none;margin-bottom:14px;padding:12px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);"></div>
+            <div id="admin-apikeys-container">${App.waveDots('Loading API keys...', 'md')}</div>
+          </div>
+
+          <!-- TAB 8: SHARE LINKS -->
+          <div id="admin-tab-content-shares" style="display:none;">
+            <div id="admin-shares-container">${App.waveDots('Loading share links...', 'md')}</div>
+          </div>
+
+          <!-- TAB 9: AUDIT LOG -->
+          <div id="admin-tab-content-audit" style="display:none;">
+            <div id="admin-audit-container">${App.waveDots('Loading audit logs...', 'md')}</div>
+          </div>
         </div>
       </div>
     `;
@@ -130,7 +176,7 @@ const AdminView = {
 
   switchTab(tabId) {
     this.activeTab = tabId;
-    ['keys', 'users', 'blacklist', 'system'].forEach(t => {
+    ['keys', 'users', 'webusers', 'orders', 'apikeys', 'shares', 'blacklist', 'audit', 'system'].forEach(t => {
       const btn = document.getElementById(`admin-tab-btn-${t}`);
       const content = document.getElementById(`admin-tab-content-${t}`);
       if (btn && content) {
@@ -146,7 +192,12 @@ const AdminView = {
 
     if (tabId === 'keys') this.loadKeys();
     if (tabId === 'users') this.loadUsers();
+    if (tabId === 'webusers') this.loadWebUsers();
+    if (tabId === 'orders') this.loadOrders();
+    if (tabId === 'apikeys') this.loadApiKeys();
+    if (tabId === 'shares') this.loadShares();
     if (tabId === 'blacklist') this.loadBlacklist();
+    if (tabId === 'audit') this.loadAuditLogs();
     if (tabId === 'system') this.loadSystemInfo();
   },
 
@@ -494,6 +545,178 @@ const AdminView = {
     } catch (err) {
       Toasts.error(err.message);
     }
+  },
+
+  async loadWebUsers() {
+    const el = document.getElementById('admin-webusers-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/admin/web-users');
+      const rows = res.data || [];
+      if (!rows.length) { el.innerHTML = '<p class="sc-empty-sub">No web users registered yet.</p>'; return; }
+      el.innerHTML = `<div class="sc-info-rows">${rows.map(u => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="sc-info-val">${AccountDetailView.escapeHtml(u.username)} ${u.email ? `(${AccountDetailView.escapeHtml(u.email)})` : ''}</span>
+            <span class="sc-share-meta">Discord: ${AccountDetailView.escapeHtml(u.discord_id || 'Unlinked')} · Sessions: ${u.active_sessions}</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-tag ${u.is_admin ? 'danger' : ''}">${u.is_admin ? 'Admin' : 'User'}</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="AdminView.toggleWebRole(${u.id}, ${u.is_admin ? 0 : 1})">${u.is_admin ? 'Demote' : 'Promote'}</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="AdminView.deleteWebUser(${u.id})">Delete</button>
+          </div>
+        </div>
+      `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async toggleWebRole(id, isAdmin) {
+    try {
+      const res = await API.post(`/api/admin/web-users/${id}/role`, { isAdmin: Boolean(isAdmin) });
+      Toasts.success(res.message);
+      this.loadWebUsers();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async deleteWebUser(id) {
+    if (!confirm('Delete this web user and all their sessions?')) return;
+    try {
+      const res = await API.delete(`/api/admin/web-users/${id}`);
+      Toasts.success(res.message);
+      this.loadWebUsers();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async loadOrders() {
+    const el = document.getElementById('admin-orders-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/admin/orders');
+      const rows = res.data || [];
+      if (!rows.length) { el.innerHTML = '<p class="sc-empty-sub">No purchase orders yet.</p>'; return; }
+      el.innerHTML = `<div class="sc-info-rows">${rows.map(o => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="sc-info-val"><code>${AccountDetailView.escapeHtml(o.order_ref)}</code> · ${AccountDetailView.escapeHtml(o.plan_name)} ($${o.amount_usd})</span>
+            <span class="sc-share-meta">User: ${AccountDetailView.escapeHtml(o.user_id)} · ${AccountDetailView.formatDate(o.created_at)}</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-tag ${o.status === 'completed' ? 'success' : (o.status === 'cancelled' ? 'danger' : 'warning')}">${AccountDetailView.escapeHtml(o.status)}</span>
+            ${o.status === 'pending' ? `
+              <button type="button" class="btn btn-primary btn-sm" onclick="AdminView.approveOrder(${o.id})">Approve</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="AdminView.cancelOrder(${o.id})">Cancel</button>
+            ` : ''}
+          </div>
+        </div>
+      `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async approveOrder(id) {
+    try {
+      const res = await API.post(`/api/admin/orders/${id}/approve`, {});
+      Toasts.success(res.message);
+      this.loadOrders();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async cancelOrder(id) {
+    try {
+      const res = await API.post(`/api/admin/orders/${id}/cancel`, {});
+      Toasts.info(res.message);
+      this.loadOrders();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async loadApiKeys() {
+    const el = document.getElementById('admin-apikeys-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/admin/apikeys');
+      const rows = res.data || [];
+      if (!rows.length) { el.innerHTML = '<p class="sc-empty-sub">No API keys issued yet.</p>'; return; }
+      el.innerHTML = `<div class="sc-info-rows">${rows.map(k => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="sc-info-val">${AccountDetailView.escapeHtml(k.name)} <code>${AccountDetailView.escapeHtml(k.key_prefix)}...</code></span>
+            <span class="sc-share-meta">User: ${AccountDetailView.escapeHtml(k.user_id)} · Tier: ${k.tier} · Today: ${k.requests_today}/${k.daily_quota}</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-tag ${k.is_active ? 'success' : 'danger'}">${k.is_active ? 'Active' : 'Revoked'}</span>
+            ${k.is_active ? `<button type="button" class="btn btn-danger btn-sm" onclick="AdminView.revokeApiKey(${k.id})">Revoke</button>` : ''}
+          </div>
+        </div>
+      `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async issueApiKey() {
+    const name = document.getElementById('admin-apikey-name')?.value.trim() || 'Admin Issued Key';
+    const userId = document.getElementById('admin-apikey-userid')?.value.trim() || '';
+    const tier = document.getElementById('admin-apikey-tier')?.value || 'pro';
+    try {
+      const res = await API.post('/api/admin/apikeys', { name, userId, tier });
+      const box = document.getElementById('admin-apikey-created');
+      if (box && res.data?.apiKey) {
+        box.style.display = 'block';
+        box.innerHTML = `Issued Key: <code class="sc-cred-val is-accent">${AccountDetailView.escapeHtml(res.data.apiKey)}</code> <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('${AccountDetailView.escapeHtml(res.data.apiKey)}', 'API Key')">Copy</button>`;
+      }
+      Toasts.success('API key issued!');
+      this.loadApiKeys();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async revokeApiKey(id) {
+    try {
+      await API.delete(`/api/admin/apikeys/${id}`);
+      Toasts.success('API key revoked');
+      this.loadApiKeys();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async loadShares() {
+    const el = document.getElementById('admin-shares-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/admin/shares');
+      const rows = res.data || [];
+      if (!rows.length) { el.innerHTML = '<p class="sc-empty-sub">No active share links.</p>'; return; }
+      el.innerHTML = `<div class="sc-info-rows">${rows.map(s => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="sc-info-val"><code>/share/${AccountDetailView.escapeHtml(s.share_token)}</code> (UID: ${AccountDetailView.escapeHtml(s.uid)})</span>
+            <span class="sc-share-meta">Owner: ${AccountDetailView.escapeHtml(s.owner_user_id)} · Views: ${s.views || 0}</span>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="AdminView.revokeShare(${s.id})">Revoke</button>
+        </div>
+      `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async revokeShare(id) {
+    try {
+      await API.delete(`/api/admin/shares/${id}`);
+      Toasts.success('Share link revoked');
+      this.loadShares();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async loadAuditLogs() {
+    const el = document.getElementById('admin-audit-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/admin/audit');
+      const rows = res.data || [];
+      if (!rows.length) { el.innerHTML = '<p class="sc-empty-sub">No audit logs recorded yet.</p>'; return; }
+      el.innerHTML = `<div class="sc-info-rows">${rows.map(l => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:2px;">
+            <span class="sc-info-val"><code>${AccountDetailView.escapeHtml(l.action)}</code> ${l.target ? `→ ${AccountDetailView.escapeHtml(l.target)}` : ''}</span>
+            <span class="sc-share-meta">By ${AccountDetailView.escapeHtml(l.admin_username || l.admin_id)} · ${AccountDetailView.formatDate(l.created_at)}</span>
+          </div>
+        </div>
+      `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
   }
 };
 
