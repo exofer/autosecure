@@ -77,6 +77,36 @@ const App = {
     window.addEventListener('hashchange', () => {
       this.navigateFromHash();
     });
+
+    if (typeof CommandPalette !== 'undefined') {
+      CommandPalette.init();
+    }
+    this.initLiveEvents();
+  },
+
+  initLiveEvents() {
+    if (this._sseSource || !this.user || typeof EventSource === 'undefined') return;
+    try {
+      const es = new EventSource('/api/events/stream');
+      this._sseSource = es;
+
+      es.addEventListener('account_secured', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          Toasts.success(`New account secured: ${data.username} (${data.ownsmc})`);
+          window.dispatchEvent(new CustomEvent('sc:live-event', { detail: { type: 'account_secured', data } }));
+        } catch (_) {}
+      });
+
+      es.addEventListener('email_received', (e) => {
+        try {
+          const data = JSON.parse(e.data);
+          const msg = data.code ? `OTP ${data.code} received for ${data.receiver}` : `New email for ${data.receiver}`;
+          Toasts.info(msg);
+          window.dispatchEvent(new CustomEvent('sc:live-event', { detail: { type: 'email_received', data } }));
+        } catch (_) {}
+      });
+    } catch (_) {}
   },
 
   navigateFromHash() {

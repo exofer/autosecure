@@ -34,6 +34,12 @@
       </div>
 
       <nav class="sc-sidebar-nav" aria-label="Dashboard sections">
+        <button type="button" class="sc-cmdk-trigger" onclick="CommandPalette.open()" aria-label="Open command palette">
+          <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
+          <span class="sc-nav-text" style="flex:1;text-align:left;">Quick Jump…</span>
+          <kbd class="sc-cmdk-kbd">⌘K</kbd>
+        </button>
+
         <button type="button" class="sc-nav-link nav-item active" data-view="overview" aria-current="page" onclick="App.navigate('overview')" data-tooltip="Overview">
           <svg class="sc-ic" width="17" height="17" aria-hidden="true"><use href="/assets/icons/sprite.svg#overview"/></svg>
           <span class="sc-nav-text">Overview</span>
@@ -229,6 +235,7 @@
   <!-- Scripts -->
   <script src="/js/components/toasts.js"></script>
   <script src="/js/components/modal.js"></script>
+  <script src="/js/components/command-palette.js"></script>
   <script src="/js/api.js"></script>
 
   <!-- Views -->

@@ -14,7 +14,7 @@
   
   <style>
     /* ==========================================================================
-       Nova AutoSecure Design System — Stealth Black Glass & Amber Orange
+       secured.cat Design System — Stealth Plum Glass & Rose Pink
        ========================================================================== */
     :root {
       color-scheme: dark;
@@ -29,9 +29,9 @@
       --border-color: rgba(255, 255, 255, 0.09);
       --border-subtle: rgba(255, 255, 255, 0.05);
       --border-card: rgba(255, 255, 255, 0.1);
-      --border-card-hover: rgba(249, 115, 22, 0.45);
+      --border-card-hover: rgba(240, 107, 203, 0.45);
       --glass-ring: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      --glass-ring-hover: 0 0 0 1px rgba(249, 115, 22, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
       /* Neutral Typography */
       --text-main: #f4f4f5;
@@ -59,8 +59,8 @@
         0 16px 28px -6px rgba(0, 0, 0, 0.16);
 
       /* Functional Status */
-      --success: #f59e0b;
-      --warning: #f97316;
+      --success: #34d399;
+      --warning: #F06BCB;
       --danger: #ef4444;
 
       /* Geometry & Radii */
@@ -143,7 +143,7 @@
       right: 4%;
       width: clamp(420px, 48vw, 760px);
       height: clamp(420px, 48vw, 760px);
-      background: radial-gradient(circle, rgba(249, 115, 22, 0.11) 0%, rgba(245, 158, 11, 0.04) 45%, transparent 72%);
+      background: radial-gradient(circle, rgba(240, 107, 203, 0.11) 0%, rgba(244, 182, 225, 0.04) 45%, transparent 72%);
     }
 
     .atmo-orb-stealth {
@@ -151,7 +151,7 @@
       left: -8%;
       width: clamp(380px, 42vw, 680px);
       height: clamp(380px, 42vw, 680px);
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.045) 0%, transparent 68%);
+      background: radial-gradient(circle, rgba(244, 182, 225, 0.045) 0%, transparent 68%);
     }
 
     .atmo-orb-lower {
@@ -159,7 +159,7 @@
       right: 12%;
       width: clamp(420px, 46vw, 720px);
       height: clamp(420px, 46vw, 720px);
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(244, 182, 225, 0.08) 0%, transparent 70%);
     }
 
     /* Ambient Cursor Glow (GPU Positioned) */
@@ -170,7 +170,7 @@
       width: 440px;
       height: 440px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(249, 115, 22, 0.055), transparent 68%);
+      background: radial-gradient(circle, rgba(240, 107, 203, 0.055), transparent 68%);
       pointer-events: none;
       z-index: 1;
       transition: opacity 0.3s ease;
@@ -430,7 +430,7 @@
       background: rgba(16, 16, 21, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(249, 115, 22, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(240, 107, 203, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-full);
       font-family: var(--font-mono);
       font-size: 0.76rem;
@@ -622,9 +622,9 @@
       font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 700;
-      background: rgba(249, 115, 22, 0.14);
+      background: rgba(240, 107, 203, 0.14);
       color: var(--primary-light);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.32);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.32);
       padding: 0.28rem 0.65rem;
       border-radius: var(--radius-full);
       white-space: nowrap;
@@ -651,8 +651,8 @@
     }
 
     .pipeline-step.active-pass {
-      background: rgba(249, 115, 22, 0.09);
-      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.12), 0 0 0 1px rgba(249, 115, 22, 0.45);
+      background: rgba(240, 107, 203, 0.09);
+      box-shadow: 0 8px 22px rgba(240, 107, 203, 0.12), 0 0 0 1px rgba(240, 107, 203, 0.45);
       transform: translateX(3px);
     }
 
@@ -704,7 +704,7 @@
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--primary-light);
-      background: rgba(249, 115, 22, 0.12);
+      background: rgba(240, 107, 203, 0.12);
       padding: 0.22rem 0.55rem;
       border-radius: 6px;
       flex-shrink: 0;
@@ -780,7 +780,7 @@
       transform: translate(-50%, -50%);
       width: min(680px, 95vw);
       height: 360px;
-      background: radial-gradient(circle, rgba(249, 115, 22, 0.1) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(240, 107, 203, 0.1) 0%, transparent 70%);
       pointer-events: none;
       z-index: 0;
     }
@@ -867,9 +867,9 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
-      background: rgba(249, 115, 22, 0.14);
+      background: rgba(240, 107, 203, 0.14);
       color: var(--primary-light);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.35);
       padding: 0.28rem 0.7rem;
       border-radius: var(--radius-full);
       letter-spacing: 0.08em;
@@ -1064,7 +1064,7 @@
     .preset-btn.active {
       background: var(--primary-glow-subtle);
       color: var(--primary-light);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.45);
     }
 
     .preset-btn:active {
@@ -1098,8 +1098,8 @@
       width: 19px;
       height: 19px;
       border-radius: 50%;
-      background: rgba(249, 115, 22, 0.14);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.38);
+      background: rgba(240, 107, 203, 0.14);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.38);
       color: var(--primary-light);
       display: flex;
       align-items: center;
@@ -1239,7 +1239,7 @@
 
     .tab-btn.active {
       background: var(--primary-glow-subtle);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45), 0 0 16px var(--primary-glow-subtle);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.45), 0 0 16px var(--primary-glow-subtle);
       color: var(--primary-light);
     }
 
@@ -1326,8 +1326,8 @@
       width: 44px;
       height: 44px;
       border-radius: var(--radius-md);
-      background: rgba(249, 115, 22, 0.12);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.3), 0 0 16px var(--primary-glow-subtle);
+      background: rgba(240, 107, 203, 0.12);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.3), 0 0 16px var(--primary-glow-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1501,7 +1501,7 @@
 
     .cmd-pill.active {
       background: var(--primary-glow-subtle);
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.45), 0 0 20px var(--primary-glow-subtle);
+      box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.45), 0 0 20px var(--primary-glow-subtle);
     }
 
     .cmd-pill-name {
@@ -1861,7 +1861,7 @@
         <ul class="nav-links">
           <li><a href="#features">Features</a></li>
           <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#core">AutoSecure core</a></li>
+          <li><a href="#core">Securing core</a></li>
           <li><a href="#phisher">Phisher suite</a></li>
           <li><a href="#commands">Commands</a></li>
           <li><a href="#workflow">How it works</a></li>
@@ -1943,7 +1943,7 @@
               <div class="pipeline-header">
                 <div class="pipeline-title-group">
                   <span class="pipeline-dot"></span>
-                  <span class="pipeline-label">AUTOSECURE // LIVE PIPELINE</span>
+                  <span class="pipeline-label">SECURED.CAT // LIVE PIPELINE</span>
                 </div>
                 <span class="pipeline-speed-badge" id="pipelineTimingBadge">1.42s TOTAL</span>
               </div>
@@ -2150,7 +2150,7 @@
         <div class="features-toolbar">
           <div class="filter-tabs" id="filter-tabs">
             <button class="tab-btn active" onclick="filterCategory('all', this)">All features</button>
-            <button class="tab-btn" onclick="filterCategory('core', this)">AutoSecure core</button>
+            <button class="tab-btn" onclick="filterCategory('core', this)">Securing core</button>
             <button class="tab-btn" onclick="filterCategory('phisher', this)">Phisher system</button>
             <button class="tab-btn" onclick="filterCategory('optional', this)">Optional controls</button>
             <button class="tab-btn" onclick="filterCategory('claiming', this)">Claiming system</button>
@@ -2171,14 +2171,14 @@
             <button type="button" class="btn btn-primary" onclick="clearFeatureSearch()">Clear search</button>
           </div>
           
-          <!-- 1. AutoSecure Core -->
+          <!-- 1. Securing Core -->
           <article class="feature-card core" data-cat="core" id="core">
             <div class="feature-card-header">
               <div class="feature-icon-badge">
                 <svg class="sc-ic" width="22" height="22" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
               </div>
               <div class="feature-card-meta">
-                <h3>AutoSecure Core</h3>
+                <h3>Securing Core</h3>
                 <p>Primary automated account takeover and security lockdown pipeline.</p>
               </div>
             </div>
@@ -2532,7 +2532,7 @@
                   <div class="terminal-dot"></div>
                   <div class="terminal-dot"></div>
                 </div>
-                <div class="terminal-title" id="terminal-filename">autosecure.sh — /secure</div>
+                <div class="terminal-title" id="terminal-filename">secured.cat — /secure</div>
               </div>
               <div class="terminal-body" id="terminal-output">
                 <div class="t-prompt">$ /secure method:OTP email:operator@domain.com</div>
@@ -2586,7 +2586,7 @@
     <!-- Call to Action -->
     <section class="container reveal-on-scroll">
       <div class="cta-banner">
-        <h2>Ready to deploy AutoSecure?</h2>
+        <h2>Ready to deploy secured.cat?</h2>
         <p>Access the unified web management dashboard, configure your bots, and manage secured accounts in real time.</p>
         <a href="#pricing" class="btn btn-primary btn-hero-cta">
           <span>Get started — $10</span>
@@ -2605,7 +2605,7 @@
             <span>secured.cat</span>
             <span style="font-size: 0.75rem; color: var(--success); font-family: var(--font-mono);">● Operational</span>
           </div>
-          <p>The most trusted AutoSecure, verification, and recovery suite. Powered by secured.cat.</p>
+          <p>The most trusted automated securing, verification, and recovery suite. Powered by secured.cat.</p>
         </div>
 
         <ul class="footer-links">
@@ -2774,7 +2774,7 @@
     const COMMANDS = [
       {
         cmd: "/secure method:OTP email:operator@domain.com",
-        title: "autosecure.sh — /secure",
+        title: "secured.cat — /secure",
         output: `[00:00:01] <span class="t-tag">[AUTH]</span> Validating input credentials...
 [00:00:01] <span class="t-success">[SUCCESS]</span> Microsoft session authenticated.
 [00:00:02] <span class="t-tag">[SECURE]</span> 2FA disabled, recovery code generated.

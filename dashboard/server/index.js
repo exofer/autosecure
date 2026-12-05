@@ -88,6 +88,7 @@ app.use('/api/builder', require('./routes/builder'));
 app.use('/api/proxies', require('./routes/proxies'));
 app.use('/api/license', require('./routes/license'));
 app.use('/api/admin', require('./routes/admin'));
+app.use('/api/events', require('./routes/events'));
 
 // Fallback to SPA index.html
 app.use((req, res) => {

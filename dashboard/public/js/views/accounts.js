@@ -8,8 +8,10 @@ const AccountsView = {
     sort: 'time_desc',
     scope: 'user',
     viewMode: localStorage.getItem('accounts_view_mode') || 'grid',
+    selectedUids: new Set(),
     metrics: { totalCount: 0, mcCount: 0, quarantineCount: 0, rankedCount: 0 }
   },
+  _lastAccounts: [],
 
   async render() {
     const container = document.getElementById('view-content');
@@ -140,6 +142,7 @@ const AccountsView = {
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Has Capes
             </button>
             <button class="btn btn-sm ${this.state.filter === 'nomc' ? 'btn-primary' : 'btn-secondary'}" onclick="AccountsView.setFilter('nomc')">No MC</button>
+            <button class="btn btn-sm ${this.state.sort === 'networth' ? 'btn-primary' : 'btn-secondary'}" onclick="AccountsView.setSort('networth')">Top Networth</button>
           </div>
 
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -168,6 +171,23 @@ const AccountsView = {
         </div>
       </div>
 
+      <!-- Bulk Selection Bar -->
+      <div id="accounts-bulk-bar" class="sc-card sc-bulk-bar" style="display:none;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="badge-tag primary" id="accounts-bulk-count">0 selected</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.selectAllPage()">Select Page</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.clearSelection()">Clear</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.bulkExportSelected()">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export Selected
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="AccountsView.bulkDeleteSelected()">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg> Delete Selected
+          </button>
+        </div>
+      </div>
+
       <!-- Accounts Dynamic Viewport Container -->
       <div id="accounts-container">
         ${App.waveDots('Loading secured accounts...', 'lg')}
@@ -192,6 +212,8 @@ const AccountsView = {
       });
 
       const { accounts, pagination, metrics } = res.data;
+      this._lastAccounts = accounts || [];
+      this.updateBulkBar();
 
       // Update metrics ribbon
       if (metrics) {
@@ -337,7 +359,10 @@ const AccountsView = {
         <div class="account-card">
           <!-- Top Badges Overlay -->
           <div class="account-card-header">
-            <div>${mcBadge}</div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <input type="checkbox" class="sc-acc-check" ${this.state.selectedUids.has(acc.uid) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="AccountsView.toggleSelect('${acc.uid}', this.checked)" aria-label="Select account ${acc.username || acc.uid}">
+              ${mcBadge}
+            </div>
             <div style="display:flex;gap:4px;align-items:center;">
               ${quarantineBadge}
               <button class="btn btn-secondary btn-sm" style="font-size:0.7rem;padding:2px 7px;" 
@@ -1101,6 +1126,66 @@ const AccountsView = {
     } finally {
       App.buttonReset(btn);
     }
+  },
+
+  toggleSelect(uid, checked) {
+    if (checked) this.state.selectedUids.add(uid);
+    else this.state.selectedUids.delete(uid);
+    this.updateBulkBar();
+  },
+
+  selectAllPage() {
+    for (const acc of this._lastAccounts) {
+      if (acc.uid) this.state.selectedUids.add(acc.uid);
+    }
+    document.querySelectorAll('.sc-acc-check').forEach(cb => { cb.checked = true; });
+    this.updateBulkBar();
+  },
+
+  clearSelection() {
+    this.state.selectedUids.clear();
+    document.querySelectorAll('.sc-acc-check').forEach(cb => { cb.checked = false; });
+    this.updateBulkBar();
+  },
+
+  updateBulkBar() {
+    const bar = document.getElementById('accounts-bulk-bar');
+    const countEl = document.getElementById('accounts-bulk-count');
+    if (!bar || !countEl) return;
+    const count = this.state.selectedUids.size;
+    bar.style.display = count > 0 ? 'flex' : 'none';
+    countEl.textContent = `${count} selected`;
+  },
+
+  bulkExportSelected() {
+    const picked = this._lastAccounts.filter(a => this.state.selectedUids.has(a.uid));
+    if (!picked.length) return;
+    const lines = picked.map(a => `${a.username || 'Unknown'} | ${a.email || ''} | ${a.password || ''} | ${a.recoverycode || ''} | ${a.capes || 'None'}`);
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `secured-cat-export-${Date.now()}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+    Toasts.success(`Exported ${picked.length} account(s)`);
+  },
+
+  async bulkDeleteSelected() {
+    const uids = Array.from(this.state.selectedUids);
+    if (!uids.length) return;
+    if (!confirm(`Delete ${uids.length} selected account(s) permanently?`)) return;
+    let deleted = 0;
+    for (const uid of uids) {
+      try {
+        await API.delete(`/api/accounts/${encodeURIComponent(uid)}`);
+        this.state.selectedUids.delete(uid);
+        deleted++;
+      } catch (_) {}
+    }
+    this.updateBulkBar();
+    Toasts.success(`Deleted ${deleted} account(s)`);
+    await this.loadAccounts();
   }
 };
 
