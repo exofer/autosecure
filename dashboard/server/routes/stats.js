@@ -258,7 +258,7 @@ async function resolveDiscordProfile(userId) {
 // Dedicated Leaderboard endpoint (supports metric + time period + privacy redaction)
 router.get('/leaderboard', async (req, res) => {
   try {
-    const metric = ['valued', 'secured', 'mc', 'ranked'].includes(req.query.metric) ? req.query.metric : 'valued';
+    const metric = ['valued', 'secured', 'mc', 'skyblock'].includes(req.query.metric) ? req.query.metric : 'valued';
     const period = ['all', 'month', 'week', 'today'].includes(req.query.period) ? req.query.period : 'all';
 
     const nowSec = Math.floor(Date.now() / 1000);
@@ -274,7 +274,7 @@ router.get('/leaderboard', async (req, res) => {
     const agg = new Map();
     const ensure = (uid) => {
       if (!agg.has(uid)) {
-        agg.set(uid, { user_id: uid, networth: 0, amount: 0, mcCount: 0, rankedCount: 0 });
+        agg.set(uid, { user_id: uid, networth: 0, skyblockNetworth: 0, amount: 0, mcCount: 0 });
       }
       return agg.get(uid);
     };
@@ -318,21 +318,19 @@ router.get('/leaderboard', async (req, res) => {
         }
         const profile = parsedStats?.skyblock?.find(p => p.current) || parsedStats?.skyblock?.[0];
         const nw = Number(profile?.networth) || 0;
+        entry.skyblockNetworth += nw;
         if (period !== 'all') {
           entry.networth += nw;
         } else {
           entry._accNw = (entry._accNw || 0) + nw;
         }
-
-        const hasRank = parsedStats?.rank && parsedStats.rank !== 'null' && parsedStats.rank !== 'None';
-        const hasCape = a.capes && a.capes !== 'None' && a.capes !== '[]' && a.capes !== '';
-        if (hasRank || hasCape) entry.rankedCount += 1;
       }
 
       if (period === 'all') {
         for (const entry of agg.values()) {
           if (!entry.amount && entry._accCount) entry.amount = entry._accCount;
           if (!entry.networth && entry._accNw) entry.networth = entry._accNw;
+          if (!entry.skyblockNetworth && entry.networth) entry.skyblockNetworth = entry.networth;
         }
       }
     } catch (_) {}
@@ -344,7 +342,7 @@ router.get('/leaderboard', async (req, res) => {
       hiddenMap.set(String(s.user_id), s.showleaderboard === 0 || s.showleaderboard === '0');
     }
 
-    const sortKey = metric === 'secured' ? 'amount' : (metric === 'mc' ? 'mcCount' : (metric === 'ranked' ? 'rankedCount' : 'networth'));
+    const sortKey = metric === 'secured' ? 'amount' : (metric === 'mc' ? 'mcCount' : (metric === 'skyblock' ? 'skyblockNetworth' : 'networth'));
     const sorted = Array.from(agg.values())
       .filter(e => (e[sortKey] || 0) > 0 || e.amount > 0 || e.networth > 0)
       .sort((a, b) => (b[sortKey] - a[sortKey]) || (b.networth - a.networth) || (b.amount - a.amount));
@@ -370,9 +368,9 @@ router.get('/leaderboard', async (req, res) => {
         username,
         avatarUrl,
         networth: r.networth,
+        skyblockNetworth: r.skyblockNetworth,
         amount: r.amount,
-        mcCount: r.mcCount,
-        rankedCount: r.rankedCount
+        mcCount: r.mcCount
       };
     }));
 

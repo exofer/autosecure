@@ -6,8 +6,8 @@ const LeaderboardView = {
   metrics: [
     { id: 'valued', label: 'Most Valued' },
     { id: 'secured', label: 'Most Secured' },
-    { id: 'mc', label: 'MC Owners' },
-    { id: 'ranked', label: 'Ranked' }
+    { id: 'mc', label: 'Most Minecrafts' },
+    { id: 'skyblock', label: 'Most Networth (Skyblock)' }
   ],
 
   periods: [
@@ -20,19 +20,19 @@ const LeaderboardView = {
   formatPrimaryMetric(entry) {
     if (this.metric === 'secured') return `${entry.amount} secured`;
     if (this.metric === 'mc') return `${entry.mcCount} MC`;
-    if (this.metric === 'ranked') return `${entry.rankedCount} ranked`;
+    if (this.metric === 'skyblock') return OverviewView.formatCoins(entry.skyblockNetworth ?? entry.networth ?? 0);
     return OverviewView.formatCoins(entry.networth || 0);
   },
 
   formatSecondaryMetric(entry) {
-    if (this.metric === 'valued') return `${entry.amount} accounts · ${entry.mcCount} MC`;
+    if (this.metric === 'valued' || this.metric === 'skyblock') return `${entry.amount} accounts · ${entry.mcCount} MC`;
     return `${OverviewView.formatCoins(entry.networth || 0)} networth · ${entry.mcCount} MC`;
   },
 
   getRawMetricValue(entry) {
     if (this.metric === 'secured') return entry.amount || 0;
     if (this.metric === 'mc') return entry.mcCount || 0;
-    if (this.metric === 'ranked') return entry.rankedCount || 0;
+    if (this.metric === 'skyblock') return entry.skyblockNetworth ?? entry.networth ?? 0;
     return entry.networth || 0;
   },
 
