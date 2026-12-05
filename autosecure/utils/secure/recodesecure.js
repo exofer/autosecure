@@ -380,7 +380,7 @@ module.exports = async (host, settings, uid, username = null) => {
 
                     if (minecraft?.name) {
                         console.log(`Minecraft source: ${minecraft.source}`);
-                        source = minecraft?.source;
+                        source = minecraft?.source || "Purchased";
                         await updateStatus(uid, "username", minecraft.name);
                         acc.oldName = minecraft.name;
                         console.log(`Got Minecraft ${minecraft.name}`);

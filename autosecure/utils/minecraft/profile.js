@@ -25,9 +25,10 @@ module.exports = async (ssid) => {
                     mc.source = "Gamepass"
                 } else if (item.source == "PURCHASE" || item.source == "MC_PURCHASE") {
                     mc.source = "Purchased"
+                } else if (item.source) {
+                    mc.source = String(item.source)
                 } else {
-                    console.log(`NEW WAY OF HAVING MINECRAFT??!!`)
-                    console.log(item)
+                    mc.source = "Owned"
                 }
             }
         }
@@ -85,7 +86,9 @@ module.exports = async (ssid) => {
   mc.skins = data?.skins || null;
   mc.ssid = ssid;
   mc.items = finalItems;
-
+  if (mc.name && !mc.source) {
+    mc.source = "Purchased";
+  }
 
   return mc;
 };
