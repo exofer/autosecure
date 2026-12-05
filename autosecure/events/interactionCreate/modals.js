@@ -24,7 +24,7 @@ module.exports = async (client, interaction) => {
                 return interaction.reply({
                     embeds: [
                         {
-                            title: `Error :x:`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `Please try again later!`,
                             color: 0xff0000,
                         },

@@ -54,7 +54,7 @@ module.exports = {
                 if (!validEmail(email)) {
                     return interaction.reply({
                         embeds: [{
-                            title: `Error :x:`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `Invalid Email.`,
                             color: 0xff0000
                         }],
@@ -79,7 +79,7 @@ module.exports = {
                 ) {
                     return interaction.reply({
                         embeds: [{
-                            title: `Error :x:`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `This is meant for security email that for example end in: ${config.domains[0]}. You likely entered the primary email. Use the security email to receive codes/messages`,
                             color: 0xff0000
                         }],
@@ -94,7 +94,7 @@ module.exports = {
                     if (registeredEmail.length > 0 && registeredEmail[0].user_id !== userId) {
                         return interaction.reply({
                             embeds: [{
-                                title: `Error :x:`,
+                                title: `<:sc_cross:1578646679815585864> Error`,
                                 description: `This email is registered and you cannot access it! Make a ticket incase needed.`,
                                 color: 0xff0000
                             }],
@@ -114,7 +114,7 @@ module.exports = {
                     console.error("Error with emailMsg:", err);
                     return interaction.reply({
                         embeds: [{
-                            title: `Error :x:`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `Failed to load email inbox.`,
                             color: 0xff0000
                         }],
@@ -128,7 +128,7 @@ module.exports = {
     if (!validEmail(email)) {
         return interaction.reply({
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `Please try again with a valid email!`,
                 color: 0xff0000
             }],
@@ -140,7 +140,7 @@ module.exports = {
     if (existingEmail.length > 0) {
         return interaction.reply({
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `This email is already registered!`,
                 color: 0xff0000
             }],
@@ -154,7 +154,7 @@ module.exports = {
     if (!secureconfig || secureconfig.length === 0) {
         return interaction.reply({
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `Unexpected error occurred!`,
                 color: 0xff0000
             }],
@@ -181,7 +181,7 @@ module.exports = {
     if (!userIsOwner && !isValidDomain) {
         return interaction.reply({
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `You can only register emails on any of your own domain(s) set in Bot or Secure settings (or mine)!`,
                 color: 0xff0000
             }],
@@ -207,7 +207,7 @@ else if (subcommand === "list") {
             console.error('Error processing mail command:', error);
             await interaction.reply({
                 embeds: [{
-                    title: `Error :x:`,
+                    title: `<:sc_cross:1578646679815585864> Error`,
                     description: 'There was an error processing your request. Please try again.',
                     color: 0xff0000
                 }],
@@ -258,7 +258,7 @@ async function listUserEmails(client, interaction, userId) {
         console.error('Error fetching emails:', error);
         return interaction.reply({
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: 'There was an error fetching emails.',
                 color: 0xff0000
             }],

@@ -27,7 +27,7 @@ module.exports = (type) => {
         };
       case "invalid":
         return {
-          title: `Error :x:`,
+          title: `<:sc_cross:1578646679815585864> Error`,
           description: `The code you sent was wrong, please try again with a valid code!`,
           color: 0xff0000
         };
@@ -44,7 +44,7 @@ module.exports = (type) => {
           };
       case "invalid email":
         return {
-          title: `Error :x:`,
+          title: `<:sc_cross:1578646679815585864> Error`,
           description: `Please try again with a valid email`,
           color: 0xff0000
         };

@@ -12,7 +12,7 @@ module.exports = {
             if (settings.length === 0) {
                 return interaction.reply({
                     embeds: [{
-                        title: `Error :x:`,
+                        title: `<:sc_cross:1578646679815585864> Error`,
                         description: `Unexpected error occurred!`,
                         color: 0xff0000
                     }],
@@ -24,7 +24,7 @@ module.exports = {
             if (!settings.notification_channel || !settings.users_channel) {
                 return interaction.reply({
                     embeds: [{
-                        title: `Error :x:`,
+                        title: `<:sc_cross:1578646679815585864> Error`,
                         description: `Please set a notification and users channel first using /set!`,
                         color: 0xff0000
                     }],
@@ -57,7 +57,7 @@ module.exports = {
             console.error(error);
             return interaction.reply({
                 embeds: [{
-                    title: `Error :x:`,
+                    title: `<:sc_cross:1578646679815585864> Error`,
                     description: `An unexpected error occurred. Please try again later.`,
                     color: 0xff0000
                 }],

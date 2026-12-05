@@ -59,7 +59,7 @@ module.exports = {
           embeds: [
             new EmbedBuilder()
               .setColor(0xff0000)
-              .setTitle("Error :x:")
+              .setTitle("<:sc_cross:1578646679815585864> Error")
               .setDescription("Please upload a cookie file when using the cookie method.")
           ],
           ephemeral: true
@@ -100,7 +100,7 @@ module.exports = {
             embeds: [
               new EmbedBuilder()
                 .setColor(0xff0000)
-                .setTitle("Error :x:")
+                .setTitle("<:sc_cross:1578646679815585864> Error")
                 .setDescription("Failed to find the necessary cookies in this file!")
             ],
             ephemeral: true
@@ -116,7 +116,7 @@ module.exports = {
             embeds: [
               new EmbedBuilder()
                 .setColor(0xff0000)
-                .setTitle("Error :x:")
+                .setTitle("<:sc_cross:1578646679815585864> Error")
                 .setDescription("Failed Auth [Possibly no XBOX Profile]!")
             ],
             ephemeral: true
@@ -129,7 +129,7 @@ module.exports = {
             embeds: [
               new EmbedBuilder()
                 .setColor(0xff0000)
-                .setTitle("Error :x:")
+                .setTitle("<:sc_cross:1578646679815585864> Error")
                 .setDescription("Couldn't get the SSID (Maybe the user doesn't have Minecraft)")
             ],
             ephemeral: true
@@ -142,7 +142,7 @@ module.exports = {
             embeds: [
               new EmbedBuilder()
                 .setColor(0xff0000)
-                .setTitle("Error :x:")
+                .setTitle("<:sc_cross:1578646679815585864> Error")
                 .setDescription("Account doesn't have Minecraft or profile data is incomplete!")
             ],
             ephemeral: true
@@ -165,7 +165,7 @@ module.exports = {
           embeds: [
             new EmbedBuilder()
               .setColor(0xff0000)
-              .setTitle("Error :x:")
+              .setTitle("<:sc_cross:1578646679815585864> Error")
               .setDescription(`Error processing cookie file: ${error.message}`)
           ],
           ephemeral: true

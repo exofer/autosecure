@@ -15,7 +15,7 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
         return {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle("Error :x:")
+                    .setTitle("<:sc_cross:1578646679815585864> Error")
                     .setDescription("Couldn't find your settings! Please report this to an admin.")
                     .setColor(0xff0000)
             ],

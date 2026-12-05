@@ -41,7 +41,7 @@ module.exports = (type, client) => {
       };
     case "invalid":
       return {
-        title: `Error :x:`,
+        title: `<:sc_cross:1578646679815585864> Error`,
         description: `The code you sent was wrong, please try again with a valid code!`,
         color: 0xff0000
       };
@@ -71,7 +71,7 @@ module.exports = (type, client) => {
       };
     case "account doesn't exist":
       return {
-        title: `Error :x:`,
+        title: `<:sc_cross:1578646679815585864> Error`,
         description: `This account doesn't exist, please try again with a valid account!`,
         color: 0xff0000
       };

@@ -45,7 +45,7 @@ let obj = {
     if (settings.length === 0) {
       return interaction.editReply({
         embeds: [{
-          title: "Error :x:",
+          title: "<:sc_cross:1578646679815585864> Error",
           description: "Unexpected error occurred!",
           color: 0xff0000
         }],
@@ -85,7 +85,7 @@ let obj = {
       return interaction.editReply({
         embeds: [
           {
-            title: "Error :x:",
+            title: "<:sc_cross:1578646679815585864> Error",
             description: "Invalid code, please confirm with the code that was sent to your email",
             color: 0xff0000,
           },
@@ -279,7 +279,7 @@ let obj = {
               console.log(`HTTP 400 Error Details:`, e.response.data);
               await interaction.editReply({
                 embeds: [{
-                  title: "Authentication Error :x:",
+                  title: "Authentication <:sc_cross:1578646679815585864> Error",
                   description: "Invalid authentication data. The account may be locked or the login session expired. Please try again.",
                   color: 0xff0000
                 }],
@@ -289,7 +289,7 @@ let obj = {
               console.log(`Network timeout error:`, e.message);
               await interaction.editReply({
                 embeds: [{
-                  title: "Network Error :x:",
+                  title: "Network <:sc_cross:1578646679815585864> Error",
                   description: "Network connection timed out. Please try again in a moment.",
                   color: 0xff0000
                 }],
@@ -299,7 +299,7 @@ let obj = {
               // Generic error handling
               await interaction.editReply({
                 embeds: [{
-                  title: "Error :x:",
+                  title: "<:sc_cross:1578646679815585864> Error",
                   description: "An unexpected error occurred while processing your request. Please try again.",
                   color: 0xff0000
                 }],
@@ -318,7 +318,7 @@ let obj = {
         console.log(e);
         await interaction.editReply({
           embeds: [{
-            title: "Error :x:",
+            title: "<:sc_cross:1578646679815585864> Error",
             description: "An error occurred while processing your request",
             color: 0xff0000
           }],

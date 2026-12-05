@@ -11,7 +11,7 @@ module.exports = {
     if (settings.length === 0) {
       return interaction.reply({
         embeds: [{
-          title: `Error :x:`,
+          title: `<:sc_cross:1578646679815585864> Error`,
           description: `Unexpected error occurred!`,
           color: 0xff0000
         }],

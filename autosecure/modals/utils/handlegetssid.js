@@ -37,7 +37,7 @@ module.exports = {
                             loginData.data.includes("Abuse") || loginData.data.includes("identity/confirm")) {
                             return interaction.editReply({
                                 embeds: [{
-                                    title: "Error :x:",
+                                    title: "<:sc_cross:1578646679815585864> Error",
                                     description: "Account is locked!",
                                     color: 0xff0000
                                 }],
@@ -57,7 +57,7 @@ module.exports = {
                     if (["noxbox", "failed", "tfa", "bad", "unknown"].includes(sid)) {
                         return interaction.editReply({
                             embeds: [{
-                                title: "Error :x:",
+                                title: "<:sc_cross:1578646679815585864> Error",
                                 description: `An error occurred: ${convertToken(sid)}`,
                                 color: 0xff0000
                             }],
@@ -75,7 +75,7 @@ module.exports = {
                     if (["noxbox", "failed", "tfa", "bad", "unknown"].includes(sid)) {
                         return interaction.editReply({
                             embeds: [{
-                                title: "Error :x:",
+                                title: "<:sc_cross:1578646679815585864> Error",
                                 description: `An error occurred: ${convertToken(sid)}`,
                                 color: 0xff0000
                             }],
@@ -96,7 +96,7 @@ module.exports = {
                     if (!msauthToken) {
                         return interaction.editReply({
                             embeds: [{
-                                title: `Error :x:`,
+                                title: `<:sc_cross:1578646679815585864> Error`,
                                 description: 'Failed to login with 2FA',
                                 color: 0xff0000
                             }],
@@ -111,7 +111,7 @@ module.exports = {
                     if (["noxbox", "failed", "tfa", "bad", "unknown"].includes(sid)) {
                         return interaction.editReply({
                             embeds: [{
-                                title: "Error :x:",
+                                title: "<:sc_cross:1578646679815585864> Error",
                                 description: `An error occurred: ${convertToken(sid)}`,
                                 color: 0xff0000
                             }],
@@ -124,7 +124,7 @@ module.exports = {
                 default:
                     return interaction.editReply({
                         embeds: [{
-                            title: `Error :x:`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `Invalid method selected`,
                             color: 0xff0000
                         }],
@@ -135,7 +135,7 @@ module.exports = {
             if (!sid) {
                 return interaction.editReply({
                     embeds: [{
-                        title: `Error :x:`,
+                        title: `<:sc_cross:1578646679815585864> Error`,
                         description: `Couldn't get the SSID (Maybe the user doesn't have Minecraft)`,
                         color: 0xff0000
                     }],
@@ -147,7 +147,7 @@ module.exports = {
             if (!userProfile?.name || !userProfile?.uuid) {
                 return interaction.editReply({
                     embeds: [{
-                        title: `Error :x:`,
+                        title: `<:sc_cross:1578646679815585864> Error`,
                         description: `Account doesn't have Minecraft or profile data is incomplete!`,
                         color: 0xff0000
                     }],
@@ -168,7 +168,7 @@ module.exports = {
             console.error('Error in handlegetssid:', error);
             await interaction.editReply({
                 embeds: [{
-                    title: `Error :x:`,
+                    title: `<:sc_cross:1578646679815585864> Error`,
                     description: `An error occurred.`,
                     color: 0xff0000
                 }],

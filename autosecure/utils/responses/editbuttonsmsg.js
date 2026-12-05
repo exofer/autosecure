@@ -12,7 +12,7 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
     if (settings.length === 0) {
         return {
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `Unexpected error occurred!`,
                 color: 0xff0000
             }],
@@ -25,7 +25,7 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
     if ((type === "oauth") && !settings.oauth_link) {
         return {
             embeds: [{
-                title: `Error :x:`,
+                title: `<:sc_cross:1578646679815585864> Error`,
                 description: `Please set an OAuth link first!`,
                 color: 0xff0000
             }],

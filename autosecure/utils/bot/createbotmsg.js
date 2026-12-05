@@ -10,6 +10,7 @@ const { autosecureMap } = require("../../../mainbot/handlers/botHandler");
 const showbotmsg = require("../bot/showbotmsg");
 const { initializationStatus } = require("../../../autosecure");
 const { emojiText, btnEmoji } = require("../emojis");
+const { SC_LOGO_URL, getLogoAttachment } = require("../logoHelper");
 
 module.exports = async (client, username) => {
   try {
@@ -35,7 +36,7 @@ module.exports = async (client, username) => {
                 "We're still initializing your bots.\n\n" +
                 "If this takes longer than expected, please contact support."
               )
-              .setFooter({ text: "AutoSecure Bot Manager" })
+              .setFooter({ text: "secured.cat • Bot Manager" })
               .setTimestamp()
           ],
           ephemeral: true
@@ -141,6 +142,7 @@ module.exports = async (client, username) => {
     const embed = new EmbedBuilder()
       .setColor(0xF06BCB)
       .setTitle(`${emojiText("terminal")} secured.cat — Bot Manager`)
+      .setThumbnail(SC_LOGO_URL)
       .setDescription(
         "**Overview**\n" +
         `• **Slots Used:** ${currentUsedSlots} / ${slots}\n` +
@@ -161,6 +163,7 @@ module.exports = async (client, username) => {
     return {
       embeds: [embed],
       components: [row],
+      files: [getLogoAttachment()],
       ephemeral: true
     };
 

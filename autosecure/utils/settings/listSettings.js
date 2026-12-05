@@ -7,7 +7,7 @@ module.exports = async (client, username, isFeaturePanel = null) => {
     if (settings.length === 0) {
         return {
             embeds: [{
-                title: "Error :x:",
+                title: "<:sc_cross:1578646679815585864> Error",
                 description: "Couldn't find your settings!",
                 color: 0xF06BCB
             }],

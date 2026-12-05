@@ -8,7 +8,7 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
         return {
             content: '',
             embeds: [new EmbedBuilder()
-                .setTitle('Error :x:')
+                .setTitle('<:sc_cross:1578646679815585864> Error')
                 .setDescription('Unexpected error occurred!')
                 .setColor(0xff0000)
             ],
@@ -20,7 +20,8 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
 
     // Main embed with all the settings
     const embed = new EmbedBuilder()
-        .setTitle(`Autosecure Settings`)
+        .setTitle(`<:sc_shield:1578646739983007764> secured.cat — Securing Settings`)
+        .setDescription("Toggle automated securing modules and domain settings using the menu below.")
         .setColor(0xF06BCB)
         .addFields(
             { name: "Autosecure", value: `${settings.auto_secure ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
@@ -37,8 +38,10 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
             { name: "Change Gamertag", value: `${settings.changegamertag ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
             { name: "Auto-Notifier", value: `${settings.subscribemail ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
             { name: "Change Primary", value: `${settings.changeprimary ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Domain", value: `${settings.domain || "Not set"}`, inline: true }
-        );
+            { name: "<:sc_globe:1578646697205170337> Domain", value: `\`${settings.domain || "Not set"}\``, inline: true }
+        )
+        .setFooter({ text: "secured.cat • Securing Settings" })
+        .setTimestamp();
 
     // Feature selection menu
     const featureMenu = new StringSelectMenuBuilder()
