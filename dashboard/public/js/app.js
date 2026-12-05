@@ -107,20 +107,26 @@ const App = {
       }
     }
 
-    const navActiveKey = viewKey === 'account' ? 'accounts' : viewKey;
+    const parentMap = {
+      account: 'accounts',
+      secure: 'accounts',
+      proxies: 'tools',
+      guide: 'tools',
+      bots: 'builder',
+      admin: 'settings'
+    };
+    const navActiveKey = parentMap[viewKey] || viewKey;
 
-    // Update active state in desktop sidebar & mobile drawer
+    // Update active state in desktop sidebar & submenu items
     document.querySelectorAll('.nav-item').forEach(el => {
-      const icon = el.querySelector('re-icon');
-      if (el.getAttribute('data-view') === navActiveKey) {
-        el.classList.add('active');
-        el.setAttribute('aria-current', 'page');
-        if (icon) icon.setAttribute('weight', 'filled');
-      } else {
-        el.classList.remove('active');
-        el.removeAttribute('aria-current');
-        if (icon) icon.setAttribute('weight', 'outline');
-      }
+      const target = el.getAttribute('data-view');
+      const isActive = target === navActiveKey || target === viewKey;
+      el.classList.toggle('active', isActive);
+      if (isActive) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.sc-submenu-item[data-subview]').forEach(el => {
+      el.classList.toggle('active', el.getAttribute('data-subview') === viewKey);
     });
 
     // Update active state in mobile bottom app dock
@@ -196,7 +202,11 @@ const App = {
         this.renderLeaderboardPlaceholder();
         break;
       case 'settings':
-        SettingsView.render();
+        if (params && params.tab) {
+          SettingsView.setTab(params.tab);
+        } else {
+          SettingsView.render();
+        }
         break;
       case 'account':
         await AccountDetailView.render(params.uid);
