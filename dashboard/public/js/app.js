@@ -314,21 +314,25 @@ const App = {
     const idEl = document.getElementById('sidebar-user-id');
     const roleEl = document.getElementById('sidebar-user-role');
     const adminNav = document.getElementById('nav-item-admin');
+    const mobileAdminNav = document.getElementById('mobile-nav-item-admin');
 
     if (idEl) {
       idEl.textContent = user ? (user.username || user.id) : '';
     }
 
-    const isAdmin = user ? user.isAdmin : API.isAdmin;
+    const isAdmin = Boolean(user ? user.isAdmin : API.isAdmin);
     if (roleEl) {
-      roleEl.innerHTML = isAdmin 
-        ? '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Owner / Admin' 
+      roleEl.innerHTML = isAdmin
+        ? '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Owner / Admin'
         : '<svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#user"/></svg> Standard License';
       roleEl.style.color = isAdmin ? '#fbbf24' : '#10b981';
     }
 
     if (adminNav) {
-      adminNav.style.display = 'flex';
+      adminNav.style.display = isAdmin ? 'flex' : 'none';
+    }
+    if (mobileAdminNav) {
+      mobileAdminNav.style.display = isAdmin ? 'flex' : 'none';
     }
   },
 

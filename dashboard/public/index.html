@@ -104,7 +104,7 @@
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
-            <button type="button" class="sc-nav-sublink" data-subview="admin" onclick="App.navigate('admin')">Admin Panel</button>
+            <button type="button" class="sc-nav-sublink" id="nav-item-admin" style="display:none;" data-subview="admin" onclick="App.navigate('admin')">Admin Panel</button>
           </div>
         </div>
       </nav>
@@ -172,7 +172,7 @@
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="settings" onclick="App.navigate('settings')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#settings"/></svg> Settings
         </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-view="admin" onclick="App.navigate('admin')">
+        <button type="button" class="sc-mobile-nav-item nav-item" id="mobile-nav-item-admin" style="display:none;" data-view="admin" onclick="App.navigate('admin')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Admin
         </button>
       </nav>
