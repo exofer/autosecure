@@ -576,18 +576,17 @@ module.exports = async (host, settings, uid, username = null) => {
         }
     })());
 
-    securePromises.push((async () => {
-        const updatedAcc = await aliasses(axios, canary2, uid, acc, aliaseslist, acc.email, settings, apiCanary, cookiedata, amsc);
-        acc = updatedAcc;
-        await updateStatus(uid, "email", `${acc.oldEmail} -> ${acc.email} (Alias check)`);
-    })());
-
     securePromises.push(
         changeinfo(uid, settings, axios, freshamc, freshjwt, verificationtoken),
         removesection(settings, settings.signout ? null : false, settings.exploit, uid, axios, securityParameters)
     );
 
     await Promise.all(securePromises);
+
+    // Run alias / primary change sequentially after parallel info/remove steps so Microsoft canaries don't race
+    const updatedAcc = await aliasses(axios, canary2, uid, acc, aliaseslist, acc.email, settings, apiCanary, cookiedata, amsc);
+    acc = updatedAcc;
+    await updateStatus(uid, "email", `${acc.oldEmail} -> ${acc.email} (Alias check)`);
     securepromisetime.end();
 
     if (acc.secEmail && acc.secEmail.includes("@")) {

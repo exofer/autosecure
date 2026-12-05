@@ -54,10 +54,17 @@ module.exports = async (cookiedata, alias, apicanary, amsc, retryCount = 0, http
     const errorCode = data?.data?.error?.code;
     if (errorCode === "1282") {
         setPrimaryStatus.message = "Rate limited from setting primary aliases";
-    } else if (errorCode === "1178") {
+    } else if (errorCode === "1178" || !apicanary) {
         if (retryCount < 1) {
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            return await module.exports(cookiedata, alias, apicanary, amsc, retryCount + 1, httpClient);
+            let nextCanary = apicanary;
+            if (httpClient) {
+                try {
+                    const refreshed = await getAliases(httpClient);
+                    if (refreshed?.[3]) nextCanary = refreshed[3];
+                } catch {}
+            }
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            return await module.exports(cookiedata, alias, nextCanary, amsc, retryCount + 1, httpClient);
         }
         setPrimaryStatus.message = "Microsoft rejected the request, please try again later";
     } else if (errorCode === "500" && data?.data?.error?.telemetryContext) {

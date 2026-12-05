@@ -28,12 +28,13 @@ module.exports = async function aliasses(
 
     console.log(`Got into alias!`)
 
-    if (!canary2) {
+    if (!canary2 || !apicanary) {
         try {
             const refreshed = await getAliases(axios);
-            if (refreshed?.[1]) canary2 = refreshed[1];
+            if (!canary2 && refreshed?.[1]) canary2 = refreshed[1];
             if (Array.isArray(refreshed?.[0]) && (!aliases || aliases.length === 0)) aliases = refreshed[0];
             if (refreshed?.[2] && !primary) primary = refreshed[2];
+            if (refreshed?.[3]) apicanary = refreshed[3];
         } catch (e) {
             console.log(`[ALIASSES] Failed to refresh canary:`, e.message);
         }
@@ -51,6 +52,12 @@ module.exports = async function aliasses(
 
         if (isAdded) {
             console.log(`[✔] Added alias ${primaryAlias}@outlook.com to the Account!`);
+            // Refresh apiCanary from /names/manage right before MakePrimary to avoid stale-canary rejection
+            try {
+                const postAddInfo = await getAliases(axios);
+                if (postAddInfo?.[3]) apicanary = postAddInfo[3];
+                if (postAddInfo?.[1]) canary2 = postAddInfo[1];
+            } catch {}
             let email = primaryAlias + "@outlook.com";
             let isPrimary = await makePrimary(cookiedata, email, apicanary, amsc, 0, axios);
 

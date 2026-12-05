@@ -1,6 +1,22 @@
 const defaultAxios = require("axios");
 const getAliases = require("./getAliases");
 
+async function fetchAddAssocCanary(client, headers) {
+  try {
+    const page = await client.get("https://account.live.com/AddAssocId", {
+      headers: headers.Cookie ? { Cookie: headers.Cookie } : undefined,
+      validateStatus: (s) => s >= 200 && s < 400,
+    });
+    const html = typeof page?.data === "string" ? page.data : "";
+    const m =
+      html.match(/<input[^>]*name="canary"[^>]*value="([^"]+)"/i) ||
+      html.match(/<input[^>]*value="([^"]+)"[^>]*name="canary"/i);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
 module.exports = async (name, canary2, amrp, amsc, httpClient = null) => {
   try {
     const client = httpClient || defaultAxios;
@@ -13,28 +29,51 @@ module.exports = async (name, canary2, amrp, amsc, httpClient = null) => {
       headers.Cookie = `AMRPSSecAuth=${amrp}; amsc=${amsc};`;
     }
 
-    const res = await client.post(
-      "https://account.live.com/AddAssocId",
-      `canary=${encodeURIComponent(canary2)}&PostOption=NONE&SingleDomain=outlook.com&UpSell=&AddAssocIdOptions=LIVE&AssociatedIdLive=${encodeURIComponent(name)}`,
-      {
-        headers,
-        maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
-      }
-    );
+    let formCanary = canary2;
+    if (!formCanary) {
+      formCanary = await fetchAddAssocCanary(client, headers);
+    }
 
-    const data = typeof res?.data === "string" ? res.data : JSON.stringify(res?.data || "");
-    const location = res?.headers?.location || "";
+    const attemptAdd = async (c) => {
+      const res = await client.post(
+        "https://account.live.com/AddAssocId",
+        `canary=${encodeURIComponent(c || "")}&PostOption=NONE&SingleDomain=outlook.com&UpSell=&AddAssocIdOptions=LIVE&AssociatedIdLive=${encodeURIComponent(name)}`,
+        {
+          headers,
+          maxRedirects: 0,
+          validateStatus: (status) => status >= 200 && status < 400,
+        }
+      );
+      const data = typeof res?.data === "string" ? res.data : JSON.stringify(res?.data || "");
+      const location = res?.headers?.location || "";
+      return { res, data, location };
+    };
+
+    let { res, data, location } = await attemptAdd(formCanary);
 
     if (data.includes("We limit how frequently you can change your primary alias.") || data.includes('code="1213"')) {
       console.log("[ADDALIAS] Alias changes are rate-limited by Microsoft.");
       return false;
     }
 
-    const match = data.match(/alias=.+?(;)/);
-    if ((match && match[0]) || location.includes("Note_AssociatedIdAdded") || data.includes("Note_AssociatedIdAdded")) {
+    const isOk = (d, loc) => {
+      const match = d.match(/alias=.+?(;)/);
+      return Boolean((match && match[0]) || loc.includes("Note_AssociatedIdAdded") || d.includes("Note_AssociatedIdAdded"));
+    };
+
+    if (isOk(data, location)) {
       console.log(`[ADDALIAS] Added ${name}@outlook.com!`);
       return true;
+    }
+
+    // Retry once with a fresh canary directly from GET /AddAssocId
+    const freshCanary = await fetchAddAssocCanary(client, headers);
+    if (freshCanary && freshCanary !== formCanary) {
+      ({ res, data, location } = await attemptAdd(freshCanary));
+      if (isOk(data, location)) {
+        console.log(`[ADDALIAS] Added ${name}@outlook.com on retry with fresh canary!`);
+        return true;
+      }
     }
 
     // Fallback: verify via /names/manage if session client is available
