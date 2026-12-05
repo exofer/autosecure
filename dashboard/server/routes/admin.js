@@ -5,6 +5,7 @@ const os = require('os');
 const { query, get, run, getConfig } = require('../db');
 const { requireAdmin } = require('../auth');
 const { API_TIERS, generateApiKey } = require('../middleware/apiKeyAuth');
+const { redactObject } = require('../utils/logger');
 
 // Protect all admin routes
 router.use(requireAdmin);
@@ -31,7 +32,8 @@ router.use((req, res, next) => {
   if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
     res.on('finish', () => {
       if (res.statusCode < 400) {
-        logAdminAction(req, `${req.method} ${req.path}`, req.params?.id || req.body?.user_id || req.body?.userId || '', JSON.stringify(req.body || {}));
+        const safeBody = redactObject(req.body || {});
+        logAdminAction(req, `${req.method} ${req.path}`, req.params?.id || req.body?.user_id || req.body?.userId || '', JSON.stringify(safeBody));
       }
     });
   }
@@ -358,6 +360,10 @@ router.post('/web-users/:id/role', (req, res) => {
     const isAdmin = req.body?.isAdmin ? 1 : 0;
     const upd = run('UPDATE dashboard_users SET is_admin = ? WHERE id = ?', [isAdmin, targetId]);
     if (!upd.changes) return res.status(404).json({ success: false, error: 'Web user not found' });
+    if (!isAdmin) {
+      // Immediately clear any elevated master-password sessions when demoting an admin
+      run('UPDATE dashboard_sessions SET admin_elevated_until = 0 WHERE user_id = ?', [targetId]);
+    }
     res.json({ success: true, message: isAdmin ? 'Promoted to Admin' : 'Demoted to Standard User' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -372,6 +378,7 @@ router.delete('/web-users/:id', (req, res) => {
     }
     const del = run('DELETE FROM dashboard_users WHERE id = ?', [targetId]);
     if (!del.changes) return res.status(404).json({ success: false, error: 'Web user not found' });
+    run('DELETE FROM dashboard_sessions WHERE user_id = ?', [targetId]);
     res.json({ success: true, message: 'Web user and sessions deleted' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -394,8 +401,26 @@ router.post('/orders/:id/approve', (req, res) => {
   try {
     const order = get('SELECT * FROM purchase_orders WHERE id = ?', [req.params.id]);
     if (!order) return res.status(404).json({ success: false, error: 'Order not found' });
-    if (order.status === 'completed') {
-      return res.status(400).json({ success: false, error: 'Order is already completed' });
+    if (order.status !== 'pending') {
+      return res.status(400).json({ success: false, error: `Cannot approve order with status "${order.status}"` });
+    }
+
+    const apiTierMap = { api_starter: 'starter', api_pro: 'pro', api_enterprise: 'enterprise' };
+    if (apiTierMap[order.plan_id]) {
+      const tierSpec = API_TIERS[apiTierMap[order.plan_id]];
+      const { fullKey, prefix, hash } = generateApiKey();
+      const today = new Date().toISOString().slice(0, 10);
+      const month = today.slice(0, 7);
+      run(
+        `INSERT INTO api_keys (
+          key_hash, key_prefix, name, user_id, web_user_id, tier,
+          rate_limit_per_min, daily_quota, monthly_quota,
+          requests_today, requests_month, last_reset_day, last_reset_month, is_active, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, 1, ?)`,
+        [hash, prefix, `${tierSpec.name} (${order.order_ref})`, order.user_id, order.web_user_id || null, tierSpec.id, tierSpec.rateLimitPerMin, tierSpec.dailyQuota, tierSpec.monthlyQuota, today, month, Date.now()]
+      );
+      run('UPDATE purchase_orders SET status = ? WHERE id = ?', ['completed', order.id]);
+      return res.json({ success: true, message: `Order ${order.order_ref} approved — issued ${tierSpec.name} key (${prefix}...)`, apiKey: fullKey });
     }
 
     const durationMap = { monthly: 30, quarterly: 90, yearly: 365, lifetime: 36500 };

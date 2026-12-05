@@ -256,17 +256,19 @@ const AdminView = {
                 </tr>
               </thead>
               <tbody>
-                ${unredeemed.length ? unredeemed.map(k => `
+                ${unredeemed.length ? unredeemed.map(k => {
+                  const safeKey = AccountDetailView.escapeHtml(k.license);
+                  return `
                   <tr>
                     <td style="font-family:var(--font-mono);font-size:0.8rem;color:var(--primary);">
-                      <a href="javascript:void(0)" onclick="API.copyText('${k.license}', 'License Key')">${k.license}</a>
+                      <a href="javascript:void(0)" data-lic="${safeKey}" onclick="API.copyText(this.getAttribute('data-lic'), 'License Key')">${safeKey}</a>
                     </td>
-                    <td>${k.duration} Days</td>
+                    <td>${Number(k.duration) || 0} Days</td>
                     <td style="text-align:right;">
-                      <button class="btn btn-danger btn-sm" onclick="AdminView.deleteKey('${k.license}')">Delete</button>
+                      <button class="btn btn-danger btn-sm" data-lic="${safeKey}" onclick="AdminView.deleteKey(this.getAttribute('data-lic'))">Delete</button>
                     </td>
-                  </tr>
-                `).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">No unredeemed keys.</td></tr>`}
+                  </tr>`;
+                }).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">No unredeemed keys.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -286,21 +288,23 @@ const AdminView = {
                 </tr>
               </thead>
               <tbody>
-                ${redeemed.length ? redeemed.map(k => `
+                ${redeemed.length ? redeemed.map(k => {
+                  const safeKey = AccountDetailView.escapeHtml(k.license);
+                  return `
                   <tr>
-                    <td style="font-family:var(--font-mono);font-size:0.8rem;"><b>${k.user_id}</b></td>
-                    <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${k.license}</td>
+                    <td style="font-family:var(--font-mono);font-size:0.8rem;"><b>${AccountDetailView.escapeHtml(k.user_id)}</b></td>
+                    <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${safeKey}</td>
                     <td>
                       <span class="badge-tag ${k.isExpired ? 'danger' : 'success'}">
                         ${k.isExpired ? 'Expired' : (k.istrial ? 'Trial' : 'Active')}
                       </span>
                     </td>
-                    <td style="font-size:0.75rem;color:var(--text-dim);">${new Date(k.expiresAt).toLocaleDateString()} (${k.daysLeft}d)</td>
+                    <td style="font-size:0.75rem;color:var(--text-dim);">${new Date(k.expiresAt).toLocaleDateString()} (${AccountDetailView.escapeHtml(k.daysLeft)}d)</td>
                     <td style="text-align:right;">
-                      <button class="btn btn-danger btn-sm" onclick="AdminView.deleteKey('${k.license}')">Revoke</button>
+                      <button class="btn btn-danger btn-sm" data-lic="${safeKey}" onclick="AdminView.deleteKey(this.getAttribute('data-lic'))">Revoke</button>
                     </td>
-                  </tr>
-                `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);">No redeemed licenses.</td></tr>`}
+                  </tr>`;
+                }).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);">No redeemed licenses.</td></tr>`}
               </tbody>
             </table>
           </div>
@@ -380,23 +384,25 @@ const AdminView = {
               </tr>
             </thead>
             <tbody>
-              ${users.map(u => `
+              ${users.map(u => {
+                const safeUid = AccountDetailView.escapeHtml(u.user_id);
+                return `
                 <tr>
-                  <td><b>${u.user_id}</b></td>
-                  <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${u.license || 'None'}</td>
-                  <td><span class="badge-tag primary">${u.slots || 1} Slots</span></td>
-                  <td style="font-weight:600;">${u.accountsCount || 0}</td>
+                  <td><b>${safeUid}</b></td>
+                  <td style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);">${AccountDetailView.escapeHtml(u.license || 'None')}</td>
+                  <td><span class="badge-tag primary">${Number(u.slots) || 1} Slots</span></td>
+                  <td style="font-weight:600;">${Number(u.accountsCount) || 0}</td>
                   <td style="font-weight:600;color:#34d399;">${OverviewView.formatCoins(u.networth || 0)}</td>
                   <td style="text-align:right;">
-                    <button class="btn btn-secondary btn-sm" onclick="AdminView.openEditSlotsModal('${u.user_id}', ${u.slots || 1})">
+                    <button class="btn btn-secondary btn-sm" data-uid="${safeUid}" onclick="AdminView.openEditSlotsModal(this.getAttribute('data-uid'), ${Number(u.slots) || 1})">
                       <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#slider-horizontal"/></svg> Slots
                     </button>
-                    <button class="btn btn-danger btn-sm" onclick="AdminView.revokeUserAccess('${u.user_id}')">
+                    <button class="btn btn-danger btn-sm" data-uid="${safeUid}" onclick="AdminView.revokeUserAccess(this.getAttribute('data-uid'))">
                       <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#user-minus"/></svg> Revoke
                     </button>
                   </td>
-                </tr>
-              `).join('')}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
@@ -471,17 +477,19 @@ const AdminView = {
               </tr>
             </thead>
             <tbody>
-              ${list.length ? list.map(b => `
+              ${list.length ? list.map(b => {
+                const safeUid = AccountDetailView.escapeHtml(b.user_id);
+                return `
                 <tr>
-                  <td><b>${b.user_id}</b></td>
-                  <td style="color:var(--text-muted);font-size:0.8rem;">${b.reason || 'None'}</td>
+                  <td><b>${safeUid}</b></td>
+                  <td style="color:var(--text-muted);font-size:0.8rem;">${AccountDetailView.escapeHtml(b.reason || 'None')}</td>
                   <td style="text-align:right;">
-                    <button class="btn btn-secondary btn-sm" onclick="AdminView.unblacklist('${b.user_id}')">
+                    <button class="btn btn-secondary btn-sm" data-uid="${safeUid}" onclick="AdminView.unblacklist(this.getAttribute('data-uid'))">
                       Unblacklist
                     </button>
                   </td>
-                </tr>
-              `).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">No blacklisted users.</td></tr>`}
+                </tr>`;
+              }).join('') : `<tr><td colspan="3" style="text-align:center;color:var(--text-dim);">No blacklisted users.</td></tr>`}
             </tbody>
           </table>
         </div>
