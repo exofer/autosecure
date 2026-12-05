@@ -259,6 +259,33 @@ const PURCHASE_PLANS = [
   }
 ];
 
+const API_PLANS = [
+  {
+    id: 'api_starter',
+    name: 'API Starter',
+    durationDays: 30,
+    priceUsd: 15,
+    badge: '30 / min',
+    features: ['30 requests / minute', '500 requests / day', '10,000 requests / month', 'Full v1 verify, secure & tools']
+  },
+  {
+    id: 'api_pro',
+    name: 'API Pro',
+    durationDays: 30,
+    priceUsd: 40,
+    badge: 'Popular',
+    features: ['120 requests / minute', '5,000 requests / day', '100,000 requests / month', 'Async bulk jobs & webmail API']
+  },
+  {
+    id: 'api_enterprise',
+    name: 'API Enterprise',
+    durationDays: 30,
+    priceUsd: 100,
+    badge: 'High Volume',
+    features: ['600 requests / minute', '50,000 requests / day', '1,000,000 requests / month', 'Dedicated queue priority']
+  }
+];
+
 router.get('/plans', (req, res) => {
   const cfg = getConfig();
   const discordUrl = cfg.discordServer && cfg.discordServer !== 'https://discord.gg/' ? cfg.discordServer : (cfg.shoplink || cfg.discordServer || 'https://discord.gg/');
@@ -266,6 +293,7 @@ router.get('/plans', (req, res) => {
     success: true,
     data: {
       plans: PURCHASE_PLANS,
+      apiPlans: API_PLANS,
       discordServer: discordUrl,
       shopLink: cfg.shoplink || null
     }
@@ -287,7 +315,7 @@ router.get('/orders', (req, res) => {
 router.post('/order', (req, res) => {
   try {
     const { planId } = req.body || {};
-    const plan = PURCHASE_PLANS.find(p => p.id === planId);
+    const plan = PURCHASE_PLANS.find(p => p.id === planId) || API_PLANS.find(p => p.id === planId);
     if (!plan) {
       return res.status(400).json({ success: false, error: 'Invalid plan selected' });
     }

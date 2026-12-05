@@ -1909,7 +1909,7 @@
 
             <div class="hero-actions">
               <a href="#pricing" class="btn btn-primary btn-hero-cta">
-                <span>Get Pro — $11.99</span>
+                <span>Get started — $10</span>
                 <svg class="sc-ic" width="20" height="20" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
               </a>
               <a href="#features" class="btn btn-outline">
@@ -2012,144 +2012,126 @@
       <div class="container">
         <div class="section-head">
           <span class="section-tag">Modular Product Suite</span>
-          <h2 class="section-title">Premium License &amp; Scalable Bot Slots</h2>
-          <p class="section-desc">Start with the complete AutoSecure Pro suite, and deploy additional standalone bot worker slots whenever you scale.</p>
+          <h2 class="section-title">secured.cat License Plans</h2>
+          <p class="section-desc">Choose the duration that fits your workflow — every plan includes full autosecure, webmail, and Discord integration.</p>
         </div>
 
         <div class="products-wrapper">
           <div class="pricing-glow-spot" aria-hidden="true"></div>
 
-          <div class="products-grid">
-            <!-- Product 1: AutoSecure Pro (Stealth Black Glass) -->
+          <div class="products-grid" style="grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));">
             <article class="product-card-stealth">
               <div>
                 <div class="pricing-badge-row">
-                  <span class="plan-tag">CORE LICENSE</span>
-                  <span class="plan-period">1 Primary Bot Included</span>
+                  <span class="plan-tag">30 DAYS</span>
+                  <span class="plan-period">1 Bot Slot</span>
                 </div>
-                <h3 class="plan-title">AutoSecure Pro</h3>
-                <p class="plan-desc">
-                  Complete access to the automated 11-pass lockdown engine, adaptive phisher verification funnels, web management vault, and Discord integration.
-                </p>
-
+                <h3 class="plan-title">Monthly</h3>
                 <div class="price-box">
                   <div class="price-number-row">
                     <span class="price-currency">$</span>
-                    <span class="price-number">11.99</span>
-                    <span class="price-duration">/ month</span>
+                    <span class="price-number">10</span>
+                    <span class="price-duration">/ 30 days</span>
                   </div>
                 </div>
-
                 <ul class="checklist">
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>All 11 Core Passes:</strong> Instant 2FA removal, recovery codes, and password rotation.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Zyger Exploit Fix:</strong> Neutralizes Windows Hello biometric bypass keys.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Phisher &amp; Intake System:</strong> Live stat embeds, anti-spam, and OAuth fallbacks.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Claiming &amp; Auto-Split:</strong> Configurable owner payouts and safe holding vaults.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>SSID &amp; Ban Auditing:</strong> Real-time Hypixel ban checks, quarantine, and 3D vault view.</span>
-                  </li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>30 days full autosecure access</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Webmail &amp; OTP extraction</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>1 concurrent bot slot</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Passcode account sharing</span></li>
                 </ul>
               </div>
-
               <div class="pricing-cta-wrap">
-                <a href="/" class="btn btn-primary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.98rem;">
-                  <span>Get AutoSecure Pro — $11.99</span>
-                  <svg class="sc-ic" width="17" height="17" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
+                <a href="/#license" class="btn btn-secondary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.95rem;">
+                  <span>Get Monthly — $10</span>
                 </a>
               </div>
             </article>
 
-            <!-- Product 2: Standalone Bot Slots Product (Stealth Black Amber Accent Glass) -->
             <article class="product-card-bots">
               <div>
                 <div class="pricing-badge-row">
-                  <span class="plan-tag-outline">ADD-ON PRODUCT</span>
-                  <span class="plan-period">Instant Node Provisioning</span>
+                  <span class="plan-tag">POPULAR</span>
+                  <span class="plan-period">2 Bot Slots</span>
                 </div>
-                <h3 class="plan-title">Extra Bot Slots</h3>
-                <p class="plan-desc">
-                  Deploy dedicated, isolated Discord &amp; AutoSecure worker bots for multi-server operations, separate teams, or white-label branding.
-                </p>
-
+                <h3 class="plan-title">Quarterly</h3>
                 <div class="price-box">
                   <div class="price-number-row">
                     <span class="price-currency">$</span>
-                    <span class="price-number" id="slot-product-price">4.99</span>
-                    <span class="price-duration" id="slot-product-duration">/ month (1 slot)</span>
+                    <span class="price-number">25</span>
+                    <span class="price-duration">/ 90 days</span>
                   </div>
                 </div>
-
-                <!-- Interactive Quantity & Preset Selector -->
-                <div class="slot-configurator">
-                  <div class="slot-config-top">
-                    <span class="slot-config-label">Select Slot Quantity</span>
-                    <span class="slot-unit-rate">$4.99 / slot</span>
-                  </div>
-
-                  <div class="slot-controls-row">
-                    <div class="counter-widget">
-                      <button type="button" class="counter-btn" id="btn-minus-slot" onclick="adjustSlots(-1)" aria-label="Decrease bot slots" disabled>−</button>
-                      <span class="counter-val" id="slots-count">1</span>
-                      <button type="button" class="counter-btn" id="btn-plus-slot" onclick="adjustSlots(1)" aria-label="Increase bot slots">+</button>
-                    </div>
-
-                    <div class="preset-pills" id="slot-presets">
-                      <button type="button" class="preset-btn active" onclick="setSlots(1, this)">1 Slot</button>
-                      <button type="button" class="preset-btn" onclick="setSlots(3, this)">3 Slots</button>
-                      <button type="button" class="preset-btn" onclick="setSlots(5, this)">5 Slots</button>
-                      <button type="button" class="preset-btn" onclick="setSlots(10, this)">10 Slots</button>
-                    </div>
-                  </div>
-                </div>
-
                 <ul class="checklist">
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Isolated Bot Instance:</strong> Dedicated Discord token, process, and uptime monitoring.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Independent Channels &amp; Splits:</strong> Separate verification embeds, webhooks, and payouts.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Custom White-Label Identity:</strong> Custom bot username, avatar, and status presence.</span>
-                  </li>
-                  <li class="checklist-item">
-                    <span class="check-icon">✓</span>
-                    <span><strong>Dedicated Queue Priority:</strong> Full &lt; 1.8s execution with zero shared rate limits.</span>
-                  </li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>90 days full autosecure access</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Priority proxy &amp; checker tools</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>2 concurrent bot slots</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Discord OAuth &amp; embed designer</span></li>
                 </ul>
               </div>
-
               <div class="pricing-cta-wrap">
-                <a href="/" class="btn btn-primary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.98rem;" id="slot-cta-btn">
-                  <span id="slot-cta-label">Add 1 Bot Slot — $4.99/mo</span>
+                <a href="/#license" class="btn btn-primary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.95rem;">
+                  <span>Get Quarterly — $25</span>
                   <svg class="sc-ic" width="17" height="17" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
                 </a>
               </div>
             </article>
-          </div>
 
-          <!-- Combined Configuration Summary Bar -->
-          <div class="bundle-summary-bar">
-            <span class="bundle-text" id="bundle-summary-text">
-              Combined Setup: <strong>AutoSecure Pro ($11.99)</strong> + <strong>1 Extra Bot Slot ($4.99)</strong>
-            </span>
-            <span class="bundle-total" id="bundle-total-display">$16.98 / month</span>
+            <article class="product-card-stealth">
+              <div>
+                <div class="pricing-badge-row">
+                  <span class="plan-tag-outline">BEST VALUE</span>
+                  <span class="plan-period">3 Bot Slots</span>
+                </div>
+                <h3 class="plan-title">Yearly</h3>
+                <div class="price-box">
+                  <div class="price-number-row">
+                    <span class="price-currency">$</span>
+                    <span class="price-number">90</span>
+                    <span class="price-duration">/ 365 days</span>
+                  </div>
+                </div>
+                <ul class="checklist">
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>365 days full autosecure access</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>3 concurrent bot slots</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>All securing &amp; webmail modules</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Priority support</span></li>
+                </ul>
+              </div>
+              <div class="pricing-cta-wrap">
+                <a href="/#license" class="btn btn-secondary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.95rem;">
+                  <span>Get Yearly — $90</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="product-card-stealth">
+              <div>
+                <div class="pricing-badge-row">
+                  <span class="plan-tag-outline">PERMANENT</span>
+                  <span class="plan-period">5 Bot Slots</span>
+                </div>
+                <h3 class="plan-title">Lifetime</h3>
+                <div class="price-box">
+                  <div class="price-number-row">
+                    <span class="price-currency">$</span>
+                    <span class="price-number">120</span>
+                    <span class="price-duration">one-time</span>
+                  </div>
+                </div>
+                <ul class="checklist">
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Lifetime access &amp; updates</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>5 concurrent bot slots</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>All securing &amp; webmail modules</span></li>
+                  <li class="checklist-item"><span class="check-icon">✓</span><span>Priority support</span></li>
+                </ul>
+              </div>
+              <div class="pricing-cta-wrap">
+                <a href="/#license" class="btn btn-secondary" style="width: 100%; padding: 0.85rem 1.5rem; font-size: 0.95rem;">
+                  <span>Get Lifetime — $120</span>
+                </a>
+              </div>
+            </article>
           </div>
         </div>
       </div>
@@ -2607,7 +2589,7 @@
         <h2>Ready to deploy AutoSecure?</h2>
         <p>Access the unified web management dashboard, configure your bots, and manage secured accounts in real time.</p>
         <a href="#pricing" class="btn btn-primary btn-hero-cta">
-          <span>Get started — $11.99</span>
+          <span>Get started — $10</span>
           <svg class="sc-ic" width="20" height="20" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
         </a>
       </div>

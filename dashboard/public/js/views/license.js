@@ -13,6 +13,7 @@ const LicenseView = {
       const lic = res.data;
       const plansData = plansRes.data || {};
       const plans = plansData.plans || [];
+      const apiPlans = plansData.apiPlans || [];
       const orders = ordersRes.data || [];
 
       container.innerHTML = `
@@ -81,6 +82,45 @@ const LicenseView = {
             `).join('')}
           </div>
         </section>
+
+        ${apiPlans.length ? `
+          <!-- Public API Plans Grid -->
+          <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Public API plans">
+            <div class="sc-panel-head">
+              <div>
+                <h2 class="sc-panel-title">Public API v1 Plans</h2>
+                <p class="sc-page-subtitle" style="font-size:0.82rem;margin-top:2px;">Paid Bearer API access for custom Discord verification embeds, automated securing, webmail, and account tools.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('api-docs')">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#code-file"/></svg>
+                View API Docs
+              </button>
+            </div>
+            <div class="sc-plans-grid" style="grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));">
+              ${apiPlans.map(p => `
+                <div class="sc-plan-card ${p.id === 'api_pro' ? 'is-featured' : ''}">
+                  <div class="sc-plan-head">
+                    <span class="sc-micro-label">${AccountDetailView.escapeHtml(p.badge)}</span>
+                    <div class="sc-plan-name">${AccountDetailView.escapeHtml(p.name)}</div>
+                    <div class="sc-plan-price">$${Number(p.priceUsd)}<span style="font-size:0.82rem;font-weight:500;color:var(--text-muted);">/mo</span></div>
+                  </div>
+                  <ul class="sc-plan-features">
+                    ${p.features.map(f => `
+                      <li>
+                        <svg class="sc-ic" width="13" height="13" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg>
+                        <span>${AccountDetailView.escapeHtml(f)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                  <button type="button" class="btn ${p.id === 'api_pro' ? 'btn-primary' : 'btn-secondary'} btn-sm" style="width:100%;" onclick="LicenseView.createOrder('${AccountDetailView.escapeHtml(p.id)}')">
+                    <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
+                    Purchase in Discord
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
 
         ${orders.length ? `
           <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Recent orders">

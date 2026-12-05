@@ -327,8 +327,7 @@ const ApiDocsView = {
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <a href="/#settings" class="btn btn-primary btn-sm">Manage API Keys</a>
-              <a href="/#overview" class="btn btn-secondary btn-sm">Dashboard</a>
+              <a href="/#overview" class="btn btn-primary btn-sm">Dashboard</a>
               <a href="/landing.html" class="btn btn-secondary btn-sm">Home</a>
             </div>
           </header>
@@ -342,7 +341,6 @@ const ApiDocsView = {
               </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('settings')">Manage API Keys</button>
               <a href="/api-docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Standalone Docs</a>
             </div>
           </div>
