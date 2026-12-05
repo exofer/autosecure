@@ -127,7 +127,7 @@ const App = {
       else el.removeAttribute('aria-current');
     });
     const subKey = viewKey === 'builder' ? `builder-${params?.tab || 'embeds'}` : viewKey;
-    document.querySelectorAll('.sc-nav-sublink[data-subview]').forEach(el => {
+    document.querySelectorAll('.sc-nav-sublink[data-subview], .sc-mobile-nav-item[data-subview]').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-subview') === subKey);
     });
 
