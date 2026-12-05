@@ -125,6 +125,59 @@ router.get('/me', authMiddleware, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
+// Elevate current session to Admin using master password from config.json
+router.post('/admin-unlock', authMiddleware, (req, res) => {
+  try {
+    const cfg = getConfig();
+    const configured = cfg.adminMasterPassword || cfg.masterPassword || process.env.ADMIN_MASTER_PASSWORD || '';
+    if (!configured || !String(configured).trim()) {
+      return res.status(400).json({
+        success: false,
+        error: 'adminMasterPassword is not set in config.json.'
+      });
+    }
+
+    const submitted = String(req.body?.password || '');
+    if (!submitted) {
+      return res.status(400).json({ success: false, error: 'Master password is required.' });
+    }
+
+    const a = crypto.createHash('sha256').update(submitted).digest();
+    const b = crypto.createHash('sha256').update(String(configured)).digest();
+    if (!crypto.timingSafeEqual(a, b)) {
+      return res.status(403).json({ success: false, error: 'Incorrect master password.' });
+    }
+
+    const elevatedUntil = Date.now() + 12 * 60 * 60 * 1000;
+    run('UPDATE dashboard_sessions SET admin_elevated_until = ? WHERE id = ?', [elevatedUntil, req.sessionId]);
+
+    try {
+      run(
+        'INSERT INTO admin_audit_logs (admin_id, admin_username, action, target, details, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [String(req.user.id), String(req.user.username || ''), 'MASTER_PASSWORD_UNLOCK', `session:${req.sessionId}`, 'Elevated session via config.json master password', String(req.ip || ''), Date.now()]
+      );
+    } catch (_) {}
+
+    const row = get('SELECT * FROM dashboard_users WHERE id = ?', [req.user.webUserId]);
+    res.json({
+      success: true,
+      user: buildUserObject(row, true)
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/admin-lock', authMiddleware, (req, res) => {
+  try {
+    run('UPDATE dashboard_sessions SET admin_elevated_until = 0 WHERE id = ?', [req.sessionId]);
+    const row = get('SELECT * FROM dashboard_users WHERE id = ?', [req.user.webUserId]);
+    res.json({ success: true, user: buildUserObject(row, false) });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Link a Discord account ID (with optional Discord username)
 router.post('/link-discord', authMiddleware, (req, res) => {
   try {

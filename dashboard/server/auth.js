@@ -2,10 +2,10 @@ const { isOwner, get } = require('./db');
 
 const SESSION_COOKIE_NAME = 'sc_session';
 
-function buildUserObject(row) {
+function buildUserObject(row, elevated = false) {
   if (!row) return null;
   const discordId = row.discord_id ? String(row.discord_id).trim() : null;
-  const admin = Boolean(row.is_admin) || (discordId ? isOwner(discordId) : false);
+  const admin = Boolean(elevated) || Boolean(row.is_admin) || (discordId ? isOwner(discordId) : false);
   const effectiveId = discordId || `web_${row.id}`;
 
   const blacklistCheck = discordId
@@ -53,6 +53,7 @@ function buildUserObject(row) {
     botAccountsCount,
     isOwner: admin,
     isAdmin: admin,
+    masterElevated: Boolean(elevated),
     isBlacklisted: !!blacklistCheck,
     blacklistReason: blacklistCheck ? blacklistCheck.reason : null,
     createdAt: row.created_at
@@ -67,7 +68,7 @@ function getSessionFromRequest(req) {
   if (!token) return null;
 
   const row = get(
-    `SELECT s.id as session_id, s.session_token, s.expires_at,
+    `SELECT s.id as session_id, s.session_token, s.expires_at, s.admin_elevated_until,
             u.id, u.username, u.email, u.discord_id, u.discord_username, u.discord_avatar, u.is_admin, u.created_at
      FROM dashboard_sessions s
      JOIN dashboard_users u ON u.id = s.user_id
@@ -80,10 +81,12 @@ function getSessionFromRequest(req) {
     return null;
   }
 
+  const elevated = Boolean(row.admin_elevated_until && Date.now() < Number(row.admin_elevated_until));
+
   return {
     sessionId: row.session_id,
     sessionToken: row.session_token,
-    user: buildUserObject(row)
+    user: buildUserObject(row, elevated)
   };
 }
 

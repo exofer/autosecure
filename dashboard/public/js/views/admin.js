@@ -7,15 +7,24 @@ const AdminView = {
 
     if (!API.isAdmin) {
       container.innerHTML = `
-        <div class="sc-card" style="border-color:var(--danger);max-width:540px;margin:40px auto;padding:36px;text-align:center;">
+        <div class="sc-card" style="border-color:var(--border-color);max-width:480px;margin:40px auto;padding:32px;text-align:center;">
           <div class="sc-icon-tile" data-icon-state="active" style="margin:0 auto 14px;" aria-hidden="true">
             <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg>
           </div>
-          <h2 class="sc-page-title" style="font-size:1.35rem;color:#f87171;">Admin Access Denied</h2>
-          <p class="sc-page-subtitle" style="margin:10px 0 18px;">
-            Your account does not have owner or administrator privileges. Link an authorized owner Discord account in Settings to access this panel.
+          <h2 class="sc-page-title" style="font-size:1.35rem;">Admin Panel Locked</h2>
+          <p class="sc-page-subtitle" style="margin:8px 0 18px;">
+            Enter the master password from <code>config.json</code> (<code>adminMasterPassword</code>) or link an owner Discord account in Settings.
           </p>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('settings')">Go to Settings</button>
+          <form onsubmit="AdminView.unlockWithMasterPassword(); return false;" style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+            <input type="password" id="admin-master-pass-input" class="form-input" placeholder="Enter master password..." required autocomplete="current-password" />
+            <button type="submit" id="btn-admin-unlock" class="btn btn-primary" style="width:100%;">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
+              Unlock Admin Panel
+            </button>
+          </form>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('settings')">Go to Settings</button>
+          </div>
         </div>
       `;
       return;
@@ -534,6 +543,28 @@ const AdminView = {
       `;
     } catch (err) {
       container.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`;
+    }
+  },
+
+  async unlockWithMasterPassword() {
+    const input = document.getElementById('admin-master-pass-input');
+    const btn = document.getElementById('btn-admin-unlock');
+    const password = input ? input.value : '';
+    if (!password) return;
+
+    App.buttonLoading(btn, 'Unlocking...');
+    try {
+      const res = await API.post('/api/auth/admin-unlock', { password });
+      if (res.success && res.user) {
+        API.isAdmin = res.user.isAdmin;
+        App.updateUserBadge(res.user);
+        Toasts.success('Admin panel unlocked for 12 hours.');
+        this.render();
+      }
+    } catch (err) {
+      Toasts.error(err.message || 'Unlock failed');
+    } finally {
+      App.buttonReset(btn);
     }
   },
 

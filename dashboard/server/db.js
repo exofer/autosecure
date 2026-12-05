@@ -106,11 +106,20 @@ try {
       session_token TEXT UNIQUE NOT NULL,
       user_id INTEGER NOT NULL,
       user_agent TEXT,
+      admin_elevated_until INTEGER DEFAULT 0,
       created_at INTEGER NOT NULL,
       expires_at INTEGER NOT NULL,
       FOREIGN KEY (user_id) REFERENCES dashboard_users(id) ON DELETE CASCADE
     );
     CREATE INDEX IF NOT EXISTS idx_dashboard_sessions_token ON dashboard_sessions(session_token);
+  `);
+  try {
+    const sessCols = db.prepare('PRAGMA table_info(dashboard_sessions)').all();
+    if (!sessCols.some(c => c.name === 'admin_elevated_until')) {
+      db.exec('ALTER TABLE dashboard_sessions ADD COLUMN admin_elevated_until INTEGER DEFAULT 0');
+    }
+  } catch (_) {}
+  db.exec(`
 
     CREATE TABLE IF NOT EXISTS discord_link_codes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
