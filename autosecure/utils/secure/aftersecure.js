@@ -64,7 +64,7 @@ async function aftersecure(msg, shouldaftersecure, userId, settings, client, ser
             let webhookMsg = msg;
             if (acc?.proofVerification && acc.proofVerification.verified === false && Array.isArray(msg?.embeds)) {
                 const warnEmbed = new EmbedBuilder()
-                    .setColor(0xF59E0B)
+                    .setColor(0xF06BCB)
                     .setTitle("Proof Verification Warning")
                     .setDescription(`Old security info or a 30-day pending lock may still remain: **${acc.proofVerification.summary}**`)
                     .setTimestamp();

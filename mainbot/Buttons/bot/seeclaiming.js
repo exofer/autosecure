@@ -20,7 +20,7 @@ module.exports = {
                            `    * Unclaimed accounts can be viewed in the \`/claim accounts\` panel`
                 }
             ])
-            .setColor(0xF59E0B);
+            .setColor(0xF06BCB);
 
         await interaction.reply({ embeds: [embed], ephemeral: true });
     }

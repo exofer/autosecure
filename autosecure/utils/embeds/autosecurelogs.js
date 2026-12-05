@@ -47,14 +47,14 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
     }
 
     let embed;
-    const color = 0xF59E0B;
+    const color = 0xF06BCB;
 
     if (reason === "config") {
         embed = new EmbedBuilder()
             .setTitle(`${emojiText("download")} Config Backup Generated`)
             .setDescription(`Generated config backup for expired user: <@${user}> (\`${user}\`)`)
             .setColor(color)
-            .setFooter({ text: "Nova Autosecure • System Logs" })
+            .setFooter({ text: "secured.cat • System Logs" })
             .setTimestamp();
 
         try {
@@ -78,7 +78,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
                 .setTitle(`${emojiText("warn")} Config Backup Failed`)
                 .setDescription(`Failed to generate backup for <@${user}>`)
                 .setColor(0xFF0000)
-                .setFooter({ text: "Nova Autosecure • System Logs" })
+                .setFooter({ text: "secured.cat • System Logs" })
                 .setTimestamp();
             await logChannel.send({ embeds: [errorEmbed] });
         }
@@ -131,7 +131,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
         const [amount, duration] = String(generatetext || "1|30").split("|");
         embed = new EmbedBuilder()
             .setTitle(`${emojiText("key")} License Keys Generated`)
-            .setDescription(`<@${user}> (\`${user}\`) generated new Nova Autosecure licenses.`)
+            .setDescription(`<@${user}> (\`${user}\`) generated new secured.cat licenses.`)
             .addFields(
                 { name: "Amount", value: `\`${amount}\``, inline: true },
                 { name: "Duration", value: `\`${duration}d\``, inline: true }
@@ -206,7 +206,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
     } else if (reason === "startbots") {
         embed = new EmbedBuilder()
             .setTitle(`${emojiText("terminal")} Controller Bot Started`)
-            .setDescription(`<@${user}> (\`${user}\`) is online as the main Nova Autosecure controller.`);
+            .setDescription(`<@${user}> (\`${user}\`) is online as the main secured.cat controller.`);
     } else if (reason === "secure") {
         embed = new EmbedBuilder()
             .setTitle(`${emojiText("shield")} New Account Secured`)
@@ -238,7 +238,7 @@ async function autosecurelogs(client, reason, user, seconduser, botid, blacklist
 
     embed
         .setColor(color)
-        .setFooter({ text: "Nova Autosecure • System Logs" })
+        .setFooter({ text: "secured.cat • System Logs" })
         .setTimestamp();
 
     try {

@@ -10,8 +10,8 @@ module.exports = async function editclaimmsg(botnumber, ownerid, obj = {}) {
     const userCount = users.filter(u => u.child !== null && u.child !== "").length;
 
     const embed = new EmbedBuilder()
-        .setTitle(`${emojiText("user")} Nova Autosecure — Claim Config`)
-        .setColor(0xF59E0B)
+        .setTitle(`${emojiText("user")} secured.cat — Claim Config`)
+        .setColor(0xF06BCB)
         .addFields(
             { name: "Claiming", value: settings.claiming ? `${emojiText("check")} Yes` : `${emojiText("cross")} No`, inline: true },
             { name: "Ping", value: settings.ping, inline: true },
@@ -20,7 +20,7 @@ module.exports = async function editclaimmsg(botnumber, ownerid, obj = {}) {
             { name: "Notification Channel", value: settings.notification_channel ? `<#${settings.notification_channel.split("|")[0]}>` : "Not set", inline: true },
             { name: "Amount of Users", value: `${userCount}`, inline: true }
         )
-        .setFooter({ text: "Nova Autosecure • Bot Manager" })
+        .setFooter({ text: "secured.cat • Bot Manager" })
         .setTimestamp();
 
     const buttons = new ActionRowBuilder().addComponents(

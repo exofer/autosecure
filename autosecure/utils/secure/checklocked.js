@@ -1,6 +1,6 @@
 const https = require('https');
 const axios = require('axios');
-const { HttpsProxyAgent } = require('https-proxy-agent'); // <:nova_check:1577318951170609255> FIXED
+const { HttpsProxyAgent } = require('https-proxy-agent'); // <:sc_check:1578646668742754443> FIXED
 
 module.exports = async function checklocked(email) {
   const config = require('../../../config.json');

@@ -19,7 +19,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
 
   if (!result || result.length === 0) {
     return {
-      content: "<:nova_cross:1577318953460437179> Bot not found in database. Please report this issue.",
+      content: "<:sc_cross:1578646679815585864> Bot not found in database. Please report this issue.",
       ephemeral: true
     };
   }
@@ -57,13 +57,13 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
     c?.user?.displayAvatarURL() ||
     "https://media.tenor.com/ZlZZTd366EYAAAAe/we-have-no-sappers-dog-accepting-fate.png";
 
-  const statusText = c ? "<:nova_check:1577318951170609255> ONLINE" : "<:nova_cross:1577318953460437179> OFFLINE";
+  const statusText = c ? "<:sc_check:1578646668742754443> ONLINE" : "<:sc_cross:1578646679815585864> OFFLINE";
   const statusColor = c ? 0x2ECC71 : 0xE74C3C;
 
   /* ───────── WIDE DASHBOARD EMBED ───────── */
   const embed = new EmbedBuilder()
     .setColor(statusColor)
-    .setTitle(`${emojiText("terminal")} Nova Autosecure — Bot Control Dashboard`)
+    .setTitle(`${emojiText("terminal")} secured.cat — Bot Control Dashboard`)
     .setThumbnail(avatar)
     .setDescription(
       "**━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━**\n" +
@@ -77,28 +77,28 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
     )
     .addFields(
       {
-        name: "<:nova_shield:1577318913836978287> BOT IDENTITY",
+        name: "<:sc_shield:1578646739983007764> BOT IDENTITY",
         value:
-          `**<:nova_arrow:1577329667344572532> Old Name**\n\`${oldName}\`\n\n` +
-          `**<:nova_arrow:1577329667344572532> Current Name**\n\`${currentName}\``,
+          `**<:sc_arrow:1578646655723638844> Old Name**\n\`${oldName}\`\n\n` +
+          `**<:sc_arrow:1578646655723638844> Current Name**\n\`${currentName}\``,
         inline: true
       },
       {
-        name: "<:nova_help:1577326677447409676> SESSION",
+        name: "<:sc_help:1578646700480790711> SESSION",
         value: c
           ? `**Started**\n<t:${sessionStart}:R>\n\n**State**\nRunning`
           : "**State**\nOffline",
         inline: true
       },
       {
-        name: "<:nova_shield:1577318913836978287> LIFECYCLE",
+        name: "<:sc_shield:1578646739983007764> LIFECYCLE",
         value:
           `**Created On**\n\`${createdFmt}\`\n\n` +
           `**Restart Safe**\nYes`,
         inline: true
       },
       {
-        name: "<:nova_arrow:1577329667344572532> IMPORTANT NOTICE",
+        name: "<:sc_arrow:1578646655723638844> IMPORTANT NOTICE",
         value:
           "**Changes may take up to 30 seconds to apply.**\n" +
           "Avoid clicking buttons repeatedly while processing.",
@@ -106,7 +106,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
       }
     )
     .setFooter({
-      text: "Nova Autosecure • Bot Manager"
+      text: "secured.cat • Bot Manager"
     })
     .setTimestamp();
 

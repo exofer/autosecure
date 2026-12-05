@@ -15,8 +15,8 @@ const DEFAULT_CLAIM_EMBED = {
     "• Instant DM delivery & stats overview\n" +
     "• Dedicated support from the bot owner\n\n" +
     "Click the button below to open a private ticket.",
-  color: 0xf59e0b,
-  footer: { text: "Nova AutoSecure" }
+  color: 0xF06BCB,
+  footer: { text: "secured.cat" }
 };
 
 const DEFAULT_CLAIM_BUTTON = {
@@ -28,7 +28,7 @@ const DEFAULT_CLAIM_BUTTON = {
 const DEFAULT_TICKET_MESSAGE =
   "Thank you for opening a claim access ticket! Please share your budget, preferred split/plan, and any questions while the bot owner assists you.";
 
-function parseHexColor(input, fallback = 0xf59e0b) {
+function parseHexColor(input, fallback = 0xF06BCB) {
   if (typeof input === "number" && !Number.isNaN(input)) return input;
   if (!input || typeof input !== "string") return fallback;
   const cleaned = input.trim().replace(/^#/, "");
@@ -187,7 +187,7 @@ async function buildClaimEditorMessage(client) {
 
   const settingsSummary = new EmbedBuilder()
     .setTitle("Claim Access Embed Customizer")
-    .setColor(0xf59e0b)
+    .setColor(0xF06BCB)
     .setDescription("Customize the embed above, then post it to any channel using **Post Here** or `/claimembed action:Post`.")
     .addFields(
       { name: "Color", value: `\`${colorHex}\``, inline: true },

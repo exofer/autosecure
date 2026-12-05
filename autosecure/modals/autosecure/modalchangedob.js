@@ -43,7 +43,7 @@ module.exports = {
                     [ownerid, botnumber]
                 );
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "<:nova_check:1577318951170609255> Changed back to default since you didn't set a value!";
+                msg.content = "<:sc_check:1578646668742754443> Changed back to default since you didn't set a value!";
                 return await interaction.update(msg);
             }
 
@@ -57,7 +57,7 @@ module.exports = {
                 numericYear < 1933 || numericYear > 2007
             ) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "<:nova_cross:1577318953460437179> Invalid day, month, or year provided.";
+                msg.content = "<:sc_cross:1578646679815585864> Invalid day, month, or year provided.";
                 return await interaction.update(msg);
             }
 
@@ -83,7 +83,7 @@ module.exports = {
 
             if (numericDay < 1 || numericDay > daysInMonth[numericMonth]) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = `<:nova_cross:1577318953460437179> Invalid day for the selected month.`;
+                msg.content = `<:sc_cross:1578646679815585864> Invalid day for the selected month.`;
                 return await interaction.update(msg);
             }
 
@@ -91,7 +91,7 @@ module.exports = {
 
             if (!isoCountry) {
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "<:nova_cross:1577318953460437179> Invalid country name or code.";
+                msg.content = "<:sc_cross:1578646679815585864> Invalid country name or code.";
                 return await interaction.update(msg);
             }
 
@@ -103,7 +103,7 @@ module.exports = {
             );
 
             const updatedMsg = await editautosecuremsg(botnumber, ownerid);
-            updatedMsg.content = "<:nova_check:1577318951170609255> DOB and region updated successfully!";
+            updatedMsg.content = "<:sc_check:1578646668742754443> DOB and region updated successfully!";
             await interaction.update(updatedMsg);
 
         } catch (error) {
@@ -111,13 +111,13 @@ module.exports = {
             try {
                 let [t, botnumber, ownerid] = interaction.customId.split("|");
                 const msg = await editautosecuremsg(botnumber, ownerid);
-                msg.content = "<:nova_cross:1577318953460437179> An error occurred while processing your DOB change.";
+                msg.content = "<:sc_cross:1578646679815585864> An error occurred while processing your DOB change.";
                 await interaction.update(msg);
             } catch (err) {
                 console.error("Error handling error:", err);
                 if (!interaction.replied && !interaction.deferred) {
                     await interaction.reply({
-                        content: "<:nova_cross:1577318953460437179> An error occurred while processing your DOB change.",
+                        content: "<:sc_cross:1578646679815585864> An error occurred while processing your DOB change.",
                         ephemeral: true
                     });
                 }

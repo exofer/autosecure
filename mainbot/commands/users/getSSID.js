@@ -44,7 +44,7 @@ module.exports = {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor(0xB8D2F0)
+            .setColor(0xF06BCB)
             .setDescription(
               "Use this guide to manually get Minecraft SSID (Bearer Token) for each account you own (takes ~20-30 seconds):\nhttps://kqzz.github.io/mc-bearer-token/"
             )
@@ -152,7 +152,7 @@ module.exports = {
         return interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setColor(0xB8D2F0)
+              .setColor(0xF06BCB)
               .setTitle(userProfile.name)
               .setDescription(`\`\`\`${sid}\`\`\``)
           ],

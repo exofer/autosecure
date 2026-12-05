@@ -74,7 +74,7 @@ async function sendHighValueLog(client, settings, baseMsg, acc, stats) {
     if (!channel) return false;
 
     const bannerEmbed = new EmbedBuilder()
-      .setColor(0xF59E0B)
+      .setColor(0xF06BCB)
       .setTitle(`${emojiText("trophy")} High-Value Account Logged`)
       .setDescription(
         [

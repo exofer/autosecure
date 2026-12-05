@@ -5,7 +5,7 @@ const { restartbots } = require("../../../autosecure/utils/bot/restartbots");
 const { checkofflinebots } = require("../../../autosecure/utils/process/helpers");
 const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
 
-const EMBED_COLOR = 0xF59E0B;
+const EMBED_COLOR = 0xF06BCB;
 const INIT_TIMEOUT = 30_000;
 const INIT_CHECK_INTERVAL = 500;
 
@@ -40,7 +40,7 @@ module.exports = {
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
                             .setDescription(
-                                "<:nova_warn:1577329664878448740> **Bot initialization is taking too long.**\nPlease report this to the developers."
+                                "<:sc_warn:1578646764091609148> **Bot initialization is taking too long.**\nPlease report this to the developers."
                             )
                     ]
                 });
@@ -56,7 +56,7 @@ module.exports = {
                     embeds: [
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
-                            .setTitle("<:nova_refresh:1577318925027512321> Restarting Offline Bots")
+                            .setTitle("<:sc_refresh:1578646733364265040> Restarting Offline Bots")
                             .setDescription(
                                 `Detected **${offlineBots.length}** offline bot(s). Attempting restart...`
                             )
@@ -70,7 +70,7 @@ module.exports = {
                     embeds: [
                         new EmbedBuilder()
                             .setColor(EMBED_COLOR)
-                            .setTitle("<:nova_check:1577318951170609255> Restart Attempt Finished")
+                            .setTitle("<:sc_check:1578646668742754443> Restart Attempt Finished")
                             .setDescription(restartMessage || "Restart process completed.")
                     ]
                 });
@@ -87,7 +87,7 @@ module.exports = {
             console.error("[BOTS COMMAND ERROR]", error);
 
             const errorMessage = {
-                content: "<:nova_cross:1577318953460437179> **An unexpected error occurred while managing your bots.**",
+                content: "<:sc_cross:1578646679815585864> **An unexpected error occurred while managing your bots.**",
                 embeds: []
             };
 

@@ -30,7 +30,7 @@ module.exports = async (client, username) => {
           embeds: [
             new EmbedBuilder()
               .setColor(0xf1c40f)
-              .setTitle("<:nova_clock:1577326571398897684> Initializing Bots")
+              .setTitle("<:sc_clock:1578646672106323992> Initializing Bots")
               .setDescription(
                 "We're still initializing your bots.\n\n" +
                 "If this takes longer than expected, please contact support."
@@ -139,8 +139,8 @@ module.exports = async (client, username) => {
 
     /* ───────────── MAIN EMBED (POLISHED) ───────────── */
     const embed = new EmbedBuilder()
-      .setColor(0xF59E0B)
-      .setTitle(`${emojiText("terminal")} Nova Autosecure — Bot Manager`)
+      .setColor(0xF06BCB)
+      .setTitle(`${emojiText("terminal")} secured.cat — Bot Manager`)
       .setDescription(
         "**Overview**\n" +
         `• **Slots Used:** ${currentUsedSlots} / ${slots}\n` +
@@ -153,7 +153,7 @@ module.exports = async (client, username) => {
         `${emojiText("arrow")} **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
         `${emojiText("clock")} *Bot updates may take up to 30 seconds to reflect.*`
       )
-      .setFooter({ text: "Nova Autosecure • Bot Manager" })
+      .setFooter({ text: "secured.cat • Bot Manager" })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(selectMenu);

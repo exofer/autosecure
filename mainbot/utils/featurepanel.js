@@ -2,7 +2,7 @@ const { EmbedBuilder } = require("discord.js");
 const { emojiText } = require("../../autosecure/utils/emojis");
 
 
-const EMBED_COLOR = 0xF59E0B;
+const EMBED_COLOR = 0xF06BCB;
 const DIVIDER = "━━━━━━━━━━━━━━━━━━";
 
 /**
@@ -14,7 +14,7 @@ async function featurepanel(guild = null) {
     const guildIcon = guild?.iconURL?.({ size: 256 }) ?? null;
 
     const embed = new EmbedBuilder()
-      .setTitle(`${emojiText("terminal")} Nova Autosecure — Feature Overview`)
+      .setTitle(`${emojiText("terminal")} secured.cat — Feature Overview`)
       .setDescription(
         [
           "**The most trusted AutoSecure system**",
@@ -27,7 +27,7 @@ async function featurepanel(guild = null) {
       .setColor(EMBED_COLOR)
       .setTimestamp()
       .setFooter({
-        text: "Nova Autosecure • Automated Security Suite",
+        text: "secured.cat • Automated Security Suite",
         iconURL: guildIcon ?? undefined,
       });
 
@@ -50,7 +50,7 @@ async function featurepanel(guild = null) {
           "- Optional post-verification actions (kick, ban, role, DM)",
       },
       {
-        name: "<:nova_lock:1577326574062010458> AutoSecure Core",
+        name: "<:sc_lock:1578646713399509042> AutoSecure Core",
         value:
           "- Disable 2FA\n" +
           "- Generate recovery codes\n" +
@@ -65,7 +65,7 @@ async function featurepanel(guild = null) {
           "- Microsoft account info management",
       },
       {
-        name: "<:nova_terminal:1577326680245014609> Optional Features",
+        name: "<:sc_terminal:1578646746433724436> Optional Features",
         value:
           "- Secure accounts without Minecraft\n" +
           "- Disable multiplayer\n" +
@@ -78,7 +78,7 @@ async function featurepanel(guild = null) {
           "- Remove connected devices",
       },
       {
-        name: "<:nova_shield:1577318913836978287> Claiming System",
+        name: "<:sc_shield:1578646739983007764> Claiming System",
         value:
           "- Full account or SSID-only claiming\n" +
           "- Auto-split system (owner-defined ratios)\n" +
@@ -87,13 +87,13 @@ async function featurepanel(guild = null) {
           "- Auto-claim to owner after 1–7 days",
       },
       {
-        name: "<:nova_arrow:1577329667344572532> How Do I Use It?",
+        name: "<:sc_arrow:1578646655723638844> How Do I Use It?",
         value:
           "- `/secure` (OTP, Recovery Code, MSAUTH, Secret Key)\n" +
           "- Built-in phisher system",
       },
       {
-        name: "<:nova_arrow:1577329667344572532> Coming Soon",
+        name: "<:sc_arrow:1578646655723638844> Coming Soon",
         value:
           "- Outlook email access\n" +
           "- Automatic game & valuable detection",
@@ -113,13 +113,13 @@ async function featurepanel(guild = null) {
     );
 
     return {
-      content: " ", // <:nova_check:1577318951170609255> never empty (prevents Discord errors)
+      content: " ", // <:sc_check:1578646668742754443> never empty (prevents Discord errors)
       embeds: [embed],
     };
   } catch (error) {
     console.error("Error creating feature panel:", error);
     return {
-      content: "<:nova_cross:1577318953460437179> Failed to generate feature panel.",
+      content: "<:sc_cross:1578646679815585864> Failed to generate feature panel.",
       embeds: [],
     };
   }

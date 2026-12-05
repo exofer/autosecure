@@ -23,7 +23,7 @@ if (
         embeds: [
             new EmbedBuilder()
                 .setTitle("No secret key available for this account.")
-                .setColor("#87CEEB")
+                .setColor('#F06BCB')
         ],
         ephemeral: true
     });

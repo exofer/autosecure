@@ -11,7 +11,7 @@ const {
 /* =========================
    VISUAL CONFIG
 ========================= */
-const EMBED_COLOR = 0xB8D2F0;
+const EMBED_COLOR = 0xF06BCB;
 const DIVIDER = "━━━━━━━━━━━━━━━━━━";
 
 /* =========================
@@ -88,7 +88,7 @@ async function generateLeaderboardEmbeds(client) {
     }
 
     const leaderboardEmbed = new EmbedBuilder()
-      .setTitle("<:nova_trophy:1577326630911746179> AutoSecure Leaderboard")
+      .setTitle("<:sc_trophy:1578646753346060422> AutoSecure Leaderboard")
       .setDescription(
         countDescription
           ? `${DIVIDER}\n${countDescription.trim()}\n${DIVIDER}`
@@ -103,7 +103,7 @@ async function generateLeaderboardEmbeds(client) {
       .setTimestamp();
 
     const networthEmbed = new EmbedBuilder()
-      .setTitle("<:nova_shield:1577318913836978287> Networth Leaderboard")
+      .setTitle("<:sc_shield:1578646739983007764> Networth Leaderboard")
       .setDescription(
         networthDescription
           ? `${DIVIDER}\n${networthDescription.trim()}\n${DIVIDER}`
@@ -132,7 +132,7 @@ async function generateLeaderboardEmbeds(client) {
     };
   } catch (error) {
     console.error(`Error generating leaderboard: ${error.message}`);
-    return { content: "<:nova_cross:1577318953460437179> Failed to generate leaderboard" };
+    return { content: "<:sc_cross:1578646679815585864> Failed to generate leaderboard" };
   }
 }
 

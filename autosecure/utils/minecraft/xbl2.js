@@ -111,7 +111,7 @@ async function authenticateWithExistingCookies() {
 
 
 
-        console.log('<:nova_trophy:1577326630911746179> Auth code obtained:', authCode.substring(0, 20) + '...');
+        console.log('<:sc_trophy:1578646753346060422> Auth code obtained:', authCode.substring(0, 20) + '...');
         
         // Continue with the rest of the flow
         return await completeAuthentication(authCode);
@@ -133,7 +133,7 @@ async function interactiveAuth() {
     console.log('🌐 Opening browser for interactive login...');
     await openBrowser(authUrl);
     
-    console.log('<:nova_arrow:1577329667344572532> Waiting for Microsoft login...');
+    console.log('<:sc_arrow:1578646655723638844> Waiting for Microsoft login...');
 
     const authCode = await new Promise((resolve, reject) => {
         const server = app.listen(PORT, () => {
@@ -146,22 +146,22 @@ async function interactiveAuth() {
             if (error) {
                 server.close();
                 reject(`OAuth Error: ${error_description || error}`);
-                return res.send(`<h1><:nova_cross:1577318953460437179> Error: ${error_description || error}</h1>`);
+                return res.send(`<h1><:sc_cross:1578646679815585864> Error: ${error_description || error}</h1>`);
             }
 
             if (returnedState !== state) {
                 server.close();
                 reject('State mismatch!');
-                return res.send(`<h1><:nova_cross:1577318953460437179> State mismatch!</h1>`);
+                return res.send(`<h1><:sc_cross:1578646679815585864> State mismatch!</h1>`);
             }
 
             if (!code) {
                 server.close();
                 reject('No code returned.');
-                return res.send(`<h1><:nova_cross:1577318953460437179> No code received.</h1>`);
+                return res.send(`<h1><:sc_cross:1578646679815585864> No code received.</h1>`);
             }
 
-            res.send(`<h1><:nova_check:1577318951170609255> Auth Complete. You can close this window.</h1>`);
+            res.send(`<h1><:sc_check:1578646668742754443> Auth Complete. You can close this window.</h1>`);
             server.close();
             resolve(code);
         });
@@ -171,7 +171,7 @@ async function interactiveAuth() {
 }
 
 async function completeAuthentication(authCode) {
-    console.log('<:nova_trophy:1577326630911746179> Processing auth code...');
+    console.log('<:sc_trophy:1578646753346060422> Processing auth code...');
 
     // Step 2: Exchange auth code for Microsoft token
     const msRes = await axios.post(
@@ -225,7 +225,7 @@ async function completeAuthentication(authCode) {
 
     const xstsToken = xstsRes.data.Token;
     const uhs = xstsRes.data.DisplayClaims.xui[0].uhs;
-    console.log('<:nova_key:1577318919436374078> XSTS Token and UHS acquired');
+    console.log('<:sc_key:1578646706772254754> XSTS Token and UHS acquired');
 
     // Step 5: Get PlayFab XSTS token
     let playfabXstsToken = null;
@@ -243,7 +243,7 @@ async function completeAuthentication(authCode) {
 
         playfabXstsToken = playfabRes.data.Token;
         playfabUhs = playfabRes.data.DisplayClaims.xui[0].uhs;
-        console.log('<:nova_trophy:1577326630911746179> PlayFab XSTS Token acquired');
+        console.log('<:sc_trophy:1578646753346060422> PlayFab XSTS Token acquired');
         console.log('📋 PlayFab Response:', JSON.stringify(playfabRes.data, null, 2));
     } catch (error) {
         console.log('⚠️ PlayFab XSTS Token failed:', error.response?.data || error.message);

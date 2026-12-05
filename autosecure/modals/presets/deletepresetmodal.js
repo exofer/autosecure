@@ -19,7 +19,7 @@ module.exports = {
       );
 
       if (results.length === 0) {
-        msg.content = "<:nova_cross:1577318953460437179> Couldn't find this preset";
+        msg.content = "<:sc_cross:1578646679815585864> Couldn't find this preset";
         await interaction.reply(msg);
         return;
       }
@@ -32,14 +32,14 @@ module.exports = {
 
 
       msg = await editpresetsmsg(botnumber, userid, page);
-      msg.content = "<:nova_check:1577318951170609255> Preset deleted successfully";
+      msg.content = "<:sc_check:1578646668742754443> Preset deleted successfully";
       await interaction.reply(msg);
 
     } catch (error) {
       console.error("Error handling preset:", error);
 
       const errorMsg = await editpresetsmsg(botnumber, userid, page);
-      errorMsg.content = "<:nova_warn:1577329664878448740> An error occurred while processing your request";
+      errorMsg.content = "<:sc_warn:1578646764091609148> An error occurred while processing your request";
       await interaction.reply(errorMsg);
     }
   }

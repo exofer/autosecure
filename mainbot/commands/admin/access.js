@@ -149,7 +149,7 @@ module.exports = {
         },
         {
           name: "code",
-          description: "Promo code (e.g. NOVA20)",
+          description: "Promo code (e.g. CAT20)",
           type: 3,
           required: false
         },
@@ -169,7 +169,7 @@ module.exports = {
     },
     {
       name: "setlog",
-      description: "Set the main Nova Autosecure Discord log channel [OWNER]",
+      description: "Set the main secured.cat Discord log channel [OWNER]",
       type: 1,
       options: [
         {
@@ -278,8 +278,8 @@ module.exports = {
       const [hvBotCount] = await queryParams("SELECT COUNT(*) as c FROM autosecure WHERE high_value_channel IS NOT NULL").catch(() => [{ c: 0 }]);
 
       const healthEmbed = new EmbedBuilder()
-        .setColor(0xF59E0B)
-        .setTitle(`${emojiText("terminal")} Nova Autosecure — System Health`)
+        .setColor(0xF06BCB)
+        .setTitle(`${emojiText("terminal")} secured.cat — System Health`)
         .addFields(
           { name: `${emojiText("key")} Hypixel API v2`, value: key ? `${emojiText("check")} Key Configured` : `${emojiText("warn")} Missing Key`, inline: true },
           { name: `${emojiText("device")} Active Bots`, value: `${autosecureMap.size} running`, inline: true },
@@ -329,7 +329,7 @@ module.exports = {
       return interaction.reply({
         embeds: [
           new EmbedBuilder()
-            .setColor(0xF59E0B)
+            .setColor(0xF06BCB)
             .setTitle("Storefront Promo Codes")
             .setDescription(desc)
             .setTimestamp()
@@ -349,7 +349,7 @@ module.exports = {
       );
       await autosecurelogs(client, "startbots", client.user.id);
       return interaction.reply({
-        content: `<:nova_check:1577318951170609255> Main Discord log channel set to <#${targetChannel.id}>.`,
+        content: `<:sc_check:1578646668742754443> Main Discord log channel set to <#${targetChannel.id}>.`,
         ephemeral: true
       });
     }
@@ -507,7 +507,7 @@ async function handlesendembed(client, interaction, selected) {
         const helpMsg = createhelppanel()
         await interaction.channel.send(helpMsg);
         return interaction.reply({ 
-          content: `<:nova_check:1577318951170609255> Successfully sent guide panel to this channel!`, 
+          content: `<:sc_check:1578646668742754443> Successfully sent guide panel to this channel!`, 
           ephemeral: true 
         });
 
@@ -515,7 +515,7 @@ async function handlesendembed(client, interaction, selected) {
         const featureMsg = await featurepanel()
         await interaction.channel.send(featureMsg);
         return interaction.reply({ 
-          content: `<:nova_check:1577318951170609255> Successfully sent features panel to this channel!`, 
+          content: `<:sc_check:1578646668742754443> Successfully sent features panel to this channel!`, 
           ephemeral: true 
         });
 
@@ -523,7 +523,7 @@ async function handlesendembed(client, interaction, selected) {
         const purchasemsg = await purchasepanel();
         await interaction.channel.send(purchasemsg);
         return interaction.reply({ 
-          content: `<:nova_check:1577318951170609255> Successfully sent purchase msg to this channel!`, 
+          content: `<:sc_check:1578646668742754443> Successfully sent purchase msg to this channel!`, 
           ephemeral: true 
         });
 
@@ -597,7 +597,7 @@ case "leaderboard":
     await updatemessageid(sentMessage.id, currentChannelId);
 
     const msg = deletedOld
-      ? "Old leaderboard message was deleted. <:nova_check:1577318951170609255>\nNew leaderboard posted successfully."
+      ? "Old leaderboard message was deleted. <:sc_check:1578646668742754443>\nNew leaderboard posted successfully."
       : "No old leaderboard message found or couldn't be deleted.\nNew leaderboard posted successfully.";
 
     await interaction.editReply({
@@ -607,7 +607,7 @@ case "leaderboard":
   } catch (err) {
     console.error("Failed to send leaderboard or update DB:", err);
     await interaction.editReply({
-      content: `<:nova_cross:1577318953460437179> Failed to post leaderboard.`,
+      content: `<:sc_cross:1578646679815585864> Failed to post leaderboard.`,
       ephemeral: true
     });
   }
@@ -633,25 +633,25 @@ case "leaderboard":
               label: 'Request purchase with different method!',
               description: 'Ex: different crypto, paypal, so on',
               value: 'purchase',
-              emoji: '<:nova_wallet:1577326602981744832>'
+              emoji: '<:sc_wallet:1578646760153153677>'
             },
             {
               label: 'Suggestions/Autosecure Issues',
               description: 'Report bugs or suggest improvements',
               value: 'suggestion',
-              emoji: '<:nova_help:1577326677447409676>'
+              emoji: '<:sc_help:1578646700480790711>'
             },
             {
               label: 'License Recovery',
               description: 'Get help with license issues',
               value: 'license',
-              emoji: '<:nova_key:1577318919436374078>'
+              emoji: '<:sc_key:1578646706772254754>'
             },
             {
               label: 'Account issues',
               description: 'Request account recovery (database)',
               value: 'recoveraccount',
-              emoji: '<:nova_lock:1577326574062010458>'
+              emoji: '<:sc_lock:1578646713399509042>'
             }
           ]);
 
@@ -663,20 +663,20 @@ case "leaderboard":
         });
 
         return interaction.reply({ 
-          content: `<:nova_check:1577318951170609255> Ticket panel created successfully!`, 
+          content: `<:sc_check:1578646668742754443> Ticket panel created successfully!`, 
           ephemeral: true 
         });
 
       default:
         return interaction.reply({ 
-          content: "<:nova_cross:1577318953460437179> Invalid option selected.", 
+          content: "<:sc_cross:1578646679815585864> Invalid option selected.", 
           ephemeral: true 
         });
     }
   } catch (error) {
     console.error("Error in handlesendembed:", error);
     return interaction.reply({ 
-      content: `<:nova_cross:1577318953460437179> Failed to send panel: ${error.message}`, 
+      content: `<:sc_cross:1578646679815585864> Failed to send panel: ${error.message}`, 
       ephemeral: true 
     });
   }
@@ -709,14 +709,14 @@ case "resetcount":
       await queryParams(`UPDATE controlbot SET ticketcount = 0 WHERE id = ?`, [1], "run");
 
       await interaction.reply({
-        content: `<:nova_check:1577318951170609255> Ticket count has been successfully reset to 0.`,
+        content: `<:sc_check:1578646668742754443> Ticket count has been successfully reset to 0.`,
         ephemeral: true
       });
     }
   } catch (error) {
     console.error("Error resetting ticket count:", error);
     await interaction.reply({
-      content: `<:nova_cross:1577318953460437179> An error occurred while resetting the ticket count.`,
+      content: `<:sc_cross:1578646679815585864> An error occurred while resetting the ticket count.`,
       ephemeral: true
     });
   }
@@ -894,7 +894,7 @@ case "enterapi":
             return;
           }
         
-          let response = "**<:nova_terminal:1577326680245014609> Database Structure:**\n";
+          let response = "**<:sc_terminal:1578646746433724436> Database Structure:**\n";
           for (const table of tables) {
             const columns = await queryParams(`PRAGMA table_info(${table.name})`, []);
             const columnDetails = columns.map(col => `  - \`${col.name}\` (${col.type})`).join("\n");
@@ -1202,18 +1202,18 @@ async function handleremoveslot(client, interaction) {
   const newSlotCount = existing[0].slots - 1;
   if (newSlotCount < 1){
     let cantembed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setDescription("User already has 1 bot")
     return interaction.reply({ embeds: [cantembed], ephemeral: true });
   }
   await queryParams("UPDATE slots SET slots = ? WHERE user_id = ?", [newSlotCount, userId]);
 
   const embed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setDescription("## Removed bot slot!");
 
   const dmembed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setDescription("A Lifetime Bot Slot was removed from your account.")
     .addFields({ name: "Updated slots", value: `\`\`\`${newSlotCount}\`\`\``, inline: false });
 
@@ -1222,7 +1222,7 @@ async function handleremoveslot(client, interaction) {
   } catch (e) {
     console.error("Failed to DM user:", e);
     const fixembed = new EmbedBuilder()
-      .setColor(0xF59E0B)
+      .setColor(0xF06BCB)
       .setDescription(`**Removed slot but couldn't dm!**`);
     return interaction.reply({ embeds: [fixembed], ephemeral: true });
   }
@@ -1243,7 +1243,7 @@ async function handlecheckredeemed(client, interaction) {
     const info = redeemedlicense[0];
     await interaction.reply({
       content: 
-        `<:nova_lock:1577326574062010458> The license key \`${key}\` has **already been redeemed**.\n` +
+        `<:sc_lock:1578646713399509042> The license key \`${key}\` has **already been redeemed**.\n` +
         `• Redeemed by: <@${info.user_id}>\n` +
         `• Expiry: \`${info.expiry || 'Unknown'}\`\n` +
         `• Trial: \`${info.istrial === 1 ? 'Yes' : 'No'}\``,
@@ -1253,21 +1253,21 @@ async function handlecheckredeemed(client, interaction) {
     const info = isnormallicense[0];
     await interaction.reply({
       content:
-        `<:nova_check:1577318951170609255> The license key \`${key}\` is a **valid license** and has **not been redeemed yet**.\n` +
+        `<:sc_check:1578646668742754443> The license key \`${key}\` is a **valid license** and has **not been redeemed yet**.\n` +
         `• Duration: \`${info.duration || 'Unknown'}\``,
       ephemeral: true
     });
   } else if (isunusedslotkey && isunusedslotkey.length > 0) {
     await interaction.reply({
       content:
-        `<:nova_terminal:1577326680245014609> The license key \`${key}\` is a **valid unused slot key**.\n` +
+        `<:sc_terminal:1578646746433724436> The license key \`${key}\` is a **valid unused slot key**.\n` +
         `• This can be used to activate a slot under an existing license.`,
       ephemeral: true
     });
   } else {
     await interaction.reply({
       content:
-        `<:nova_cross:1577318953460437179> The license key \`${key}\` is **invalid** or does **not exist** in any known license table.`,
+        `<:sc_cross:1578646679815585864> The license key \`${key}\` is **invalid** or does **not exist** in any known license table.`,
       ephemeral: true
     });
   }
@@ -1295,7 +1295,7 @@ async function handlecreateslotkey(client, interaction) {
     try {
       const userObj = await client.users.fetch(userid);
       const dmembed = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setDescription(`You've been gifted an extra Lifetime Bot Slot by <@${interaction.user.id}>`)
         .addFields({ name: "Updated slots", value: `\`\`\`${currentSlots || 0}\`\`\``, inline: false })
       await userObj.send({ embeds: [dmembed] });
@@ -1354,7 +1354,7 @@ async function handleremoveuser(client, interaction) {
     const removalEmbed = new EmbedBuilder()
       .setTitle('Your access to Autosecure has been removed!')
       .setDescription(`Reason: ${reason}`)
-      .setColor(0xF59E0B);
+      .setColor(0xF06BCB);
     
 
     
@@ -1397,7 +1397,7 @@ async function handleDeleteAll(client, interaction) {
   const embed2 = new EmbedBuilder()
       .setTitle('Delete all Unused Licenses!')
       .setDescription('This action cannot be undone.')
-      .setColor(0xF59E0B);
+      .setColor(0xF06BCB);
 
   const button = new ButtonBuilder()
       .setCustomId('deletealllicenses')
@@ -1758,7 +1758,7 @@ async function handleBlacklistUser(client, interaction) {
         deleteuser(client, userId);
       }
       const blacklistEmbed = {
-        color: 0xF59E0B, // Red color
+        color: 0xF06BCB, // Red color
         title: 'User Blacklisted',
         description: `<@${userId}> has been blacklisted from Autosecure`,
         timestamp: new Date()
@@ -1912,7 +1912,7 @@ async function handleViewUsers(client, interaction) {
 
     const embed = {
       title: 'All Users with Access',
-      color: 0xF59E0B,
+      color: 0xF06BCB,
       description: userDetails.map(user => `${user.username} - Expires: ${user.expiry}`).join('\n'),
       timestamp: new Date()
     };
@@ -2025,7 +2025,7 @@ async function handleMarkPaid(client, interaction) {
 
   if (!invoiceId && !userId) {
     return interaction.editReply({
-      content: '<:nova_cross:1577318953460437179> Please provide an Invoice ID (via the `key` field) or a `user_id` to look up their pending invoice.'
+      content: '<:sc_cross:1578646679815585864> Please provide an Invoice ID (via the `key` field) or a `user_id` to look up their pending invoice.'
     });
   }
 
@@ -2035,7 +2035,7 @@ async function handleMarkPaid(client, interaction) {
     invoice = invoicesMap.get(invoiceId);
     if (!invoice) {
       return interaction.editReply({
-        content: `<:nova_cross:1577318953460437179> No active invoice found with ID \`${invoiceId}\`. It may have expired or already been processed.`
+        content: `<:sc_cross:1578646679815585864> No active invoice found with ID \`${invoiceId}\`. It may have expired or already been processed.`
       });
     }
   } else {
@@ -2048,20 +2048,20 @@ async function handleMarkPaid(client, interaction) {
     }
     if (!invoice) {
       return interaction.editReply({
-        content: `<:nova_cross:1577318953460437179> No pending invoice found for <@${userId}>. They may not have an active purchase thread.`
+        content: `<:sc_cross:1578646679815585864> No pending invoice found for <@${userId}>. They may not have an active purchase thread.`
       });
     }
   }
 
   if (invoice.status === INVOICE_STATUS.PAID) {
     return interaction.editReply({
-      content: `<:nova_warn:1577329664878448740> Invoice \`${invoice.invoiceId}\` is already marked as **PAID** (delivery status: **${invoice.deliveryStatus}**).`
+      content: `<:sc_warn:1578646764091609148> Invoice \`${invoice.invoiceId}\` is already marked as **PAID** (delivery status: **${invoice.deliveryStatus}**).`
     });
   }
 
   if (invoice.status === INVOICE_STATUS.CLOSED) {
     return interaction.editReply({
-      content: `<:nova_warn:1577329664878448740> Invoice \`${invoice.invoiceId}\` is **CLOSED** and can no longer be processed.`
+      content: `<:sc_warn:1578646764091609148> Invoice \`${invoice.invoiceId}\` is **CLOSED** and can no longer be processed.`
     });
   }
 
@@ -2073,7 +2073,7 @@ async function handleMarkPaid(client, interaction) {
   } catch (err) {
     console.error('[mark_paid] deliverProduct error:', err);
     return interaction.editReply({
-      content: `<:nova_cross:1577318953460437179> Invoice marked paid but product delivery failed: \`${err.message}\`. Please deliver the key manually.`
+      content: `<:sc_cross:1578646679815585864> Invoice marked paid but product delivery failed: \`${err.message}\`. Please deliver the key manually.`
     });
   }
 
@@ -2083,7 +2083,7 @@ async function handleMarkPaid(client, interaction) {
       const thread = await client.channels.fetch(invoice.thread_id).catch(() => null);
       if (thread && thread.isThread()) {
         await thread.send({
-          content: `<:nova_check:1577318951170609255> Payment manually confirmed by <@${interaction.user.id}>. Your key has been delivered! This thread will now be archived.`
+          content: `<:sc_check:1578646668742754443> Payment manually confirmed by <@${interaction.user.id}>. Your key has been delivered! This thread will now be archived.`
         });
         setTimeout(() => thread.setArchived(true, 'Invoice manually marked paid by admin').catch(() => {}), 3000);
       }
@@ -2097,7 +2097,7 @@ async function handleMarkPaid(client, interaction) {
 
   return interaction.editReply({
     content:
-      `<:nova_check:1577318951170609255> Invoice \`${invoice.invoiceId}\` has been manually marked as **PAID**.\n` +
+      `<:sc_check:1578646668742754443> Invoice \`${invoice.invoiceId}\` has been manually marked as **PAID**.\n` +
       `• Buyer: <@${invoice.user_id}>\n` +
       `• Product: \`${invoice.product_type || 'license'}\`\n` +
       `• Key delivered to DM${invoice.thread_id ? ' and purchase thread' : ''}.`
@@ -2133,9 +2133,9 @@ async function handleViewInvoices(client, interaction) {
   const fullText = lines.join('\n\n');
 
   if (fullText.length <= chunkSize) {
-    return interaction.editReply({ content: `<:nova_edit:1577326674838556842> **Active Invoices (${invoicesMap.size}):**\n\n${fullText}` });
+    return interaction.editReply({ content: `<:sc_edit:1578646690674507858> **Active Invoices (${invoicesMap.size}):**\n\n${fullText}` });
   }
 
   // Split into chunks if too long
-  await interaction.editReply({ content: `<:nova_edit:1577326674838556842> **Active Invoices (${invoicesMap.size}) — showing first entries:**\n\n${fullText.slice(0, chunkSize)}` });
+  await interaction.editReply({ content: `<:sc_edit:1578646690674507858> **Active Invoices (${invoicesMap.size}) — showing first entries:**\n\n${fullText.slice(0, chunkSize)}` });
 }

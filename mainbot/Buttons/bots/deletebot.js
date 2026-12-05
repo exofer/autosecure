@@ -10,7 +10,7 @@ module.exports = {
                 embeds: [
                     new EmbedBuilder()
                         .setTitle("Please use the main Autosecure bot to delete this bot!")
-                        .setColor("#87CEEB")
+                        .setColor('#F06BCB')
                 ],
                 ephemeral: true
             });

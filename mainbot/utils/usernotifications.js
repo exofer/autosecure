@@ -24,7 +24,7 @@ async function checkNotifications(client) {
           const slave = notification.userid;
 
           const embed = new EmbedBuilder()
-            .setColor(0xF59E0B)
+            .setColor(0xF06BCB)
             .setTitle(`User Notification from Bot (\`${owner}\`)`)
             .setDescription('Your settings have been changed!');
 
@@ -78,7 +78,7 @@ async function sendpermissionsembed(client, owner, slave) {
   let id = owner;
   let embed = {
     title: `User Permissions`,
-    color: 0xF59E0B,
+    color: 0xF06BCB,
     fields: [],
     footer: {
       text: footer.text,
@@ -147,12 +147,12 @@ async function sendpermissionsembed(client, owner, slave) {
       });
 
       embed.fields.push(
-        { name: "Edit Autosecure", value: currentUser.editautosecure == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Edit Bot", value: currentUser.editbot == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Edit Claiming", value: currentUser.editclaiming == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Edit Embeds", value: currentUser.editembeds == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Use Stats Buttons", value: currentUser.usestatsbutton == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Use DM Buttons", value: currentUser.usedmbuttons == 1 ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true }
+        { name: "Edit Autosecure", value: currentUser.editautosecure == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Edit Bot", value: currentUser.editbot == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Edit Claiming", value: currentUser.editclaiming == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Edit Embeds", value: currentUser.editembeds == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Use Stats Buttons", value: currentUser.usestatsbutton == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Use DM Buttons", value: currentUser.usedmbuttons == 1 ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true }
       );
     }
   }
@@ -170,7 +170,7 @@ function initializeNotificationSystem(client, interval = 30000) {
 
 async function mainclaimembed(client) {
   let embed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setDescription("You can see the unclaimed accounts on this panel, manage the auto-claim below so you'll be sent your unclaimed accounts after a specific delay. This will be reported to your users!")
     .setTitle("Unclaimed Accounts Panel");
 
@@ -230,7 +230,7 @@ async function sendclaimownerembed(client, currentPage) {
       const securedAgo = `${days}d ${hours}h ${minutes}m`;
 
       const embedBuilder = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setFields([
           { name: "Username", value: `\`\`\`${hit.acc.oldName}\`\`\``, inline: true },
           { name: "Owns MC", value: `\`\`\`${hit.acc.mc}\`\`\``, inline: true },
@@ -279,7 +279,7 @@ async function sendclaimownerembed(client, currentPage) {
       components.push(hitButtons);
     } else {
       embed = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setTitle("No unclaimed hits found.")
         .setTimestamp(Date.now());
     }

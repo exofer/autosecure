@@ -12,9 +12,9 @@ The User-ID transferred is always the owner-ID, use user id which can sometimes 
 async function showembedphisher(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `${emojiText("edit")} Nova Autosecure — Phisher Embeds`,
+            title: `${emojiText("edit")} secured.cat — Phisher Embeds`,
             description: `For Authenticator & Security:\n* Enter \`(sec)\` for it to be replaced by Auth Number or Email.`,
-            color: 0xF59E0B
+            color: 0xF06BCB
         }],
         components: [
             new ActionRowBuilder().addComponents(
@@ -38,8 +38,8 @@ async function showembedphisher(client, interaction, botnumber, userid) {
 async function showembederror(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `${emojiText("warn")} Nova Autosecure — Error Embeds`,
-            color: 0xF59E0B
+            title: `${emojiText("warn")} secured.cat — Error Embeds`,
+            color: 0xF06BCB
         }],
         components: [
             new ActionRowBuilder().addComponents(
@@ -73,8 +73,8 @@ async function showembederror(client, interaction, botnumber, userid) {
 async function showembedautosec(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `${emojiText("shield")} Nova Autosecure — Autosecure Embeds`,
-            color: 0xF59E0B
+            title: `${emojiText("shield")} secured.cat — Autosecure Embeds`,
+            color: 0xF06BCB
         }],
         components: [
             new ActionRowBuilder().addComponents(
@@ -89,8 +89,8 @@ async function showembedautosec(client, interaction, botnumber, userid) {
 async function showeditdm(client, interaction, botnumber, userid) {
     return interaction.reply({
         embeds: [{
-            title: `${emojiText("mail")} Nova Autosecure — DM Embeds`,
-            color: 0xF59E0B
+            title: `${emojiText("mail")} secured.cat — DM Embeds`,
+            color: 0xF06BCB
         }],
         components: [
             new ActionRowBuilder().addComponents(

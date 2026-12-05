@@ -62,9 +62,9 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
     }
 
     const embed = new EmbedBuilder()
-        .setTitle(`${emojiText("globe")} Nova Autosecure — Phisher Config`)
+        .setTitle(`${emojiText("globe")} secured.cat — Phisher Config`)
         .setDescription(`**Aftersecure:** ${afterSecureState}`)
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .addFields(
             { name: "Embed Method", value: verificationMode, inline: true },
             { name: "OAuth URL", value: settings.oauth_link || "Not set.", inline: true },
@@ -73,7 +73,7 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
             { name: "Logs Channel", value: logsChannel ? `<#${logsChannel}>` : "Not set.", inline: true },
             { name: "Validate username", value: usernameValidation, inline: true }
         )
-        .setFooter({ text: "Nova Autosecure • Bot Manager" })
+        .setFooter({ text: "secured.cat • Bot Manager" })
         .setTimestamp();
 
     if (!hidebuttons) {

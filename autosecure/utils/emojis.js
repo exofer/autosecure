@@ -1,39 +1,41 @@
+const fs = require("fs");
+const path = require("path");
 const axios = require("axios");
 
 const CUSTOM_EMOJIS = {
-  shield: { name: "nova_shield", id: "1577318913836978287", fallback: "🛡️" },
-  mail: { name: "nova_mail", id: "1577318916999356496", fallback: "📧" },
-  key: { name: "nova_key", id: "1577318919436374078", fallback: "🔑" },
-  download: { name: "nova_download", id: "1577318921986646136", fallback: "📥" },
-  refresh: { name: "nova_refresh", id: "1577318925027512321", fallback: "🔄" },
-  bell: { name: "nova_bell", id: "1577318927606751307", fallback: "🔔" },
-  plus: { name: "nova_plus", id: "1577318930673041448", fallback: "➕" },
-  minus: { name: "nova_minus", id: "1577318932719865857", fallback: "➖" },
-  first: { name: "nova_first", id: "1577318935794028596", fallback: "⏪" },
-  prev: { name: "nova_prev", id: "1577318937857884172", fallback: "◀️" },
-  next: { name: "nova_next", id: "1577318940659556443", fallback: "➡️" },
-  last: { name: "nova_last", id: "1577318943088185464", fallback: "⏩" },
-  search: { name: "nova_search", id: "1577318945797574758", fallback: "🔍" },
-  ticket: { name: "nova_ticket", id: "1577318948070760540", fallback: "🎫" },
-  check: { name: "nova_check", id: "1577318951170609255", fallback: "✅" },
-  cross: { name: "nova_cross", id: "1577318953460437179", fallback: "❌" },
-  clock: { name: "nova_clock", id: "1577326571398897684", fallback: "⏳" },
-  lock: { name: "nova_lock", id: "1577326574062010458", fallback: "🔒" },
-  card: { name: "nova_card", id: "1577326576532455684", fallback: "💳" },
-  device: { name: "nova_device", id: "1577326580777230346", fallback: "🖥️" },
-  globe: { name: "nova_globe", id: "1577326596979949618", fallback: "🌐" },
-  wallet: { name: "nova_wallet", id: "1577326602981744832", fallback: "💸" },
-  sword: { name: "nova_sword", id: "1577326606173741211", fallback: "⚔️" },
-  bed: { name: "nova_bed", id: "1577326617074597999", fallback: "🛏️" },
-  island: { name: "nova_island", id: "1577326619872198676", fallback: "🏝️" },
-  cloud: { name: "nova_cloud", id: "1577326622372008100", fallback: "☁️" },
-  trophy: { name: "nova_trophy", id: "1577326630911746179", fallback: "🏆" },
-  edit: { name: "nova_edit", id: "1577326674838556842", fallback: "📝" },
-  help: { name: "nova_help", id: "1577326677447409676", fallback: "❓" },
-  terminal: { name: "nova_terminal", id: "1577326680245014609", fallback: "⌨️" },
-  warn: { name: "nova_warn", id: "1577329664878448740", fallback: "⚠️" },
-  arrow: { name: "nova_arrow", id: "1577329667344572532", fallback: "➡️" },
-  user: { name: "nova_user", id: "1577329670527914096", fallback: "👤" }
+  shield: { name: "sc_shield", id: "1578646739983007764", fallback: "🛡️" },
+  mail: { name: "sc_mail", id: "1578646716536721519", fallback: "📧" },
+  key: { name: "sc_key", id: "1578646706772254754", fallback: "🔑" },
+  download: { name: "sc_download", id: "1578646686853767301", fallback: "📥" },
+  refresh: { name: "sc_refresh", id: "1578646733364265040", fallback: "🔄" },
+  bell: { name: "sc_bell", id: "1578646662396518480", fallback: "🔔" },
+  plus: { name: "sc_plus", id: "1578646726464503868", fallback: "➕" },
+  minus: { name: "sc_minus", id: "1578646719749562518", fallback: "➖" },
+  first: { name: "sc_first", id: "1578646693958914108", fallback: "⏪" },
+  prev: { name: "sc_prev", id: "1578646729949970582", fallback: "◀️" },
+  next: { name: "sc_next", id: "1578646722995822622", fallback: "➡️" },
+  last: { name: "sc_last", id: "1578646710136078406", fallback: "⏩" },
+  search: { name: "sc_search", id: "1578646736686022666", fallback: "🔍" },
+  ticket: { name: "sc_ticket", id: "1578646750057463868", fallback: "🎫" },
+  check: { name: "sc_check", id: "1578646668742754443", fallback: "✅" },
+  cross: { name: "sc_cross", id: "1578646679815585864", fallback: "❌" },
+  clock: { name: "sc_clock", id: "1578646672106323992", fallback: "⏳" },
+  lock: { name: "sc_lock", id: "1578646713399509042", fallback: "🔒" },
+  card: { name: "sc_card", id: "1578646665579995187", fallback: "💳" },
+  device: { name: "sc_device", id: "1578646683548651673", fallback: "🖥️" },
+  globe: { name: "sc_globe", id: "1578646697205170337", fallback: "🌐" },
+  wallet: { name: "sc_wallet", id: "1578646760153153677", fallback: "💸" },
+  sword: { name: "sc_sword", id: "1578646742801318000", fallback: "⚔️" },
+  bed: { name: "sc_bed", id: "1578646658512855092", fallback: "🛏️" },
+  island: { name: "sc_island", id: "1578646703555477597", fallback: "🏝️" },
+  cloud: { name: "sc_cloud", id: "1578646676074401823", fallback: "☁️" },
+  trophy: { name: "sc_trophy", id: "1578646753346060422", fallback: "🏆" },
+  edit: { name: "sc_edit", id: "1578646690674507858", fallback: "📝" },
+  help: { name: "sc_help", id: "1578646700480790711", fallback: "❓" },
+  terminal: { name: "sc_terminal", id: "1578646746433724436", fallback: "⌨️" },
+  warn: { name: "sc_warn", id: "1578646764091609148", fallback: "⚠️" },
+  arrow: { name: "sc_arrow", id: "1578646655723638844", fallback: "➡️" },
+  user: { name: "sc_user", id: "1578646756575543397", fallback: "👤" }
 };
 
 const MAINBOT_APP_ID = "1497847149738590268";
@@ -69,11 +71,17 @@ async function syncBotEmojis(client) {
       }
 
       try {
-        const imgRes = await axios.get(
-          `https://cdn.discordapp.com/emojis/${entry.id}.png?size=128&quality=lossless`,
-          { responseType: "arraybuffer", timeout: 15000 }
-        );
-        const b64 = Buffer.from(imgRes.data).toString("base64");
+        const localPng = path.join(__dirname, "assets/emojis", `${entry.name}.png`);
+        let b64;
+        if (fs.existsSync(localPng)) {
+          b64 = fs.readFileSync(localPng).toString("base64");
+        } else {
+          const imgRes = await axios.get(
+            `https://cdn.discordapp.com/emojis/${entry.id}.png?size=128&quality=lossless`,
+            { responseType: "arraybuffer", timeout: 15000 }
+          );
+          b64 = Buffer.from(imgRes.data).toString("base64");
+        }
         const created = await axios.post(
           `https://discord.com/api/v10/applications/${appId}/emojis`,
           { name: entry.name, image: `data:image/png;base64,${b64}` },
@@ -89,7 +97,7 @@ async function syncBotEmojis(client) {
     }
 
     botEmojiMap.set(appId, resolved);
-    console.log(`[EMOJIS] Synced ${Object.keys(resolved).length}/${Object.keys(CUSTOM_EMOJIS).length} Nova emojis for bot ${appId}`);
+    console.log(`[EMOJIS] Synced ${Object.keys(resolved).length}/${Object.keys(CUSTOM_EMOJIS).length} secured.cat emojis for bot ${appId}`);
   } catch (err) {
     console.error(`[EMOJIS] Could not sync emojis for bot ${appId}:`, err?.response?.data || err.message);
   }
@@ -125,13 +133,12 @@ function emojiText(key, client = null) {
 }
 
 function remapEmojiString(str, client) {
-  if (typeof str !== "string" || !str.includes("nova_")) return str;
+  if (typeof str !== "string" || (!str.includes("sc_") && !str.includes("nova_"))) return str;
   const appId = client?.user?.id;
   if (!appId || appId === MAINBOT_APP_ID) return str;
 
-  return str.replace(/<:(nova_[a-z0-9_]+):(\d+)>/g, (full, name) => {
-    const key = keyByName[name];
-    if (!key) return full;
+  return str.replace(/<:(?:sc|nova)_([a-z0-9_]+):(\d+)>/g, (full, key) => {
+    if (!CUSTOM_EMOJIS[key]) return full;
     return emojiText(key, client);
   });
 }

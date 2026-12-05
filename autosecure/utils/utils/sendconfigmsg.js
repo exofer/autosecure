@@ -32,7 +32,7 @@ module.exports = async function sendconfigmsg(user_id, botnumber) {
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle('Failed to generate a backup of your bot config, please report this.')
-                .setColor(0xF59E0B);
+                .setColor(0xF06BCB);
             return { embeds: [failedEmbed] };
         } catch (dmError) {
             console.error(`Failed to create failure embed for user ${user_id}:`, dmError);
@@ -47,7 +47,7 @@ module.exports = async function sendconfigmsg(user_id, botnumber) {
         const configEmbed = new EmbedBuilder()
             .setTitle(`Configuration for bot ${botnumber} ${bottag || ''}`)
             .setDescription('Your bot configuration file is attached above.')
-            .setColor(0xF59E0B);
+            .setColor(0xF06BCB);
 
         return {
             embeds: [configEmbed],
@@ -58,7 +58,7 @@ module.exports = async function sendconfigmsg(user_id, botnumber) {
         try {
             const failedEmbed = new EmbedBuilder()
                 .setTitle('Failed to prepare your config file, please try again later.')
-                .setColor(0xF59E0B);
+                .setColor(0xF06BCB);
             return { embeds: [failedEmbed] };
         } catch (embedError) {
             console.error(`Failed to create error embed for user ${user_id}:`, embedError);

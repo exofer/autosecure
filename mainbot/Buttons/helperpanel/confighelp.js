@@ -17,7 +17,7 @@ module.exports = {
         \`/config load\` - Load a config file (has to be valid)`
 
       )
-      .setColor('#c6d2dd');
+      .setColor('#F06BCB');
 
     await interaction.reply({
       embeds: [embed],

@@ -99,7 +99,7 @@ module.exports = {
       }
 
 const embed = new EmbedBuilder()
-  .setColor(0xF59E0B)
+  .setColor(0xF06BCB)
   .setTitle(`Minecraft info for: ${username || "Unknown"}`)
   .addFields(
     { name: "Owns Minecraft", value: `\`\`\`${hasmc === "1" || hasmc === 1 ? "Yes" : "No"}\`\`\``, inline: true },

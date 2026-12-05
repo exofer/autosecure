@@ -12,7 +12,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Purchases")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             if (!purchaseData || !Array.isArray(purchaseData.orders) || purchaseData.orders.length === 0) {
                 return interaction.reply({

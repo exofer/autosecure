@@ -5,8 +5,8 @@ module.exports = (title, description, fields, color, author) => {
     description: description,
     fields: fields,
     timestamp: new Date(),
-    color: color || 0xF59E0B,
-    footer: { text: "Nova Autosecure" },
+    color: color || 0xF06BCB,
+    footer: { text: "secured.cat" },
     author: author
   }
 }

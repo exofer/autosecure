@@ -98,13 +98,13 @@ module.exports = {
 
       const welcomeEmbed = new EmbedBuilder()
         .setTitle(`${emojiText("ticket")} Claim Access Ticket`)
-        .setColor(0xf59e0b)
+        .setColor(0xF06BCB)
         .setDescription(config.ticketMessage)
         .addFields(
           { name: "Buyer", value: `<@${buyerId}>`, inline: true },
           { name: "Bot Owner", value: `<@${ownerId}>`, inline: true }
         )
-        .setFooter({ text: "Nova AutoSecure" })
+        .setFooter({ text: "secured.cat" })
         .setTimestamp();
 
       const closeRow = new ActionRowBuilder().addComponents(

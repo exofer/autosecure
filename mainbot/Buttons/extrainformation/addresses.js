@@ -19,7 +19,7 @@ module.exports = {
                         new EmbedBuilder()
                             .setTitle("Addresses")
                             .setDescription("No addresses found.")
-                            .setColor('#F59E0B')
+                            .setColor('#F06BCB')
                     ],
                     ephemeral: true
                 });
@@ -27,7 +27,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Addresses")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             const descriptions = addresses.map((ad, i) => {
                 const parts = [];

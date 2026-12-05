@@ -29,7 +29,7 @@ module.exports = {
                     { name: 'Security Email', value: statusData.secemail ? `\`\`\`${statusData.secemail}\`\`\`` : emptyBox, inline: true },
                     { name: 'Password', value: statusData.password ? `\`\`\`${statusData.password}\`\`\`` : emptyBox, inline: false }
                 )
-                .setColor('#F59E0B')
+                .setColor('#F06BCB')
                 .setTimestamp();
 
             await interaction.editReply({

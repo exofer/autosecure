@@ -11,7 +11,7 @@ module.exports = {
     const input = new TextInputBuilder()
       .setCustomId("code")
       .setLabel("Promo Code")
-      .setPlaceholder("Enter promo code (e.g. NOVA20)")
+      .setPlaceholder("Enter promo code (e.g. CAT20)")
       .setStyle(TextInputStyle.Short)
       .setRequired(true);
 

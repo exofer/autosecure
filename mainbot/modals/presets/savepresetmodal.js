@@ -28,7 +28,7 @@ module.exports = {
     // URL validation
     if (linkurl && !isUrl(linkurl)) {
       let msg = await presetsmessage2(name, ownerid, botnumber, number)
-      msg.content = `<:nova_cross:1577318953460437179> Couldn't save **${name}**, invalid URL: **${linkurl}**`;
+      msg.content = `<:sc_cross:1578646679815585864> Couldn't save **${name}**, invalid URL: **${linkurl}**`;
       return interaction.editReply(msg);
     }
 
@@ -45,7 +45,7 @@ module.exports = {
         [ownerid, name, JSON.stringify(embed), botnumber, linklabel, linkurl, timestamp]
       );
       let msg = await editpresetsmsg(botnumber, ownerid, page);
-      msg.content = `<:nova_check:1577318951170609255> Saved your preset **${name}**!`;
+      msg.content = `<:sc_check:1578646668742754443> Saved your preset **${name}**!`;
       return interaction.editReply(msg);
     } else {
       // Update existing preset
@@ -54,7 +54,7 @@ module.exports = {
         [JSON.stringify(embed), linklabel, linkurl, timestamp, ownerid, name, botnumber]
       );
       let msg = await editpresetsmsg(botnumber, ownerid, page);
-      msg.content = `<:nova_check:1577318951170609255> Updated your preset **${name}**!`;
+      msg.content = `<:sc_check:1578646668742754443> Updated your preset **${name}**!`;
       return interaction.editReply(msg);
     }
   }

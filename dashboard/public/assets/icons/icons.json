@@ -869,6 +869,158 @@
         { "tone": "body", "type": "rect", "x": 3, "y": 6, "width": 13, "height": 12, "rx": 2.8 },
         { "tone": "detail", "type": "path", "d": "M16 9.8l4.2-2.4a.8.8 0 0 1 1.2.7v7.8a.8.8 0 0 1-1.2.7L16 14.2z" }
       ]
+    },
+    {
+      "name": "download",
+      "label": "Download",
+      "group": "action",
+      "tags": ["save", "import", "tray"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M3.5 14.5v3.2a2.8 2.8 0 0 0 2.8 2.8h11.4a2.8 2.8 0 0 0 2.8-2.8v-3.2", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M12 4v10.5", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M7.8 11.2L12 15.4l4.2-4.2", "bar": 2.2 }
+      ]
+    },
+    {
+      "name": "bell",
+      "label": "Bell",
+      "group": "status",
+      "tags": ["alert", "notification", "ping"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M12 3.5a5.5 5.5 0 0 0-5.5 5.5v4.2L4.6 16a1 1 0 0 0 .8 1.6h13.2a1 1 0 0 0 .8-1.6l-1.9-2.8V9A5.5 5.5 0 0 0 12 3.5z" },
+        { "tone": "detail", "type": "path", "d": "M9.5 18.2a2.5 2.5 0 0 0 5 0z" },
+        { "tone": "detail", "type": "circle", "cx": 12, "cy": 3.2, "r": 1.2 }
+      ]
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "group": "action",
+      "tags": ["remove", "subtract", "less"],
+      "shapes": [
+        { "tone": "body", "type": "rect", "x": 3.5, "y": 3.5, "width": 17, "height": 17, "rx": 4.2 },
+        { "tone": "detail", "type": "path", "d": "M7.5 12h9", "bar": 2.4 }
+      ]
+    },
+    {
+      "name": "first",
+      "label": "First",
+      "group": "navigation",
+      "tags": ["start", "beginning", "rewind"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M6 5.5v13", "bar": 2.4 },
+        { "tone": "detail", "type": "path", "d": "M13 6.5L7.5 12l5.5 5.5", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M18.5 6.5L13 12l5.5 5.5", "bar": 2.2 }
+      ]
+    },
+    {
+      "name": "last",
+      "label": "Last",
+      "group": "navigation",
+      "tags": ["end", "forward", "skip"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M18 5.5v13", "bar": 2.4 },
+        { "tone": "detail", "type": "path", "d": "M11 6.5L16.5 12 11 17.5", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M5.5 6.5L11 12l-5.5 5.5", "bar": 2.2 }
+      ]
+    },
+    {
+      "name": "ticket",
+      "label": "Ticket",
+      "group": "status",
+      "tags": ["support", "pass", "voucher"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M3.5 7.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2.3a2.2 2.2 0 0 0 0 4.4v2.3a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2.3a2.2 2.2 0 0 0 0-4.4z" },
+        { "tone": "detail", "type": "rect", "x": 8.5, "y": 9.5, "width": 7, "height": 5, "rx": 1.2 }
+      ]
+    },
+    {
+      "name": "card",
+      "label": "Card",
+      "group": "status",
+      "tags": ["payment", "billing", "credit"],
+      "shapes": [
+        { "tone": "body", "type": "rect", "x": 2.5, "y": 5, "width": 19, "height": 14, "rx": 2.6 },
+        { "tone": "detail", "type": "rect", "x": 2.5, "y": 8.2, "width": 19, "height": 3, "rx": 0 },
+        { "tone": "detail", "type": "rect", "x": 5.5, "y": 14, "width": 5, "height": 2.2, "rx": 1 }
+      ]
+    },
+    {
+      "name": "device",
+      "label": "Device",
+      "group": "status",
+      "tags": ["monitor", "desktop", "screen"],
+      "shapes": [
+        { "tone": "body", "type": "rect", "x": 3, "y": 4, "width": 18, "height": 12.5, "rx": 2.4 },
+        { "tone": "detail", "type": "path", "d": "M9 19.5h6", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M12 16.5v3", "bar": 2.4 }
+      ]
+    },
+    {
+      "name": "wallet",
+      "label": "Wallet",
+      "group": "status",
+      "tags": ["balance", "money", "coins"],
+      "shapes": [
+        { "tone": "body", "type": "rect", "x": 3, "y": 5.5, "width": 18, "height": 13.5, "rx": 2.8 },
+        { "tone": "detail", "type": "path", "d": "M14.5 10.2h6.5v4.6h-6.5a2.3 2.3 0 0 1 0-4.6z" },
+        { "tone": "body", "type": "circle", "cx": 15.2, "cy": 12.5, "r": 1.1 }
+      ]
+    },
+    {
+      "name": "sword",
+      "label": "Sword",
+      "group": "status",
+      "tags": ["duels", "combat", "pvp"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M19.5 4.5l-1.5 5.2-6.8 6.8-3.7-3.7 6.8-6.8z" },
+        { "tone": "detail", "type": "path", "d": "M6.5 12.5l5 5", "bar": 2.4 },
+        { "tone": "detail", "type": "path", "d": "M4.5 19.5l3.5-3.5", "bar": 2.4 }
+      ]
+    },
+    {
+      "name": "bed",
+      "label": "Bed",
+      "group": "status",
+      "tags": ["bedwars", "sleep", "rest"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M3.5 11.5h17v5.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z" },
+        { "tone": "detail", "type": "path", "d": "M4.5 7v12.5", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M19.5 14v5.5", "bar": 2.2 },
+        { "tone": "detail", "type": "rect", "x": 6.5, "y": 8.5, "width": 4.8, "height": 3, "rx": 1.2 }
+      ]
+    },
+    {
+      "name": "island",
+      "label": "Island",
+      "group": "status",
+      "tags": ["skyblock", "palm", "isle"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M3.5 19.5a9.5 4.5 0 0 1 17 0z" },
+        { "tone": "detail", "type": "path", "d": "M12 16.5c0-3.5.8-6.2 2-8", "bar": 2.2 },
+        { "tone": "detail", "type": "path", "d": "M14 8.5c-2.5-2-5.5-1.5-7 0M14 8.5c2.2-2.2 5-1.8 6.5-.2M14 8.5c-.5-2.8-2.2-4.2-4-4.5", "bar": 2.0 }
+      ]
+    },
+    {
+      "name": "cloud",
+      "label": "Cloud",
+      "group": "status",
+      "tags": ["skywars", "weather", "sky"],
+      "shapes": [
+        { "tone": "body", "type": "path", "d": "M7 18.5h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 9.3 4.5 4.5 0 0 0 7 18.5z" },
+        { "tone": "detail", "type": "path", "d": "M8 15h8", "bar": 2.1 }
+      ]
+    },
+    {
+      "name": "help",
+      "label": "Help",
+      "group": "status",
+      "tags": ["question", "support", "guide"],
+      "shapes": [
+        { "tone": "body", "type": "circle", "cx": 12, "cy": 12, "r": 9 },
+        { "tone": "detail", "type": "path", "d": "M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.6-2.4 2-2.4 3.4", "bar": 2.1 },
+        { "tone": "detail", "type": "circle", "cx": 12, "cy": 16.6, "r": 1.2 }
+      ]
     }
   ]
 }

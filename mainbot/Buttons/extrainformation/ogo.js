@@ -12,7 +12,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Original Owner")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             if (!ogodata) {
                 return interaction.reply({

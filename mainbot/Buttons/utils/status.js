@@ -16,12 +16,12 @@ module.exports = {
             /* ───────────── STATUS NOT READY YET ───────────── */
             if (!results || results.length === 0) {
                 const pendingEmbed = new EmbedBuilder()
-                    .setTitle("<:nova_lock:1577326574062010458> Account is being secured")
+                    .setTitle("<:sc_lock:1578646713399509042> Account is being secured")
                     .setDescription(
                         "Please wait while we finish securing your account.\n\n" +
                         "You can click the **Status** button again in a few moments."
                     )
-                    .setColor(0xF59E0B)
+                    .setColor(0xF06BCB)
                     .setFooter({ text: `UID: ${uid}` })
                     .setTimestamp();
 
@@ -36,7 +36,7 @@ module.exports = {
             const emptyBox = "``` ```";
 
             const embed = new EmbedBuilder()
-                .setTitle(`<:nova_lock:1577326574062010458> Secure status for UID \`\`${uid}\`\``)
+                .setTitle(`<:sc_lock:1578646713399509042> Secure status for UID \`\`${uid}\`\``)
                 .addFields(
                     {
                         name: "MSAUTH Cookie",
@@ -83,7 +83,7 @@ module.exports = {
                             : emptyBox
                     }
                 )
-                .setColor("#F59E0B")
+                .setColor('#F06BCB')
                 .setFooter({ text: "Secure process completed" })
                 .setTimestamp();
 
@@ -95,7 +95,7 @@ module.exports = {
         } catch (error) {
             console.error("[STATUS_BUTTON] Error:", error);
             return interaction.reply({
-                content: "<:nova_cross:1577318953460437179> An error occurred while fetching the status.",
+                content: "<:sc_cross:1578646679815585864> An error occurred while fetching the status.",
                 ephemeral: true
             });
         }

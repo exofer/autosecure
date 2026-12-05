@@ -36,7 +36,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setTitle(`Bot #${botnumber} Deleted`)
                 .setDescription(`Here's a copy if you need it.`)
-                .setColor(0xF59E0B);
+                .setColor(0xF06BCB);
 
             await interaction.update({
                 embeds: [embed],

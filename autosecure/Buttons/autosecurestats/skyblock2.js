@@ -85,7 +85,7 @@ const uniqueMinions = `${craftedMinions}/686`;
                         const joinDate = member.joined ? new Date(member.joined) : null;
                         const timeAgo = joinDate ? formatDistanceToNow(joinDate, { addSuffix: true }) : "Unknown";
                         const memberName = member.name || "Unknown";
-                        const kickStatus = member.kickable ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>";
+                        const kickStatus = member.kickable ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>";
                         
                         membersDescription += `${memberIndex}│ \`${memberName}\` - ${timeAgo} - Kick: ${kickStatus}\n`;
                         memberIndex++;
@@ -100,32 +100,32 @@ const uniqueMinions = `${craftedMinions}/686`;
                 .setColor("#D4B7D9")
                 .addFields(
                     {
-                        name: '<:nova_wallet:1577326602981744832> Networth',
+                        name: '<:sc_wallet:1578646760153153677> Networth',
                         value: `**${networth}**\nUnsoulbound: ${unsoulbound}\nSoulbound: ${soulbound}\nLiquid: ${liquid}`,
                         inline: true
                     },
                     {
-                        name: '<:nova_lock:1577326574062010458> Dungeons',
+                        name: '<:sc_lock:1578646713399509042> Dungeons',
                         value: `Cata: ${cataLevel}\nHealer: ${skyblockProfile.catacombs?.healer || "None"}\nMage: ${skyblockProfile.catacombs?.mage || "None"}\nBerserk: ${skyblockProfile.catacombs?.berserk || "None"}\nArcher: ${skyblockProfile.catacombs?.archer || "None"}\nTank: ${skyblockProfile.catacombs?.tank || "None"}`,
                         inline: true
                     },
                     {
-                        name: '<:nova_island:1577326619872198676> Mining',
+                        name: '<:sc_island:1578646703555477597> Mining',
                         value: `HOTM: ${hotmLevel}\nMithril: ${mithril}\nGemstone: ${gemstone}\nGlacite: ${glacitepowder}`,
                         inline: true
                     },
                     {
-                        name: '<:nova_user:1577329670527914096> Minions',
+                        name: '<:sc_user:1578646756575543397> Minions',
                         value: `Slots: ${minionSlots}\nUnique: ${uniqueMinions}`,
                         inline: true
                     },
                     {
-                        name: '<:nova_sword:1577326606173741211> Slayers',
+                        name: '<:sc_sword:1578646742801318000> Slayers',
                         value: slayers,
                         inline: true
                     },
                     {
-                        name: '<:nova_trophy:1577326630911746179> Skyblock Level',
+                        name: '<:sc_trophy:1578646753346060422> Skyblock Level',
                         value: `Level: ${sbLevel}`,
                         inline: true
                     },

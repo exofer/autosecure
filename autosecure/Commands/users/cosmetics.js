@@ -111,7 +111,7 @@ ${formatList(equippedemotes)}
     const embed = new EmbedBuilder()
       .setTitle("Lunar Cosmetics Info")
       .setDescription(description)
-      .setColor(0xF59E0B);
+      .setColor(0xF06BCB);
 
     await interaction.editReply({ embeds: [embed], ephemeral: true });
   }

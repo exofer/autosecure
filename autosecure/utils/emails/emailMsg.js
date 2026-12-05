@@ -9,7 +9,7 @@ module.exports = async (email, id, current) => {
     let owndomain;
     let embed = {
         title: email,
-        color: 0xF59E0B
+        color: 0xF06BCB
     };
 
     let buttons = [];
@@ -22,7 +22,7 @@ module.exports = async (email, id, current) => {
             embeds: [
                 new EmbedBuilder()
                     .setTitle("Invalid email!")
-                    .setColor(0xF59E0B)
+                    .setColor(0xF06BCB)
             ],
             ephemeral: true
         };

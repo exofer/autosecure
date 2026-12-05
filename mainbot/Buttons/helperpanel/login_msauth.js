@@ -16,7 +16,7 @@ document.cookie = "__Host-MSAAUTH=" + cookie + "; secure=true; path=/;";
 \`\`\`
 4. Replace \`place_the_cookie_here\` with your actual MSAUTH cookie value`
       )
-      .setColor('#c6d2dd');
+      .setColor('#F06BCB');
 
     const button = new ButtonBuilder()
       .setCustomId('video_guide')

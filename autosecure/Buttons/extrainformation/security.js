@@ -12,7 +12,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Original Security Info")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             if (!securitydata) {
                 return interaction.reply({
@@ -53,11 +53,11 @@ module.exports = {
             }
 
             if (securitydata.authApp) {
-                let mark = '<:nova_cross:1577318953460437179>';
+                let mark = '<:sc_cross:1578646679815585864>';
                 try {
                     const parsed = JSON.parse(securitydata.authApp);
                     if ((Array.isArray(parsed) && parsed.length > 0) || (!Array.isArray(parsed) && Object.keys(parsed).length > 0)) {
-                        mark = '<:nova_check:1577318951170609255>';
+                        mark = '<:sc_check:1578646668742754443>';
                     }
                 } catch (e) {}
                 description += `Auth App\n\`\`\`\n${mark}\n\`\`\``;

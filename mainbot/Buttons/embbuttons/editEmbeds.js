@@ -36,8 +36,8 @@ module.exports = {
 
         return interaction.reply({
             embeds: [{
-                title: `${emojiText("edit")} Nova Autosecure — Select Embed Category`,
-                color: 0xF59E0B
+                title: `${emojiText("edit")} secured.cat — Select Embed Category`,
+                color: 0xF06BCB
             }],
             components: [row],
             ephemeral: true

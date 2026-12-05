@@ -15,11 +15,11 @@ async function appealmsg(userid, ssid) {
         return {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle("<:nova_cross:1577318953460437179> Invalid Minecraft Account")
+                    .setTitle("<:sc_cross:1578646679815585864> Invalid Minecraft Account")
                     .setDescription("The provided SSID is invalid or the account doesn't exist.")
                     .setColor(0xff4757)
                     .addFields({
-                        name: '<:nova_help:1577326677447409676> What to do?',
+                        name: '<:sc_help:1578646700480790711> What to do?',
                         value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
                         inline: false
                     })
@@ -47,11 +47,11 @@ async function appealmsg(userid, ssid) {
             return {
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle("<:nova_warn:1577329664878448740> Appeal System Error")
+                        .setTitle("<:sc_warn:1578646764091609148> Appeal System Error")
                         .setDescription(`**Error:** ${responseData.error}\n\nThis isn't your fault, please make a ticket or DM me ASAP.`)
                         .setColor(0xffa502)
                             .addFields({
-                            name: '<:nova_terminal:1577326680245014609> Error Details',
+                            name: '<:sc_terminal:1578646746433724436> Error Details',
                             value: `Server returned status: ${response.status}`,
                             inline: false
                         })
@@ -64,11 +64,11 @@ async function appealmsg(userid, ssid) {
             return {
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle("<:nova_cross:1577318953460437179> Unknown Error")
+                        .setTitle("<:sc_cross:1578646679815585864> Unknown Error")
                         .setDescription("An unknown error occurred while processing your appeal.")
                         .setColor(0xff4757)
                             .addFields({
-                            name: '<:nova_terminal:1577326680245014609> Error Details',
+                            name: '<:sc_terminal:1578646746433724436> Error Details',
                             value: `Server returned status: ${response.status}`,
                             inline: false
                         })
@@ -83,17 +83,17 @@ async function appealmsg(userid, ssid) {
             return {
                 embeds: [
                 new EmbedBuilder()
-                    .setTitle("<:nova_clock:1577326571398897684> Already in Queue")
+                    .setTitle("<:sc_clock:1578646672106323992> Already in Queue")
                     .setDescription(`**${prof.name}** is already in the appeal queue.`)
                     .setColor(0xffa502)
                     .setThumbnail(`https://visage.surgeplay.com/bust/${prof.name}.png?y=-40`)
                     .addFields({
-                        name: '<:nova_terminal:1577326680245014609> Queue Position',
+                        name: '<:sc_terminal:1578646746433724436> Queue Position',
                         value: `**${responseData?.queue2 || "Unknown"}**`,
                         inline: true
                     })
                     .addFields({
-                        name: '<:nova_clock:1577326571398897684> Status',
+                        name: '<:sc_clock:1578646672106323992> Status',
                         value: 'Just wait till it\'s done!',
                         inline: true
                     })
@@ -105,22 +105,22 @@ async function appealmsg(userid, ssid) {
         return {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle("<:nova_check:1577318951170609255> Appeal Added to Queue")
+                    .setTitle("<:sc_check:1578646668742754443> Appeal Added to Queue")
                     .setDescription(`**${prof.name}** has been successfully added to the appeal queue.`)
                     .setColor(0x2ed573)
                     .setThumbnail(`https://visage.surgeplay.com/bust/${prof.name}.png?y=-40`)
                     .addFields({
-                        name: '<:nova_terminal:1577326680245014609> Queue Position',
+                        name: '<:sc_terminal:1578646746433724436> Queue Position',
                         value: `**${responseData?.queue || "N/A"}**`,
                         inline: true
                     })
                     .addFields({
-                        name: '<:nova_clock:1577326571398897684> Estimated Time',
+                        name: '<:sc_clock:1578646672106323992> Estimated Time',
                         value: 'Processing time varies',
                         inline: true
                     })
                     .addFields({
-                        name: '<:nova_edit:1577326674838556842> What happens next?',
+                        name: '<:sc_edit:1578646690674507858> What happens next?',
                         value: 'Your appeal will be processed automatically. You\'ll receive a DM when it\'s complete.',
                         inline: false
                     })
@@ -148,22 +148,22 @@ async function finishedappealmsg(obj, uid) {
 
 
         const embed = new EmbedBuilder()
-            .setTitle(`<:nova_check:1577318951170609255> Hypixel Appeal ${obj.status === "worked" ? "Successful!" : "Completed"}`)
+            .setTitle(`<:sc_check:1578646668742754443> Hypixel Appeal ${obj.status === "worked" ? "Successful!" : "Completed"}`)
             .setColor(obj.status === "worked" ? 0x2ed573 : 0xffa502)
             .setDescription(`Here's the result of your appeal`)
             .setThumbnail(`https://visage.surgeplay.com/bust/${appealData?.mcUsername || 'Steve'}.png?y=-40`)
             .addFields(
-                { name: "<:nova_terminal:1577326680245014609> Status", value: obj.status === "worked" ? "<:nova_check:1577318951170609255> **Successfully Appealed**" : "<:nova_cross:1577318953460437179> **Failed**", inline: true },
+                { name: "<:sc_terminal:1578646746433724436> Status", value: obj.status === "worked" ? "<:sc_check:1578646668742754443> **Successfully Appealed**" : "<:sc_cross:1578646679815585864> **Failed**", inline: true },
                 { name: "🆔 Appeal ID", value: `\`${obj.appealId || "N/A"}\``, inline: true },
-                { name: "<:nova_user:1577329670527914096> Minecraft Name", value: `\`${appealData?.mcUsername || "N/A"}\``, inline: true },
-                { name: "<:nova_globe:1577326596979949618> Forum Account", value: `\`${appealData?.username || "N/A"}\``, inline: true },
-                { name: "<:nova_mail:1577318916999356496> Forum Email", value: `\`${appealData?.email || "N/A"}\``, inline: true },
-                { name: "<:nova_key:1577318919436374078> Forum Password", value: `\`${appealData?.password || "N/A"}\``, inline: true }
+                { name: "<:sc_user:1578646756575543397> Minecraft Name", value: `\`${appealData?.mcUsername || "N/A"}\``, inline: true },
+                { name: "<:sc_globe:1578646697205170337> Forum Account", value: `\`${appealData?.username || "N/A"}\``, inline: true },
+                { name: "<:sc_mail:1578646716536721519> Forum Email", value: `\`${appealData?.email || "N/A"}\``, inline: true },
+                { name: "<:sc_key:1578646706772254754> Forum Password", value: `\`${appealData?.password || "N/A"}\``, inline: true }
             );
 
         if (obj.threadurl) {
             embed.addFields(
-                { name: "<:nova_arrow:1577329667344572532> Appeal Thread", value: `[View your appeal](${obj.threadurl})`, inline: false }
+                { name: "<:sc_arrow:1578646655723638844> Appeal Thread", value: `[View your appeal](${obj.threadurl})`, inline: false }
             );
         }
 

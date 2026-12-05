@@ -39,7 +39,7 @@ module.exports = {
                 numericMonth < 1 || numericMonth > 12 ||
                 numericYear < 1933 || numericYear > 2007
             ) {
-                msg.content = "<:nova_cross:1577318953460437179> Invalid day, month, or year provided.";
+                msg.content = "<:sc_cross:1578646679815585864> Invalid day, month, or year provided.";
                 return await interaction.update(msg);
             }
 
@@ -59,13 +59,13 @@ module.exports = {
             };
 
             if (numericDay < 1 || numericDay > daysInMonth[numericMonth]) {
-                msg.content = `<:nova_cross:1577318953460437179> Invalid day for the selected month.`;
+                msg.content = `<:sc_cross:1578646679815585864> Invalid day for the selected month.`;
                 return await interaction.update(msg);
             }
 
             let isoCountry = getCountryCode2(countryInput)
             if (!isoCountry) {
-                msg.content = "<:nova_cross:1577318953460437179> Invalid country name or code.";
+                msg.content = "<:sc_cross:1578646679815585864> Invalid country name or code.";
                 return await interaction.update(msg);
             }
 

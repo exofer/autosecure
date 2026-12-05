@@ -52,10 +52,10 @@ module.exports = {
         await interaction.editReply({ 
           embeds: [{
             color: 0xff4757,
-            title: '<:nova_cross:1577318953460437179> Invalid Username',
+            title: '<:sc_cross:1578646679815585864> Invalid Username',
             description: `Couldn't fetch UUID for \`${input}\`.`,
             fields: [{
-              name: '<:nova_help:1577326677447409676> What to do?',
+              name: '<:sc_help:1578646700480790711> What to do?',
               value: '• Make sure the username is correct\n• Check for typos in the username\n• The player might not exist',
               inline: false
             }],
@@ -79,10 +79,10 @@ module.exports = {
       await interaction.editReply({ 
         embeds: [{
           color: 0xffa502,
-          title: '<:nova_warn:1577329664878448740> Status Check Failed',
+          title: '<:sc_warn:1578646764091609148> Status Check Failed',
           description: `Couldn't fetch status for \`${name}\`.`,
           fields: [{
-            name: '<:nova_help:1577326677447409676> What to do?',
+            name: '<:sc_help:1578646700480790711> What to do?',
             value: '• The player might be offline\n• Try again in a few moments\n• Check if the username/UUID is correct',
             inline: false
           }],
@@ -98,17 +98,17 @@ module.exports = {
     await interaction.editReply({
       embeds: [{
         color: status.online ? 0x2ed573 : 0x747d8c,
-        title: '<:nova_sword:1577326606173741211> Hypixel Status',
+        title: '<:sc_sword:1578646742801318000> Hypixel Status',
         description: `**${name}**'s current status`,
         thumbnail: {
           url: `https://visage.surgeplay.com/bust/${name}.png?y=-40`
         },
         fields: [{
-          name: '<:nova_terminal:1577326680245014609> Status',
-          value: status.online ? '<:nova_check:1577318951170609255> **Online**' : '<:nova_cross:1577318953460437179> **Offline**',
+          name: '<:sc_terminal:1578646746433724436> Status',
+          value: status.online ? '<:sc_check:1578646668742754443> **Online**' : '<:sc_cross:1578646679815585864> **Offline**',
           inline: true
         }, {
-          name: '<:nova_trophy:1577326630911746179> Game',
+          name: '<:sc_trophy:1578646753346060422> Game',
           value: status.online ? `\`${status.game || "Unknown"}\`` : 'N/A',
           inline: true
         }],
@@ -125,14 +125,14 @@ module.exports = {
         await interaction.editReply({
           embeds: [{
             color: 0xff4757,
-            title: '<:nova_cross:1577318953460437179> Status Check Error',
+            title: '<:sc_cross:1578646679815585864> Status Check Error',
             description: 'An error occurred while checking the player status.',
             fields: [{
-              name: '<:nova_terminal:1577326680245014609> Error Details',
+              name: '<:sc_terminal:1578646746433724436> Error Details',
               value: `\`${error.message}\``,
               inline: false
             }, {
-              name: '<:nova_help:1577326677447409676> What to do?',
+              name: '<:sc_help:1578646700480790711> What to do?',
               value: '• Try again in a few moments\n• Contact support if the issue persists\n• Make sure the username/UUID is correct',
               inline: false
             }],

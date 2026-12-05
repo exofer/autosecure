@@ -31,37 +31,37 @@ module.exports = async (username) => {
 
     const embed1 = new EmbedBuilder()
         .setTitle(`Secure Config`)
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .addFields(
-            { name: "Autosecure", value: `${settings.auto_secure ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Change IGN", value: `${settings.change_ign ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Disable Multiplayer", value: `${settings.multiplayer ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Secure non-mc", value: `${settings.secureifnomc ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Bancheck", value: `${settings.checkban ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Autoquarantine", value: `${settings.autoquarantine ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Remove oAuths", value: `${settings.oauthapps ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Remove Exploit", value: `${settings.exploit ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Remove Devices", value: `${settings.removedevices ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Add Zyger 2FA", value: `${settings.addzyger ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Signout", value: `${settings.signout ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Change Gamertag", value: `${settings.changegamertag ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Auto-Notifier", value: `${settings.subscribemail ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
-            { name: "Change Primary", value: `${settings.changeprimary ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>"}`, inline: true },
+            { name: "Autosecure", value: `${settings.auto_secure ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Change IGN", value: `${settings.change_ign ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Disable Multiplayer", value: `${settings.multiplayer ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Secure non-mc", value: `${settings.secureifnomc ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Bancheck", value: `${settings.checkban ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Autoquarantine", value: `${settings.autoquarantine ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Remove oAuths", value: `${settings.oauthapps ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Remove Exploit", value: `${settings.exploit ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Remove Devices", value: `${settings.removedevices ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Add Zyger 2FA", value: `${settings.addzyger ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Signout", value: `${settings.signout ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Change Gamertag", value: `${settings.changegamertag ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Auto-Notifier", value: `${settings.subscribemail ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
+            { name: "Change Primary", value: `${settings.changeprimary ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
             { name: "Securing Domain", value: "```" + settings.domain + "```", inline: true }
         );
 
 
 const embed2 = new EmbedBuilder()
     .setTitle(" \n ")
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .addFields(
-        { name: "Change Name", value: settings.changename ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Change DOB/Region", value: settings.changedob ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
-        { name: "Change PFP", value: settings.changepfp ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Change Name", value: settings.changename ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Change DOB/Region", value: settings.changedob ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
+        { name: "Change PFP", value: settings.changepfp ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
         { name: "Custom Name", value: settings.name ? settings.name.replace("|", " ") : "Generated", inline: true },
         { name: "Custom DOB/Region", value: settings.dob ? formatDobIso(settings.dob) : "Generated", inline: true },
         { name: "Custom PFP", value: settings.pfp && settings.pfp !== "https://static.wikia.nocookie.net/leagueoflegends/images/e/e2/Warding_Totem_item.png/revision/latest/smart/width/250/height/250?cb=20201109132946" ? "Custom" : "Default", inline: true },
-        { name: "Change Language", value: settings.changelanguage ? "<:nova_check:1577318951170609255>" : "<:nova_cross:1577318953460437179>", inline: true },
+        { name: "Change Language", value: settings.changelanguage ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>", inline: true },
         { name: "Custom Language", value: settings.language ? `${settings.language}` : "Default: en-US", inline: true }
     );
 

@@ -159,7 +159,7 @@ module.exports = {
                 embeds: [{
                     title: userProfile.name,
                     description: `\`\`\`${sid}\`\`\``,
-                    color: 0xB8D2F0
+                    color: 0xF06BCB
                 }],
                 ephemeral: true
             });

@@ -26,16 +26,16 @@ module.exports = {
             await interaction.editReply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle("<:nova_cross:1577318953460437179> Appeal Error")
+                        .setTitle("<:sc_cross:1578646679815585864> Appeal Error")
                         .setDescription("An error occurred while processing your appeal request.")
                         .setColor(0xff4757)
                         .addFields({
-                            name: '<:nova_terminal:1577326680245014609> Error Details',
+                            name: '<:sc_terminal:1578646746433724436> Error Details',
                             value: 'Report this as ID: `appeal1`',
                             inline: false
                         })
                         .addFields({
-                            name: '<:nova_help:1577326677447409676> What to do?',
+                            name: '<:sc_help:1578646700480790711> What to do?',
                             value: '• Try again in a few moments\n• Contact support if the issue persists\n• Make sure your SSID is valid',
                             inline: false
                         })

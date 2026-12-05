@@ -17,7 +17,7 @@ module.exports = {
         name: 'Video Guide',
         value: `Watch using the link sent below (credit netherportal). It uses a different way to access the Privacy Settings. If it doesn't load, download it to watch it`
       })
-      .setColor('#c6d2dd')
+      .setColor('#F06BCB')
       .setFooter({ text: 'Some of these guides are outdated, use /bots and navigate to learn how the bot works' });
 
     // Send the initial embed

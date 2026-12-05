@@ -11,7 +11,7 @@ module.exports = {
             const guild = await client.guilds.fetch(config.guildid);
             if (!guild) {
                 return await interaction.reply({ 
-                    content: "<:nova_cross:1577318953460437179> Guild not found!", 
+                    content: "<:sc_cross:1578646679815585864> Guild not found!", 
                     ephemeral: true 
                 });
             }
@@ -19,14 +19,14 @@ module.exports = {
             const member = await guild.members.fetch(userId).catch(() => null);
             if (!member) {
                 return await interaction.reply({ 
-                    content: "<:nova_cross:1577318953460437179> User not found in the guild!", 
+                    content: "<:sc_cross:1578646679815585864> User not found in the guild!", 
                     ephemeral: true 
                 });
             }
 
             if (!interaction.member.permissions.has(PermissionsBitField.Flags.KickMembers)) {
                 return await interaction.reply({ 
-                    content: "<:nova_cross:1577318953460437179> You don't have permission to kick members!", 
+                    content: "<:sc_cross:1578646679815585864> You don't have permission to kick members!", 
                     ephemeral: true 
                 });
             }
@@ -34,14 +34,14 @@ module.exports = {
             await member.kick(`Kicked by ${interaction.user.tag}`);
             
             await interaction.reply({ 
-                content: `<:nova_check:1577318951170609255> Successfully kicked <@${userId}>!`, 
+                content: `<:sc_check:1578646668742754443> Successfully kicked <@${userId}>!`, 
                 ephemeral: false 
             });
 
         } catch (error) {
             console.error("Kick Error:", error);
             await interaction.reply({ 
-                content: "<:nova_cross:1577318953460437179> Failed to kick the user.", 
+                content: "<:sc_cross:1578646679815585864> Failed to kick the user.", 
                 ephemeral: true 
             });
         }

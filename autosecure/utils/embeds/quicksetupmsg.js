@@ -6,46 +6,46 @@ const {
 } = require("discord.js");
 const config = require("../../../config.json");
 const { emojiText, btnEmoji } = require("../emojis");
-const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../logoHelper");
+const { SC_LOGO_URL, getLogoAttachment } = require("../logoHelper");
 
-const THUMBNAIL = NOVA_LOGO_URL;
+const THUMBNAIL = SC_LOGO_URL;
 
 const DIVIDER = "━━━━━━━━━━━━━━━━━━━━━━━━━━";
 
 async function quicksetupmsg(ephemeral = false, showFooter = true) {
   const embed = new EmbedBuilder()
-    .setColor(0xF59E0B)
-    .setTitle(`${emojiText("arrow")} Nova Autosecure — First Time Setup`)
+    .setColor(0xF06BCB)
+    .setTitle(`${emojiText("arrow")} secured.cat — First Time Setup`)
     .setThumbnail(THUMBNAIL)
     .setDescription(
       `${DIVIDER}\n` +
-      "Welcome to **Nova Autosecure**.\n" +
+      "Welcome to **secured.cat**.\n" +
       "Follow the steps below to get your system online quickly and correctly.\n" +
       `${DIVIDER}`
     )
     .addFields(
       {
-        name: "<:nova_terminal:1577326680245014609> STEP 1 — Create Your Discord Bot",
+        name: "<:sc_terminal:1578646746433724436> STEP 1 — Create Your Discord Bot",
         value:
           "• Go to the **[Discord Developer Portal](https://discord.com/developers/applications)**\n" +
           "• Create a **New Application**\n" +
           "• Open the **Bot** section\n" +
           "• Enable **ALL Privileged Gateway Intents**\n" +
           "• Click **Reset Token** and copy it\n\n" +
-          "<:nova_warn:1577329664878448740> *Never share your bot token with anyone*",
+          "<:sc_warn:1578646764091609148> *Never share your bot token with anyone*",
         inline: false
       },
       {
-        name: "<:nova_terminal:1577326680245014609> STEP 2 — Add Bot to AutoSecure",
+        name: "<:sc_terminal:1578646746433724436> STEP 2 — Add Bot to AutoSecure",
         value:
           "• Use the `/bots` command\n" +
           "• Paste your bot token\n" +
           "• Manage everything from the control panel\n\n" +
-          `<:nova_plus:1577318930673041448> Need more bots? **[Purchase extra slots](${config.botslotslink})**`,
+          `<:sc_plus:1578646726464503868> Need more bots? **[Purchase extra slots](${config.botslotslink})**`,
         inline: false
       },
       {
-        name: "<:nova_terminal:1577326680245014609> STEP 3 — Configure Server & Channels",
+        name: "<:sc_terminal:1578646746433724436> STEP 3 — Configure Server & Channels",
         value:
           "• Use `/set` to configure required channels\n" +
           "• **Server, Logs & Hits** channels are mandatory\n" +
@@ -54,9 +54,9 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
         inline: false
       },
       {
-        name: "<:nova_device:1577326580777230346> FULL VIDEO GUIDE",
+        name: "<:sc_device:1578646683548651673> FULL VIDEO GUIDE",
         value:
-          "<:nova_device:1577326580777230346> **Create, Setup & Manage Bots (By Oldward)**\n" +
+          "<:sc_device:1578646683548651673> **Create, Setup & Manage Bots (By Oldward)**\n" +
           "https://www.youtube.com/watch?v=r5kNwO-Ta8w",
         inline: false
       }
@@ -65,7 +65,7 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
 
   if (showFooter) {
     embed.setFooter({
-      text: "Nova Autosecure • Use /guide for advanced setup"
+      text: "secured.cat • Use /guide for advanced setup"
     });
   }
 
@@ -99,7 +99,7 @@ async function quicksetupmsg(ephemeral = false, showFooter = true) {
     content: null,
     embeds: [embed],
     components: [buttons],
-    files: [getNovaLogoAttachment()],
+    files: [getLogoAttachment()],
     ephemeral
   };
 }

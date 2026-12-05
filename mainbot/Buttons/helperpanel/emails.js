@@ -11,7 +11,7 @@ module.exports = {
 - \`/mail inbox\` (Show an email's inbox)
 - \`/mail register\` (Register a unique email address, this reserves an email on my domain, just for you alone!)
 - \`/mail list\` (View all your saved (notification added) & registered emails)`)
-      .setColor('#c6d2dd');
+      .setColor('#F06BCB');
 
     await interaction.reply({ embeds: [embed], ephemeral: true });
   }

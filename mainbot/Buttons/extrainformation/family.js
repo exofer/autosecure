@@ -12,7 +12,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Family")
-                .setColor('#F59E0B')
+                .setColor('#F06BCB')
                 .setDescription(familyData || "No family data found.");
 
             return interaction.reply({

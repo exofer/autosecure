@@ -19,7 +19,7 @@ module.exports = {
             const cd = checkCooldown(cooldownKey, BULK_COOLDOWN_MS);
             if (!cd.allowed) {
                 return interaction.reply({
-                    content: `<:nova_clock:1577326571398897684> Please wait **${cd.retryAfterSec}s** before starting another bulk recovery run.`,
+                    content: `<:sc_clock:1578646672106323992> Please wait **${cd.retryAfterSec}s** before starting another bulk recovery run.`,
                     ephemeral: true
                 });
             }
@@ -27,7 +27,7 @@ module.exports = {
             lockKey = `bulkrec_lock:${interaction.user.id}`;
             if (!acquireLock(lockKey)) {
                 return interaction.reply({
-                    content: '<:nova_clock:1577326571398897684> You already have a bulk recovery job running. Please wait for it to finish.',
+                    content: '<:sc_clock:1578646672106323992> You already have a bulk recovery job running. Please wait for it to finish.',
                     ephemeral: true
                 });
             }
@@ -60,9 +60,9 @@ module.exports = {
 
             await interaction.editReply({
                 embeds: [{
-                    title: `<:nova_clock:1577326571398897684> Bulk Securing ${accountLines.length} account(s)...`,
+                    title: `<:sc_clock:1578646672106323992> Bulk Securing ${accountLines.length} account(s)...`,
                     description: `Results will be sent to you via DM as each one completes.\nPlease keep your DMs open.`,
-                    color: 0xF59E0B
+                    color: 0xF06BCB
                 }]
             });
 
@@ -73,7 +73,7 @@ module.exports = {
                 if (parts.length < 2) {
                     return interaction.user.send({
                         embeds: [{
-                            title: `<:nova_cross:1577318953460437179> Invalid Format`,
+                            title: `<:sc_cross:1578646679815585864> Invalid Format`,
                             description: `**Line ${i + 1}:** \`${line}\`\nExpected format: \`email:recoverycode\``,
                             color: 0xff4444
                         }]
@@ -106,23 +106,23 @@ module.exports = {
 
                     if (result === null) {
                         dmContent = {
-                            embeds: [{ title: `<:nova_cross:1577318953460437179> Account Not Found`, description: `Email: \`${email}\`\nReason: Account does not exist or is invalid.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:sc_cross:1578646679815585864> Account Not Found`, description: `Email: \`${email}\`\nReason: Account does not exist or is invalid.`, color: 0xff4444 }]
                         };
                     } else if (result === 'invalid') {
                         dmContent = {
-                            embeds: [{ title: `<:nova_cross:1577318953460437179> Invalid Recovery Code`, description: `Email: \`${email}\`\nThe recovery code provided was incorrect.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:sc_cross:1578646679815585864> Invalid Recovery Code`, description: `Email: \`${email}\`\nThe recovery code provided was incorrect.`, color: 0xff4444 }]
                         };
                     } else if (result === 'tfa') {
                         dmContent = {
-                            embeds: [{ title: `<:nova_warn:1577329664878448740> 2FA Blocked`, description: `Email: \`${email}\`\n2FA is enabled on this account. Use a different secure method.`, color: 0xffaa00 }]
+                            embeds: [{ title: `<:sc_warn:1578646764091609148> 2FA Blocked`, description: `Email: \`${email}\`\n2FA is enabled on this account. Use a different secure method.`, color: 0xffaa00 }]
                         };
                     } else if (result === 'same') {
                         dmContent = {
-                            embeds: [{ title: `<:nova_warn:1577329664878448740> Same Details`, description: `Email: \`${email}\`\nThe new security email/password is the same as the old one.`, color: 0xffaa00 }]
+                            embeds: [{ title: `<:sc_warn:1578646764091609148> Same Details`, description: `Email: \`${email}\`\nThe new security email/password is the same as the old one.`, color: 0xffaa00 }]
                         };
                     } else if (result === 'unknown') {
                         dmContent = {
-                            embeds: [{ title: `<:nova_cross:1577318953460437179> Unknown Error`, description: `Email: \`${email}\`\nAn unknown error occurred during securing.`, color: 0xff4444 }]
+                            embeds: [{ title: `<:sc_cross:1578646679815585864> Unknown Error`, description: `Email: \`${email}\`\nAn unknown error occurred during securing.`, color: 0xff4444 }]
                         };
                     } else {
                         // Success
@@ -134,7 +134,7 @@ module.exports = {
 
                         dmContent = {
                             embeds: [{
-                                title: `<:nova_check:1577318951170609255> Account Secured Successfully!`,
+                                title: `<:sc_check:1578646668742754443> Account Secured Successfully!`,
                                 fields: [
                                     { name: 'Email', value: `\`\`\`\n${result.email2}\n\`\`\``, inline: true },
                                     { name: 'Security Email', value: `\`\`\`\n${result.secEmail}\n\`\`\``, inline: true },
@@ -147,7 +147,7 @@ module.exports = {
                                 new ActionRowBuilder().addComponents(
                                     new ButtonBuilder()
                                         .setCustomId(`copyrec|${recsecId}`)
-                                        .setLabel('<:nova_edit:1577326674838556842> Copy Text')
+                                        .setLabel('<:sc_edit:1578646690674507858> Copy Text')
                                         .setStyle(ButtonStyle.Secondary)
                                 )
                             ]
@@ -159,7 +159,7 @@ module.exports = {
                     console.error(`[BULK] Error processing ${email}:`, err);
                     await interaction.user.send({
                         embeds: [{
-                            title: `<:nova_cross:1577318953460437179> Error`,
+                            title: `<:sc_cross:1578646679815585864> Error`,
                             description: `Email: \`${email}\`\nAn unexpected error occurred while securing this account.`,
                             color: 0xff4444
                         }]
@@ -172,7 +172,7 @@ module.exports = {
 
             await interaction.editReply({
                 embeds: [{
-                    title: `<:nova_check:1577318951170609255> Bulk Secure Complete`,
+                    title: `<:sc_check:1578646668742754443> Bulk Secure Complete`,
                     description: `Processed **${accountLines.length}** account(s). Check your DMs for individual results.`,
                     color: 0x57f287
                 }]

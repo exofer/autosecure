@@ -8,7 +8,7 @@ const { btnEmoji } = require("../emojis");
 
 module.exports = async (id, current, uid = null) => {
     let embed = new EmbedBuilder()
-        .setColor(0xF59E0B);
+        .setColor(0xF06BCB);
     
     // Only set footer if text is not null/empty
     if (footer.text && footer.text.trim() !== '') {

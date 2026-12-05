@@ -12,7 +12,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("New Aliases")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             if (!newaliasesdata || newaliasesdata.length === 0) {
                 embed.setDescription("No new aliases found.");

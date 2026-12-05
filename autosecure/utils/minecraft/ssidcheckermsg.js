@@ -20,10 +20,10 @@ module.exports = async function ssidcheckermsg(ssid) {
     return { 
       embeds: [{
         color: 0xff4757,
-        title: '<:nova_cross:1577318953460437179> Invalid SSID',
+        title: '<:sc_cross:1578646679815585864> Invalid SSID',
         description: 'The provided SSID is invalid or malformed.',
         fields: [{
-          name: '<:nova_help:1577326677447409676> What to do?',
+          name: '<:sc_help:1578646700480790711> What to do?',
           value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
           inline: false
         }],
@@ -79,17 +79,17 @@ module.exports = async function ssidcheckermsg(ssid) {
 
       const fields = [
         {
-          name: '<:nova_user:1577329670527914096> Username',
+          name: '<:sc_user:1578646756575543397> Username',
           value: `\`${profile.data.name}\``,
           inline: true
         },
         {
-          name: '<:nova_refresh:1577318925027512321> Name Change',
-          value: nameChangeInfo.nameChangeAllowed ? '<:nova_check:1577318951170609255> **Available**' : '<:nova_cross:1577318953460437179> **Not Available**',
+          name: '<:sc_refresh:1578646733364265040> Name Change',
+          value: nameChangeInfo.nameChangeAllowed ? '<:sc_check:1578646668742754443> **Available**' : '<:sc_cross:1578646679815585864> **Not Available**',
           inline: true
         },
         {
-          name: '<:nova_clock:1577326571398897684> Expires',
+          name: '<:sc_clock:1578646672106323992> Expires',
           value: formattedExpTime,
           inline: true
         },
@@ -99,8 +99,8 @@ module.exports = async function ssidcheckermsg(ssid) {
           inline: true
         },
         {
-          name: '<:nova_sword:1577326606173741211> Multiplayer',
-          value: attributes?.privileges?.multiplayerServer?.enabled ? '<:nova_check:1577318951170609255> **Enabled**' : '<:nova_cross:1577318953460437179> **Disabled**',
+          name: '<:sc_sword:1578646742801318000> Multiplayer',
+          value: attributes?.privileges?.multiplayerServer?.enabled ? '<:sc_check:1578646668742754443> **Enabled**' : '<:sc_cross:1578646679815585864> **Disabled**',
           inline: true
         }
       ];
@@ -109,7 +109,7 @@ module.exports = async function ssidcheckermsg(ssid) {
         content: '',
         embeds: [{
           color: 0x2f3542,
-          title: '<:nova_search:1577318945797574758> SSID Information',
+          title: '<:sc_search:1578646736686022666> SSID Information',
           description: `**${profile.data.name}**'s SSID details`,
           fields: fields,
           thumbnail: {
@@ -135,10 +135,10 @@ module.exports = async function ssidcheckermsg(ssid) {
       return { 
         embeds: [{
           color: 0xff4757,
-          title: '<:nova_cross:1577318953460437179> Invalid SSID',
+          title: '<:sc_cross:1578646679815585864> Invalid SSID',
           description: 'The SSID is valid but no profile data was found.',
           fields: [{
-            name: '<:nova_help:1577326677447409676> What to do?',
+            name: '<:sc_help:1578646700480790711> What to do?',
             value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
             inline: false
           }],
@@ -155,14 +155,14 @@ module.exports = async function ssidcheckermsg(ssid) {
     return { 
       embeds: [{
         color: 0xff4757,
-        title: '<:nova_cross:1577318953460437179> SSID Check Error',
+        title: '<:sc_cross:1578646679815585864> SSID Check Error',
         description: `An error occurred while checking your SSID.`,
         fields: [{
-          name: '<:nova_terminal:1577326680245014609> Error Details',
+          name: '<:sc_terminal:1578646746433724436> Error Details',
           value: `\`${error.message}\``,
           inline: false
         }, {
-          name: '<:nova_help:1577326677447409676> What to do?',
+          name: '<:sc_help:1578646700480790711> What to do?',
           value: '• Make sure the SSID is valid\n• Try generating a new SSID\n• Contact support if the issue persists',
           inline: false
         }],

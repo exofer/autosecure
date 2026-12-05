@@ -36,8 +36,8 @@ module.exports = {
       : "Set to: Hidden \nYou'll now be shown as Hidden User! (The next time the leaderboard refreshes)";
 
     const embed = new EmbedBuilder()
-      .setColor(0xF59E0B)
-      .setTitle('<:nova_check:1577318951170609255> Leaderboard visibility updated')
+      .setColor(0xF06BCB)
+      .setTitle('<:sc_check:1578646668742754443> Leaderboard visibility updated')
       .setDescription(lbshown);
 
     await interaction.editReply({ embeds: [embed] });

@@ -13,7 +13,7 @@ module.exports = {
             console.error("Error in changeautosecure:", err);
             if (!interaction.replied) {
                 await interaction.reply({
-                    content: "<:nova_cross:1577318953460437179> An error occurred while processing your request.",
+                    content: "<:sc_cross:1578646679815585864> An error occurred while processing your request.",
                     ephemeral: true
                 });
             }

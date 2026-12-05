@@ -11,9 +11,9 @@ module.exports = {
 
     await interaction.reply({
       embeds: [{
-        title: `${emojiText("terminal")} Nova Autosecure — Editing Modal: ${type}`,
+        title: `${emojiText("terminal")} secured.cat — Editing Modal: ${type}`,
         description: "Changes are saved automatically.",
-        color: 0xF59E0B
+        color: 0xF06BCB
       }],
       components: [
         new ActionRowBuilder().addComponents(

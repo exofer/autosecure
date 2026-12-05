@@ -52,8 +52,8 @@ module.exports = {
                     networthValue = info2[0].networth;
                 }
                 const embed = {
-                    title: `${emojiText("shield")} Nova Autosecure — License Information`,
-                    color: 0xF59E0B,
+                    title: `${emojiText("shield")} secured.cat — License Information`,
+                    color: 0xF06BCB,
                     fields: [
                         {
                             name: "Product",
@@ -134,7 +134,7 @@ module.exports = {
                 }
                 const embed = {
                     title: `License Information (Admin View)`,
-                    color: 0xF59E0B,
+                    color: 0xF06BCB,
                     fields: [
                         {
                             name: "Product",

@@ -7,7 +7,7 @@ module.exports = {
     editclaiming: true,
     async execute(client, interaction) {
         const helpEmbed = new EmbedBuilder()
-            .setColor(0xF59E0B)
+            .setColor(0xF06BCB)
             .setTitle(`${emojiText("help")} Help`)
             .addFields(
                 {

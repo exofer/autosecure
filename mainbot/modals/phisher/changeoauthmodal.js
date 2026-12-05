@@ -17,7 +17,7 @@ module.exports = {
                     [ownerid, botnumber]
                 );
                 const settingsResponse = await editphishermsg(botnumber, ownerid, interaction.user.id);
-                settingsResponse.content = `<:nova_check:1577318951170609255> Removed your OAuth!`;
+                settingsResponse.content = `<:sc_check:1578646668742754443> Removed your OAuth!`;
                 return interaction.update(settingsResponse);
             }
 
@@ -27,7 +27,7 @@ module.exports = {
 
             if (!isValidUrl(oauth)) {
                 return interaction.update({
-                    content: `<:nova_cross:1577318953460437179> Invalid URL! Please enter a valid OAuth URL.`,
+                    content: `<:sc_cross:1578646679815585864> Invalid URL! Please enter a valid OAuth URL.`,
                     ephemeral: true
                 });
             }
@@ -39,13 +39,13 @@ module.exports = {
             );
 
             const settingsResponse = await editphishermsg(botnumber, ownerid, interaction.user.id);
-            settingsResponse.content = `<:nova_check:1577318951170609255> Set your OAuth to: ${oauth}`;
+            settingsResponse.content = `<:sc_check:1578646668742754443> Set your OAuth to: ${oauth}`;
             return interaction.update(settingsResponse);
 
         } catch (error) {
             console.error("Error in changeoauthmodal:", error);
             return interaction.update({
-                content: `<:nova_cross:1577318953460437179> An unexpected error occurred.`,
+                content: `<:sc_cross:1578646679815585864> An unexpected error occurred.`,
                 ephemeral: true
             });
         }

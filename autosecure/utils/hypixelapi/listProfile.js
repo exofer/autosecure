@@ -33,7 +33,7 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
         author: {
             name: `${settings.userId ? hideText(settings.userId) : 'Unknown'} | ${settings.discordId || 'Unknown ID'}`
         },
-        color: 0xF59E0B
+        color: 0xF06BCB
     };
 
     // Only add thumbnail if skinAttachment is valid
@@ -62,10 +62,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
         let profile = {};
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646703555477597", name: "sc_island" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646658512855092", name: "sc_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646676074401823", name: "sc_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646742801318000", name: "sc_sword" }),
             ),
         ];
 
@@ -129,10 +129,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646703555477597", name: "sc_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646658512855092", name: "sc_bed" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646676074401823", name: "sc_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646742801318000", name: "sc_sword" }),
             ),
         ];
 
@@ -154,10 +154,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }).setDisabled(true),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646703555477597", name: "sc_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646658512855092", name: "sc_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646676074401823", name: "sc_cloud" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646742801318000", name: "sc_sword" }),
             ),
         ];
 
@@ -179,10 +179,10 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
         const components = [
             new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326619872198676", name: "nova_island" }),
-                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326617074597999", name: "nova_bed" }),
-                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326622372008100", name: "nova_cloud" }),
-                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1577326606173741211", name: "nova_sword" }).setDisabled(true),
+                new ButtonBuilder().setCustomId(`skyblock|${name}|${sensored}`).setLabel('Skyblock').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646703555477597", name: "sc_island" }),
+                new ButtonBuilder().setCustomId(`bedwars|${name}|${sensored}`).setLabel('Bedwars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646658512855092", name: "sc_bed" }),
+                new ButtonBuilder().setCustomId(`skywars|${name}|${sensored}`).setLabel('Skywars').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646676074401823", name: "sc_cloud" }),
+                new ButtonBuilder().setCustomId(`duels|${name}|${sensored}`).setLabel('Duels').setStyle(ButtonStyle.Primary).setEmoji({ id: "1578646742801318000", name: "sc_sword" }).setDisabled(true),
             ),
         ];
 

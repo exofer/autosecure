@@ -116,8 +116,8 @@ async function editbuttonsmsg(type, botnumber, ownerid) {
 
     let msg = {
         embeds: [{
-            title: `${emojiText("device")} Nova Autosecure — Editing ${type} Button`,
-            color: 0xF59E0B
+            title: `${emojiText("device")} secured.cat — Editing ${type} Button`,
+            color: 0xF06BCB
         }],
         ephemeral: true,
         components: [firstRow, secondRow]

@@ -9,7 +9,7 @@ module.exports = async function bancheckmsg(ssid) {
       embeds: [
         new EmbedBuilder()
           .setColor(0xff4757)
-          .setTitle('<:nova_cross:1577318953460437179> Invalid Input')
+          .setTitle('<:sc_cross:1578646679815585864> Invalid Input')
           .setDescription('Please provide a valid SSID (minimum 8 characters).')
           .setFooter({ text: 'Ban Checker • Autosecure' })
           .setTimestamp()
@@ -22,7 +22,7 @@ module.exports = async function bancheckmsg(ssid) {
   const username = result.username || 'Unknown Account';
 
   const embed = new EmbedBuilder()
-    .setTitle(`<:nova_search:1577318945797574758> Ban Status Check`)
+    .setTitle(`<:sc_search:1578646736686022666> Ban Status Check`)
     .setColor(0x2f3542)
     .setFooter({ text: `Checked for ${username} • Autosecure` })
     .setTimestamp();
@@ -36,10 +36,10 @@ module.exports = async function bancheckmsg(ssid) {
 
   if (result.banReason === 'invalid_token') {
     embed.setColor(0xff4757)
-         .setTitle('<:nova_cross:1577318953460437179> Invalid SSID')
+         .setTitle('<:sc_cross:1578646679815585864> Invalid SSID')
          .setDescription('The provided SSID is invalid or has expired.')
          .addFields({
-           name: '<:nova_help:1577326677447409676> What to do?',
+           name: '<:sc_help:1578646700480790711> What to do?',
            value: '• Make sure the SSID is correct\n• Check if the SSID is still valid\n• Try generating a new SSID',
            inline: false
          });
@@ -51,10 +51,10 @@ module.exports = async function bancheckmsg(ssid) {
 
   if (typeof result.ban === 'string' && result.ban.startsWith("Couldn't check ban:")) {
     embed.setColor(0xffa502)
-         .setTitle('<:nova_warn:1577329664878448740> Check Failed')
+         .setTitle('<:sc_warn:1578646764091609148> Check Failed')
          .setDescription(`Unable to check ban status: \`${result.banReason || "Unknown error"}\``)
          .addFields({
-           name: '<:nova_refresh:1577318925027512321> Try Again',
+           name: '<:sc_refresh:1578646733364265040> Try Again',
            value: 'The server might be temporarily unavailable. Please try again in a few moments.',
            inline: false
          });
@@ -66,21 +66,21 @@ module.exports = async function bancheckmsg(ssid) {
 
   if (result.ban === true) {
     embed.setColor(0xff4757)
-         .setTitle('<:nova_cross:1577318953460437179> Account Banned')
+         .setTitle('<:sc_cross:1578646679815585864> Account Banned')
          .setDescription(`**${username}** is currently banned on Hypixel`)
          .addFields(
            {
-             name: '<:nova_user:1577329670527914096> Username',
+             name: '<:sc_user:1578646756575543397> Username',
              value: `\`${username}\``,
              inline: true
            },
            {
-             name: '<:nova_terminal:1577326680245014609> Status',
-             value: '<:nova_cross:1577318953460437179> **Banned**',
+             name: '<:sc_terminal:1578646746433724436> Status',
+             value: '<:sc_cross:1578646679815585864> **Banned**',
              inline: true
            },
            {
-             name: '<:nova_edit:1577326674838556842> Reason',
+             name: '<:sc_edit:1578646690674507858> Reason',
              value: `\`${result.banReason || "Unknown"}\``,
              inline: true
            }
@@ -96,8 +96,8 @@ module.exports = async function bancheckmsg(ssid) {
 
     if (result.unbanTime) {
       embed.addFields({
-        name: '<:nova_clock:1577326571398897684> Unban Time',
-        value: result.unbanTime === 'never' ? '<:nova_lock:1577326574062010458> **Permanent**' : `<t:${Math.floor(result.unbanTime)}:R>`,
+        name: '<:sc_clock:1578646672106323992> Unban Time',
+        value: result.unbanTime === 'never' ? '<:sc_lock:1578646713399509042> **Permanent**' : `<t:${Math.floor(result.unbanTime)}:R>`,
         inline: true
       });
     }
@@ -120,48 +120,48 @@ module.exports = async function bancheckmsg(ssid) {
         .setCustomId(`appeal|${id}`)
         .setLabel('Appeal Ban')
         .setStyle(ButtonStyle.Danger)
-        .setEmoji({ id: "1577326674838556842", name: "nova_edit" });
+        .setEmoji({ id: "1578646690674507858", name: "sc_edit" });
 
       components = [new ActionRowBuilder().addComponents(appealButton)];
     }
   } else if (result.ban === false) {
     embed.setColor(0x2ed573)
-         .setTitle('<:nova_check:1577318951170609255> Account Clean')
+         .setTitle('<:sc_check:1578646668742754443> Account Clean')
          .setDescription(`**${username}** is not banned on Hypixel`)
          .addFields(
            {
-             name: '<:nova_user:1577329670527914096> Username',
+             name: '<:sc_user:1578646756575543397> Username',
              value: `\`${username}\``,
              inline: true
            },
            {
-             name: '<:nova_terminal:1577326680245014609> Status',
-             value: '<:nova_check:1577318951170609255> **Unbanned**',
+             name: '<:sc_terminal:1578646746433724436> Status',
+             value: '<:sc_check:1578646668742754443> **Unbanned**',
              inline: true
            },
            {
-             name: '<:nova_sword:1577326606173741211> Access',
+             name: '<:sc_sword:1578646742801318000> Access',
              value: 'This account can be used on Hypixel',
              inline: true
            }
          );
   } else {
     embed.setColor(0x747d8c)
-         .setTitle('<:nova_help:1577326677447409676> Status Unknown')
+         .setTitle('<:sc_help:1578646700480790711> Status Unknown')
          .setDescription(`Unable to determine the ban status for **${username}**`)
          .addFields(
            {
-             name: '<:nova_user:1577329670527914096> Username',
+             name: '<:sc_user:1578646756575543397> Username',
              value: `\`${username}\``,
              inline: true
            },
            {
-             name: '<:nova_terminal:1577326680245014609> Status',
-             value: '<:nova_warn:1577329664878448740> **Unknown**',
+             name: '<:sc_terminal:1578646746433724436> Status',
+             value: '<:sc_warn:1578646764091609148> **Unknown**',
              inline: true
            },
            {
-             name: '<:nova_help:1577326677447409676> Suggestion',
+             name: '<:sc_help:1578646700480790711> Suggestion',
              value: 'Try checking again later or verify the SSID is correct',
              inline: false
            }

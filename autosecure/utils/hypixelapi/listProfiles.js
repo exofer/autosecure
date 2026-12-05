@@ -5,7 +5,7 @@ const { ButtonBuilder, ButtonStyle } = require("discord.js")
 module.exports = async (user, profile) => {
     let profiles = await queryParams(`SELECT * FROM profiles WHERE user_id=?`, [user])
 
-    let addButton = new ButtonBuilder().setCustomId("addprofile").setLabel("Add Profile").setEmoji({ id: "1577318930673041448", name: "nova_plus" }).setStyle(ButtonStyle.Success)
+    let addButton = new ButtonBuilder().setCustomId("addprofile").setLabel("Add Profile").setEmoji({ id: "1578646726464503868", name: "sc_plus" }).setStyle(ButtonStyle.Success)
 
 
     if (profiles.length == 0) {
@@ -28,18 +28,18 @@ module.exports = async (user, profile) => {
             profile = 1
         }
         let embed = JSON.parse(profiles[profile - 1].embed)
-        let deleteButton = new ButtonBuilder().setCustomId("deleteprofile|" + profiles[profile - 1].id).setLabel("Delete Profile").setEmoji({ id: "1577318932719865857", name: "nova_minus" }).setStyle(ButtonStyle.Danger)
+        let deleteButton = new ButtonBuilder().setCustomId("deleteprofile|" + profiles[profile - 1].id).setLabel("Delete Profile").setEmoji({ id: "1578646719749562518", name: "sc_minus" }).setStyle(ButtonStyle.Danger)
         let forward = parseInt(profile) + 1
         let backward = parseInt(profile) - 1
         return {
             embeds: [embed],
             components: [
                 new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId("moveprofile|1|2").setEmoji({ id: "1577318935794028596", name: "nova_first" }).setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder().setCustomId("moveprofile|" + (backward) + "|22").setEmoji({ id: "1577318937857884172", name: "nova_prev" }).setStyle(ButtonStyle.Primary),
+                    new ButtonBuilder().setCustomId("moveprofile|1|2").setEmoji({ id: "1578646693958914108", name: "sc_first" }).setStyle(ButtonStyle.Primary),
+                    new ButtonBuilder().setCustomId("moveprofile|" + (backward) + "|22").setEmoji({ id: "1578646729949970582", name: "sc_prev" }).setStyle(ButtonStyle.Primary),
                     new ButtonBuilder().setCustomId("showbutton").setLabel(profile + "/" + profiles.length).setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId("moveprofile|" + (forward) + "|222").setEmoji({ id: "1577318940659556443", name: "nova_next" }).setStyle(ButtonStyle.Primary),
-                    new ButtonBuilder().setCustomId("moveprofile|" + profiles.length + "|2222").setEmoji({ id: "1577318943088185464", name: "nova_last" }).setStyle(ButtonStyle.Primary)
+                    new ButtonBuilder().setCustomId("moveprofile|" + (forward) + "|222").setEmoji({ id: "1578646722995822622", name: "sc_next" }).setStyle(ButtonStyle.Primary),
+                    new ButtonBuilder().setCustomId("moveprofile|" + profiles.length + "|2222").setEmoji({ id: "1578646710136078406", name: "sc_last" }).setStyle(ButtonStyle.Primary)
                 ),
                 new ActionRowBuilder().addComponents(addButton, deleteButton)],
             ephemeral: true

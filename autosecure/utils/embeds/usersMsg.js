@@ -8,7 +8,7 @@ const { footer } = require('../../../config.json');
 module.exports = async (ownerid, current, userid, botnumber) => {
     let embed = {
         title: "User Permissions",
-        color: 0xF59E0B,
+        color: 0xF06BCB,
         fields: [],
         footer: {
             text: footer.text,
@@ -45,7 +45,7 @@ module.exports = async (ownerid, current, userid, botnumber) => {
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder()
                 .setCustomId('discordidguide')
-                .setEmoji({ id: "1577326677447409676", name: "nova_help" })
+                .setEmoji({ id: "1578646700480790711", name: "sc_help" })
                 .setLabel("How to get a User ID")
                 .setStyle(ButtonStyle.Success)
         );
@@ -66,21 +66,21 @@ module.exports = async (ownerid, current, userid, botnumber) => {
                         currentUser.rest == -1 ? "Nothing" : "Full";
         
 const permissions1 = [
-    `Edit Embeds ${currentUser.editembeds ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Buttons ${currentUser.editbuttons ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Modals ${currentUser.editmodals ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Presets ${currentUser.editpresets ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Use Stats ${currentUser.usestatsbutton ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Use DM ${currentUser.usedmbuttons ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`
+    `Edit Embeds ${currentUser.editembeds ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Buttons ${currentUser.editbuttons ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Modals ${currentUser.editmodals ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Presets ${currentUser.editpresets ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Use Stats ${currentUser.usestatsbutton ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Use DM ${currentUser.usedmbuttons ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`
 ].join('\n');
 
 const permissions2 = [
-    `Autosecure ${currentUser.editautosecure ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Phisher ${currentUser.editphisher ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Claiming ${currentUser.editclaiming ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Blacklist ${currentUser.editblacklist ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Edit Bot ${currentUser.editbot ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`,
-    `Create embeds ${currentUser.sendembeds ? '<:nova_check:1577318951170609255>' : '<:nova_cross:1577318953460437179>'}`
+    `Autosecure ${currentUser.editautosecure ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Phisher ${currentUser.editphisher ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Claiming ${currentUser.editclaiming ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Blacklist ${currentUser.editblacklist ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Edit Bot ${currentUser.editbot ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`,
+    `Create embeds ${currentUser.sendembeds ? '<:sc_check:1578646668742754443>' : '<:sc_cross:1578646679815585864>'}`
 ].join('\n');
 
 

@@ -769,7 +769,7 @@ async function timeTracker() {
     end: (sectionName) => {
       const endTime = Date.now();
       const duration = (endTime - startTime) / 1000;
-      const log = `<:nova_clock:1577326571398897684>️ Section "${sectionName}" completed in ${duration.toFixed(2)} seconds`;
+      const log = `<:sc_clock:1578646672106323992>️ Section "${sectionName}" completed in ${duration.toFixed(2)} seconds`;
       console.log(log);
       return duration;
     }

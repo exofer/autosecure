@@ -103,11 +103,11 @@ module.exports = (type, client) => {
       return {
         title: `${emojiText("shield")} Account Secured in %TIMETAKEN%s`,
         author: {
-          name: "Nova Autosecure"
+          name: "secured.cat"
         },
-        color: 0xF59E0B,
+        color: 0xF06BCB,
         footer: {
-          text: "%BAN% • Nova Autosecure"
+          text: "%BAN% • secured.cat"
         },
         fields: [
           { name: `${emojiText("user")} Username`, value: "```%NEWNAME%```", inline: true },
@@ -123,9 +123,9 @@ module.exports = (type, client) => {
     case "statsmsg":
       return {
         title: `${emojiText("trophy")} Player Stats Overview`,
-        color: 0xF59E0B,
+        color: 0xF06BCB,
         footer: {
-          text: "Nova Autosecure"
+          text: "secured.cat"
         },
         fields: [
           { name: `${emojiText("trophy")} Rank`, value: "%RANK%", inline: true },
@@ -160,7 +160,7 @@ module.exports = (type, client) => {
       return {
         title: `Not Set`,
         description: `Add any text here!`,
-        color: 0xF59E0B
+        color: 0xF06BCB
       };
     case "codenotnumbers":
       return {

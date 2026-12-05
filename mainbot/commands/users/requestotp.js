@@ -150,7 +150,7 @@ securityOptionsCache.set(email, profiles.Credentials.OtcLoginEligibleProofs);
       
       if (otpSent) {
         const embed = new EmbedBuilder()
-          .setColor("#AEC8E8")            .setTitle(`Sent OTP to \`${displayName}\`.`)
+          .setColor('#F06BCB')            .setTitle(`Sent OTP to \`${displayName}\`.`)
         
         return interaction.reply({
           embeds: [embed],

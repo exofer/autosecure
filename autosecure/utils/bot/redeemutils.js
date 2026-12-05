@@ -3,9 +3,9 @@ const { queryParams } = require("../../../db/database");
 const { roleid, guildid } = require("../../../config.json");
 const { autosecurelogs } = require("../embeds/autosecurelogs");
 const quicksetupmsg = require("../embeds/quicksetupmsg");
-const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../logoHelper");
+const { SC_LOGO_URL, getLogoAttachment } = require("../logoHelper");
 
-const THUMBNAIL = NOVA_LOGO_URL;
+const THUMBNAIL = SC_LOGO_URL;
 
 const BIG_DIVIDER = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
 const SMALL_DIVIDER = "──────────────────────────────";
@@ -95,30 +95,30 @@ async function redeemLicense(client, interaction, license, licenseData) {
     : "`Never`";
 
   const dmEmbed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setThumbnail(THUMBNAIL)
-    .setFooter({ text: "Nova Autosecure • License Manager" })
+    .setFooter({ text: "secured.cat • License Manager" })
     .setTimestamp();
 
   let newSetup = null;
 
   if (isExtension) {
     dmEmbed
-      .setTitle("<:nova_refresh:1577318925027512321> NOVA AUTOSECURE — SUBSCRIPTION EXTENDED")
+      .setTitle("<:sc_refresh:1578646733364265040> secured.cat — SUBSCRIPTION EXTENDED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
-        "<:nova_check:1577318951170609255> **SUBSCRIPTION STATUS**\n" +
+        "<:sc_check:1578646668742754443> **SUBSCRIPTION STATUS**\n" +
         `${SMALL_DIVIDER}\n` +
         "**State:** Active (Extended)\n" +
         `**New Expiry:** ${expiryTimestamp}\n\n` +
 
-        "<:nova_arrow:1577329667344572532> **ACCOUNT NOTES**\n" +
+        "<:sc_arrow:1578646655723638844> **ACCOUNT NOTES**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Your access time has been increased\n" +
         "• No setup changes were made\n" +
         "• All existing bots remain active\n\n" +
 
-        "<:nova_arrow:1577329667344572532> **NEXT STEPS**\n" +
+        "<:sc_arrow:1578646655723638844> **NEXT STEPS**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Use `/license` to view details\n" +
         "• Use `/bots` to manage your bots\n" +
@@ -139,23 +139,23 @@ async function redeemLicense(client, interaction, license, licenseData) {
     }
 
     dmEmbed
-      .setTitle("<:nova_check:1577318951170609255> AUTOSECURE — SUBSCRIPTION ACTIVATED")
+      .setTitle("<:sc_check:1578646668742754443> AUTOSECURE — SUBSCRIPTION ACTIVATED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
-        "<:nova_arrow:1577329667344572532> **WELCOME TO FUTURE AUTOSECURE**\n" +
+        "<:sc_arrow:1578646655723638844> **WELCOME TO FUTURE AUTOSECURE**\n" +
         `${SMALL_DIVIDER}\n` +
         "**Status:** Active\n" +
         `**Expiry:** ${expiryTimestamp}\n` +
         `**User:** <@${interaction.user.id}>\n\n` +
 
-        "<:nova_terminal:1577326680245014609> **WHAT YOU CAN DO NOW**\n" +
+        "<:sc_terminal:1578646746433724436> **WHAT YOU CAN DO NOW**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Create & manage secure bots\n" +
         "• Enable phishing & autosecure systems\n" +
         "• Claim & secure accounts\n" +
         "• Customize embeds, buttons & modals\n\n" +
 
-        "<:nova_warn:1577329664878448740> **IMPORTANT**\n" +
+        "<:sc_warn:1578646764091609148> **IMPORTANT**\n" +
         `${SMALL_DIVIDER}\n` +
         "• Some changes may take **up to 30 seconds**\n" +
         "• Do not spam buttons during processing\n" +
@@ -164,23 +164,23 @@ async function redeemLicense(client, interaction, license, licenseData) {
   }
 
   try {
-    await interaction.user.send({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
+    await interaction.user.send({ embeds: [dmEmbed], files: [getLogoAttachment()] });
     if (newSetup) await interaction.user.send(newSetup);
   } catch {
     const fallback = new EmbedBuilder()
-      .setColor(0xF59E0B)
+      .setColor(0xF06BCB)
       .setThumbnail(THUMBNAIL)
-      .setTitle("<:nova_check:1577318951170609255> ACCESS GRANTED")
+      .setTitle("<:sc_check:1578646668742754443> ACCESS GRANTED")
       .setDescription(
         `${BIG_DIVIDER}\n` +
         "Your subscription is active.\n\n" +
-        "<:nova_warn:1577329664878448740> **We could not DM you.**\n" +
+        "<:sc_warn:1578646764091609148> **We could not DM you.**\n" +
         "Please use `/license` to view details.\n" +
         `${BIG_DIVIDER}`
       )
-      .setFooter({ text: "Nova Autosecure • License Manager" });
+      .setFooter({ text: "secured.cat • License Manager" });
 
-    return interaction.editReply({ embeds: [fallback], files: [getNovaLogoAttachment()] });
+    return interaction.editReply({ embeds: [fallback], files: [getLogoAttachment()] });
   }
 
   await autosecurelogs(
@@ -194,19 +194,19 @@ async function redeemLicense(client, interaction, license, licenseData) {
   );
 
   const replyEmbed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setThumbnail(THUMBNAIL)
-    .setTitle("<:nova_shield:1577318913836978287> LICENSE STATUS UPDATED")
+    .setTitle("<:sc_shield:1578646739983007764> LICENSE STATUS UPDATED")
     .setDescription(
       `${BIG_DIVIDER}\n` +
       (isExtension
-        ? `<:nova_refresh:1577318925027512321> **Your subscription has been extended**\n\nNew expiry: ${expiryTimestamp}`
-        : `<:nova_check:1577318951170609255> **You now own Nova Autosecure**\n\nExpiry: ${expiryTimestamp}`) +
+        ? `<:sc_refresh:1578646733364265040> **Your subscription has been extended**\n\nNew expiry: ${expiryTimestamp}`
+        : `<:sc_check:1578646668742754443> **You now own secured.cat**\n\nExpiry: ${expiryTimestamp}`) +
       `\n${BIG_DIVIDER}`
     )
-    .setFooter({ text: "Nova Autosecure • License Manager" });
+    .setFooter({ text: "secured.cat • License Manager" });
 
-  await interaction.editReply({ embeds: [replyEmbed], files: [getNovaLogoAttachment()] });
+  await interaction.editReply({ embeds: [replyEmbed], files: [getLogoAttachment()] });
 }
 
 async function redeemSlotKey(client, interaction, slotkey) {
@@ -239,23 +239,23 @@ async function redeemSlotKey(client, interaction, slotkey) {
   const currentSlots = updated[0]?.slots || 0;
 
   const dmEmbed = new EmbedBuilder()
-    .setColor(0xF59E0B)
+    .setColor(0xF06BCB)
     .setThumbnail(THUMBNAIL)
-    .setTitle("<:nova_plus:1577318930673041448> BOT SLOT UNLOCKED")
+    .setTitle("<:sc_plus:1578646726464503868> BOT SLOT UNLOCKED")
     .setDescription(
       `${BIG_DIVIDER}\n` +
-      "<:nova_check:1577318951170609255> **Slot successfully redeemed**\n\n" +
-      `<:nova_terminal:1577326680245014609> **Total Bot Slots:** ${currentSlots}\n\n` +
+      "<:sc_check:1578646668742754443> **Slot successfully redeemed**\n\n" +
+      `<:sc_terminal:1578646746433724436> **Total Bot Slots:** ${currentSlots}\n\n` +
       "Use `/bots` to deploy or manage bots.\n" +
       `${BIG_DIVIDER}`
     )
-    .setFooter({ text: "Nova Autosecure • License Manager" })
+    .setFooter({ text: "secured.cat • License Manager" })
     .setTimestamp();
 
   try {
-    await interaction.user.send({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
+    await interaction.user.send({ embeds: [dmEmbed], files: [getLogoAttachment()] });
   } catch {
-    return interaction.editReply({ embeds: [dmEmbed], files: [getNovaLogoAttachment()] });
+    return interaction.editReply({ embeds: [dmEmbed], files: [getLogoAttachment()] });
   }
 
   await interaction.editReply({ embeds: [dmEmbed] });

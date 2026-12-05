@@ -14,11 +14,11 @@ module.exports = {
             value: "• **Developer Mode must be ON** in Discord Settings → Advanced [Click on the image below]\n• User IDs look like `123456789012345678` (18 digits)"
           },
           {
-            name: "<:nova_device:1577326580777230346> **Mobile (Android/iOS)**",
+            name: "<:sc_device:1578646683548651673> **Mobile (Android/iOS)**",
             value: "1. Tap the user's profile\n2. Tap the **⋮ (three dots)**\n3. Select **Copy User ID**"
           },
           {
-            name: "<:nova_device:1577326580777230346> **Desktop (Windows/macOS/Linux)**",
+            name: "<:sc_device:1578646683548651673> **Desktop (Windows/macOS/Linux)**",
             value: "1. Right-click the user's name/avatar\n2. Click **Copy User ID**"
           }
         ],

@@ -257,7 +257,7 @@ module.exports = {
         }
       }
 
-      return interaction.reply({ content: "<:nova_check:1577318951170609255>", ephemeral: true });
+      return interaction.reply({ content: "<:sc_check:1578646668742754443>", ephemeral: true });
     } catch (error) {
     //  console.error("Error in embed command:", error);
       return interaction.reply({

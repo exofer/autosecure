@@ -14,8 +14,8 @@ module.exports = {
 
         return interaction.reply({
             embeds: [{
-                title: `${emojiText("device")} Nova Autosecure — Select Button to Edit`,
-                color: 0xF59E0B
+                title: `${emojiText("device")} secured.cat — Select Button to Edit`,
+                color: 0xF06BCB
             }],
             components: [
                 new ActionRowBuilder().addComponents(

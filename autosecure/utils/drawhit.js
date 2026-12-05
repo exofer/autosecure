@@ -27,7 +27,7 @@ const RANK_COLORS = {
   MVP: { main: "#55FFFF", plus: "#55FFFF", glow: "rgba(85, 255, 255, 0.32)", label: "MVP" },
   "VIP+": { main: "#55FF55", plus: "#FFAA00", glow: "rgba(85, 255, 85, 0.32)", label: "VIP+" },
   VIP: { main: "#55FF55", plus: "#55FF55", glow: "rgba(85, 255, 85, 0.30)", label: "VIP" },
-  NONE: { main: "#F59E0B", plus: "#F59E0B", glow: "rgba(245, 158, 11, 0.30)", label: "PLAYER" }
+  NONE: { main: '#F06BCB', plus: '#F06BCB', glow: "rgba(245, 158, 11, 0.30)", label: "PLAYER" }
 };
 
 const PLUS_HEX = {
@@ -343,7 +343,7 @@ async function makeCard(stats, outputPath = "output.png") {
 
   /* ───────── 2x3 METRICS BENTO GRID ───────── */
   const metrics = [
-    { label: "SKYBLOCK NETWORTH", value: formatCompact(stats.networth), accent: "#F59E0B" },
+    { label: "SKYBLOCK NETWORTH", value: formatCompact(stats.networth), accent: '#F06BCB' },
     { label: "SKYBLOCK LEVEL", value: `Lv. ${stats.sbLevel ?? 0}`, accent: "#38BDF8" },
     { label: "BEDWARS STARS", value: `${stats.bedwars ?? 0} Stars`, accent: "#FB7185" },
     { label: "NETWORK LEVEL", value: `Lv. ${stats.networkLevel ?? 0}`, accent: "#34D399" },
@@ -390,7 +390,7 @@ async function makeCard(stats, outputPath = "output.png") {
   const footerY = HEIGHT - 46;
   ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
   ctx.font = "bold 12px DejaVu Sans";
-  ctx.fillText("NOVA AUTOSECURE", rightX, footerY);
+  ctx.fillText("secured.cat", rightX, footerY);
 
   const dateStr = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
   ctx.textAlign = "right";

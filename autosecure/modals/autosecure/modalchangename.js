@@ -28,7 +28,7 @@ module.exports = {
             await interaction.update(msg);
         } catch (error) {
             console.error("Error in modalchangename:", error);
-            await interaction.reply({ content: "<:nova_cross:1577318953460437179> Failed to update name. Try again later.", ephemeral: true });
+            await interaction.reply({ content: "<:sc_cross:1578646679815585864> Failed to update name. Try again later.", ephemeral: true });
         }
     }
 };

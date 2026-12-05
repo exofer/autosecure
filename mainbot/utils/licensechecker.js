@@ -35,7 +35,7 @@ const checkLicenses = async (client) => {
             const expirationEmbed = new EmbedBuilder()
                 .setTitle('Your subscription has expired!')
                 .setDescription('Please renew your subscription to regain access.')
-                .setColor(0xF59E0B);
+                .setColor(0xF06BCB);
             
             try {
                 await sendMessageWithEmbed(client, user_id, expirationEmbed);
@@ -56,9 +56,9 @@ const checkLicenses = async (client) => {
             if (istrial) continue; 
             console.log('sending one-day warning!');
             const warn1d = new EmbedBuilder()
-                .setColor(0xF59E0B)
+                .setColor(0xF06BCB)
                 .setTitle('License Expiring Soon (24h)')
-                .setDescription(`Your **Nova Autosecure** license will expire ${time}.\nRedeem a renewal key with \`/redeem\` or open the storefront to extend without downtime.`);
+                .setDescription(`Your **secured.cat** license will expire ${time}.\nRedeem a renewal key with \`/redeem\` or open the storefront to extend without downtime.`);
             await sendMessageWithEmbed(client, user_id, warn1d);
             await queryParams('UPDATE usedLicenses SET one_day_warning_sent = 1 WHERE license = ?', [license]);
 
@@ -67,9 +67,9 @@ const checkLicenses = async (client) => {
         } else if (expiryTime <= sevenDaysFromNow && !seven_day_warning_sent && expiryTime > oneDayFromNow) {
             console.log('sending seven-day warning!');
             const warn7d = new EmbedBuilder()
-                .setColor(0xF59E0B)
+                .setColor(0xF06BCB)
                 .setTitle('License Renewal Reminder (7 Days)')
-                .setDescription(`Your **Nova Autosecure** license will expire ${time}.\nUse \`/redeem\` or visit the storefront before expiry to keep your bot online.`);
+                .setDescription(`Your **secured.cat** license will expire ${time}.\nUse \`/redeem\` or visit the storefront before expiry to keep your bot online.`);
             await sendMessageWithEmbed(client, user_id, warn7d);
             await queryParams('UPDATE usedLicenses SET seven_day_warning_sent = 1 WHERE license = ?', [license]);
         }

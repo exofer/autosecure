@@ -814,6 +814,160 @@
         "demo"
       ],
       "component": "VideoIcon"
+    },
+    {
+      "name": "download",
+      "label": "Download",
+      "group": "action",
+      "tags": [
+        "save",
+        "import",
+        "tray"
+      ],
+      "component": "DownloadIcon"
+    },
+    {
+      "name": "bell",
+      "label": "Bell",
+      "group": "status",
+      "tags": [
+        "alert",
+        "notification",
+        "ping"
+      ],
+      "component": "BellIcon"
+    },
+    {
+      "name": "minus",
+      "label": "Minus",
+      "group": "action",
+      "tags": [
+        "remove",
+        "subtract",
+        "less"
+      ],
+      "component": "MinusIcon"
+    },
+    {
+      "name": "first",
+      "label": "First",
+      "group": "navigation",
+      "tags": [
+        "start",
+        "beginning",
+        "rewind"
+      ],
+      "component": "FirstIcon"
+    },
+    {
+      "name": "last",
+      "label": "Last",
+      "group": "navigation",
+      "tags": [
+        "end",
+        "forward",
+        "skip"
+      ],
+      "component": "LastIcon"
+    },
+    {
+      "name": "ticket",
+      "label": "Ticket",
+      "group": "status",
+      "tags": [
+        "support",
+        "pass",
+        "voucher"
+      ],
+      "component": "TicketIcon"
+    },
+    {
+      "name": "card",
+      "label": "Card",
+      "group": "status",
+      "tags": [
+        "payment",
+        "billing",
+        "credit"
+      ],
+      "component": "CardIcon"
+    },
+    {
+      "name": "device",
+      "label": "Device",
+      "group": "status",
+      "tags": [
+        "monitor",
+        "desktop",
+        "screen"
+      ],
+      "component": "DeviceIcon"
+    },
+    {
+      "name": "wallet",
+      "label": "Wallet",
+      "group": "status",
+      "tags": [
+        "balance",
+        "money",
+        "coins"
+      ],
+      "component": "WalletIcon"
+    },
+    {
+      "name": "sword",
+      "label": "Sword",
+      "group": "status",
+      "tags": [
+        "duels",
+        "combat",
+        "pvp"
+      ],
+      "component": "SwordIcon"
+    },
+    {
+      "name": "bed",
+      "label": "Bed",
+      "group": "status",
+      "tags": [
+        "bedwars",
+        "sleep",
+        "rest"
+      ],
+      "component": "BedIcon"
+    },
+    {
+      "name": "island",
+      "label": "Island",
+      "group": "status",
+      "tags": [
+        "skyblock",
+        "palm",
+        "isle"
+      ],
+      "component": "IslandIcon"
+    },
+    {
+      "name": "cloud",
+      "label": "Cloud",
+      "group": "status",
+      "tags": [
+        "skywars",
+        "weather",
+        "sky"
+      ],
+      "component": "CloudIcon"
+    },
+    {
+      "name": "help",
+      "label": "Help",
+      "group": "status",
+      "tags": [
+        "question",
+        "support",
+        "guide"
+      ],
+      "component": "HelpIcon"
     }
   ]
 }

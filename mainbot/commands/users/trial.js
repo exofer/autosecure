@@ -5,7 +5,7 @@ const config = require("../../../config.json");
 const generate = require("../../../autosecure/utils/generate");
 const { guildid } = require("../../../config.json");
 const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
-const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../../../autosecure/utils/logoHelper");
+const { SC_LOGO_URL, getLogoAttachment } = require("../../../autosecure/utils/logoHelper");
 const { emojiText, btnEmoji } = require("../../../autosecure/utils/emojis");
 const quicksetupmsg = require("../../../autosecure/utils/embeds/quicksetupmsg");
 
@@ -13,7 +13,7 @@ const MIN_ACCOUNT_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 module.exports = {
   name: "trial",
-  description: "Claim a temporary trial to Nova Autosecure",
+  description: "Claim a temporary trial to secured.cat",
   callback: async (client, interaction) => {
     try {
       await interaction.deferReply({ ephemeral: true });
@@ -23,7 +23,7 @@ module.exports = {
         return interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setColor(0xF59E0B)
+              .setColor(0xF06BCB)
               .setTitle(`${emojiText("warn")} Trials Unavailable`)
               .setDescription("Free trials are currently disabled. Use `/purchase` or open a ticket for access.")
           ]
@@ -40,7 +40,7 @@ module.exports = {
             new EmbedBuilder()
               .setColor(0xFF4757)
               .setTitle(`${emojiText("lock")} Trial Blocked`)
-              .setDescription(`You are blacklisted from using Nova Autosecure.\n**Reason:** ${blacklistCheck[0].reason || "No reason provided"}`)
+              .setDescription(`You are blacklisted from using secured.cat.\n**Reason:** ${blacklistCheck[0].reason || "No reason provided"}`)
           ]
         });
       }
@@ -51,7 +51,7 @@ module.exports = {
         return interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setColor(0xF59E0B)
+              .setColor(0xF06BCB)
               .setTitle(`${emojiText("clock")} Account Too New`)
               .setDescription(
                 `Your Discord account must be at least **7 days old** to claim a trial.\n` +
@@ -75,9 +75,9 @@ module.exports = {
           return interaction.editReply({
             embeds: [
               new EmbedBuilder()
-                .setColor(0xF59E0B)
+                .setColor(0xF06BCB)
                 .setTitle(`${emojiText("shield")} Server Membership Required`)
-                .setDescription("You must be a member of the **Nova Autosecure** Discord server to claim a trial.")
+                .setDescription("You must be a member of the **secured.cat** Discord server to claim a trial.")
             ],
             components: [
               new ActionRowBuilder().addComponents(
@@ -97,8 +97,8 @@ module.exports = {
         return interaction.editReply({
           embeds: [
             new EmbedBuilder()
-              .setColor(0xF59E0B)
-              .setDescription(`${emojiText("check")} You already have active access to Nova Autosecure!`)
+              .setColor(0xF06BCB)
+              .setDescription(`${emojiText("check")} You already have active access to secured.cat!`)
           ]
         });
       }
@@ -109,7 +109,7 @@ module.exports = {
       );
       if (trialCheck.length > 0 && trialCheck[0].trial === "true") {
         const embed = new EmbedBuilder()
-          .setColor(0xF59E0B)
+          .setColor(0xF06BCB)
           .setTitle(`${emojiText("warn")} Trial Already Claimed`)
           .setDescription("You have already used your trial or previously had access.");
 
@@ -131,7 +131,7 @@ module.exports = {
 
       const durationMs = trialHours * 3600000;
       const expiry = Date.now() + durationMs;
-      const key = `NOVA-TRIAL-${generate(14)}`;
+      const key = `SC-TRIAL-${generate(14)}`;
 
       await queryParams(
         "INSERT INTO usedLicenses(license, user_id, expiry, one_day_warning_sent, seven_day_warning_sent, istrial) VALUES(?, ?, ?, 0, 0, 1)",
@@ -158,11 +158,11 @@ module.exports = {
       const expiryTimestamp = Math.floor(expiry / 1000);
 
       const embed = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setTitle(`${emojiText("shield")} Trial Activated Successfully`)
-        .setThumbnail(NOVA_LOGO_URL)
+        .setThumbnail(SC_LOGO_URL)
         .setDescription(
-          "**Welcome to Nova Autosecure!**\n\n" +
+          "**Welcome to secured.cat!**\n\n" +
           `Your **${trialHours}h** trial is now active.\n\n` +
           "━━━━━━━━━━━━━━\n" +
           `${emojiText("check")} **Status:** Active\n` +
@@ -171,14 +171,14 @@ module.exports = {
           `${emojiText("user")} **User:** <@${interaction.user.id}>\n` +
           "━━━━━━━━━━━━━━"
         )
-        .setFooter({ text: "Nova Autosecure • Trial Manager", iconURL: NOVA_LOGO_URL })
+        .setFooter({ text: "secured.cat • Trial Manager", iconURL: SC_LOGO_URL })
         .setTimestamp();
 
       await autosecurelogs(client, "trial", interaction.user.id, null, key, null, expiryTimestamp);
 
       let dmSent = false;
       try {
-        await interaction.user.send({ embeds: [embed], files: [getNovaLogoAttachment()] });
+        await interaction.user.send({ embeds: [embed], files: [getLogoAttachment()] });
         const setupMsg = await quicksetupmsg(false, true);
         await interaction.user.send(setupMsg);
         dmSent = true;
@@ -190,7 +190,7 @@ module.exports = {
         return interaction.editReply({
           content: `${emojiText("warn")} Could not DM you — showing your trial details here:`,
           embeds: [embed],
-          files: [getNovaLogoAttachment()]
+          files: [getLogoAttachment()]
         });
       }
 

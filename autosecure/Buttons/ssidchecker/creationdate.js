@@ -18,7 +18,7 @@ let changeskin = {
 
 
       const embed = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .addFields({
           name: 'Minecraft Creation Date [Own timezone]',
           value: formattedDate,

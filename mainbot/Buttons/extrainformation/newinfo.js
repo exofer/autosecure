@@ -25,7 +25,7 @@ module.exports = {
 
             const embed = new EmbedBuilder()
                 .setTitle("Personal Information")
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             if (newinfoData) {
                 const dobFormatted = formatDOB(newinfoData.dob);

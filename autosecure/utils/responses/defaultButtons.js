@@ -46,14 +46,14 @@ module.exports = (type, obj) => {
 
     case "link account":
       return new ButtonBuilder()
-        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
+        .setEmoji({ id: "1578646668742754443", name: "sc_check" })
         .setStyle(ButtonStyle.Success)
         .setLabel(`Link Account`)
         .setCustomId(`link account`);
 
         case "continuedm":
       return new ButtonBuilder()
-        .setEmoji({ id: "1577318951170609255", name: "nova_check" })
+        .setEmoji({ id: "1578646668742754443", name: "sc_check" })
         .setStyle(ButtonStyle.Success)
         .setLabel(`Continue`)
         .setCustomId(`SplitVerification`);

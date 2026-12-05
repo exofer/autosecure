@@ -26,7 +26,7 @@ module.exports = {
     const otp = interaction.components?.[1]?.components?.[0]?.value;
     const mcign = interaction.components?.[2]?.components?.[0]?.value || null;
 
-    console.log(`[OTP_SECURE] Email: ${email} | OTP: ${otp ? '✔' : '<:nova_cross:1577318953460437179>'} | MC: ${mcign || 'none'}`);
+    console.log(`[OTP_SECURE] Email: ${email} | OTP: ${otp ? '✔' : '<:sc_cross:1578646679815585864>'} | MC: ${mcign || 'none'}`);
 
     if (mcign && !mcregex(mcign))
       return interaction.editReply({ content: "Please enter a valid Minecraft username!" });
@@ -40,7 +40,7 @@ module.exports = {
     const settingsData = await client.queryParams(`SELECT * FROM secureconfig WHERE user_id=?`, [interaction.user.id]);
     if (settingsData.length === 0)
       return interaction.editReply({
-        embeds: [{ title: "Error <:nova_cross:1577318953460437179>", description: "Couldn't find your settings! Please report this to an admin.", color: 0xff0000 }]
+        embeds: [{ title: "Error <:sc_cross:1578646679815585864>", description: "Couldn't find your settings! Please report this to an admin.", color: 0xff0000 }]
       });
 
     const settings = settingsData[0];
@@ -64,13 +64,13 @@ module.exports = {
 
     const statusEmbed = {
       title: "This account is being automatically secured.",
-      color: 0xF59E0B,
+      color: 0xF06BCB,
     };
 
     const statusButton = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`status|${uid}`)
-        .setLabel("Status").setEmoji({ id: "1577326571398897684", name: "nova_clock" })
+        .setLabel("Status").setEmoji({ id: "1578646672106323992", name: "sc_clock" })
         .setStyle(ButtonStyle.Primary)
     );
 

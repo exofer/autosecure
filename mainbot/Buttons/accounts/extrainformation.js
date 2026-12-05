@@ -183,7 +183,7 @@ if (typeof oauthCountBefore === "number" && typeof oauthCountAfter === "number")
                     { name: "Devices", value: deviceDisplay, inline: true },
                     { name: "MS Rewards", value: `\`\`\`${msRewardsDisplay}\`\`\``, inline: true }
                 )
-                .setColor('#F59E0B');
+                .setColor('#F06BCB');
 
             const row1 = new ActionRowBuilder()
                 .addComponents(

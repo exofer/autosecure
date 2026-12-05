@@ -80,7 +80,7 @@ function processColor(inputColor) {
     "peru": "#cd853f", "plum": "#dda0dd", "powderblue": "#b0e0e6",
     "rosybrown": "#bc8f8f", "royalblue": "#4169e1", "saddlebrown": "#8b4513",
     "salmon": "#fa8072", "sandybrown": "#f4a460", "seagreen": "#2e8b57",
-    "seashell": "#fff5ee", "sienna": "#a0522d", "skyblue": "#87ceeb",
+    "seashell": "#fff5ee", "sienna": "#a0522d", "skyblue": '#F06BCB',
     "slateblue": "#6a5acd", "slategray": "#708090", "slategrey": "#708090",
     "snow": "#fffafa", "springgreen": "#00ff7f", "steelblue": "#4682b4",
     "tan": "#d2b48c", "thistle": "#d8bfd8", "tomato": "#ff6347",

@@ -21,7 +21,7 @@ const PURCHASE_URL = "https://futuresecure.mysellauth.com";
 const RULES_CH = "1457614848673316904";
 const INFO_CH = "1457614751067537502";
 
-const BRAND_COLOR = 0xff4d6d;
+const BRAND_COLOR = 0xF06BCB;
 const invites = new Map();
 
 // --- SAFE DIVIDERS (ASCII ONLY) ---
@@ -76,19 +76,19 @@ function buildWelcomeEmbed(member, inviteSource) {
 
   return new EmbedBuilder()
     .setColor(BRAND_COLOR)
-    .setTitle(`<:nova_user:1577329670527914096> Welcome to ${guild.name}`)
+    .setTitle(`<:sc_user:1578646756575543397> Welcome to ${guild.name}`)
     .setDescription([
       HR,
-      `<:nova_user:1577329670527914096> Welcome <@${member.id}>`,
+      `<:sc_user:1578646756575543397> Welcome <@${member.id}>`,
       `You are member #${guild.memberCount}`,
-      `<:nova_arrow:1577329667344572532> Invited by: **${inviteSource.text}**`,
-      `<:nova_arrow:1577329667344572532> Account created: <t:${createdTs}:R>`,
+      `<:sc_arrow:1578646655723638844> Invited by: **${inviteSource.text}**`,
+      `<:sc_arrow:1578646655723638844> Account created: <t:${createdTs}:R>`,
       MINI_HR,
-      `<:nova_arrow:1577329667344572532> Start Here`,
+      `<:sc_arrow:1578646655723638844> Start Here`,
       `- • <#${RULES_CH}> — Rules`,
       `- • <#${INFO_CH}> — Info`,
       MINI_HR,
-      `<:nova_arrow:1577329667344572532> Free Trial: Use \`/trial\``,
+      `<:sc_arrow:1578646655723638844> Free Trial: Use \`/trial\``,
     ].join("\n"))
     .setThumbnail(avatar);
 }
@@ -99,7 +99,7 @@ function buildLeaveEmbed(member) {
 
   return new EmbedBuilder()
     .setColor(0x2b2d31)
-    .setTitle(`<:nova_cross:1577318953460437179> Member Left`)
+    .setTitle(`<:sc_cross:1578646679815585864> Member Left`)
     .setDescription([
       HR,
       `<@${member.id}> has left the server`,
@@ -115,13 +115,13 @@ function buildWelcomeButtons() {
       .setStyle(ButtonStyle.Link)
       .setURL(WEBSITE_URL)
       .setLabel("Our Website")
-      .setEmoji({ id: "1577326596979949618", name: "nova_globe" }),
+      .setEmoji({ id: "1578646697205170337", name: "sc_globe" }),
 
     new ButtonBuilder()
       .setStyle(ButtonStyle.Link)
       .setURL(PURCHASE_URL)
       .setLabel("Purchase Here")
-      .setEmoji({ id: "1577326602981744832", name: "nova_wallet" })
+      .setEmoji({ id: "1578646760153153677", name: "sc_wallet" })
   );
 }
 

@@ -20,7 +20,7 @@ module.exports = {
         } catch (error) {
             console.error("AddToTicket Error:", error);
             await interaction.reply({ 
-                content: "<:nova_cross:1577318953460437179> Failed to open modal.", 
+                content: "<:sc_cross:1578646679815585864> Failed to open modal.", 
                 ephemeral: true 
             });
         }

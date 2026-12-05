@@ -17,13 +17,13 @@ module.exports = {
                     [ownerid, botnumber]
                 );
                 const settingsResponse = await editautosecuremsg(botnumber, ownerid);
-                settingsResponse.content = `<:nova_check:1577318951170609255> Removed your Post Server!`;
+                settingsResponse.content = `<:sc_check:1578646668742754443> Removed your Post Server!`;
                 return interaction.update(settingsResponse);
             }
 
             if (!isValidUrl(postserver)) {
                 return interaction.update({
-                    content: `<:nova_cross:1577318953460437179> Invalid URL! Please enter a valid Post Server URL.`,
+                    content: `<:sc_cross:1578646679815585864> Invalid URL! Please enter a valid Post Server URL.`,
                     ephemeral: true
                 });
             }
@@ -34,13 +34,13 @@ module.exports = {
             );
 
             const settingsResponse = await editautosecuremsg(botnumber, ownerid);
-            settingsResponse.content = `<:nova_check:1577318951170609255> Set your Post Server to: ${postserver}`;
+            settingsResponse.content = `<:sc_check:1578646668742754443> Set your Post Server to: ${postserver}`;
             return interaction.update(settingsResponse);
 
         } catch (error) {
             console.error("Error in changepostservermodal:", error);
             return interaction.update({
-                content: `<:nova_cross:1577318953460437179> An unexpected error occurred.`,
+                content: `<:sc_cross:1578646679815585864> An unexpected error occurred.`,
                 ephemeral: true
             });
         }

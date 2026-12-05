@@ -88,7 +88,7 @@ async function handlesecureconfig(interaction) {
         } catch (err) {
             console.error("Error updating features:", err);
             await interaction.editReply({
-                content: `<:nova_cross:1577318953460437179> Something went wrong while updating your settings.`,
+                content: `<:sc_cross:1578646679815585864> Something went wrong while updating your settings.`,
                 embeds: [],
                 components: []
             });
@@ -171,7 +171,7 @@ async function handletickets(client, interaction, params) {
         
         if (existingChannel) {
           return await interaction.reply({
-            content: `<:nova_cross:1577318953460437179> You already have an open ticket: <#${channelId}>\nPlease close it or wait for it to be resolved before creating a new one!`,
+            content: `<:sc_cross:1578646679815585864> You already have an open ticket: <#${channelId}>\nPlease close it or wait for it to be resolved before creating a new one!`,
             flags: 64
           });
         } else {
@@ -306,14 +306,14 @@ async function handletickets(client, interaction, params) {
     });
 
     await interaction.reply({
-      content: `<:nova_check:1577318951170609255> Created a ticket for you! ${ticketChannel}`,
+      content: `<:sc_check:1578646668742754443> Created a ticket for you! ${ticketChannel}`,
       flags: 64
     });
 
   } catch (error) {
     console.error(`[${new Date().toISOString()}] Error creating ticket for ${interaction.user.tag}:`, error);
     await interaction.reply({
-      content: '<:nova_cross:1577318953460437179> Failed to create ticket. Please try again or contact support.',
+      content: '<:sc_cross:1578646679815585864> Failed to create ticket. Please try again or contact support.',
       flags: 64
     });
   }

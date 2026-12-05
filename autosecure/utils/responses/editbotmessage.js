@@ -57,13 +57,13 @@ if (!readyTimestampMs) {
 }
 
 const embed = new EmbedBuilder()
-    .setTitle(`${emojiText("device")} Nova Autosecure — Bot Configuration`)
-    .setColor(0xF59E0B)
+    .setTitle(`${emojiText("device")} secured.cat — Bot Configuration`)
+    .setColor(0xF06BCB)
     .addFields(
         { name: `${emojiText("bell")} Status`, value: `\`\`\`${statusText}\`\`\``, inline: true },
         { name: `${emojiText("globe")} Visibility`, value: `\`\`\`${visibility}\`\`\``, inline: true }
     )
-    .setFooter({ text: "Nova Autosecure • Bot Manager" })
+    .setFooter({ text: "secured.cat • Bot Manager" })
     .setTimestamp();
 
 

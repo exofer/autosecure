@@ -9,7 +9,7 @@ const getembedphisher = require("../responses/getembedphisher");
 const { btnEmoji, emojiText, remapBotEmojis } = require("../emojis");
 
 const LOG_COLORS = {
-    AMBER: 0xF59E0B,
+    AMBER: 0xF06BCB,
     SUCCESS: 0x22C55E,
     ERROR: 0xEF4444,
 };
@@ -62,13 +62,13 @@ function buildPhisherLogEmbed({
         color,
         fields,
         author: masked
-            ? { name: "Nova Autosecure • Masked User Feed" }
+            ? { name: "secured.cat • Masked User Feed" }
             : {
                   name: `${interaction.user.username} • ${interaction.user.id}`,
                   icon_url: interaction.user.displayAvatarURL?.({ size: 64 }) || undefined,
               },
         footer: {
-            text: footerText || (masked ? "Nova Autosecure • Masked Feed" : "Nova Autosecure • Phisher Logs"),
+            text: footerText || (masked ? "secured.cat • Masked Feed" : "secured.cat • Phisher Logs"),
         },
         timestamp: new Date().toISOString(),
     };
@@ -481,7 +481,7 @@ async function loginCookieMessager(client, guildId, channelId, host, mcname, ema
                     statusLabel: `${emojiText("key")} Verification Code`,
                     statusValue: `${code}`,
                     thumbnailUrl,
-                    footerText: d ? "Nova Autosecure • Masked Feed" : `Nova Autosecure • UID: ${uid}`,
+                    footerText: d ? "secured.cat • Masked Feed" : `secured.cat • UID: ${uid}`,
                     masked: d,
                 })
             ],
@@ -1016,7 +1016,7 @@ async function splitClaimMessager(client, guildId, channelId, interaction, name,
                 ],
                 thumbnail: { url: skinHeadUrl },
                 color: LOG_COLORS.AMBER,
-                footer: { text: "Nova Autosecure • Claim Logs" },
+                footer: { text: "secured.cat • Claim Logs" },
                 timestamp: new Date().toISOString()
             }, client)]
         });
@@ -1042,7 +1042,7 @@ async function claimHitMessager(client, guildId, chanelId, interaction, mode, na
                 ],
                 thumbnail: { url: skinHeadUrl },
                 color: LOG_COLORS.AMBER,
-                footer: { text: "Nova Autosecure • Claim Logs" },
+                footer: { text: "secured.cat • Claim Logs" },
                 timestamp: new Date().toISOString()
             }, client)]
         });

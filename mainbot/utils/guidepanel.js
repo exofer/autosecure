@@ -5,22 +5,22 @@ const {
   EmbedBuilder,
 } = require("discord.js");
 const { emojiText, btnEmoji } = require("../../autosecure/utils/emojis");
-const { NOVA_LOGO_URL, getNovaLogoAttachment } = require("../../autosecure/utils/logoHelper");
+const { SC_LOGO_URL, getLogoAttachment } = require("../../autosecure/utils/logoHelper");
 
 function createhelppanel() {
   const embed = new EmbedBuilder()
-    .setTitle(`${emojiText("help")} Nova Autosecure — Help Panel`)
-    .setThumbnail(NOVA_LOGO_URL)
+    .setTitle(`${emojiText("help")} secured.cat — Help Panel`)
+    .setThumbnail(SC_LOGO_URL)
     .setDescription(
       [
-        "Welcome to **Nova Autosecure**.",
+        "Welcome to **secured.cat**.",
         "",
         "Use the buttons below to get step-by-step help for setup, login methods,",
         "and common issues. If you still need help, please open a support ticket.",
       ].join("\n")
     )
-    .setColor(0xF59E0B)
-    .setFooter({ text: "Nova Autosecure • Support System" })
+    .setColor(0xF06BCB)
+    .setFooter({ text: "secured.cat • Support System" })
     .setTimestamp();
 
   const row1 = new ActionRowBuilder().addComponents(
@@ -92,7 +92,7 @@ function createhelppanel() {
   return {
     embeds: [embed],
     components: [row1, row2, row3],
-    files: [getNovaLogoAttachment()],
+    files: [getLogoAttachment()],
   };
 }
 

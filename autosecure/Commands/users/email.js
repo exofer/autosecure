@@ -248,7 +248,7 @@ async function listUserEmails(client, interaction, userId) {
         const embed = new EmbedBuilder()
             .setTitle(userIsOwner ? 'All Registered Emails' : 'Your Registered Emails')
             .setDescription(`${allEmails.length} email(s):\n${emailList}`)
-            .setColor('#c6d2dd');
+            .setColor('#F06BCB');
             
         return interaction.reply({
             embeds: [embed],

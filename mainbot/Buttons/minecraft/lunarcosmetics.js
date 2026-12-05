@@ -9,7 +9,7 @@ module.exports = {
     let lunar = JSON.parse(lunarResult[0].lunar || "{}");
 
     const embed = new EmbedBuilder()
-      .setColor('#87CEEB')
+      .setColor('#F06BCB')
       .setTitle(`Lunar Cosmetics for UID: ${uid}`)
 
     if (lunar.cosamount) {

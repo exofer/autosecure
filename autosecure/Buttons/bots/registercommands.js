@@ -23,7 +23,7 @@ module.exports = {
       const cooldown = checkCooldown(`regcmds:${botKey}`, REGISTER_COOLDOWN_MS);
       if (!cooldown.allowed) {
         return interaction.reply({
-          content: `<:nova_clock:1577326571398897684> Please wait **${cooldown.retryAfterSec}s** before re-registering commands for this bot.`,
+          content: `<:sc_clock:1578646672106323992> Please wait **${cooldown.retryAfterSec}s** before re-registering commands for this bot.`,
           ephemeral: true
         });
       }
@@ -31,7 +31,7 @@ module.exports = {
       lockKey = `regcmds_lock:${botKey}`;
       if (!acquireLock(lockKey)) {
         return interaction.reply({
-          content: "<:nova_clock:1577326571398897684> Command registration is already in progress for this bot.",
+          content: "<:sc_clock:1578646672106323992> Command registration is already in progress for this bot.",
           ephemeral: true
         });
       }
@@ -75,12 +75,12 @@ module.exports = {
       await registcmds(clientId, commands, token);
       startCooldown(`regcmds:${botKey}`, REGISTER_COOLDOWN_MS);
       await interaction.editReply({
-        content: "<:nova_check:1577318951170609255> Commands registered successfully! A 60-second cooldown is active to protect your bot from Discord rate limits."
+        content: "<:sc_check:1578646668742754443> Commands registered successfully! A 60-second cooldown is active to protect your bot from Discord rate limits."
       });
     } catch (error) {
       console.error("Error in registercommands:", error);
       await interaction.editReply({ 
-        content: "<:nova_cross:1577318953460437179> Failed to register commands. Please verify your bot token or try again shortly."
+        content: "<:sc_cross:1578646679815585864> Failed to register commands. Please verify your bot token or try again shortly."
       }).catch(() => {});
     } finally {
       if (lockKey) releaseLock(lockKey);

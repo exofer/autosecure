@@ -46,10 +46,10 @@ module.exports = async function blacklistedmsg(botnumber, client, userid, db, pa
     }
 
     const embed = new EmbedBuilder()
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setTitle(`${emojiText(db === 'blacklisted' ? 'user' : 'mail')} ${title}`)
         .setDescription(description)
-        .setFooter({ text: `Nova Autosecure • Page ${page}/${totalPages}` });
+        .setFooter({ text: `secured.cat • Page ${page}/${totalPages}` });
 
     const paginationRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()

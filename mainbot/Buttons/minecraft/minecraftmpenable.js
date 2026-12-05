@@ -27,7 +27,7 @@ module.exports = {
         : `Couldn't enable multiplayer. Cookie probably expired. Try to do it manually through https://zyger.net/multiplayer`;
 
       const embed = new EmbedBuilder()
-        .setColor("#AEC8E8")
+        .setColor('#F06BCB')
         .setTitle(statusmsg);
 
       return interaction.editReply({ embeds: [embed] });

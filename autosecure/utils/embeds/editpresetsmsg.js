@@ -20,9 +20,9 @@ module.exports = async function editpresetsmsg(botnumber, userid, page) {
     const presets = allPresets.slice(startIndex, startIndex + itemsPerPage)
 
     let embed = {
-        title: `${emojiText("key")} Nova Autosecure — Presets`,
-        color: 0xF59E0B,
-        footer: { text: `Nova Autosecure • Page ${page}/${maxPage}` },
+        title: `${emojiText("key")} secured.cat — Presets`,
+        color: 0xF06BCB,
+        footer: { text: `secured.cat • Page ${page}/${maxPage}` },
         description: presets.length
             ? presets.map((p, i) => `${startIndex + i + 1} | ${p.name}`).join("\n")
             : "Nothing found for this page"

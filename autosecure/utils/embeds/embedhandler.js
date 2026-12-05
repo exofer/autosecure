@@ -31,14 +31,14 @@ async function failedembed(acc, uid) {
     const hasemail = acc.email && !invalidEmails.includes(acc.email) ? acc.email : "Unknown";
 
     const embed = new EmbedBuilder()
-        .setTitle(`${emojiText("warn")} Nova Autosecure — Account Alert`)
+        .setTitle(`${emojiText("warn")} secured.cat — Account Alert`)
         .setDescription("Something went wrong while securing this account. Use **Status** below to check progress.")
         .addFields(
             { name: "Email", value: `\`\`\`${hasemail}\`\`\`` },
             { name: "UID", value: `\`\`\`${uid}\`\`\`` },
             { name: "Error", value: `\`\`\`${reason}\`\`\`` }
         )
-        .setColor(0xF59E0B)
+        .setColor(0xF06BCB)
         .setTimestamp();
 
     const components = [

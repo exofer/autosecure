@@ -87,7 +87,7 @@ function isHighValueChannel(name) {
         switch (choice) {
             case "setchannels":
                 interaction.reply({
-                    embeds: [new EmbedBuilder().setTitle("This isn't an option!").setColor(0xF59E0B)],
+                    embeds: [new EmbedBuilder().setTitle("This isn't an option!").setColor(0xF06BCB)],
                     ephemeral: true
                 });
                 break;

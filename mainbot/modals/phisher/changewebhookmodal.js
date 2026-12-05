@@ -38,7 +38,7 @@ if (!(await isvalidwebhook(webhook))) {
       );
 
       const settingsResponse = await editphishermsg(botnumber, ownerid, interaction.user.id);
-      settingsResponse.content = `<:nova_check:1577318951170609255> Set your webhook.`;
+      settingsResponse.content = `<:sc_check:1578646668742754443> Set your webhook.`;
       return interaction.editReply(settingsResponse);
 
     } catch (error) {

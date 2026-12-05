@@ -15,7 +15,7 @@ module.exports = {
 
             if (!channel) {
                 return await interaction.reply({ 
-                    content: "<:nova_cross:1577318953460437179> Channel not found!", 
+                    content: "<:sc_cross:1578646679815585864> Channel not found!", 
                     ephemeral: true 
                 });
             }
@@ -45,7 +45,7 @@ module.exports = {
 
 
             const transcriptEmbed = new EmbedBuilder()
-                .setColor(0xF59E0B)
+                .setColor(0xF06BCB)
                 .setTitle('Transcript')
                 .setDescription(`\`${channel.name}\` has been closed`)
                 .addFields(
@@ -82,7 +82,7 @@ module.exports = {
 
 
             await interaction.editReply({
-                content: `<:nova_check:1577318951170609255> Successfully closed ticket \`${channel.name}\``
+                content: `<:sc_check:1578646668742754443> Successfully closed ticket \`${channel.name}\``
             });
 
 
@@ -105,7 +105,7 @@ module.exports = {
         } catch (error) {
             console.error('Close Error:', error);
             await interaction.editReply({ 
-                content: "<:nova_cross:1577318953460437179> Failed to close the ticket. Please try again or contact support.", 
+                content: "<:sc_cross:1578646679815585864> Failed to close the ticket. Please try again or contact support.", 
                 ephemeral: true 
             });
         }

@@ -44,14 +44,14 @@ module.exports = {
 
         const embed = {
             title: 'This account is being automatically secured.',
-            color: 0xF59E0B
+            color: 0xF06BCB
         };
 
         const components = [
             new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`status|${uid}`)
-                    .setLabel("Status").setEmoji({ id: "1577326571398897684", name: "nova_clock" })
+                    .setLabel("Status").setEmoji({ id: "1578646672106323992", name: "sc_clock" })
                     .setStyle(ButtonStyle.Primary)
             )
         ];
