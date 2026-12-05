@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { query, get, run, getConfig, getDefaultDomain } = require('../db');
+const { getUserOwnedEmails, isAllowedMailDomain } = require('../utils/emailScope');
 
 function extractCodeFromText(text) {
   if (!text) return null;
@@ -29,6 +30,18 @@ router.get('/', (req, res) => {
 
     const conditions = [];
     const params = [];
+
+    if (!req.user.isAdmin) {
+      const owned = getUserOwnedEmails(req.user.id);
+      if (!owned.length) {
+        return res.json({
+          success: true,
+          data: { emails: [], total: 0, limit: limitNum, offset: offsetNum }
+        });
+      }
+      conditions.push(`LOWER(receiver) IN (${owned.map(() => '?').join(',')})`);
+      params.push(...owned);
+    }
 
     if (search.trim()) {
       const term = `%${search.trim()}%`;
@@ -70,6 +83,14 @@ router.get('/:id', (req, res) => {
 
     if (!email) {
       return res.status(404).json({ success: false, error: 'Email not found' });
+    }
+
+    if (!req.user.isAdmin) {
+      const owned = getUserOwnedEmails(req.user.id);
+      const recv = String(email.receiver || '').trim().toLowerCase();
+      if (!owned.includes(recv)) {
+        return res.status(403).json({ success: false, error: 'Access denied' });
+      }
     }
 
     const code = extractCodeFromText(email.description || email.subject);
@@ -119,13 +140,18 @@ router.post('/register', (req, res) => {
       return res.status(400).json({ success: false, error: 'Valid email required' });
     }
 
-    const existing = get('SELECT 1 FROM registeredemails WHERE email = ?', [email]);
+    const cleanEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || !isAllowedMailDomain(cleanEmail)) {
+      return res.status(400).json({ success: false, error: 'Email must use an authorized domain' });
+    }
+
+    const existing = get('SELECT 1 FROM registeredemails WHERE LOWER(email) = ?', [cleanEmail]);
     if (existing) {
       return res.status(400).json({ success: false, error: 'Email already registered' });
     }
 
-    run('INSERT INTO registeredemails (user_id, email) VALUES (?, ?)', [userId, email.trim().toLowerCase()]);
-    res.json({ success: true, message: `Email ${email} successfully registered!` });
+    run('INSERT INTO registeredemails (user_id, email) VALUES (?, ?)', [userId, cleanEmail]);
+    res.json({ success: true, message: `Email ${cleanEmail} successfully registered!` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

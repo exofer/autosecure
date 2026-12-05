@@ -32,22 +32,45 @@ router.post('/', (req, res) => {
   }
 });
 
+function isPrivateOrLocalHost(host) {
+  const h = String(host || '').trim().toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h || h === 'localhost' || h === '::1' || h.endsWith('.local') || h.endsWith('.internal')) return true;
+  if (/^127\./.test(h) || /^10\./.test(h) || /^169\.254\./.test(h) || /^0\./.test(h)) return true;
+  if (/^192\.168\./.test(h)) return true;
+  const m172 = h.match(/^172\.(\d+)\./);
+  if (m172 && Number(m172[1]) >= 16 && Number(m172[1]) <= 31) return true;
+  if (/^fc00:|^fe80:|^fd/i.test(h)) return true;
+  return false;
+}
+
 // Test proxy
 router.post('/test', async (req, res) => {
   try {
     const { proxy } = req.body;
     if (!proxy) return res.status(400).json({ success: false, error: 'Proxy required' });
 
+    const parts = String(proxy).trim().split(':');
+    const host = parts[0];
+    const port = Number(parts[1]);
+    if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
+      return res.status(400).json({ success: false, error: 'Invalid proxy format (host:port or host:port:user:pass)' });
+    }
+    if (isPrivateOrLocalHost(host)) {
+      return res.status(400).json({ success: false, error: 'Private or loopback proxy hosts are not allowed.' });
+    }
+
     const startTime = Date.now();
     // Test connectivity
     let proxyAgent = null;
     try {
-      const parts = proxy.split(':');
       if (parts.length === 4) {
-        const [host, port, user, pass] = parts;
-        const proxyUrl = `http://${user}:${pass}@${host}:${port}`;
+        const [, , user, pass] = parts;
+        const proxyUrl = `http://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}:${port}`;
         const { HttpsProxyAgent } = require('https-proxy-agent');
         proxyAgent = new HttpsProxyAgent(proxyUrl);
+      } else if (parts.length === 2) {
+        const { HttpsProxyAgent } = require('https-proxy-agent');
+        proxyAgent = new HttpsProxyAgent(`http://${host}:${port}`);
       }
     } catch (e) {}
 

@@ -2,6 +2,9 @@ const express = require('express');
 const router = express.Router();
 const { get, run } = require('../db');
 const { verifyPasscode, getFullAccountDetails } = require('../services/shareService');
+const { createRateLimiter } = require('../middleware/rateLimit');
+
+const shareUnlockLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 12, keyPrefix: 'share' });
 
 // Public metadata check for a shared account link (no sensitive fields exposed)
 router.get('/:token', (req, res) => {
@@ -38,7 +41,7 @@ router.get('/:token', (req, res) => {
 });
 
 // Verify passcode and return full shared account details
-router.post('/:token/unlock', (req, res) => {
+router.post('/:token/unlock', shareUnlockLimit, (req, res) => {
   try {
     const { token } = req.params;
     const { passcode } = req.body || {};

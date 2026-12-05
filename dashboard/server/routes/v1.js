@@ -17,6 +17,7 @@ const {
   requestOTPCode
 } = require('../services/minecraftService');
 const { hashPasscode, generateShareToken, getFullAccountDetails } = require('../services/shareService');
+const { getUserOwnedEmails, isAllowedMailDomain } = require('../utils/emailScope');
 
 // All /api/v1/* routes require a valid paid Bearer API key
 router.use(apiKeyAuth);
@@ -268,12 +269,19 @@ router.get('/emails', (req, res) => {
     const limitNum = Math.min(100, Math.max(5, parseInt(limit, 10) || 30));
     const offsetNum = Math.max(0, parseInt(offset, 10) || 0);
     const params = [];
-    let where = '';
+    const conditions = [];
+    if (!req.user.isAdmin) {
+      const owned = getUserOwnedEmails(req.user.id);
+      if (!owned.length) return res.json({ success: true, data: [] });
+      conditions.push(`LOWER(receiver) IN (${owned.map(() => '?').join(',')})`);
+      params.push(...owned);
+    }
     if (String(search).trim()) {
       const term = `%${String(search).trim()}%`;
-      where = 'WHERE (sender LIKE ? OR receiver LIKE ? OR subject LIKE ? OR description LIKE ?)';
+      conditions.push('(sender LIKE ? OR receiver LIKE ? OR subject LIKE ? OR description LIKE ?)');
       params.push(term, term, term, term);
     }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const rows = query(
       `SELECT id, sender, receiver, subject, time, ip, description FROM emails ${where} ORDER BY id DESC LIMIT ? OFFSET ?`,
       [...params, limitNum, offsetNum]
@@ -287,6 +295,12 @@ router.get('/emails', (req, res) => {
 router.get('/emails/:id', (req, res) => {
   const email = get('SELECT * FROM emails WHERE id = ?', [req.params.id]);
   if (!email) return res.status(404).json({ success: false, error: 'Email not found' });
+  if (!req.user.isAdmin) {
+    const owned = getUserOwnedEmails(req.user.id);
+    if (!owned.includes(String(email.receiver || '').trim().toLowerCase())) {
+      return res.status(403).json({ success: false, error: 'Access denied' });
+    }
+  }
   res.json({ success: true, data: email });
 });
 
@@ -295,7 +309,10 @@ router.post('/emails/register', (req, res) => {
     const { email } = req.body || {};
     if (!email) return res.status(400).json({ success: false, error: 'email is required' });
     const clean = String(email).trim().toLowerCase();
-    const exists = get('SELECT 1 FROM registeredemails WHERE user_id = ? AND email = ?', [req.user.id, clean]);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) || !isAllowedMailDomain(clean)) {
+      return res.status(400).json({ success: false, error: 'Email must use an authorized domain' });
+    }
+    const exists = get('SELECT 1 FROM registeredemails WHERE LOWER(email) = ?', [clean]);
     if (!exists) {
       run('INSERT INTO registeredemails (user_id, email) VALUES (?, ?)', [req.user.id, clean]);
     }

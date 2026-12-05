@@ -4,6 +4,10 @@ const router = express.Router();
 const { get, query, run, getConfig } = require('../db');
 const { SESSION_COOKIE_NAME, buildUserObject, getSessionFromRequest, authMiddleware } = require('../auth');
 const { hashPasscode, verifyPasscode } = require('../services/shareService');
+const { createRateLimiter } = require('../middleware/rateLimit');
+
+const authRateLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 12, keyPrefix: 'auth' });
+const masterRateLimit = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 6, keyPrefix: 'master' });
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -28,7 +32,7 @@ function createSession(res, userId, req) {
 }
 
 // Register a new dashboard user
-router.post('/register', (req, res) => {
+router.post('/register', authRateLimit, (req, res) => {
   try {
     const { username, email, password } = req.body || {};
     const cleanUser = String(username || '').trim();
@@ -79,7 +83,7 @@ router.post('/register', (req, res) => {
 });
 
 // Login with username or email + password
-router.post('/login', (req, res) => {
+router.post('/login', authRateLimit, (req, res) => {
   try {
     const { identifier, password } = req.body || {};
     const idClean = String(identifier || '').trim();
@@ -126,7 +130,7 @@ router.get('/me', authMiddleware, (req, res) => {
 });
 
 // Elevate current session to Admin using master password from config.json
-router.post('/admin-unlock', authMiddleware, (req, res) => {
+router.post('/admin-unlock', masterRateLimit, authMiddleware, (req, res) => {
   try {
     const cfg = getConfig();
     const configured = cfg.adminMasterPassword || cfg.masterPassword || process.env.ADMIN_MASTER_PASSWORD || '';

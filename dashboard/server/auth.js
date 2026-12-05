@@ -99,6 +99,13 @@ function authMiddleware(req, res, next) {
     });
   }
 
+  if (session.user?.isBlacklisted) {
+    return res.status(403).json({
+      success: false,
+      error: `Account blacklisted: ${session.user.blacklistReason || 'Access denied'}`
+    });
+  }
+
   req.sessionId = session.sessionId;
   req.sessionToken = session.sessionToken;
   req.user = session.user;

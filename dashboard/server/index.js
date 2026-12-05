@@ -13,12 +13,35 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 // Middleware
 app.set('trust proxy', true);
+app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
-app.use(cors());
+app.use('/api/v1', cors());
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/v1')) return next();
+  const origin = req.headers.origin;
+  if (!origin) return next();
+  const cfg = getConfig();
+  const allowed = new Set([
+    `http://localhost:${PORT}`,
+    `http://127.0.0.1:${PORT}`,
+    ...(cfg?.vpsip ? [`http://${cfg.vpsip}:${PORT}`, `https://${cfg.vpsip}`] : []),
+    ...(Array.isArray(cfg?.domains) ? cfg.domains.filter(Boolean).flatMap(d => [`https://${d}`, `http://${d}`]) : [])
+  ]);
+  if (allowed.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  }
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(cookieParser());

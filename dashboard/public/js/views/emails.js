@@ -5,6 +5,15 @@ const EmailsView = {
     selectedEmailId: null
   },
 
+  _esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
   async render() {
     const container = document.getElementById('view-content');
     container.innerHTML = `
@@ -79,31 +88,31 @@ const EmailsView = {
 
       listContainer.innerHTML = emails.map(email => `
         <div class="email-item ${this.state.selectedEmailId === email.id ? 'active' : ''}" 
-             onclick="EmailsView.viewEmail(${email.id})"
+             onclick="EmailsView.viewEmail(${Number(email.id)})"
              style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.15s ease;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
             <span style="font-weight:600;font-size:0.82rem;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;">
-              ${email.sender || 'Unknown Sender'}
+              ${this._esc(email.sender || 'Unknown Sender')}
             </span>
             <span style="font-size:0.7rem;color:var(--text-dim);white-space:nowrap;">
               ${email.time ? new Date(Number(email.time) > 1e12 ? Number(email.time) : Number(email.time) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
             </span>
           </div>
           <div style="font-size:0.78rem;font-weight:500;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;">
-            ${email.subject || '(No Subject)'}
+            ${this._esc(email.subject || '(No Subject)')}
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-size:0.72rem;color:var(--text-dim);font-family:var(--font-mono);">${email.receiver || ''}</span>
+            <span style="font-size:0.72rem;color:var(--text-dim);font-family:var(--font-mono);">${this._esc(email.receiver || '')}</span>
             ${email.extractedCode ? `
               <span class="badge-tag success" style="font-family:var(--font-mono);font-size:0.7rem;">
-                <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> ${email.extractedCode}
+                <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> ${this._esc(email.extractedCode)}
               </span>
             ` : ''}
           </div>
         </div>
       `).join('');
     } catch (err) {
-      listContainer.innerHTML = `<div style="padding:14px;color:var(--danger);font-size:0.8rem;">${err.message}</div>`;
+      listContainer.innerHTML = `<div style="padding:14px;color:var(--danger);font-size:0.8rem;">${this._esc(err.message)}</div>`;
     }
   },
 
@@ -125,9 +134,10 @@ const EmailsView = {
       const email = res.data;
 
       if (email.extractedCode) {
+        const safeCode = this._esc(email.extractedCode);
         badgeEl.innerHTML = `
-          <button class="btn btn-success btn-sm" onclick="API.copyText('${email.extractedCode}', 'OTP Code')">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg> Code: ${email.extractedCode}
+          <button class="btn btn-success btn-sm" data-copy-code="${safeCode}" onclick="API.copyText(this.getAttribute('data-copy-code'), 'OTP Code')">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg> Code: ${safeCode}
           </button>
         `;
         badgeEl.style.display = 'block';
@@ -137,12 +147,12 @@ const EmailsView = {
 
       bodyContainer.innerHTML = `
         <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border-color);">
-          <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:12px;">${email.subject || '(No Subject)'}</h2>
+          <h2 style="font-size:1.15rem;font-weight:700;margin-bottom:12px;">${this._esc(email.subject || '(No Subject)')}</h2>
           <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:0.82rem;">
             <span style="color:var(--text-dim);">From:</span>
-            <span style="font-weight:600;color:var(--text-main);">${email.sender}</span>
+            <span style="font-weight:600;color:var(--text-main);">${this._esc(email.sender)}</span>
             <span style="color:var(--text-dim);">To:</span>
-            <span style="font-family:var(--font-mono);color:var(--text-muted);">${email.receiver}</span>
+            <span style="font-family:var(--font-mono);color:var(--text-muted);">${this._esc(email.receiver)}</span>
             <span style="color:var(--text-dim);">Date:</span>
             <span style="color:var(--text-muted);">${email.time ? new Date(Number(email.time) > 1e12 ? Number(email.time) : Number(email.time) * 1000).toLocaleString() : 'N/A'}</span>
           </div>
@@ -153,17 +163,17 @@ const EmailsView = {
             <div>
               <div style="font-size:0.75rem;color:#34d399;font-weight:600;text-transform:uppercase;">Extracted Security Verification Code</div>
               <div style="font-family:var(--font-mono);font-size:1.4rem;font-weight:700;color:#fff;letter-spacing:0.08em;margin-top:2px;">
-                ${email.extractedCode}
+                ${this._esc(email.extractedCode)}
               </div>
             </div>
-            <button class="btn btn-success" onclick="API.copyText('${email.extractedCode}', 'Security Code')">
+            <button class="btn btn-success" data-copy-code="${this._esc(email.extractedCode)}" onclick="API.copyText(this.getAttribute('data-copy-code'), 'Security Code')">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg> Copy Code
             </button>
           </div>
         ` : ''}
 
         <div style="font-size:0.88rem;line-height:1.6;color:#cbd5e1;white-space:pre-wrap;font-family:var(--font-sans);background:rgba(0,0,0,0.2);padding:18px;border-radius:var(--radius-md);border:1px solid var(--border-color);">
-          ${email.description || '(Empty message body)'}
+          ${this._esc(email.description || '(Empty message body)')}
         </div>
       `;
 
@@ -171,7 +181,7 @@ const EmailsView = {
       const items = document.querySelectorAll('.email-item');
       items.forEach(el => el.classList.remove('active'));
     } catch (err) {
-      bodyContainer.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`;
+      bodyContainer.innerHTML = `<div style="color:var(--danger);">${this._esc(err.message)}</div>`;
     }
   },
 
