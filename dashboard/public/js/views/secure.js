@@ -432,7 +432,7 @@ const SecureView = {
               </h4>
               <div class="form-group">
                 <label class="form-label">Email Prefix</label>
-                <input type="text" id="rule-prefix" class="form-input" value="${c.prefix || 'old'}" placeholder="e.g. old" />
+                <input type="text" id="rule-prefix" class="form-input" value="${c.prefix || 'cat'}" placeholder="e.g. cat" />
               </div>
               <div class="form-group">
                 <label class="form-label">Securing Domain</label>

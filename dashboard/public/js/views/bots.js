@@ -80,7 +80,7 @@ const BotsView = {
                   <td>
                     <span class="badge-tag primary" style="font-size:0.8rem;">Bot #${b.botnumber || b.id}</span>
                   </td>
-                  <td><code>${b.prefix || 'old'}</code></td>
+                  <td><code>${b.prefix || 'cat'}</code></td>
                   <td>${b.domain || this.defaultDomain || '—'}</td>
                   <td style="font-family:var(--font-mono);font-size:0.75rem;">${b.server_id || 'Global'}</td>
                   <td>
@@ -121,7 +121,7 @@ const BotsView = {
       </div>
       <div class="form-group">
         <label class="form-label">Email Prefix</label>
-        <input type="text" id="add-bot-prefix" class="form-input" value="old" placeholder="e.g. old or sec" />
+        <input type="text" id="add-bot-prefix" class="form-input" value="cat" placeholder="e.g. cat or sec" />
       </div>
       <div class="form-group">
         <label class="form-label">Securing Domain</label>

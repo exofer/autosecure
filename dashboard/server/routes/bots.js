@@ -39,7 +39,7 @@ router.post('/', (req, res) => {
   try {
     const userId = req.user.id;
     const defaultDomain = getDefaultDomain();
-    const { token, prefix = 'old', domain = defaultDomain, server_id = '', activity = '' } = req.body;
+    const { token, prefix = 'cat', domain = defaultDomain, server_id = '', activity = '' } = req.body;
 
     if (!token) {
       return res.status(400).json({ success: false, error: 'Bot token is required' });
