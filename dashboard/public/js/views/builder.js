@@ -424,35 +424,21 @@ const BuilderView = {
   async render(params = {}) {
     const container = document.getElementById('view-content');
     const initialTab = params?.tab || this.activeTab || 'embeds';
-    const isDesignerGroup = ['embeds', 'buttons', 'modals'].includes(initialTab);
-    const headerTitle = isDesignerGroup ? 'Discord UI Designers' : 'Phisher & Team Configuration';
+    const titles = {
+      embeds: 'Embed Designer',
+      buttons: 'Button Designer',
+      modals: 'Modal Designer',
+      presets: 'Presets',
+      phisher: 'Phisher Config',
+      subusers: 'Team / Sub-Users'
+    };
+    const headerTitle = titles[initialTab] || 'Embed Designer';
 
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
           <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> ${headerTitle}</span>
           <span class="badge-tag info">Live Customizer</span>
-        </div>
-
-        <div class="tabs-header" style="margin-top:14px;">
-          <button class="tab-btn active" id="builder-tab-btn-embeds" onclick="BuilderView.switchTab('embeds')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Embed Designer
-          </button>
-          <button class="tab-btn" id="builder-tab-btn-buttons" onclick="BuilderView.switchTab('buttons')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Button Designer
-          </button>
-          <button class="tab-btn" id="builder-tab-btn-modals" onclick="BuilderView.switchTab('modals')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#code"/></svg> Modal Designer
-          </button>
-          <button class="tab-btn" id="builder-tab-btn-presets" onclick="BuilderView.switchTab('presets')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#bookmark"/></svg> Presets
-          </button>
-          <button class="tab-btn" id="builder-tab-btn-phisher" onclick="BuilderView.switchTab('phisher')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#incognito"/></svg> Phisher Config
-          </button>
-          <button class="tab-btn" id="builder-tab-btn-subusers" onclick="BuilderView.switchTab('subusers')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#accounts"/></svg> Team / Sub-Users
-          </button>
         </div>
 
         <div class="card-body">

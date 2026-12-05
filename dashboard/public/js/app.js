@@ -126,8 +126,9 @@ const App = {
       if (isActive) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     });
+    const subKey = viewKey === 'builder' ? `builder-${params?.tab || 'embeds'}` : viewKey;
     document.querySelectorAll('.sc-nav-sublink[data-subview]').forEach(el => {
-      el.classList.toggle('active', el.getAttribute('data-subview') === viewKey);
+      el.classList.toggle('active', el.getAttribute('data-subview') === subKey);
     });
 
     // Update active state in mobile bottom app dock

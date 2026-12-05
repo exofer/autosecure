@@ -94,27 +94,6 @@ const OverviewView = {
           </div>
         </section>
 
-        <!-- Quick Module Bar -->
-        <div class="sc-quick-modules" aria-label="Quick modules">
-          <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('secure')">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg> Secure Studio
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot Fleet
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('proxies')">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> Proxies
-          </button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('guide')">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Guide
-          </button>
-          ${u.isAdmin ? `
-            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('admin')">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Admin
-            </button>
-          ` : ''}
-        </div>
-
         <!-- Main Two-Column Card (60% / 40%) -->
         <section class="sc-card sc-main-split" aria-label="Activity and reclaimed summary">
           <div class="sc-panel-cadence">
