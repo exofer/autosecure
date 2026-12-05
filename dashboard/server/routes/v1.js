@@ -10,8 +10,8 @@ const {
 } = require('../services/secureService');
 const {
   checkSSID,
-  getHypixelStats,
-  getLunarCosmetics,
+  getPlayerStats,
+  checkLunarCosmetics,
   checkAccountBan,
   checkAccountLocked,
   requestOTPCode
@@ -223,7 +223,7 @@ router.post('/tools/hypixel/stats', async (req, res) => {
   try {
     const { username } = req.body || {};
     if (!username) return res.status(400).json({ success: false, error: 'username is required' });
-    res.json(await getHypixelStats(String(username).trim()));
+    res.json(await getPlayerStats(String(username).trim()));
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -243,7 +243,7 @@ router.post('/tools/cosmetics', async (req, res) => {
   try {
     const { username } = req.body || {};
     if (!username) return res.status(400).json({ success: false, error: 'username is required' });
-    res.json(await getLunarCosmetics(String(username).trim()));
+    res.json(await checkLunarCosmetics(String(username).trim()));
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
