@@ -21,7 +21,7 @@ module.exports = {
             // Validate required field
             if (!activityvisibility || activityvisibility.trim() === '') {
                 const errorEmbed = new EmbedBuilder()
-                    .setColor(16711710)
+                    .setColor(0xF06BCB)
                     .setTitle('Visibility is required! Please enter: Online, Idle, Dnd, or Invisible');
                 return interaction.followUp({ 
                     embeds: [errorEmbed], 
@@ -35,7 +35,7 @@ module.exports = {
 
                 if (!validActivities.some(activity => lowerType.includes(activity))) {
                     const errorEmbed = new EmbedBuilder()
-                        .setColor(16711710)
+                        .setColor(0xF06BCB)
                         .setTitle('Please enter a valid activity type: Playing, Streaming, Listening, Watching, Competing');
                     return interaction.followUp({
                         embeds: [errorEmbed],
@@ -46,7 +46,7 @@ module.exports = {
 
             if (!["online", "dnd", "idle", "invisible"].includes(activityvisibility.toLowerCase())) {
                 const errorEmbed = new EmbedBuilder()
-                    .setColor(16711710)
+                    .setColor(0xF06BCB)
                     .setTitle('Invalid visibility! Use: Online, Idle, Dnd, Invisible');
                 return interaction.followUp({ 
                     embeds: [errorEmbed], 
@@ -90,7 +90,7 @@ module.exports = {
                 } catch (err) {
                     console.error("Error setting bot presence:", err);
                     const errorEmbed = new EmbedBuilder()
-                        .setColor(16711710)
+                        .setColor(0xF06BCB)
                         .setTitle('Error updating bot status!');
                     return interaction.followUp({ 
                         embeds: [errorEmbed], 
@@ -109,7 +109,7 @@ module.exports = {
         } catch (error) {
             console.error("Error in botstatus modal:", error);
             const errorEmbed = new EmbedBuilder()
-                .setColor(16711710)
+                .setColor(0xF06BCB)
                 .setTitle('An error occurred while updating bot status.');
             await interaction.followUp({
                 embeds: [errorEmbed],

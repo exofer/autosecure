@@ -58,7 +58,7 @@ module.exports = {
                 content: `<@&${roleid}>`, // Role ping
                 embeds: [{
                     title: `Autosecure has been updated!\nv${newVersion}`,
-                    color: 13158600,
+                    color: 0xF06BCB,
                     fields: [
                         {
                             name: "Added:",

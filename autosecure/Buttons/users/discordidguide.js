@@ -7,7 +7,7 @@ module.exports = {
       ephemeral: true,
       embeds: [{
         title: "How to Find a Discord User ID",
-        color: 0x5865F2,
+        color: 0xF06BCB,
         fields: [
           {
             name: "\n",

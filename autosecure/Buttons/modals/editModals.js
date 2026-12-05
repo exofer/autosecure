@@ -23,7 +23,7 @@ editmodals: true,
           description: verificationMode
             ? "Note: Your verification mode is set to 'Username & Email: Together'. With this setting, The title you put for the Username Modal, will be used as the title for this combined modal."
             : null,
-          color: 0xc8c8c8,
+          color: 0xF06BCB,
         },
       ],
       components: [

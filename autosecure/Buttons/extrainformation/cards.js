@@ -21,7 +21,7 @@ module.exports = {
 
 
             const embed2 = new EmbedBuilder()
-            .setTitle("Cards")
+            .setTitle("<:sc_card:1578646665579995187> Cards")
             .setColor(0xF06BCB);
             if (!cardData || cardData.length === 0) {
             return interaction.reply({
@@ -76,7 +76,7 @@ module.exports = {
 
                         if (fields.length === 0) {
                 const embed = new EmbedBuilder()
-                    .setTitle("Cards")
+                    .setTitle("<:sc_card:1578646665579995187> Cards")
                     .setColor('#F06BCB');
 
                 return interaction.reply({
@@ -86,7 +86,7 @@ module.exports = {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle("Cards")
+                .setTitle("<:sc_card:1578646665579995187> Cards")
                 .setColor('#F06BCB')
                 .addFields(fields);
 

@@ -43,7 +43,7 @@ module.exports = {
       const embed = new EmbedBuilder()
         .setTitle("Duels stats")
         .setDescription(description)
-        .setColor("#D4B7D9");
+        .setColor('#F06BCB');
 
       await interaction.editReply({ embeds: [embed], ephemeral: true });
     } catch (error) {
@@ -58,7 +58,7 @@ async function sendNone(interaction) {
   const embed = new EmbedBuilder()
     .setTitle("Duels stats")
     .setDescription("None")
-    .setColor("#D4B7D9");
+    .setColor('#F06BCB');
 
   try {
     await interaction.editReply({ embeds: [embed], ephemeral: true });

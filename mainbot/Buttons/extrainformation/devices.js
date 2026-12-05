@@ -12,7 +12,7 @@ module.exports = {
 
             if (!deviceData || !deviceData.devices || deviceData.devices.length === 0) {
                 const embed = new EmbedBuilder()
-                    .setTitle("Devices")
+                    .setTitle("<:sc_device:1578646683548651673> Devices")
                     .setColor('#F06BCB')
                 return interaction.reply({
                     embeds: [embed],
@@ -21,7 +21,7 @@ module.exports = {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle("Devices")
+                .setTitle("<:sc_device:1578646683548651673> Devices")
                 .setColor('#F06BCB');
 
             const status = await fetchDeviceStatus(uid);

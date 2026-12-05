@@ -117,7 +117,7 @@ async function sendInvoiceMessage(thread, user, invoice, mode, usdPrice) {
       { name: 'Status', value: '<:sc_warn:1578646764091609148> Awaiting Payment', inline: true },
       { name: 'Expires', value: `<t:${Math.floor(invoice.availableUntil / 1000)}:R>`, inline: true }
     )
-    .setColor('#F7931A')
+    .setColor('#F06BCB')
     .setThumbnail(qrCodeUrl)
     .setFooter({ text: 'Payments are automatically verified.' });
 

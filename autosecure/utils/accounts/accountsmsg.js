@@ -33,7 +33,7 @@ module.exports = async (id, current, uid = null) => {
 
     if (!id) {
         msg.content = null;
-        embed.setTitle("No Accounts");
+        embed.setTitle("<:sc_warn:1578646764091609148> No Accounts");
         embed.setDescription("You don't have any accounts yet.");
         msg.embeds = [embed];
         return msg;
@@ -49,7 +49,7 @@ module.exports = async (id, current, uid = null) => {
 
     if (!userAccounts || userAccounts.length === 0) {
         msg.content = null;
-        embed.setTitle("No Accounts");
+        embed.setTitle("<:sc_warn:1578646764091609148> No Accounts");
         embed.setDescription("You don't have any accounts yet. Click the button below to add one.");
 
         let addAccountRow = new ActionRowBuilder().addComponents(

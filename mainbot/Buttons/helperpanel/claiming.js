@@ -4,7 +4,7 @@ module.exports = {
   name: 'seeclaiming2',
   callback: async (client, interaction) => {
     const embed = new EmbedBuilder()
-      .setTitle('How to use claiming and manage users?')
+      .setTitle('<:sc_user:1578646756575543397> How to use claiming and manage users?')
       .setDescription(`You can enable claiming in /settings. This can only be done by an admin or the owner. After enabling claiming, add users to the /users panel and manage them by assigning them:
 
 **Claiming Modes:**

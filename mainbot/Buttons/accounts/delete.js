@@ -14,7 +14,7 @@ module.exports = {
         // Create confirmation embed
         let embed = new EmbedBuilder()
             .setColor(0xff0000) // Red color for warning
-            .setTitle("Confirm Deletion")
+            .setTitle("<:sc_warn:1578646764091609148> Confirm Deletion")
             .setDescription(`Are you sure you want to delete this account? **This action cannot be undone.**`);
 
         // Buttons placed next to each other in the same row

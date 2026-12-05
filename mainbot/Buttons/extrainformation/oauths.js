@@ -13,7 +13,7 @@ module.exports = {
 
             if (!oauthData || !oauthData.oauths || oauthData.oauths.length === 0) {
                 const embed = new EmbedBuilder()
-                    .setTitle("OAuth Apps (after remove if applicable)")
+                    .setTitle("<:sc_shield:1578646739983007764> OAuth Apps (after remove if applicable)")
                     .setColor('#F06BCB');
 
                 return interaction.reply({
@@ -25,7 +25,7 @@ module.exports = {
             const lines = oauthData.oauths.map((oauth, index) => `${index} | ${oauth.appName} (${oauth.clientId})`);
 
             const embed = new EmbedBuilder()
-                .setTitle("OAuth Apps (after remove if applicable)")
+                .setTitle("<:sc_shield:1578646739983007764> OAuth Apps (after remove if applicable)")
                 .setDescription(lines.join("\n"))
                 .setColor('#F06BCB');
 

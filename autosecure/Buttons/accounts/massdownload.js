@@ -28,7 +28,7 @@ module.exports = {
             );
 
             if (!userAccounts || userAccounts.length === 0) {
-                embed.setTitle("No Accounts");
+                embed.setTitle("<:sc_warn:1578646764091609148> No Accounts");
                 embed.setDescription("You don't have any accounts yet. Click the button below to add one.");
                 return interaction.editReply({ embeds: [embed] });
             }
@@ -102,7 +102,7 @@ module.exports = {
             }
 
             if (!fileContent) {
-                embed.setTitle("No Data Available");
+                embed.setTitle("<:sc_warn:1578646764091609148> No Data Available");
                 embed.setDescription(`No ${type} data found in your accounts.`);
                 return interaction.editReply({ embeds: [embed] });
             }

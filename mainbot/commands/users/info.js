@@ -77,7 +77,7 @@ module.exports = {
             const { EmbedBuilder } = require('discord.js');
             const embed = new EmbedBuilder()
                 .setTitle('AutoSecure Stats')
-                .setColor(11393254)
+                .setColor(0xF06BCB)
                 .addFields(fields);
             await interaction.editReply({ embeds: [embed] });
            

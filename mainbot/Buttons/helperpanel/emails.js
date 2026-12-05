@@ -4,7 +4,7 @@ module.exports = {
   name: 'emails',
   callback: async (client, interaction) => {
     const embed = new EmbedBuilder()
-      .setTitle('How do you access a security email?')
+      .setTitle('<:sc_mail:1578646716536721519> How do you access a security email?')
       .setDescription(`With a license, you can always access emails on my domain!
 
 **Available Email Commands:**

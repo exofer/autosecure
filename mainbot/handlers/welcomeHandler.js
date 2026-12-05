@@ -98,7 +98,7 @@ function buildLeaveEmbed(member) {
   const avatar = member.user.displayAvatarURL({ size: 256 });
 
   return new EmbedBuilder()
-    .setColor(0x2b2d31)
+    .setColor(0xF06BCB)
     .setTitle(`<:sc_cross:1578646679815585864> Member Left`)
     .setDescription([
       HR,

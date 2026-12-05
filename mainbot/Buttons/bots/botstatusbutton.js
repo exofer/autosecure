@@ -9,7 +9,7 @@ module.exports = {
 
         const modal = new ModalBuilder()
             .setCustomId(`botstatus_modal|${id}|${botnumber}`)
-            .setTitle('Set Bot Status');
+            .setTitle('<:sc_device:1578646683548651673> Set Bot Status');
 
         const activity_visibility = new TextInputBuilder()
             .setCustomId('activity_visibility')

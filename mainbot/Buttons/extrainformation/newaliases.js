@@ -11,7 +11,7 @@ module.exports = {
             const newaliasesdata = await fetchnewaliases(uid, client);
 
             const embed = new EmbedBuilder()
-                .setTitle("New Aliases")
+                .setTitle("<:sc_mail:1578646716536721519> New Aliases")
                 .setColor('#F06BCB');
 
             if (!newaliasesdata || newaliasesdata.length === 0) {

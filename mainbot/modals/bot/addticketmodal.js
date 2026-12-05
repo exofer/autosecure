@@ -34,7 +34,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setTitle("New user added!")
                 .setDescription(`<@${userid}> has been added to this ticket.`)
-                .setColor(11393286)
+                .setColor(0xF06BCB)
                 .setTimestamp();
 
             await channel.send({ embeds: [embed] });

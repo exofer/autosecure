@@ -11,8 +11,8 @@ module.exports = {
 
         if (type.startsWith("dm")) {
             embed = new EmbedBuilder()
-                .setTitle("Placeholders")
-                .setColor(8092543)
+                .setTitle("<:sc_terminal:1578646746433724436> Placeholders")
+                .setColor(0xF06BCB)
                 .setDescription("(guildname) - Interaction Guild Server \n(verifymsg) Your set verify msg in /responses (default: verify)");
             await interaction.editReply({ embeds: [embed] });
             return;
@@ -20,8 +20,8 @@ module.exports = {
 
         if (type === "listaccount" || type === "statsmsg") {
             embed = new EmbedBuilder()
-                .setTitle("Placeholders")
-                .setColor(8092543)
+                .setTitle("<:sc_terminal:1578646746433724436> Placeholders")
+                .setColor(0xF06BCB)
                 .addFields(
                 {
                     name: "User Information",
@@ -91,9 +91,9 @@ module.exports = {
 
         if (type === "invalidated") {
             embed = new EmbedBuilder()
-                .setTitle("Placeholders")
+                .setTitle("<:sc_terminal:1578646746433724436> Placeholders")
                 .setDescription(`%USERNAME% - Username they entered`)
-                .setColor(8092543);
+                .setColor(0xF06BCB);
             await interaction.editReply({ content: `These placeholders only work on this embed right now!`, embeds: [embed] });
             return;
         }
@@ -102,8 +102,8 @@ module.exports = {
         // invalid email, account doesn't exist, invalid, codenotnumbers, otp, howto, 
         // wrongnumber, timeout, blacklisted, locked, nomc, howtoauth)
         embed = new EmbedBuilder()
-            .setTitle("Placeholders")
-            .setColor(8092543)
+            .setTitle("<:sc_terminal:1578646746433724436> Placeholders")
+            .setColor(0xF06BCB)
             .setDescription(
                 "No specific placeholders are available for this embed type.\n\n" +
                 "You can use standard Discord markdown formatting in your embed text."

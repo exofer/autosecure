@@ -11,7 +11,7 @@ module.exports = {
             const familyData = await fetchFamilyData(uid, client);
 
             const embed = new EmbedBuilder()
-                .setTitle("Family")
+                .setTitle("<:sc_user:1578646756575543397> Family")
                 .setColor('#F06BCB')
                 .setDescription(familyData || "No family data found.");
 

@@ -24,7 +24,7 @@ module.exports = {
             );
 
             const embed = new EmbedBuilder()
-                .setTitle("Personal Information")
+                .setTitle("<:sc_user:1578646756575543397> Personal Information")
                 .setColor('#F06BCB');
 
             if (newinfoData) {

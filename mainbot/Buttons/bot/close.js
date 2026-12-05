@@ -46,7 +46,7 @@ module.exports = {
 
             const transcriptEmbed = new EmbedBuilder()
                 .setColor(0xF06BCB)
-                .setTitle('Transcript')
+                .setTitle('<:sc_download:1578646686853767301> Transcript')
                 .setDescription(`\`${channel.name}\` has been closed`)
                 .addFields(
                     { name: 'Creator', value: creatorTag, inline: true },

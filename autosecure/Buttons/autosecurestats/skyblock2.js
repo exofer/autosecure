@@ -97,7 +97,7 @@ const uniqueMinions = `${craftedMinions}/686`;
             const embed = new EmbedBuilder()
                 .setTitle(`Skyblock stats | ${profileName} | ${gameMode}`)
                 .setDescription(membersDescription || profileType)
-                .setColor("#D4B7D9")
+                .setColor('#F06BCB')
                 .addFields(
                     {
                         name: '<:sc_wallet:1578646760153153677> Networth',

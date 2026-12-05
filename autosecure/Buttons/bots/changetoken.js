@@ -9,7 +9,7 @@ module.exports = {
 
         const modal = new ModalBuilder()
             .setCustomId(`tokenmodal|${id}|${botnumber}`)
-            .setTitle('Set Bot Activity');
+            .setTitle('<:sc_edit:1578646690674507858> Set Bot Activity');
 
         const tokeninput = new TextInputBuilder()
             .setCustomId('token')

@@ -13,7 +13,7 @@ module.exports = {
 
     if (!laby) {
       let embed = new EmbedBuilder()
-        .setTitle("Labymod Cosmetics")
+        .setTitle("<:sc_shield:1578646739983007764> Labymod Cosmetics")
         .setDescription("No cosmetics data found for this account.");
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
@@ -32,7 +32,7 @@ module.exports = {
     }
 
     let embed = new EmbedBuilder()
-      .setTitle("Labymod Cosmetics")
+      .setTitle("<:sc_shield:1578646739983007764> Labymod Cosmetics")
       .setDescription(description);
 
     await interaction.reply({ embeds: [embed], ephemeral: true });

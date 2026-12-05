@@ -16,7 +16,7 @@ module.exports = {
                 const noneEmbed = new EmbedBuilder()
                     .setTitle('Bedwars stats')
                     .setDescription('None')
-                    .setColor("#D4B7D9");
+                    .setColor('#F06BCB');
                 return interaction.editReply({ content: null, embeds: [noneEmbed] });
             }
 
@@ -25,7 +25,7 @@ module.exports = {
                 const noneEmbed = new EmbedBuilder()
                     .setTitle('Bedwars stats')
                     .setDescription('None')
-                    .setColor("#D4B7D9");
+                    .setColor('#F06BCB');
                 return interaction.editReply({ content: null, embeds: [noneEmbed] });
             }
             let bedwars = stats.bedwars;
@@ -48,7 +48,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `${mcname} | Bedwars Stats` })
                 .setDescription(output)
-                .setColor("#D4B7D9");
+                .setColor('#F06BCB');
 
             // Only add thumbnail and files if skinAttachment is valid
             if (skinAttachment && skinAttachment.name) {
@@ -72,7 +72,7 @@ module.exports = {
             const noneEmbed = new EmbedBuilder()
                 .setTitle('Bedwars stats')
                 .setDescription('None')
-                .setColor("#D4B7D9");
+                .setColor('#F06BCB');
             if (interaction.deferred || interaction.replied) {
                 await interaction.editReply({ content: null, embeds: [noneEmbed] });
             } else {

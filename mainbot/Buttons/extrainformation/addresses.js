@@ -17,7 +17,7 @@ module.exports = {
                 return interaction.reply({
                     embeds: [
                         new EmbedBuilder()
-                            .setTitle("Addresses")
+                            .setTitle("<:sc_globe:1578646697205170337> Addresses")
                             .setDescription("No addresses found.")
                             .setColor('#F06BCB')
                     ],
@@ -26,7 +26,7 @@ module.exports = {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle("Addresses")
+                .setTitle("<:sc_globe:1578646697205170337> Addresses")
                 .setColor('#F06BCB');
 
             const descriptions = addresses.map((ad, i) => {

@@ -180,7 +180,7 @@ async function checkBlacklist(interaction) {
     if (blacklisted.blacklisted) {
         const embed = new EmbedBuilder()
             .setColor('#d22b2b')
-            .setDescription(`### You're blacklisted from using Autosecure\n\nReason: ${blacklisted.reason}`);
+            .setDescription(`### You're blacklisted from using secured.cat\n\nReason: ${blacklisted.reason}`);
         
         try {
             await interaction.reply({ 

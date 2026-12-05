@@ -55,8 +55,8 @@ module.exports = {
       await registcmds(clientId, commands, token);
       
       const successEmbed = new EmbedBuilder()
-        .setColor(6672632)
-        .setTitle("Synced your command tree")
+        .setColor(0xF06BCB)
+        .setTitle("<:sc_check:1578646668742754443> Synced your command tree")
         .setDescription("Your commands have been refreshed, please restart your discord client to be able to see the changes.\n\n**Do not spam this as it could break your bot.**");
       
       await interaction.followUp({

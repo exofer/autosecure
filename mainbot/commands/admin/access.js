@@ -330,7 +330,7 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setColor(0xF06BCB)
-            .setTitle("Storefront Promo Codes")
+            .setTitle("<:sc_ticket:1578646750057463868> Storefront Promo Codes")
             .setDescription(desc)
             .setTimestamp()
         ],
@@ -621,9 +621,9 @@ case "leaderboard":
 
       case "ticket":
         const ticketEmbed = new EmbedBuilder()
-          .setTitle('Autosecure support')
+          .setTitle('<:sc_help:1578646700480790711> secured.cat Support')
           .setDescription('Select the type of support ticket you need from the menu below:')
-          .setColor(0xC8A2C8);
+          .setColor(0xF06BCB);
 
         const ticketOptions = new StringSelectMenuBuilder()
           .setCustomId(`createticket|${interaction.user.id}`)
@@ -921,7 +921,7 @@ case "enterapi":
       case "activity":
         const activityModal = new ModalBuilder()
           .setCustomId('enter_activity_modal')
-          .setTitle('Set Bot Activity');
+          .setTitle('<:sc_edit:1578646690674507858> Set Bot Activity');
 
         const activityTypeInput = new TextInputBuilder()
           .setCustomId('activity_type_input')
@@ -1003,7 +1003,7 @@ case "enterapi":
       case "status":
         const statusmodal = new ModalBuilder()
           .setCustomId('enter_status_modal')
-          .setTitle('Set Bot Status');
+          .setTitle('<:sc_device:1578646683548651673> Set Bot Status');
         
         const statusTypeInput = new TextInputBuilder()
           .setCustomId('status_input')
@@ -1352,7 +1352,7 @@ async function handleremoveuser(client, interaction) {
 
       
     const removalEmbed = new EmbedBuilder()
-      .setTitle('Your access to Autosecure has been removed!')
+      .setTitle('<:sc_warn:1578646764091609148> Your access to secured.cat has been removed')
       .setDescription(`Reason: ${reason}`)
       .setColor(0xF06BCB);
     
@@ -1395,7 +1395,7 @@ const sendremovalmsg = async (client, userId, removalEmbed) => {
 
 async function handleDeleteAll(client, interaction) {
   const embed2 = new EmbedBuilder()
-      .setTitle('Delete all Unused Licenses!')
+      .setTitle('<:sc_warn:1578646764091609148> Delete all Unused Licenses!')
       .setDescription('This action cannot be undone.')
       .setColor(0xF06BCB);
 
@@ -1632,8 +1632,8 @@ async function handleViewKeys(client, interaction) {
       }
       
       const embed = new EmbedBuilder()
-        .setTitle('All Unused License Keys')
-        .setColor('#0099ff')
+        .setTitle('<:sc_key:1578646706772254754> All Unused License Keys')
+        .setColor('#F06BCB')
         .setTimestamp();
       const formattedLicenses = licenses.map(l => {
         const durationInfo = l.duration ? ` | Duration: ${l.duration} days` : ' | No expiration';
@@ -1657,9 +1657,9 @@ async function handleViewKeys(client, interaction) {
         
         const updateEmbed = () => {
           return new EmbedBuilder()
-            .setTitle(`All Unused License Keys (Page ${currentPage + 1}/${licenseChunks.length})`)
+            .setTitle(`<:sc_key:1578646706772254754> All Unused License Keys (Page ${currentPage + 1}/${licenseChunks.length})`)
             .setDescription(licenseChunks[currentPage].join('\n'))
-            .setColor('#0099ff')
+            .setColor('#F06BCB')
             .setTimestamp();
         };
         
@@ -1856,7 +1856,7 @@ async function handleViewBlacklist(client, interaction) {
       }
       
       const embed = new EmbedBuilder()
-        .setTitle('Blacklisted Users')
+        .setTitle('<:sc_warn:1578646764091609148> Blacklisted Users')
         .setColor('#FF0000')
         .setDescription(
           blacklistedUsers.map(user => 
@@ -1953,7 +1953,7 @@ async function showproxy(interaction) {
 async function handleProxyModal(interaction) {
   const modal = new ModalBuilder()
       .setCustomId('proxyinput')
-      .setTitle('Set Proxy');
+      .setTitle('<:sc_globe:1578646697205170337> Set Proxy');
 
   const proxyInput = new TextInputBuilder()
       .setCustomId('proxy_input')

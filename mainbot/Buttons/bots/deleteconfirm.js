@@ -34,7 +34,7 @@ module.exports = {
             });
 
             const embed = new EmbedBuilder()
-                .setTitle(`Bot #${botnumber} Deleted`)
+                .setTitle(`<:sc_check:1578646668742754443> Bot #${botnumber} Deleted`)
                 .setDescription(`Here's a copy if you need it.`)
                 .setColor(0xF06BCB);
 

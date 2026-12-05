@@ -10,7 +10,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor('#F06BCB')
-      .setTitle(`Lunar Cosmetics for UID: ${uid}`)
+      .setTitle(`<:sc_shield:1578646739983007764> Lunar Cosmetics for UID: ${uid}`)
 
     if (lunar.cosamount) {
       embed.addFields({ name: "Total Cosmetics", value: `${lunar.cosamount}`, inline: false });

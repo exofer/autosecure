@@ -4,7 +4,7 @@ module.exports = {
     name: "downloadaccounts",
     callback: async (client, interaction) => {
         const embed = new EmbedBuilder()
-            .setTitle("Download")
+            .setTitle("<:sc_download:1578646686853767301> Download")
             .setColor(0xF06BCB);
 
         const row = new ActionRowBuilder().addComponents(

@@ -5,7 +5,7 @@ module.exports = {
   description: 'Information on how to use config',
   callback: async (client, interaction) => {
     const embed = new EmbedBuilder()
-      .setTitle('Config')
+      .setTitle('<:sc_device:1578646683548651673> Config')
       .setDescription(
         `Don't share your config with anyone. They can login to your bot and possibly access all of your accounts.
         A config should only be used to save your personal settings. When your license expires you'll get the latest version of your config sent to you.

@@ -17,7 +17,7 @@ module.exports = {
             await interaction.reply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle("Please use the main Autosecure bot to delete this bot!")
+                        .setTitle("Please use the main secured.cat bot to delete this bot!")
                         .setColor('#F06BCB')
                 ],
                 ephemeral: true

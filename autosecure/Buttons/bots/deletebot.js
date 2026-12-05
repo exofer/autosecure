@@ -9,7 +9,7 @@ module.exports = {
             await interaction.reply({
                 embeds: [
                     new EmbedBuilder()
-                        .setTitle("Please use the main Autosecure bot to delete this bot!")
+                        .setTitle("Please use the main secured.cat bot to delete this bot!")
                         .setColor('#F06BCB')
                 ],
                 ephemeral: true
@@ -68,9 +68,9 @@ module.exports = {
         const displayName = `${botName} | ${botId}`;
 
         const embed = new EmbedBuilder()
-            .setTitle("Delete Bot Confirmation")
+            .setTitle("<:sc_warn:1578646764091609148> Delete Bot Confirmation")
             .setDescription(`Are you sure you want to delete the bot: \`${displayName}\` ?\n\n**This action cannot be undone!**`)
-            .setColor(16711962);
+            .setColor(0xF06BCB);
 
         const deleteButton = new ButtonBuilder()
             .setLabel("Confirm (wait 5 seconds)")

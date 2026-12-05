@@ -29,9 +29,9 @@ module.exports = {
             }
             const relativeTime = `<t:${data.nextResetEpoch}:R>`;
             const embed = new EmbedBuilder()
-                .setTitle("Authenticator Code")
+                .setTitle("<:sc_lock:1578646713399509042> Authenticator Code")
                 .setDescription(`\`\`\`\n${code}\n\`\`\`\nExpires: ${relativeTime}`)
-                .setColor("#808080");
+                .setColor('#F06BCB');
 
             const refreshButton = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()

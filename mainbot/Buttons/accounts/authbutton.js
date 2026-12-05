@@ -22,7 +22,7 @@ if (
     return interaction.reply({
         embeds: [
             new EmbedBuilder()
-                .setTitle("No secret key available for this account.")
+                .setTitle("<:sc_warn:1578646764091609148> No secret key available for this account.")
                 .setColor('#F06BCB')
         ],
         ephemeral: true
@@ -49,9 +49,9 @@ if (
             const relativeTime = `<t:${data.nextResetEpoch}:R>`;
             
             const embed = new EmbedBuilder()
-                .setTitle("Authenticator Code")
+                .setTitle("<:sc_lock:1578646713399509042> Authenticator Code")
                 .setDescription(`\`\`\`\n${code}\n\`\`\`\nExpires: ${relativeTime}`)
-                .setColor("#808080");
+                .setColor('#F06BCB');
 
             const refreshButton = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()

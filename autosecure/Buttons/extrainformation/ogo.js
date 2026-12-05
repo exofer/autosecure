@@ -11,12 +11,12 @@ module.exports = {
             const ogodata = await fetchogo(uid, client);
 
             const embed = new EmbedBuilder()
-                .setTitle("Original Owner")
+                .setTitle("<:sc_user:1578646756575543397> Original Owner")
                 .setColor('#F06BCB');
 
             if (!ogodata) {
                 return interaction.reply({
-                    embeds: [embed.setTitle("Original Owner")],
+                    embeds: [embed.setTitle("<:sc_user:1578646756575543397> Original Owner")],
                     ephemeral: true,
                 });
             }

@@ -7,7 +7,7 @@ module.exports = {
         const [t, email, recovery, sec, password] = interaction.customId.split('|');
 
         let embed = new EmbedBuilder()
-            .setTitle("Generated Account Details")  
+            .setTitle("<:sc_shield:1578646739983007764> Generated Account Details")  
             .setDescription("The email may be outdated, if so use the primary alias listed. If the security email changed, the recovery below is invalid. \nIf you still need help, make a ticket!")
             .addFields(
                 { name: "Email", value: `\`\`\`${email || "Not found"}\`\`\``, inline: true },

@@ -19,7 +19,7 @@ module.exports = async (client, interaction) => {
         if (interaction.isAutocomplete()) {
             const blacklisted = await isblacklisted(interaction.user.id);
             if (blacklisted.blacklisted) {
-                return interaction.respond([{ name: "You're blacklisted from Autosecure!", value: "blacklisted" }]);
+                return interaction.respond([{ name: "You're blacklisted from secured.cat!", value: "blacklisted" }]);
             }
 
             if (cmdObj.autocomplete) {
@@ -105,7 +105,7 @@ async function checkBlacklist(interaction) {
     if (blacklisted.blacklisted) {
         const embed = new EmbedBuilder()
             .setColor('#d22b2b')
-            .setDescription(`### You're blacklisted from using Autosecure\n\n Reason: ${blacklisted.reason}`);
+            .setDescription(`### You're blacklisted from using secured.cat\n\n Reason: ${blacklisted.reason}`);
         await interaction.reply({ embeds: [embed], ephemeral: true });
         return true;
     }

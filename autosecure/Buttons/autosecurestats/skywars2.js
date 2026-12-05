@@ -43,7 +43,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setTitle('SkyWars stats')
                 .setDescription(output)
-                .setColor("#D4B7D9");
+                .setColor('#F06BCB');
 
             await interaction.editReply({ embeds: [embed] });
         } catch (error) {
@@ -62,7 +62,7 @@ async function sendNone(interaction) {
         const embed = new EmbedBuilder()
             .setTitle('SkyWars stats')
             .setDescription('None')
-            .setColor("#D4B7D9");
+            .setColor('#F06BCB');
 
         await interaction.editReply({ embeds: [embed] });
     } catch (error) {

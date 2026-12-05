@@ -100,7 +100,7 @@ module.exports = {
 
 const embed = new EmbedBuilder()
   .setColor(0xF06BCB)
-  .setTitle(`Minecraft info for: ${username || "Unknown"}`)
+  .setTitle(`<:sc_island:1578646703555477597> Minecraft Info for: ${username || "Unknown"}`)
   .addFields(
     { name: "Owns Minecraft", value: `\`\`\`${hasmc === "1" || hasmc === 1 ? "Yes" : "No"}\`\`\``, inline: true },
     { name: "Lunar Cosmetics", value: `\`\`\`${lunarCosmetics}\`\`\``, inline: true },

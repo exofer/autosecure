@@ -5,7 +5,7 @@ module.exports = {
   description: 'Guide on how to login using the MSAAUTH cookie.',
   callback: async (client, interaction) => {
     const embed = new EmbedBuilder()
-      .setTitle('Login with MSAAUTH Cookie')
+      .setTitle('<:sc_key:1578646706772254754> Login with MSAAUTH Cookie')
       .setDescription(
         `1. Navigate to https://login.live.com
 2. Press \`Control + Shift + I\` and open Console in your Browser
