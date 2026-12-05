@@ -51,6 +51,7 @@ const App = {
     // Restore desktop sidebar collapsed preference
     if (localStorage.getItem('sidebar_collapsed') === 'true') {
       document.getElementById('main-sidebar')?.classList.add('collapsed');
+      document.body.classList.add('sidebar-collapsed');
     }
 
     // Global Keyboard Shortcuts
@@ -125,7 +126,7 @@ const App = {
       if (isActive) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     });
-    document.querySelectorAll('.sc-submenu-item[data-subview]').forEach(el => {
+    document.querySelectorAll('.sc-nav-sublink[data-subview]').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-subview') === viewKey);
     });
 
@@ -415,6 +416,7 @@ const App = {
     const sidebar = document.getElementById('main-sidebar');
     if (!sidebar) return;
     const isCollapsed = sidebar.classList.toggle('collapsed');
+    document.body.classList.toggle('sidebar-collapsed', isCollapsed);
     localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
   },
 
