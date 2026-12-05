@@ -509,4 +509,46 @@ router.get('/audit', (req, res) => {
   }
 });
 
+router.get('/logs', (req, res) => {
+  try {
+    const { channel = 'all', status = 'all', search = '', limit = 100 } = req.query;
+    const limitNum = Math.min(300, Math.max(10, parseInt(limit, 10) || 100));
+    const where = [];
+    const params = [];
+
+    if (channel === 'api-v1' || channel === 'dashboard') {
+      where.push('channel = ?');
+      params.push(channel);
+    } else if (channel === 'errors') {
+      where.push('(status_code >= 400 OR error_message IS NOT NULL)');
+    }
+
+    if (status === '2xx') where.push('status_code >= 200 AND status_code < 300');
+    else if (status === '4xx') where.push('status_code >= 400 AND status_code < 500');
+    else if (status === '5xx') where.push('status_code >= 500');
+
+    if (String(search).trim()) {
+      const term = `%${String(search).trim()}%`;
+      where.push('(path LIKE ? OR ip LIKE ? OR user_id LIKE ? OR api_key_prefix LIKE ? OR error_message LIKE ? OR request_id LIKE ?)');
+      params.push(term, term, term, term, term, term);
+    }
+
+    const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const rows = query(`SELECT * FROM request_logs ${whereClause} ORDER BY id DESC LIMIT ?`, [...params, limitNum]);
+    const stats = get(`
+      SELECT
+        COUNT(*) as total,
+        SUM(CASE WHEN channel = 'api-v1' THEN 1 ELSE 0 END) as api_v1_count,
+        SUM(CASE WHEN channel = 'dashboard' THEN 1 ELSE 0 END) as dashboard_count,
+        SUM(CASE WHEN status_code >= 500 THEN 1 ELSE 0 END) as error_5xx_count,
+        ROUND(AVG(duration_ms), 1) as avg_ms
+      FROM request_logs
+    `) || {};
+
+    res.json({ success: true, data: { rows, stats } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 module.exports = router;

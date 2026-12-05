@@ -62,6 +62,9 @@ const AdminView = {
           <button class="tab-btn" id="admin-tab-btn-audit" onclick="AdminView.switchTab('audit')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#list"/></svg> Audit Log
           </button>
+          <button class="tab-btn" id="admin-tab-btn-logs" onclick="AdminView.switchTab('logs')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#feed"/></svg> Request Logs
+          </button>
           <button class="tab-btn" id="admin-tab-btn-system" onclick="AdminView.switchTab('system')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> System
           </button>
@@ -176,6 +179,27 @@ const AdminView = {
           <div id="admin-tab-content-audit" style="display:none;">
             <div id="admin-audit-container">${App.waveDots('Loading audit logs...', 'md')}</div>
           </div>
+
+          <!-- TAB 10: REQUEST LOGS -->
+          <div id="admin-tab-content-logs" style="display:none;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+              <select id="admin-logs-channel" class="form-input" style="max-width:150px;" onchange="AdminView.loadRequestLogs()">
+                <option value="all">All Channels</option>
+                <option value="api-v1">API v1 Only</option>
+                <option value="dashboard">Dashboard Only</option>
+                <option value="errors">Errors (4xx/5xx)</option>
+              </select>
+              <select id="admin-logs-status" class="form-input" style="max-width:130px;" onchange="AdminView.loadRequestLogs()">
+                <option value="all">All Status</option>
+                <option value="2xx">2xx OK</option>
+                <option value="4xx">4xx Client</option>
+                <option value="5xx">5xx Server</option>
+              </select>
+              <input id="admin-logs-search" type="search" class="form-input" style="max-width:240px;" placeholder="Filter path, IP, UID, key..." oninput="AdminView.loadRequestLogs()">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="AdminView.loadRequestLogs()">Refresh</button>
+            </div>
+            <div id="admin-logs-container">${App.waveDots('Loading request logs...', 'md')}</div>
+          </div>
         </div>
       </div>
     `;
@@ -185,7 +209,7 @@ const AdminView = {
 
   switchTab(tabId) {
     this.activeTab = tabId;
-    ['keys', 'users', 'webusers', 'orders', 'apikeys', 'shares', 'blacklist', 'audit', 'system'].forEach(t => {
+    ['keys', 'users', 'webusers', 'orders', 'apikeys', 'shares', 'blacklist', 'audit', 'logs', 'system'].forEach(t => {
       const btn = document.getElementById(`admin-tab-btn-${t}`);
       const content = document.getElementById(`admin-tab-content-${t}`);
       if (btn && content) {
@@ -207,6 +231,7 @@ const AdminView = {
     if (tabId === 'shares') this.loadShares();
     if (tabId === 'blacklist') this.loadBlacklist();
     if (tabId === 'audit') this.loadAuditLogs();
+    if (tabId === 'logs') this.loadRequestLogs();
     if (tabId === 'system') this.loadSystemInfo();
   },
 
@@ -747,6 +772,48 @@ const AdminView = {
           </div>
         </div>
       `).join('')}</div>`;
+    } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async loadRequestLogs() {
+    const el = document.getElementById('admin-logs-container');
+    if (!el) return;
+    const channel = document.getElementById('admin-logs-channel')?.value || 'all';
+    const status = document.getElementById('admin-logs-status')?.value || 'all';
+    const search = document.getElementById('admin-logs-search')?.value || '';
+    try {
+      const qs = new URLSearchParams({ channel, status, search, limit: '100' });
+      const res = await API.get(`/api/admin/logs?${qs.toString()}`);
+      const rows = res.data?.rows || [];
+      const stats = res.data?.stats || {};
+      const summaryHtml = `
+        <div class="sc-stats-grid" style="margin-bottom:14px;">
+          <div class="sc-stat-box"><span class="sc-micro-label">TOTAL LOGGED</span><div class="sc-stat-num" style="font-variant-numeric:tabular-nums;">${stats.total || 0}</div></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">API V1</span><div class="sc-stat-num is-accent" style="font-variant-numeric:tabular-nums;">${stats.api_v1_count || 0}</div></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">DASHBOARD</span><div class="sc-stat-num" style="font-variant-numeric:tabular-nums;">${stats.dashboard_count || 0}</div></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">AVG LATENCY</span><div class="sc-stat-num" style="font-variant-numeric:tabular-nums;">${stats.avg_ms || 0} ms</div></div>
+        </div>`;
+      if (!rows.length) {
+        el.innerHTML = summaryHtml + '<p class="sc-empty-sub">No matching request logs yet.</p>';
+        return;
+      }
+      el.innerHTML = summaryHtml + `<div class="sc-info-rows">${rows.map(r => {
+        const badgeClass = r.status_code >= 500 ? 'danger' : (r.status_code >= 400 ? 'warning' : 'success');
+        const actor = r.api_key_prefix
+          ? `Key ${r.api_key_prefix} (${r.api_key_tier || ''})`
+          : (r.user_id ? `UID ${r.user_id}` : 'anon');
+        return `
+          <div class="sc-info-row">
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0;">
+              <span class="sc-info-val" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="badge-tag ${r.channel === 'api-v1' ? 'info' : 'secondary'}">${AccountDetailView.escapeHtml(r.channel)}</span>
+                <code>${AccountDetailView.escapeHtml(r.method)} ${AccountDetailView.escapeHtml(r.path)}</code>
+              </span>
+              <span class="sc-share-meta">${AccountDetailView.escapeHtml(actor)} · ${AccountDetailView.escapeHtml(r.ip || '')} · ${r.duration_ms}ms · ${AccountDetailView.formatDate(r.created_at)}${r.error_message ? ` · <span style="color:#fda4af;">${AccountDetailView.escapeHtml(r.error_message)}</span>` : ''}</span>
+            </div>
+            <span class="badge-tag ${badgeClass}" style="font-variant-numeric:tabular-nums;">${r.status_code}</span>
+          </div>`;
+      }).join('')}</div>`;
     } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
   }
 };

@@ -4,6 +4,8 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const { authMiddleware } = require('./auth');
 const { get, isOwner, getConfig } = require('./db');
+const { requestLogger } = require('./middleware/requestLogger');
+const { logError } = require('./utils/logger');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -20,6 +22,7 @@ app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 app.use(cookieParser());
+app.use(requestLogger);
 
 // Health check
 app.get('/health', (req, res) => {
@@ -66,6 +69,14 @@ app.use('/api/admin', require('./routes/admin'));
 // Fallback to SPA index.html
 app.use((req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+// Global error logger
+app.use((err, req, res, _next) => {
+  logError('express', err, { requestId: req.requestId, path: req.originalUrl, method: req.method });
+  if (!res.headersSent) {
+    res.status(500).json({ success: false, error: err?.message || 'Internal server error', requestId: req.requestId });
+  }
 });
 
 let activeServer = null;

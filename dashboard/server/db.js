@@ -209,6 +209,26 @@ try {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_bot_sync_unprocessed ON bot_sync_events(processed, id);
+
+    CREATE TABLE IF NOT EXISTS request_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      request_id TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      method TEXT NOT NULL,
+      path TEXT NOT NULL,
+      status_code INTEGER NOT NULL,
+      duration_ms INTEGER NOT NULL,
+      ip TEXT,
+      user_id TEXT,
+      api_key_prefix TEXT,
+      api_key_tier TEXT,
+      user_agent TEXT,
+      error_message TEXT,
+      meta_json TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_request_logs_created ON request_logs(created_at);
+    CREATE INDEX IF NOT EXISTS idx_request_logs_channel ON request_logs(channel, status_code);
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);
