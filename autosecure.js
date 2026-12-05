@@ -110,6 +110,15 @@ async function startBot(restart = false) {
     await fixexpiredlicenses();
     let amount = await initializeBots();
     console.log(`Initialized ${amount} Bots`);
+
+    try {
+      const dashboardApp = require('./dashboard/server/index');
+      if (typeof dashboardApp.startDashboardServer === 'function') {
+        dashboardApp.startDashboardServer();
+      }
+    } catch (dashErr) {
+      console.error('[DASHBOARD] Failed to auto-start dashboard/API server:', dashErr.message);
+    }
     
 
     initializationStatus.set('botsInitialized', true);

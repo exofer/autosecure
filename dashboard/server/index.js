@@ -68,22 +68,39 @@ app.use((req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
 
-// Start Server
-if (require.main === module) {
+let activeServer = null;
+
+function startDashboardServer() {
+  if (activeServer) return activeServer;
   const server = app.listen(PORT, HOST, () => {
     const cfg = getConfig();
     const publicIp = cfg?.vpsip || HOST;
     console.log(`\n======================================================`);
-    console.log(`🚀 Nova Autosecure Dashboard Running!`);
+    console.log(`🚀 secured.cat Dashboard & Public API Running!`);
     console.log(`📡 Local:   http://localhost:${PORT}`);
     console.log(`📡 Network: http://${publicIp}:${PORT}`);
     console.log(`⚡ Environment: Node.js ${process.version}`);
     console.log(`======================================================\n`);
   });
 
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[DASHBOARD] Port ${PORT} already in use; skipping duplicate listener.`);
+    } else {
+      console.error('[DASHBOARD] Server error:', err.message);
+    }
+  });
+
+  activeServer = server;
+  return server;
+}
+
+if (require.main === module) {
+  const server = startDashboardServer();
   process.on('SIGINT', () => {
     server.close(() => process.exit(0));
   });
 }
 
+app.startDashboardServer = startDashboardServer;
 module.exports = app;
