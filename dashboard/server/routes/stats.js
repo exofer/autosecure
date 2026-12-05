@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const os = require('os');
-const { query, get } = require('../db');
+const { query, get, run, getConfig } = require('../db');
 
 router.get('/overview', async (req, res) => {
   try {
@@ -208,21 +208,206 @@ router.get('/overview', async (req, res) => {
   }
 });
 
-// Dedicated Leaderboard endpoint
-router.get('/leaderboard', (req, res) => {
+// In-memory cache for Discord user profiles (30m TTL)
+const discordProfileCache = new Map();
+
+async function resolveDiscordProfile(userId) {
+  const id = String(userId || '').trim();
+  if (!/^\d{17,20}$/.test(id)) return { username: id, avatarUrl: null };
+
+  const cached = discordProfileCache.get(id);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data;
+  }
+
+  // 1. Check dashboard_users first
+  const webRow = get('SELECT username, discord_username, discord_avatar FROM dashboard_users WHERE discord_id = ?', [id]);
+  let username = webRow?.discord_username || webRow?.username || null;
+  let avatarUrl = (webRow?.discord_avatar)
+    ? `https://cdn.discordapp.com/avatars/${id}/${webRow.discord_avatar}.png?size=128`
+    : null;
+
+  // 2. Fallback to Discord Bot API if token is configured
+  if (!username || !avatarUrl) {
+    try {
+      const cfg = getConfig();
+      const botToken = Array.isArray(cfg.tokens) && cfg.tokens[0] ? cfg.tokens[0] : null;
+      if (botToken) {
+        const res = await fetch(`https://discord.com/api/v10/users/${id}`, {
+          headers: { Authorization: `Bot ${botToken}` }
+        });
+        if (res.ok) {
+          const d = await res.json();
+          username = d.global_name || d.username || username;
+          if (d.avatar) {
+            avatarUrl = `https://cdn.discordapp.com/avatars/${id}/${d.avatar}.png?size=128`;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  const data = {
+    username: username || `User ${id.slice(-4)}`,
+    avatarUrl: avatarUrl || `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(id) % 5n)}.png`
+  };
+  discordProfileCache.set(id, { data, expiresAt: Date.now() + 30 * 60 * 1000 });
+  return data;
+}
+
+// Dedicated Leaderboard endpoint (supports metric + time period + privacy redaction)
+router.get('/leaderboard', async (req, res) => {
   try {
-    const rows = query(
-      'SELECT user_id, networth, amount FROM leaderboard ORDER BY networth DESC, amount DESC LIMIT 25'
-    );
+    const metric = ['valued', 'secured', 'mc', 'ranked'].includes(req.query.metric) ? req.query.metric : 'valued';
+    const period = ['all', 'month', 'week', 'today'].includes(req.query.period) ? req.query.period : 'all';
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const cutoffMap = {
+      today: nowSec - 86400,
+      week: nowSec - 7 * 86400,
+      month: nowSec - 30 * 86400,
+      all: 0
+    };
+    const cutoff = cutoffMap[period] || 0;
+
+    // Aggregate from accounts + accountsbyuser
+    const agg = new Map();
+    const ensure = (uid) => {
+      if (!agg.has(uid)) {
+        agg.set(uid, { user_id: uid, networth: 0, amount: 0, mcCount: 0, rankedCount: 0 });
+      }
+      return agg.get(uid);
+    };
+
+    if (period === 'all') {
+      try {
+        const lbRows = query('SELECT user_id, networth, amount FROM leaderboard');
+        for (const r of lbRows) {
+          if (!r.user_id) continue;
+          const entry = ensure(String(r.user_id));
+          entry.networth = Math.max(entry.networth, Number(r.networth) || 0);
+          entry.amount = Math.max(entry.amount, Number(r.amount) || 0);
+        }
+      } catch (_) {}
+    }
+
+    try {
+      const accRows = query(
+        `SELECT a.uid, a.user_id, a.ownsmc, a.capes, a.stats_id, a.time
+         FROM accounts a
+         WHERE a.user_id IS NOT NULL AND a.user_id != ''`
+      );
+      for (const a of accRows) {
+        let t = Number(a.time) || 0;
+        if (t > 1e12) t = Math.floor(t / 1000);
+        if (cutoff > 0 && t < cutoff) continue;
+
+        const entry = ensure(String(a.user_id));
+        if (period !== 'all') {
+          entry.amount += 1;
+        } else {
+          entry._accCount = (entry._accCount || 0) + 1;
+        }
+
+        const isMc = a.ownsmc && a.ownsmc !== 'No MC' && !String(a.ownsmc).includes('Failed');
+        if (isMc) entry.mcCount += 1;
+
+        let parsedStats = null;
+        if (a.stats_id && a.stats_id !== 'null') {
+          try { parsedStats = JSON.parse(a.stats_id); } catch (_) {}
+        }
+        const profile = parsedStats?.skyblock?.find(p => p.current) || parsedStats?.skyblock?.[0];
+        const nw = Number(profile?.networth) || 0;
+        if (period !== 'all') {
+          entry.networth += nw;
+        } else {
+          entry._accNw = (entry._accNw || 0) + nw;
+        }
+
+        const hasRank = parsedStats?.rank && parsedStats.rank !== 'null' && parsedStats.rank !== 'None';
+        const hasCape = a.capes && a.capes !== 'None' && a.capes !== '[]' && a.capes !== '';
+        if (hasRank || hasCape) entry.rankedCount += 1;
+      }
+
+      if (period === 'all') {
+        for (const entry of agg.values()) {
+          if (!entry.amount && entry._accCount) entry.amount = entry._accCount;
+          if (!entry.networth && entry._accNw) entry.networth = entry._accNw;
+        }
+      }
+    } catch (_) {}
+
+    // Privacy settings lookup
+    const settingsRows = query('SELECT user_id, showleaderboard FROM settings');
+    const hiddenMap = new Map();
+    for (const s of settingsRows) {
+      hiddenMap.set(String(s.user_id), s.showleaderboard === 0 || s.showleaderboard === '0');
+    }
+
+    const sortKey = metric === 'secured' ? 'amount' : (metric === 'mc' ? 'mcCount' : (metric === 'ranked' ? 'rankedCount' : 'networth'));
+    const sorted = Array.from(agg.values())
+      .filter(e => (e[sortKey] || 0) > 0 || e.amount > 0 || e.networth > 0)
+      .sort((a, b) => (b[sortKey] - a[sortKey]) || (b.networth - a.networth) || (b.amount - a.amount));
+
+    const topSlice = sorted.slice(0, 25);
+    const enriched = await Promise.all(topSlice.map(async (r, idx) => {
+      const isHidden = hiddenMap.get(r.user_id) === true;
+      const isSelf = r.user_id === req.user.id;
+      let username = 'Hidden User';
+      let avatarUrl = null;
+
+      if (!isHidden) {
+        const prof = await resolveDiscordProfile(r.user_id);
+        username = prof.username;
+        avatarUrl = prof.avatarUrl;
+      }
+
+      return {
+        rank: idx + 1,
+        user_id: isHidden && !isSelf ? null : r.user_id,
+        isHidden,
+        isSelf,
+        username,
+        avatarUrl,
+        networth: r.networth,
+        amount: r.amount,
+        mcCount: r.mcCount,
+        rankedCount: r.rankedCount
+      };
+    }));
+
+    const myIdx = sorted.findIndex(r => r.user_id === req.user.id);
+    const myHidden = hiddenMap.get(req.user.id) === true;
+
     res.json({
       success: true,
-      data: rows.map((r, idx) => ({
-        rank: idx + 1,
-        user_id: r.user_id,
-        networth: Number(r.networth) || 0,
-        amount: Number(r.amount) || 0
-      }))
+      data: {
+        metric,
+        period,
+        entries: enriched,
+        me: {
+          rank: myIdx >= 0 ? myIdx + 1 : null,
+          isHidden: myHidden,
+          entry: myIdx >= 0 ? sorted[myIdx] : null
+        }
+      }
     });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Toggle current user's leaderboard visibility (showleaderboard)
+router.post('/leaderboard/visibility', (req, res) => {
+  try {
+    const visible = req.body?.visible ? 1 : 0;
+    const existing = get('SELECT id FROM settings WHERE user_id = ?', [req.user.id]);
+    if (existing) {
+      run('UPDATE settings SET showleaderboard = ? WHERE user_id = ?', [visible, req.user.id]);
+    } else {
+      run('INSERT INTO settings (user_id, showleaderboard) VALUES (?, ?)', [req.user.id, visible]);
+    }
+    res.json({ success: true, isHidden: visible === 0 });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
