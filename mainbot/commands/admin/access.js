@@ -268,8 +268,10 @@ module.exports = {
 
     if (subcommand === "health") {
       await interaction.deferReply({ ephemeral: true });
+      const os = require("os");
       const { getHypixelApiKey } = require("../../../db/getkey");
       const { emojiText } = require("../../../autosecure/utils/emojis");
+      const { SC_LOGO_URL, getLogoAttachment } = require("../../../autosecure/utils/logoHelper");
       const key = await getHypixelApiKey().catch(() => null);
       const dbPath = path.join(__dirname, "../../../db/database.db");
       const dbSizeMb = fs.existsSync(dbPath) ? (fs.statSync(dbPath).size / (1024 * 1024)).toFixed(2) : "N/A";
@@ -277,20 +279,42 @@ module.exports = {
       const [proxyCount] = await queryParams("SELECT COUNT(*) as c FROM proxies").catch(() => [{ c: 0 }]);
       const [hvBotCount] = await queryParams("SELECT COUNT(*) as c FROM autosecure WHERE high_value_channel IS NOT NULL").catch(() => [{ c: 0 }]);
 
+      const totalMemGb = (os.totalmem() / (1024 ** 3)).toFixed(2);
+      const freeMemGb = (os.freemem() / (1024 ** 3)).toFixed(2);
+      const usedMemGb = ((os.totalmem() - os.freemem()) / (1024 ** 3)).toFixed(2);
+      const memPct = Math.round(((os.totalmem() - os.freemem()) / os.totalmem()) * 100);
+      const procMem = process.memoryUsage();
+      const rssMb = (procMem.rss / (1024 * 1024)).toFixed(1);
+      const heapMb = (procMem.heapUsed / (1024 * 1024)).toFixed(1);
+      const load1m = os.loadavg()[0].toFixed(2);
+      const cpus = os.cpus().length;
+      const fmtUptime = (secs) => {
+        const s = Math.floor(secs);
+        const d = Math.floor(s / 86400);
+        const h = Math.floor((s % 86400) / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        return d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
+      };
+
       const healthEmbed = new EmbedBuilder()
         .setColor(0xF06BCB)
         .setTitle(`${emojiText("terminal")} secured.cat — System Health`)
+        .setThumbnail(SC_LOGO_URL)
         .addFields(
-          { name: `${emojiText("key")} Hypixel API v2`, value: key ? `${emojiText("check")} Key Configured` : `${emojiText("warn")} Missing Key`, inline: true },
-          { name: `${emojiText("device")} Active Bots`, value: `${autosecureMap.size} running`, inline: true },
-          { name: `${emojiText("shield")} Active Licenses`, value: `${licenseCount?.c ?? 0}`, inline: true },
-          { name: `${emojiText("globe")} Proxies Loaded`, value: `${proxyCount?.c ?? 0}`, inline: true },
-          { name: `${emojiText("trophy")} High-Value Channels`, value: `${hvBotCount?.c ?? 0} configured`, inline: true },
-          { name: `${emojiText("clock")} Database Size`, value: `${dbSizeMb} MB`, inline: true }
+          { name: `${emojiText("device")} System RAM`, value: `\`${usedMemGb} / ${totalMemGb} GB\` (${memPct}% · ${freeMemGb} GB free)`, inline: true },
+          { name: `${emojiText("terminal")} Process Memory`, value: `RSS \`${rssMb} MB\` · Heap \`${heapMb} MB\``, inline: true },
+          { name: `${emojiText("clock")} CPU & Load`, value: `${cpus} cores · Load \`${load1m}\``, inline: true },
+          { name: `${emojiText("refresh")} Uptime`, value: `Bot \`${fmtUptime(process.uptime())}\` · OS \`${fmtUptime(os.uptime())}\``, inline: true },
+          { name: `${emojiText("globe")} Gateway & Runtime`, value: `\`${Math.max(0, Math.round(client.ws?.ping || 0))} ms\` · \`${process.version}\``, inline: true },
+          { name: `${emojiText("clock")} Database Size`, value: `\`${dbSizeMb} MB\``, inline: true },
+          { name: `${emojiText("key")} Hypixel API v2`, value: key ? `${emojiText("check")} Configured` : `${emojiText("warn")} Missing`, inline: true },
+          { name: `${emojiText("device")} Active Bots`, value: `\`${autosecureMap.size}\` running`, inline: true },
+          { name: `${emojiText("shield")} Licenses / Proxies / HV`, value: `\`${licenseCount?.c ?? 0}\` lic · \`${proxyCount?.c ?? 0}\` px · \`${hvBotCount?.c ?? 0}\` hv`, inline: true }
         )
+        .setFooter({ text: "secured.cat • System Diagnostics", iconURL: SC_LOGO_URL })
         .setTimestamp();
 
-      return interaction.editReply({ embeds: [healthEmbed] });
+      return interaction.editReply({ embeds: [healthEmbed], files: [getLogoAttachment()] });
     }
 
     if (subcommand === "promo") {
