@@ -12,6 +12,7 @@ const App = {
     builder: { name: 'Designer', icon: 'magic-star', title: 'Discord UI Designer' },
     proxies: { name: 'Proxies', icon: 'server', title: 'Proxy Manager' },
     license: { name: 'Purchase', icon: 'ticket-alt', title: 'Purchase & Licence' },
+    'api-docs': { name: 'API Docs', icon: 'code-file', title: 'Public API v1 Documentation' },
     admin: { name: 'Admin', icon: 'shield-lock', title: 'Owner Control Center' },
     guide: { name: 'Guide', icon: 'book', title: 'Documentation & Setup' },
     leaderboard: { name: 'Leaderboard', icon: 'trophy', title: 'Leaderboard' },
@@ -113,6 +114,7 @@ const App = {
       secure: 'accounts',
       proxies: 'tools',
       guide: 'tools',
+      'api-docs': 'license',
       bots: 'builder',
       admin: 'settings'
     };
@@ -199,6 +201,9 @@ const App = {
         break;
       case 'guide':
         GuideView.render();
+        break;
+      case 'api-docs':
+        ApiDocsView.render();
         break;
       case 'leaderboard':
         this.renderLeaderboardPlaceholder();

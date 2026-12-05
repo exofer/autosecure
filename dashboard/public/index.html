@@ -97,7 +97,7 @@
           </button>
           <div class="sc-nav-sublist">
             <button type="button" class="sc-nav-sublink" data-subview="license" onclick="App.navigate('license')">Plans &amp; Licences</button>
-            <a href="/api-docs" target="_blank" rel="noopener" class="sc-nav-sublink">Public API Docs</a>
+            <button type="button" class="sc-nav-sublink" data-subview="api-docs" onclick="App.navigate('api-docs')">Public API Docs</button>
           </div>
         </div>
 
@@ -188,9 +188,9 @@
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="license" onclick="App.navigate('license')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg> Purchase
         </button>
-        <a href="/api-docs" target="_blank" rel="noopener" class="sc-mobile-nav-item" style="text-decoration:none;">
+        <button type="button" class="sc-mobile-nav-item nav-item" data-view="api-docs" onclick="App.navigate('api-docs')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#code-file"/></svg> API Docs
-        </a>
+        </button>
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="guide" onclick="App.navigate('guide')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Guide
         </button>
@@ -245,6 +245,7 @@
   <script src="/js/views/license.js"></script>
   <script src="/js/views/admin.js"></script>
   <script src="/js/views/guide.js"></script>
+  <script src="/js/views/api-docs.js"></script>
   <script src="/js/views/settings.js"></script>
   <script src="/js/views/leaderboard.js"></script>
 
