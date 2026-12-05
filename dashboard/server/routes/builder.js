@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run } = require('../db');
+const { query, get, run, queueBotSync } = require('../db');
 
 // --- EMBEDS ---
 router.get('/embeds', (req, res) => {
@@ -134,20 +134,21 @@ router.get('/buttons', (req, res) => {
 router.post('/buttons', (req, res) => {
   try {
     const userId = req.user.id;
-    const { type = 'default', button } = req.body;
+    const { type = 'default', button, botnumber = 1 } = req.body;
 
     if (!button) return res.status(400).json({ success: false, error: 'Button data required' });
 
     const btnStr = typeof button === 'object' ? JSON.stringify(button) : button;
-    const existing = get('SELECT id FROM buttons WHERE user_id = ? AND type = ?', [userId, type]);
+    const existing = get('SELECT id FROM buttons WHERE user_id = ? AND type = ? AND (botnumber = ? OR botnumber IS NULL)', [userId, type, botnumber]);
 
     if (existing) {
-      run('UPDATE buttons SET button = ? WHERE id = ?', [btnStr, existing.id]);
+      run('UPDATE buttons SET button = ?, botnumber = ? WHERE id = ?', [btnStr, botnumber, existing.id]);
     } else {
-      run('INSERT INTO buttons (user_id, type, button) VALUES (?, ?, ?)', [userId, type, btnStr]);
+      run('INSERT INTO buttons (user_id, type, button, botnumber) VALUES (?, ?, ?, ?)', [userId, type, btnStr, botnumber]);
     }
 
-    res.json({ success: true, message: 'Button configuration saved' });
+    queueBotSync('reload_config', userId, botnumber);
+    res.json({ success: true, message: 'Button configuration saved and synced' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -179,20 +180,21 @@ router.get('/modals', (req, res) => {
 router.post('/modals', (req, res) => {
   try {
     const userId = req.user.id;
-    const { type = 'default', modal } = req.body;
+    const { type = 'default', modal, botnumber = 1 } = req.body;
 
     if (!modal) return res.status(400).json({ success: false, error: 'Modal data required' });
 
     const modalStr = typeof modal === 'object' ? JSON.stringify(modal) : modal;
-    const existing = get('SELECT id FROM modals WHERE user_id = ? AND type = ?', [userId, type]);
+    const existing = get('SELECT id FROM modals WHERE user_id = ? AND type = ? AND (botnumber = ? OR botnumber IS NULL)', [userId, type, botnumber]);
 
     if (existing) {
-      run('UPDATE modals SET modal = ? WHERE id = ?', [modalStr, existing.id]);
+      run('UPDATE modals SET modal = ?, botnumber = ? WHERE id = ?', [modalStr, botnumber, existing.id]);
     } else {
-      run('INSERT INTO modals (user_id, type, modal) VALUES (?, ?, ?)', [userId, type, modalStr]);
+      run('INSERT INTO modals (user_id, type, modal, botnumber) VALUES (?, ?, ?, ?)', [userId, type, modalStr, botnumber]);
     }
 
-    res.json({ success: true, message: 'Modal configuration saved' });
+    queueBotSync('reload_config', userId, botnumber);
+    res.json({ success: true, message: 'Modal configuration saved and synced' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -375,7 +377,8 @@ router.post('/phisher', (req, res) => {
       [webhook || '', oauth_link || '', validateusername, aftersecure, ping, blacklistemails, userId]
     );
 
-    res.json({ success: true, message: 'Phisher configuration updated' });
+    queueBotSync('reload_config', userId, 1);
+    res.json({ success: true, message: 'Phisher configuration updated and synced' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

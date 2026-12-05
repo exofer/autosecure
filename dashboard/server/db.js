@@ -198,6 +198,17 @@ try {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_admin_audit_created ON admin_audit_logs(created_at);
+
+    CREATE TABLE IF NOT EXISTS bot_sync_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      event_type TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      botnumber INTEGER DEFAULT 1,
+      payload TEXT,
+      processed INTEGER DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_bot_sync_unprocessed ON bot_sync_events(processed, id);
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);
@@ -250,11 +261,23 @@ function getConfig() {
   }
 }
 
+function queueBotSync(eventType, userId, botnumber = 1, payload = null) {
+  try {
+    run(
+      'INSERT INTO bot_sync_events (event_type, user_id, botnumber, payload, processed, created_at) VALUES (?, ?, ?, ?, 0, ?)',
+      [String(eventType), String(userId), Number(botnumber) || 1, payload ? JSON.stringify(payload) : null, Date.now()]
+    );
+  } catch (err) {
+    console.error('[DB Sync Queue Error]', err.message);
+  }
+}
+
 module.exports = {
   db,
   query,
   get,
   run,
   isOwner,
-  getConfig
+  getConfig,
+  queueBotSync
 };

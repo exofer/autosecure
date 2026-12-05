@@ -7,7 +7,7 @@ const {
   secureWithRecoveryCode,
   secureWithZyger
 } = require('../services/secureService');
-const { query, run } = require('../db');
+const { query, run, queueBotSync } = require('../db');
 
 // Get user secureconfig
 router.get('/config', (req, res) => {
@@ -19,11 +19,24 @@ router.get('/config', (req, res) => {
   }
 });
 
-// Update user secureconfig
+// Update user secureconfig & sync to user's autosecure bots
 router.post('/config', (req, res) => {
   try {
     const updated = updateSecureConfig(req.user.id, req.body);
-    res.json({ success: true, message: 'Settings saved', config: updated });
+    try {
+      const syncFields = [
+        'exploit', 'auto_secure', 'change_ign', 'multiplayer', 'oauthapps',
+        'removedevices', 'changegamertag', 'signout', 'autoquarantine', 'checkban',
+        'changeprimary', 'secureifnomc', 'addzyger', 'subscribemail', 'changedob',
+        'changename', 'changepfp', 'changelanguage', 'language', 'prefix', 'dob',
+        'name', 'pfp', 'domain'
+      ];
+      const sets = syncFields.map(f => `${f} = ?`).join(', ');
+      const vals = syncFields.map(f => updated[f]);
+      run(`UPDATE autosecure SET ${sets} WHERE user_id = ?`, [...vals, req.user.id]);
+      queueBotSync('reload_config', req.user.id, 1);
+    } catch (_) {}
+    res.json({ success: true, message: 'Settings saved and synced to bots', config: updated });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

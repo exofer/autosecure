@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run } = require('../db');
+const { query, get, run, queueBotSync } = require('../db');
 
 // List bots
 router.get('/', (req, res) => {
@@ -65,7 +65,8 @@ router.post('/', (req, res) => {
       [nextBotNumber, userId, token.trim(), prefix.trim(), domain.trim(), server_id.trim(), activity.trim(), nowEpoch]
     );
 
-    res.json({ success: true, message: `Bot #${nextBotNumber} added successfully!` });
+    queueBotSync('start_bot', userId, nextBotNumber);
+    res.json({ success: true, message: `Bot #${nextBotNumber} added and queued to start!` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -85,7 +86,8 @@ router.put('/:id/activity', (req, res) => {
     }
 
     run('UPDATE autosecure SET activity = ? WHERE id = ?', [activity || '', id]);
-    res.json({ success: true, message: 'Bot activity updated' });
+    queueBotSync('update_activity', bot.user_id, bot.botnumber || 1, { activity: activity || '' });
+    res.json({ success: true, message: 'Bot activity updated and synced' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -103,7 +105,26 @@ router.delete('/:id', (req, res) => {
     }
 
     run('DELETE FROM autosecure WHERE id = ?', [id]);
-    res.json({ success: true, message: 'Bot deleted' });
+    queueBotSync('stop_bot', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, message: 'Bot deleted and stopped' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Restart bot on the running bot engine
+router.post('/:id/restart', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized to restart this bot' });
+    }
+
+    queueBotSync('restart_bot', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, message: `Restart signal queued for Bot #${bot.botnumber || 1}` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

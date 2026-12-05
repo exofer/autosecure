@@ -4,6 +4,7 @@ const { queryParams } = require("../db/database.js");
 const { tokens } = require("../config.json");
 
 const emailHandler = require("./handlers/emailHandler.js");
+const { startBotSyncPoller } = require("./handlers/botSyncPoller.js");
 const eventHandler = require("./handlers/eventHandler.js");
 
 const { startLicenseChecker } = require("./utils/licensechecker.js");
@@ -117,6 +118,7 @@ async function initializeController() {
 
                 initializequarantine();
                 emailHandler.initialize(client);
+                startBotSyncPoller();
 
                 try {
                     await Promise.all([

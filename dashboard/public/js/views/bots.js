@@ -86,6 +86,9 @@ const BotsView = {
                   </td>
                   <td style="text-align:right;">
                     <div class="btn-group" style="justify-content:flex-end;">
+                      <button class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})" title="Restart Bot" aria-label="Restart Bot">
+                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
+                      </button>
                       <button class="btn btn-secondary btn-sm" onclick="BotsView.editActivity(${b.id}, '${b.activity || ''}')" title="Edit Activity" aria-label="Edit Activity">
                         <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#pen-writing"/></svg>
                       </button>
@@ -151,6 +154,15 @@ const BotsView = {
       Modal.close();
       Toasts.success('Bot registered successfully!');
       this.loadBots();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async restartBot(botId) {
+    try {
+      const res = await API.post(`/api/bots/${botId}/restart`, {});
+      Toasts.success(res.message || 'Bot restart queued');
     } catch (err) {
       Toasts.error(err.message);
     }
