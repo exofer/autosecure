@@ -185,7 +185,7 @@ const App = {
         await BotsView.render();
         break;
       case 'builder':
-        await BuilderView.render();
+        await BuilderView.render(params);
         break;
       case 'proxies':
         await ProxiesView.render();

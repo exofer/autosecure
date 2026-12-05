@@ -421,18 +421,28 @@ const BuilderView = {
     fields: []
   },
 
-  async render() {
+  async render(params = {}) {
     const container = document.getElementById('view-content');
+    const initialTab = params?.tab || this.activeTab || 'embeds';
+    const isDesignerGroup = ['embeds', 'buttons', 'modals'].includes(initialTab);
+    const headerTitle = isDesignerGroup ? 'Discord UI Designers' : 'Phisher & Team Configuration';
+
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> Discord UI Designer & Phisher</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> ${headerTitle}</span>
           <span class="badge-tag info">Live Customizer</span>
         </div>
 
         <div class="tabs-header" style="margin-top:14px;">
           <button class="tab-btn active" id="builder-tab-btn-embeds" onclick="BuilderView.switchTab('embeds')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Embed Designer
+          </button>
+          <button class="tab-btn" id="builder-tab-btn-buttons" onclick="BuilderView.switchTab('buttons')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Button Designer
+          </button>
+          <button class="tab-btn" id="builder-tab-btn-modals" onclick="BuilderView.switchTab('modals')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#code"/></svg> Modal Designer
           </button>
           <button class="tab-btn" id="builder-tab-btn-presets" onclick="BuilderView.switchTab('presets')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#bookmark"/></svg> Presets
@@ -577,6 +587,114 @@ const BuilderView = {
             </div>
           </div>
 
+          <!-- TAB 1B: BUTTON DESIGNER -->
+          <div id="builder-tab-content-buttons" style="display:none;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="btn-des-type">Button Type</label>
+                  <select id="btn-des-type" class="form-select" onchange="BuilderView.loadButtonType(this.value)">
+                    <option value="main">Main Verification Button (main)</option>
+                    <option value="oauth">OAuth Link Button (oauth)</option>
+                    <option value="sec">Security Email Button (sec)</option>
+                    <option value="authenticator">Authenticator Button (authenticator)</option>
+                    <option value="claimticket">Claim Ticket Button (claimticket)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btn-des-label">Button Label</label>
+                  <input type="text" id="btn-des-label" class="form-input" placeholder="e.g. Verify Account" oninput="BuilderView.updateButtonPreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btn-des-emoji">Emoji (Optional)</label>
+                  <input type="text" id="btn-des-emoji" class="form-input" placeholder="e.g. ✅ or custom emoji" oninput="BuilderView.updateButtonPreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btn-des-style">Button Style</label>
+                  <select id="btn-des-style" class="form-select" onchange="BuilderView.updateButtonPreview()">
+                    <option value="1">Primary (Blurple)</option>
+                    <option value="2">Secondary (Gray)</option>
+                    <option value="3" selected>Success (Green)</option>
+                    <option value="4">Danger (Red)</option>
+                    <option value="5">Link (URL)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="btn-des-url">URL (for Link style)</label>
+                  <input type="text" id="btn-des-url" class="form-input" placeholder="https://..." oninput="BuilderView.updateButtonPreview()" />
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <button type="button" class="btn btn-primary" style="flex:1;" onclick="BuilderView.saveButton()">Save Button</button>
+                  <button type="button" class="btn btn-secondary" onclick="BuilderView.resetButton()">Reset Default</button>
+                </div>
+              </div>
+
+              <div class="sc-card sc-detail-section">
+                <div class="sc-panel-head">
+                  <h3 class="sc-panel-title">Live Discord Button Preview</h3>
+                  <span class="sc-micro-label" id="btn-des-status">Bot Default</span>
+                </div>
+                <div style="background:#313338;border-radius:10px;padding:22px;display:flex;align-items:center;gap:10px;">
+                  <button type="button" id="btn-des-preview" style="border:none;border-radius:4px;padding:8px 16px;font-weight:600;font-size:0.88rem;color:#fff;background:#248046;cursor:default;">Verify Account</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 1C: MODAL DESIGNER -->
+          <div id="builder-tab-content-modals" style="display:none;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="form-group">
+                  <label class="form-label" for="mod-des-type">Modal Type</label>
+                  <select id="mod-des-type" class="form-select" onchange="BuilderView.loadModalType(this.value)">
+                    <option value="main">Main Verification Modal (main)</option>
+                    <option value="sec">Security Email Modal (sec)</option>
+                    <option value="otp">OTP Code Modal (otp)</option>
+                    <option value="authenticator">Authenticator Modal (authenticator)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-des-title">Modal Title</label>
+                  <input type="text" id="mod-des-title" class="form-input" placeholder="e.g. Minecraft Verification" oninput="BuilderView.updateModalPreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-des-label">Input Field Label</label>
+                  <input type="text" id="mod-des-label" class="form-input" placeholder="e.g. Minecraft Username" oninput="BuilderView.updateModalPreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-des-placeholder">Input Placeholder</label>
+                  <input type="text" id="mod-des-placeholder" class="form-input" placeholder="e.g. Enter your IGN..." oninput="BuilderView.updateModalPreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="mod-des-style">Input Style</label>
+                  <select id="mod-des-style" class="form-select" onchange="BuilderView.updateModalPreview()">
+                    <option value="1">Short (Single Line)</option>
+                    <option value="2">Paragraph (Multi-Line)</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:10px;">
+                  <button type="button" class="btn btn-primary" style="flex:1;" onclick="BuilderView.saveModal()">Save Modal</button>
+                  <button type="button" class="btn btn-secondary" onclick="BuilderView.resetModal()">Reset Default</button>
+                </div>
+              </div>
+
+              <div class="sc-card sc-detail-section">
+                <div class="sc-panel-head">
+                  <h3 class="sc-panel-title">Live Discord Modal Preview</h3>
+                  <span class="sc-micro-label" id="mod-des-status">Bot Default</span>
+                </div>
+                <div style="background:#313338;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;">
+                  <div id="mod-preview-title" style="font-weight:700;color:#f2f3f5;font-size:1rem;">Minecraft Verification</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    <label id="mod-preview-label" style="font-size:0.75rem;font-weight:600;color:#b5bac1;text-transform:uppercase;">Minecraft Username</label>
+                    <input type="text" id="mod-preview-input" readonly style="background:#1e1f22;border:none;border-radius:4px;padding:10px;color:#dbdee1;font-size:0.85rem;" placeholder="Enter your IGN..." />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- TAB 2: PRESETS -->
           <div id="builder-tab-content-presets" style="display:none;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
@@ -612,6 +730,7 @@ const BuilderView = {
     `;
 
     await this.initEmbedDesigner();
+    this.switchTab(initialTab);
   },
 
   async initEmbedDesigner() {
@@ -812,7 +931,7 @@ const BuilderView = {
 
   switchTab(tabId) {
     this.activeTab = tabId;
-    ['embeds', 'presets', 'phisher', 'subusers'].forEach(t => {
+    ['embeds', 'buttons', 'modals', 'presets', 'phisher', 'subusers'].forEach(t => {
       const btn = document.getElementById(`builder-tab-btn-${t}`);
       const content = document.getElementById(`builder-tab-content-${t}`);
       if (btn && content) {
@@ -826,6 +945,8 @@ const BuilderView = {
       }
     });
 
+    if (tabId === 'buttons') this.loadButtons();
+    if (tabId === 'modals') this.loadModals();
     if (tabId === 'presets') this.loadPresets();
     if (tabId === 'phisher') this.loadPhisherConfig();
     if (tabId === 'subusers') this.loadSubusers();
@@ -1357,6 +1478,163 @@ const BuilderView = {
       await API.delete(`/api/builder/subusers/${child}`);
       Toasts.success('Sub-user removed');
       this.loadSubusers();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  // --- BUTTON DESIGNER ---
+  savedButtons: {},
+
+  async loadButtons() {
+    try {
+      const res = await API.get('/api/builder/buttons');
+      this.savedButtons = {};
+      (res.buttons || []).forEach(b => {
+        try {
+          this.savedButtons[b.type] = typeof b.button === 'string' ? JSON.parse(b.button) : b.button;
+        } catch {
+          this.savedButtons[b.type] = { label: String(b.button || '') };
+        }
+      });
+      this.loadButtonType(document.getElementById('btn-des-type')?.value || 'main');
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  loadButtonType(type) {
+    const custom = this.savedButtons[type];
+    const defaults = {
+      main: { label: 'Verify', emoji: '✅', style: 3, url: '' },
+      oauth: { label: 'Link Account', emoji: '🔗', style: 5, url: '' },
+      sec: { label: 'Submit Code', emoji: '🔐', style: 1, url: '' },
+      authenticator: { label: 'Confirmed', emoji: '📱', style: 3, url: '' },
+      claimticket: { label: 'Claim Account', emoji: '🎫', style: 1, url: '' }
+    };
+    const data = custom || defaults[type] || defaults.main;
+    const status = document.getElementById('btn-des-status');
+    if (status) status.textContent = custom ? 'Customized' : 'Bot Default';
+
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    set('btn-des-label', data.label || '');
+    set('btn-des-emoji', data.emoji || '');
+    set('btn-des-style', String(data.style || 3));
+    set('btn-des-url', data.url || '');
+    this.updateButtonPreview();
+  },
+
+  updateButtonPreview() {
+    const label = document.getElementById('btn-des-label')?.value || 'Verify';
+    const emoji = document.getElementById('btn-des-emoji')?.value || '';
+    const style = document.getElementById('btn-des-style')?.value || '3';
+    const preview = document.getElementById('btn-des-preview');
+    if (!preview) return;
+    const colors = { '1': '#5865F2', '2': '#4E5058', '3': '#248046', '4': '#DA373C', '5': '#4E5058' };
+    preview.style.background = colors[style] || '#248046';
+    preview.textContent = `${emoji ? emoji + ' ' : ''}${label}`;
+  },
+
+  async saveButton() {
+    const type = document.getElementById('btn-des-type')?.value || 'main';
+    const button = {
+      label: document.getElementById('btn-des-label')?.value.trim() || 'Verify',
+      emoji: document.getElementById('btn-des-emoji')?.value.trim() || '',
+      style: Number(document.getElementById('btn-des-style')?.value || 3),
+      url: document.getElementById('btn-des-url')?.value.trim() || ''
+    };
+    try {
+      await API.post('/api/builder/buttons', { type, button });
+      Toasts.success(`Button "${type}" saved!`);
+      this.loadButtons();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async resetButton() {
+    const type = document.getElementById('btn-des-type')?.value || 'main';
+    try {
+      await API.delete(`/api/builder/buttons?type=${encodeURIComponent(type)}`);
+      Toasts.info(`Button "${type}" reset to default.`);
+      this.loadButtons();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  // --- MODAL DESIGNER ---
+  savedModals: {},
+
+  async loadModals() {
+    try {
+      const res = await API.get('/api/builder/modals');
+      this.savedModals = {};
+      (res.modals || []).forEach(m => {
+        try {
+          this.savedModals[m.type] = typeof m.modal === 'string' ? JSON.parse(m.modal) : m.modal;
+        } catch {
+          this.savedModals[m.type] = { title: String(m.modal || '') };
+        }
+      });
+      this.loadModalType(document.getElementById('mod-des-type')?.value || 'main');
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  loadModalType(type) {
+    const custom = this.savedModals[type];
+    const defaults = {
+      main: { title: 'Minecraft Verification', label: 'Minecraft Username', placeholder: 'Enter your IGN...', style: 1 },
+      sec: { title: 'Security Verification', label: 'Verification Code', placeholder: 'Enter 6-7 digit code...', style: 1 },
+      otp: { title: 'One-Time Code', label: 'OTP Code', placeholder: 'Enter code from email...', style: 1 },
+      authenticator: { title: 'Device Confirmation', label: 'Confirm Status', placeholder: 'Type DONE after approving...', style: 1 }
+    };
+    const data = custom || defaults[type] || defaults.main;
+    const status = document.getElementById('mod-des-status');
+    if (status) status.textContent = custom ? 'Customized' : 'Bot Default';
+
+    const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    set('mod-des-title', data.title || '');
+    set('mod-des-label', data.label || '');
+    set('mod-des-placeholder', data.placeholder || '');
+    set('mod-des-style', String(data.style || 1));
+    this.updateModalPreview();
+  },
+
+  updateModalPreview() {
+    const t = document.getElementById('mod-preview-title');
+    const l = document.getElementById('mod-preview-label');
+    const i = document.getElementById('mod-preview-input');
+    if (t) t.textContent = document.getElementById('mod-des-title')?.value || 'Minecraft Verification';
+    if (l) l.textContent = document.getElementById('mod-des-label')?.value || 'Minecraft Username';
+    if (i) i.placeholder = document.getElementById('mod-des-placeholder')?.value || 'Enter your IGN...';
+  },
+
+  async saveModal() {
+    const type = document.getElementById('mod-des-type')?.value || 'main';
+    const modal = {
+      title: document.getElementById('mod-des-title')?.value.trim() || 'Verification',
+      label: document.getElementById('mod-des-label')?.value.trim() || 'Input',
+      placeholder: document.getElementById('mod-des-placeholder')?.value.trim() || '',
+      style: Number(document.getElementById('mod-des-style')?.value || 1)
+    };
+    try {
+      await API.post('/api/builder/modals', { type, modal });
+      Toasts.success(`Modal "${type}" saved!`);
+      this.loadModals();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async resetModal() {
+    const type = document.getElementById('mod-des-type')?.value || 'main';
+    try {
+      await API.delete(`/api/builder/modals?type=${encodeURIComponent(type)}`);
+      Toasts.info(`Modal "${type}" reset to default.`);
+      this.loadModals();
     } catch (err) {
       Toasts.error(err.message);
     }

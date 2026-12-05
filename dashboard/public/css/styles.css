@@ -4146,3 +4146,12 @@ body.auth-locked .sc-sidebar {
     margin-left: 0;
   }
 }
+
+.sc-nav-subgroup {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 6px 10px 2px;
+}

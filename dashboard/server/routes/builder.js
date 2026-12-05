@@ -153,6 +153,18 @@ router.post('/buttons', (req, res) => {
   }
 });
 
+router.delete('/buttons', (req, res) => {
+  try {
+    const userId = req.user.id;
+    const type = req.query.type || req.body?.type;
+    if (!type) return res.status(400).json({ success: false, error: 'Button type required' });
+    run('DELETE FROM buttons WHERE user_id = ? AND type = ?', [userId, type]);
+    res.json({ success: true, message: `Button for "${type}" reset to default` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // --- MODALS ---
 router.get('/modals', (req, res) => {
   try {
@@ -181,6 +193,18 @@ router.post('/modals', (req, res) => {
     }
 
     res.json({ success: true, message: 'Modal configuration saved' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/modals', (req, res) => {
+  try {
+    const userId = req.user.id;
+    const type = req.query.type || req.body?.type;
+    if (!type) return res.status(400).json({ success: false, error: 'Modal type required' });
+    run('DELETE FROM modals WHERE user_id = ? AND type = ?', [userId, type]);
+    res.json({ success: true, message: `Modal for "${type}" reset to default` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
