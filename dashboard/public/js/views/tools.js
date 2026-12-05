@@ -238,7 +238,7 @@ const ToolsView = {
         <div style="padding:20px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
           <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px;">
             <img src="https://visage.surgeplay.com/full/${encodeURIComponent(p.name)}" 
-                 onerror="this.src='https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'"
+                 onerror="this.src='/assets/secured-cat-logo.png'"
                  style="height:85px;object-fit:contain;" />
             <div>
               <h3 style="font-size:1.15rem;font-weight:700;">${p.name}</h3>
@@ -321,7 +321,7 @@ const ToolsView = {
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
             <div style="display:flex;align-items:center;gap:14px;">
               <img src="https://visage.surgeplay.com/bust/${encodeURIComponent(username)}?y=-40" 
-                   onerror="this.src='https://cdn.pfps.gg/pfps/59339-erwan-meunier.gif'"
+                   onerror="this.src='/assets/secured-cat-logo.png'"
                    style="width:48px;height:48px;border-radius:6px;" />
               <div>
                 <h3 style="font-size:1.2rem;font-weight:700;">${username}</h3>

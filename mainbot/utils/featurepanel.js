@@ -1,8 +1,6 @@
 const { EmbedBuilder } = require("discord.js");
 const { emojiText } = require("../../autosecure/utils/emojis");
 
-const BANNER_GIF =
-  "https://cdn.discordapp.com/attachments/1457511997724823677/1458729090256212044/standard.gif";
 
 const EMBED_COLOR = 0xF59E0B;
 const DIVIDER = "━━━━━━━━━━━━━━━━━━";
@@ -27,7 +25,6 @@ async function featurepanel(guild = null) {
         ].join("\n")
       )
       .setColor(EMBED_COLOR)
-      .setImage(BANNER_GIF)
       .setTimestamp()
       .setFooter({
         text: "Nova Autosecure • Automated Security Suite",

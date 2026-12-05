@@ -21,7 +21,7 @@ function getOrCreateUserSecureConfig(userId) {
         changeprimary, secureifnomc, addzyger, subscribemail, changedob, 
         changename, changepfp, changelanguage, language, prefix, dob, name, 
         pfp, domain
-      ) VALUES (?, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 'en-US', 'cat', '2000-01-01', 'Player', 'https://share.creavite.co/695a48d25e75e9c085840eac.png', ?)`,
+      ) VALUES (?, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 'en-US', 'cat', '2000-01-01', 'Player', '', ?)`,
       [userId, getDefaultDomain()]
     );
     conf = get('SELECT * FROM secureconfig WHERE user_id = ?', [userId]);

@@ -14,8 +14,6 @@ const GUILD_ID = String(config.guildid);
 const WELCOME_CHANNEL_ID = String(config.welcomechannel);
 const MEMBER_ROLE_ID = String(config.memberrole);
 
-const BANNER_GIF =
-  "https://cdn.discordapp.com/attachments/1457511997724823677/1458729090256212044/standard.gif";
 
 const WEBSITE_URL = "https://your-site.com";
 const PURCHASE_URL = "https://futuresecure.mysellauth.com";
@@ -78,7 +76,6 @@ function buildWelcomeEmbed(member, inviteSource) {
 
   return new EmbedBuilder()
     .setColor(BRAND_COLOR)
-    .setImage(BANNER_GIF)
     .setTitle(`<:nova_user:1577329670527914096> Welcome to ${guild.name}`)
     .setDescription([
       HR,

@@ -198,7 +198,7 @@ const BuilderView = {
       authorName: '',
       authorIcon: '',
       thumbnail: '',
-      image: 'https://cdn.discordapp.com/ephemeral-attachments/1216753532951203893/1217799172531425421/HowTo.gif?ex=660556dc&is=65f2e1dc&hm=93a1731f755a0af317aa750f4f7257f5325e28076a4a898bb3414c538640afb7&',
+      image: '',
       footerText: '',
       footerIcon: '',
       fields: [],

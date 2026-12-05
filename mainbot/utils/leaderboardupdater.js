@@ -13,8 +13,6 @@ const {
 ========================= */
 const EMBED_COLOR = 0xB8D2F0;
 const DIVIDER = "━━━━━━━━━━━━━━━━━━";
-const BANNER_GIF =
-  "https://cdn.discordapp.com/attachments/1457511997724823677/1458729090256212044/standard.gif";
 
 /* =========================
    HELPERS
@@ -113,7 +111,6 @@ async function generateLeaderboardEmbeds(client) {
       )
       .setColor(EMBED_COLOR)
       .setThumbnail(guildIcon)
-      .setImage(BANNER_GIF) // <:nova_check:1577318951170609255> SAME GIF
       .setFooter({
         text: "AutoSecure • Networth",
         iconURL: guildIcon ?? undefined,
