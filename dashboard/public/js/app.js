@@ -90,6 +90,20 @@ const App = {
       const es = new EventSource('/api/events/stream');
       this._sseSource = es;
 
+      es.addEventListener('connected', () => {
+        const pill = document.getElementById('sc-sse-pill');
+        const lbl = document.getElementById('sc-sse-label');
+        if (pill) pill.classList.add('is-live');
+        if (lbl) lbl.textContent = 'Live';
+      });
+
+      es.onerror = () => {
+        const pill = document.getElementById('sc-sse-pill');
+        const lbl = document.getElementById('sc-sse-label');
+        if (pill) pill.classList.remove('is-live');
+        if (lbl) lbl.textContent = 'Reconnecting';
+      };
+
       es.addEventListener('account_secured', (e) => {
         try {
           const data = JSON.parse(e.data);
@@ -288,8 +302,20 @@ const App = {
     this.currentUser = user;
     const avatarEl = document.getElementById('rail-avatar-initials');
     if (avatarEl) {
-      const letter = (user?.username || user?.discordUsername || 'U')[0].toUpperCase();
-      avatarEl.textContent = letter;
+      if (user?.discordId && user?.discordAvatar) {
+        const avUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.discordId)}/${encodeURIComponent(user.discordAvatar)}.png?size=64`;
+        avatarEl.innerHTML = `<img src="${avUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+      } else {
+        const letter = (user?.username || user?.discordUsername || 'U')[0].toUpperCase();
+        avatarEl.textContent = letter;
+      }
+    }
+
+    const topLicEl = document.getElementById('topbar-licence-label');
+    if (topLicEl) {
+      if (user?.isAdmin) topLicEl.textContent = 'Owner Access';
+      else if (user?.license?.active) topLicEl.textContent = user.license.isTrial ? 'Trial Active' : 'Active Licence';
+      else topLicEl.textContent = 'Get Licence';
     }
 
     const idEl = document.getElementById('sidebar-user-id');

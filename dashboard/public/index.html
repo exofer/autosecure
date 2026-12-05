@@ -125,7 +125,10 @@
       <div class="sc-sidebar-footer">
         <div class="sc-sidebar-divider" role="separator"></div>
         <button type="button" class="sc-profile-pill" onclick="App.navigate('settings')" aria-label="Account profile and settings">
-          <span class="sc-avatar-circle" id="rail-avatar-initials">U</span>
+          <span class="sc-avatar-wrap">
+            <span class="sc-avatar-circle" id="rail-avatar-initials">U</span>
+            <span class="sc-avatar-online" aria-hidden="true"></span>
+          </span>
           <span class="sc-profile-meta">
             <span class="sc-profile-name" id="sidebar-user-id">User</span>
             <span class="sc-profile-role" id="sidebar-user-role">Dashboard</span>
@@ -207,6 +210,29 @@
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg> Admin
         </button>
       </nav>
+
+      <!-- Desktop Editorial Status Topbar -->
+      <header class="sc-desktop-topbar" id="sc-desktop-topbar">
+        <div class="sc-topbar-crumb">
+          <span class="sc-topbar-brand">secured.cat</span>
+          <span class="sc-topbar-sep" aria-hidden="true">/</span>
+          <span class="sc-topbar-current" id="page-title-text">Dashboard Overview</span>
+        </div>
+        <div class="sc-topbar-actions">
+          <span class="sc-sse-pill" id="sc-sse-pill" title="Real-time server event stream">
+            <span class="sc-sse-dot" aria-hidden="true"></span>
+            <span id="sc-sse-label">Connecting</span>
+          </span>
+          <button type="button" class="sc-topbar-cmd-btn" onclick="CommandPalette.open()">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
+            <span>Search…</span>
+            <kbd class="sc-cmdk-kbd">⌘K</kbd>
+          </button>
+          <button type="button" class="sc-topbar-lic-btn" onclick="App.navigate('license')">
+            <span id="topbar-licence-label">Licence</span>
+          </button>
+        </div>
+      </header>
 
       <!-- Dynamic View Container -->
       <div class="content-area" id="view-content">
