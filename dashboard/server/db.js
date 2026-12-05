@@ -132,6 +132,51 @@ try {
       status TEXT NOT NULL DEFAULT 'pending',
       created_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS api_keys (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      key_hash TEXT UNIQUE NOT NULL,
+      key_prefix TEXT NOT NULL,
+      name TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      web_user_id INTEGER,
+      tier TEXT NOT NULL DEFAULT 'starter',
+      rate_limit_per_min INTEGER NOT NULL DEFAULT 30,
+      daily_quota INTEGER NOT NULL DEFAULT 500,
+      monthly_quota INTEGER NOT NULL DEFAULT 10000,
+      requests_today INTEGER NOT NULL DEFAULT 0,
+      requests_month INTEGER NOT NULL DEFAULT 0,
+      last_reset_day TEXT,
+      last_reset_month TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at INTEGER NOT NULL,
+      last_used_at INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
+    CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
+
+    CREATE TABLE IF NOT EXISTS api_usage_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      api_key_id INTEGER NOT NULL,
+      endpoint TEXT NOT NULL,
+      method TEXT NOT NULL,
+      status_code INTEGER NOT NULL,
+      created_at INTEGER NOT NULL,
+      FOREIGN KEY (api_key_id) REFERENCES api_keys(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS api_jobs (
+      id TEXT PRIMARY KEY,
+      api_key_id INTEGER NOT NULL,
+      user_id TEXT NOT NULL,
+      type TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'queued',
+      total INTEGER NOT NULL DEFAULT 0,
+      completed INTEGER NOT NULL DEFAULT 0,
+      results_json TEXT,
+      created_at INTEGER NOT NULL,
+      finished_at INTEGER
+    );
   `);
 } catch (e) {
   console.error('[DB] Ownership schema migration error:', e.message);

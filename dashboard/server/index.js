@@ -34,16 +34,24 @@ app.get('/landing', (req, res) => {
   res.sendFile(path.join(publicDir, 'landing.html'));
 });
 
+app.get('/api-docs', (req, res) => {
+  res.sendFile(path.join(publicDir, 'api-docs.html'));
+});
+
 // Authentication, registration, sessions & Discord account linking
 app.use('/api/auth', require('./routes/auth'));
 
 // Public passcode-protected share endpoints (accessible without dashboard login)
 app.use('/api/share', require('./routes/share'));
 
+// Paid Public API v1 (authenticated via Bearer sc_live_... API key)
+app.use('/api/v1', require('./routes/v1'));
+
 // Apply auth middleware to all other /api routes
 app.use('/api', authMiddleware);
 
 // Mount API routes
+app.use('/api/apikeys', require('./routes/apikeys'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/accounts', require('./routes/accounts'));
 app.use('/api/secure', require('./routes/secure'));

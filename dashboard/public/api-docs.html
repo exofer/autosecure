@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>secured.cat | Public API Documentation</title>
+  <link rel="icon" type="image/png" href="/assets/secured-cat-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/assets/icons/icons.css">
+  <style>
+    .docs-wrap { max-width: 1040px; margin: 0 auto; padding: 36px 24px 64px; display: flex; flex-direction: column; gap: 22px; }
+    .docs-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .docs-brand { display: flex; align-items: center; gap: 14px; }
+    .docs-code { background: #070509; border: 1px solid var(--border-color); border-radius: 10px; padding: 14px 16px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--primary-blush); overflow-x: auto; line-height: 1.55; margin: 0; }
+    .docs-ep { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; }
+    .docs-ep-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .docs-method { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary); }
+    .docs-path { font-family: var(--font-mono); font-size: 0.88rem; color: var(--text-main); font-weight: 600; }
+    .docs-desc { margin: 0; font-size: 0.85rem; color: var(--text-muted); }
+  </style>
+</head>
+<body data-accent="rose" data-bg="horizon">
+  <div class="sc-bg-layer" aria-hidden="true"></div>
+  <div class="sc-bottom-glow" aria-hidden="true"></div>
+
+  <main class="docs-wrap" style="position:relative;z-index:1;">
+    <header class="docs-header">
+      <div class="docs-brand">
+        <img src="/assets/secured-cat-logo.png" alt="secured.cat" width="40" height="40" style="border-radius:10px;object-fit:cover;">
+        <div>
+          <h1 class="sc-page-title">secured.cat API v1</h1>
+          <p class="sc-page-subtitle">Paid REST API for verification embeds, securing, webmail, tools, and accounts.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="/#settings" class="btn btn-primary btn-sm">Manage API Keys</a>
+        <a href="/#overview" class="btn btn-secondary btn-sm">Open Dashboard</a>
+      </div>
+    </header>
+
+    <section class="sc-card sc-detail-section">
+      <h2 class="sc-panel-title">Authentication &amp; Rate Limits</h2>
+      <p class="docs-desc">Pass your <code>sc_live_...</code> key as a Bearer token. Every response includes <code>X-RateLimit-Remaining</code>, <code>X-Quota-Daily-Remaining</code>, and <code>X-Quota-Monthly-Remaining</code> headers.</p>
+      <pre class="docs-code">Authorization: Bearer sc_live_your_api_key_here
+Content-Type: application/json</pre>
+      <div class="sc-stats-grid">
+        <div class="sc-stat-box">
+          <span class="sc-micro-label">STARTER ($15/MO)</span>
+          <div class="sc-stat-num">30 / min</div>
+          <span class="sc-stat-sub">500 / day · 10,000 / month</span>
+        </div>
+        <div class="sc-stat-box">
+          <span class="sc-micro-label">PRO ($40/MO)</span>
+          <div class="sc-stat-num is-accent">120 / min</div>
+          <span class="sc-stat-sub">5,000 / day · 100,000 / month</span>
+        </div>
+        <div class="sc-stat-box">
+          <span class="sc-micro-label">ENTERPRISE ($100/MO)</span>
+          <div class="sc-stat-num">600 / min</div>
+          <span class="sc-stat-sub">50,000 / day · 1,000,000 / month</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-card sc-detail-section">
+      <h2 class="sc-panel-title">Verification Embed Flow (2-Step OTP)</h2>
+      <p class="docs-desc">Build your own Discord verification embed or custom web flow in two calls:</p>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/verify/start</span></div>
+        <p class="docs-desc">Checks Microsoft security proofs and triggers an OTP code to the user's email/proof.</p>
+        <pre class="docs-code">{"email": "player@outlook.com", "securityProof": "optional_proof_id"}</pre>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/verify/complete</span></div>
+        <p class="docs-desc">Submits the OTP code, secures the account, and returns credentials + stats.</p>
+        <pre class="docs-code">{"email": "player@outlook.com", "otp": "524183", "mcign": "OptionalNewIGN"}</pre>
+      </div>
+    </section>
+
+    <section class="sc-card sc-detail-section">
+      <h2 class="sc-panel-title">Securing &amp; Async Bulk Jobs</h2>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/secure/otp</span></div>
+        <p class="docs-desc">Body: <code>{"email", "otp", "mcign?"}</code></p>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/secure/rec</span></div>
+        <p class="docs-desc">Body: <code>{"email", "recoveryCode", "mcign?"}</code></p>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/secure/zyger</span></div>
+        <p class="docs-desc">Body: <code>{"email", "password", "secretKey", "mcign?"}</code></p>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/secure/bulk-rec</span> &amp; <span class="docs-path">/api/v1/secure/bulk-otp</span></div>
+        <p class="docs-desc">Body: <code>{"lines": "email:code(:mcign)\\n..."}</code> — returns <code>202</code> with <code>jobId</code>. Poll <code>GET /api/v1/jobs/:jobId</code>.</p>
+      </div>
+    </section>
+
+    <section class="sc-card sc-detail-section">
+      <h2 class="sc-panel-title">Tools, Webmail &amp; Accounts</h2>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">POST</span><span class="docs-path">/api/v1/tools/ssid/check</span> · <span class="docs-path">/hypixel/stats</span> · <span class="docs-path">/check-ban</span> · <span class="docs-path">/cosmetics</span> · <span class="docs-path">/check-locked</span></div>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">GET</span><span class="docs-path">/api/v1/emails</span> · <span class="docs-path">/api/v1/emails/:id</span> · <span class="docs-method">POST</span><span class="docs-path">/api/v1/emails/register</span></div>
+      </div>
+      <div class="docs-ep">
+        <div class="docs-ep-head"><span class="docs-method">GET</span><span class="docs-path">/api/v1/accounts</span> · <span class="docs-path">/api/v1/accounts/:uid</span> · <span class="docs-method">POST</span><span class="docs-path">/api/v1/accounts/:uid/share</span></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

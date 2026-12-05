@@ -60,6 +60,8 @@ const SettingsView = {
     this.render();
     if (tab === 'sessions') {
       this.loadSessions();
+    } else if (tab === 'apikeys') {
+      this.loadApiKeys();
     }
   },
 
@@ -79,6 +81,7 @@ const SettingsView = {
           <div class="sc-tabs" role="tablist" aria-label="Settings sections">
             <button type="button" class="sc-tab-btn ${this.activeTab === 'account' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'account'}" onclick="SettingsView.setTab('account')">Account</button>
             <button type="button" class="sc-tab-btn ${this.activeTab === 'sessions' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'sessions'}" onclick="SettingsView.setTab('sessions')">Sessions</button>
+            <button type="button" class="sc-tab-btn ${this.activeTab === 'apikeys' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'apikeys'}" onclick="SettingsView.setTab('apikeys')">API Keys</button>
             <button type="button" class="sc-tab-btn ${this.activeTab === 'appearance' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'appearance'}" onclick="SettingsView.setTab('appearance')">Appearance</button>
           </div>
         </header>
@@ -86,6 +89,7 @@ const SettingsView = {
         ${this.activeTab === 'appearance' ? this.renderAppearance(currentAccent, currentBg) : ''}
         ${this.activeTab === 'account' ? this.renderAccountPlaceholder() : ''}
         ${this.activeTab === 'sessions' ? this.renderSessionsPlaceholder() : ''}
+        ${this.activeTab === 'apikeys' ? this.renderApiKeysTab() : ''}
       </div>
     `;
   },
@@ -368,6 +372,106 @@ const SettingsView = {
       this.loadSessions();
     } catch (err) {
       Toasts.error(err.message || 'Failed to revoke session');
+    }
+  },
+
+  renderApiKeysTab() {
+    const isAdmin = Boolean(typeof App !== 'undefined' && App.currentUser?.isAdmin);
+    return `
+      <div class="sc-settings-stack">
+        <section class="sc-card sc-settings-card" aria-label="API keys">
+          <div class="sc-panel-head">
+            <div class="sc-settings-card-head">
+              <h2 class="sc-micro-label">SECURED.CAT PUBLIC API</h2>
+              <p class="sc-settings-desc">Create and manage <code>sc_live_...</code> Bearer API keys for <code>/api/v1/*</code>.</p>
+            </div>
+            <a href="/api-docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open API Docs</a>
+          </div>
+
+          <form class="sc-inline-share-form" onsubmit="SettingsView.createApiKey(); return false;">
+            <input type="text" id="apikey-name-input" class="form-input" placeholder="Key label (e.g. Verification Bot)" maxlength="48" required />
+            ${isAdmin ? `
+              <select id="apikey-tier-select" class="form-input sc-share-expiry-select">
+                <option value="starter">Starter (30/min)</option>
+                <option value="pro">Pro (120/min)</option>
+                <option value="enterprise">Enterprise (600/min)</option>
+              </select>
+            ` : ''}
+            <button type="submit" id="btn-create-apikey" class="btn btn-primary btn-sm">Generate API Key</button>
+          </form>
+
+          <div id="sc-created-apikey-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);">
+            <div class="sc-micro-label" style="margin-bottom:4px;">COPY YOUR API KEY NOW (SHOWN ONCE)</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <code id="sc-created-apikey-val" class="sc-cred-val is-accent"></code>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText(document.getElementById('sc-created-apikey-val').textContent, 'API Key')">Copy</button>
+            </div>
+          </div>
+
+          <div id="sc-apikeys-list" class="sc-info-rows">
+            <div class="sc-info-row"><span class="sc-info-key">Loading API keys...</span></div>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  async loadApiKeys() {
+    const listEl = document.getElementById('sc-apikeys-list');
+    if (!listEl) return;
+    try {
+      const res = await API.get('/api/apikeys');
+      const keys = res.data?.keys || [];
+      if (!keys.length) {
+        listEl.innerHTML = `<div class="sc-info-row"><span class="sc-info-key">No API keys yet.</span></div>`;
+        return;
+      }
+      listEl.innerHTML = keys.map(k => `
+        <div class="sc-info-row">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <span class="sc-info-val">${AccountDetailView.escapeHtml(k.name)} <code class="sc-cred-val">${AccountDetailView.escapeHtml(k.key_prefix)}...</code></span>
+            <span class="sc-share-meta">Tier: ${AccountDetailView.escapeHtml(k.tier)} · Today: ${k.requests_today}/${k.daily_quota} · Month: ${k.requests_month}/${k.monthly_quota}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge-tag ${k.is_active ? 'success' : 'danger'}">${k.is_active ? 'Active' : 'Revoked'}</span>
+            ${k.is_active ? `<button type="button" class="btn btn-danger btn-sm" onclick="SettingsView.revokeApiKey(${k.id})">Revoke</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      listEl.innerHTML = `<div class="sc-info-row"><span class="sc-info-key">${AccountDetailView.escapeHtml(err.message)}</span></div>`;
+    }
+  },
+
+  async createApiKey() {
+    const name = document.getElementById('apikey-name-input')?.value.trim() || 'API Key';
+    const tier = document.getElementById('apikey-tier-select')?.value || 'starter';
+    const btn = document.getElementById('btn-create-apikey');
+    App.buttonLoading(btn, 'Generating...');
+    try {
+      const res = await API.post('/api/apikeys', { name, tier });
+      const box = document.getElementById('sc-created-apikey-box');
+      const val = document.getElementById('sc-created-apikey-val');
+      if (box && val && res.data?.apiKey) {
+        val.textContent = res.data.apiKey;
+        box.style.display = 'block';
+      }
+      Toasts.success('API key generated!');
+      this.loadApiKeys();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to generate API key');
+    } finally {
+      App.buttonReset(btn);
+    }
+  },
+
+  async revokeApiKey(id) {
+    try {
+      await API.delete(`/api/apikeys/${id}`);
+      Toasts.success('API key revoked.');
+      this.loadApiKeys();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to revoke key');
     }
   }
 };
