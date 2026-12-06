@@ -326,7 +326,12 @@ const AccountDetailView = {
     const username = this.escapeHtml(acc.username || 'Unknown');
     const uid = this.escapeHtml(acc.uid || '');
     const ownsMc = acc.ownsmc && !String(acc.ownsmc).includes('Failed') && acc.ownsmc !== 'No MC';
-    const capes = this.escapeHtml(acc.capes && acc.capes !== 'None' ? acc.capes : 'No Capes');
+    const rawCapesList = Array.isArray(acc.capesList) && acc.capesList.length
+      ? acc.capesList
+      : (acc.capes && acc.capes !== 'None' && acc.capes !== '[object Object]'
+          ? String(acc.capes).split(',').map(s => s.trim()).filter(s => s && s !== '[object Object]' && s !== 'None')
+          : []);
+    const capes = this.escapeHtml(rawCapesList.length ? rawCapesList.join(', ') : 'No Capes');
     const stats = acc.stats || null;
     const extra = acc.extra || null;
     const skyblock = stats?.skyblock?.find(p => p.current) || stats?.skyblock?.[0] || null;
@@ -431,12 +436,12 @@ const AccountDetailView = {
             <!-- Visual Capes Grid -->
             <section class="sc-card sc-detail-section" aria-label="Account capes">
               <div class="sc-panel-head">
-                <h2 class="sc-panel-title">Capes (${acc.valueBreakdown?.matchedCapes?.length || (capes !== 'None' ? capes.split(',').length : 0)})</h2>
+                <h2 class="sc-panel-title">Capes (${rawCapesList.length})</h2>
                 <span class="sc-micro-label">COSMETICS</span>
               </div>
-              ${capes !== 'None' ? `
+              ${rawCapesList.length ? `
                 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
-                  ${capes.split(',').map(c => c.trim()).filter(Boolean).map(c => `
+                  ${rawCapesList.map(c => `
                     <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
                       ${this._renderCapeSvg(c)}
                       <span style="font-size:0.74rem;font-weight:600;line-height:1.2;word-break:break-word;">${this.escapeHtml(c)}</span>

@@ -10,7 +10,7 @@ function assertAccountAccess(uid, user) {
   if (!account) return { status: 404, error: 'Account not found' };
   if (!user.isAdmin) {
     const owned = get('SELECT 1 FROM accountsbyuser WHERE uid = ? AND user_id = ?', [uid, user.id]);
-    if (account.user_id !== user.id || !owned) {
+    if (account.user_id !== user.id && !owned) {
       return { status: 403, error: 'Access denied to this account' };
     }
   }
@@ -39,7 +39,7 @@ router.get('/', (req, res) => {
 
     // Filter by strict ownership unless admin explicitly requests all accounts
     if (!isAdmin || scope !== 'all') {
-      conditions.push('(a.user_id = ? AND u.user_id = ?)');
+      conditions.push('(a.user_id = ? OR u.user_id = ?)');
       params.push(userId, userId);
     }
 
@@ -80,26 +80,26 @@ router.get('/', (req, res) => {
       const bwLevel = Number(parsedStats?.bedwars?.level) || 0;
       const nwl = !isNaN(parsedStats?.nwl) ? Math.round(Number(parsedStats.nwl)) : 0;
 
-      // Extract capes cleanly from extra_capes or capes
-      let capesList = [];
-      if (a.extra_capes && a.extra_capes !== 'null') {
-        try {
-          const raw = JSON.parse(a.extra_capes);
-          if (Array.isArray(raw)) capesList = raw;
-          else if (typeof raw === 'string') capesList = [raw];
-        } catch (e) {
-          if (a.extra_capes !== '[]') capesList = [a.extra_capes];
+      // Extract capes cleanly from extra_capes, capes, or stats
+      const extractCapeNames = (val) => {
+        if (!val || val === 'None' || val === 'null' || val === '[]') return [];
+        if (Array.isArray(val)) return val.flatMap(extractCapeNames);
+        if (typeof val === 'object') {
+          const n = val.alias || val.name || val.id || '';
+          return n && n !== '[object Object]' ? [String(n).trim()] : [];
         }
-      }
-      if (!capesList.length && a.capes && a.capes !== '[object Object]' && a.capes !== 'None') {
-        try {
-          const raw = JSON.parse(a.capes);
-          if (Array.isArray(raw)) capesList = raw;
-          else if (typeof raw === 'string') capesList = [raw];
-        } catch (e) {
-          capesList = a.capes.split(',').map(s => s.trim()).filter(Boolean);
+        const s = String(val).trim();
+        if (!s || s === '[object Object]') return [];
+        if (s.startsWith('[') || s.startsWith('{')) {
+          try { return extractCapeNames(JSON.parse(s)); } catch (_) {}
         }
-      }
+        return s.split(',').map(x => x.trim()).filter(x => x && x !== '[object Object]' && x !== 'None');
+      };
+      const capesList = [...new Set([
+        ...extractCapeNames(a.extra_capes),
+        ...extractCapeNames(a.capes),
+        ...extractCapeNames(parsedStats?.capes)
+      ])];
 
       // Lunar cosmetics & rank
       let lunarRank = 'None';
@@ -192,7 +192,7 @@ router.get('/', (req, res) => {
 
     // Compute overview metrics
     const metricsParams = (!isAdmin || scope !== 'all') ? [userId, userId] : [];
-    const metricsWhere = (!isAdmin || scope !== 'all') ? 'WHERE (a.user_id = ? AND u.user_id = ?)' : '';
+    const metricsWhere = (!isAdmin || scope !== 'all') ? 'WHERE (a.user_id = ? OR u.user_id = ?)' : '';
     const metricsRow = get(`
       SELECT 
         COUNT(DISTINCT a.uid) as totalCount,

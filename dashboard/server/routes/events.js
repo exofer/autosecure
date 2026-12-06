@@ -19,8 +19,8 @@ router.get('/feed', (req, res) => {
       ? query('SELECT uid, username, ownsmc, capes, time FROM accounts ORDER BY id DESC LIMIT 8')
       : query(
           `SELECT DISTINCT a.uid, a.username, a.ownsmc, a.capes, a.time
-           FROM accounts a INNER JOIN accountsbyuser u ON a.uid = u.uid
-           WHERE u.user_id = ? AND a.user_id = ?
+           FROM accounts a LEFT JOIN accountsbyuser u ON a.uid = u.uid
+           WHERE (u.user_id = ? OR a.user_id = ?)
            ORDER BY a.id DESC LIMIT 8`,
           [userId, userId]
         );
@@ -93,8 +93,8 @@ router.get('/stream', (req, res) => {
         ? query('SELECT id, uid, username, ownsmc, capes, time FROM accounts WHERE id > ? ORDER BY id ASC LIMIT 10', [lastAccId])
         : query(
             `SELECT DISTINCT a.id, a.uid, a.username, a.ownsmc, a.capes, a.time
-             FROM accounts a INNER JOIN accountsbyuser u ON a.uid = u.uid
-             WHERE a.id > ? AND u.user_id = ? AND a.user_id = ?
+             FROM accounts a LEFT JOIN accountsbyuser u ON a.uid = u.uid
+             WHERE a.id > ? AND (u.user_id = ? OR a.user_id = ?)
              ORDER BY a.id ASC LIMIT 10`,
             [lastAccId, userId, userId]
           );

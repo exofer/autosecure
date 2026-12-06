@@ -3,6 +3,24 @@ const getStats = require("../autosecure/utils/hypixelapi/getStats");
 const getuuid = require("../autosecure/utils/hypixelapi/getUUID");
 const { autosecurelogs } = require("../autosecure/utils/embeds/autosecurelogs");
 
+function formatCapesForDb(capes) {
+    if (!capes || capes === 'None') return 'None';
+    if (Array.isArray(capes)) {
+        const names = capes
+            .map(c => (c && typeof c === 'object' ? (c.alias || c.name || c.id || '') : String(c || '')))
+            .map(s => s.trim())
+            .filter(s => s && s !== '[object Object]' && s !== 'None');
+        return names.length ? names.join(', ') : 'None';
+    }
+    const str = String(capes).trim();
+    if (!str || str === '[object Object]' || str === '[]') return 'None';
+    if (str.startsWith('[')) {
+        try { return formatCapesForDb(JSON.parse(str)); } catch (_) {}
+    }
+    const parts = str.split(',').map(s => s.trim()).filter(s => s && s !== '[object Object]' && s !== 'None');
+    return parts.length ? parts.join(', ') : 'None';
+}
+
 async function saveAccountRows(acc, uid, ownerId, statsJson, currentEpoch) {
     await queryParams(
         `INSERT INTO accounts (uid, user_id, username, ownsmc, capes, email, recoverycode, secemail, secretkey, password, stats_id, time)
@@ -22,9 +40,9 @@ async function saveAccountRows(acc, uid, ownerId, statsJson, currentEpoch) {
         [
             uid,
             ownerId,
-            acc.oldName,
+            acc.oldName || acc.newName || 'No Minecraft!',
             acc.mc,
-            acc.capes,
+            formatCapesForDb(acc.capes),
             acc.email,
             acc.recoveryCode,
             acc.secEmail,

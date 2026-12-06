@@ -37,10 +37,36 @@ function getFullAccountDetails(uid) {
     } catch (_) {}
   }
 
-  const valueInfo = calculateAccountValueFromRecord(account, parsedStats, extra);
+  const extractCapeNames = (val) => {
+    if (!val || val === 'None' || val === 'null' || val === '[]') return [];
+    if (Array.isArray(val)) {
+      return val.flatMap(extractCapeNames);
+    }
+    if (typeof val === 'object') {
+      const name = val.alias || val.name || val.id || '';
+      return name && name !== '[object Object]' ? [String(name).trim()] : [];
+    }
+    const str = String(val).trim();
+    if (!str || str === '[object Object]') return [];
+    if (str.startsWith('[') || str.startsWith('{')) {
+      try { return extractCapeNames(JSON.parse(str)); } catch (_) {}
+    }
+    return str.split(',').map(s => s.trim()).filter(s => s && s !== '[object Object]' && s !== 'None');
+  };
+
+  const rawCapes = [
+    ...extractCapeNames(extra?.capes),
+    ...extractCapeNames(account.capes),
+    ...extractCapeNames(parsedStats?.capes)
+  ];
+  const capesList = [...new Set(rawCapes)];
+
+  const valueInfo = calculateAccountValueFromRecord({ ...account, capes: capesList }, parsedStats, extra);
 
   return {
     ...account,
+    capes: capesList.length ? capesList.join(', ') : 'None',
+    capesList,
     stats: parsedStats,
     extra: extra || null,
     status: status || null,
