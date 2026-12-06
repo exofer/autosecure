@@ -5429,5 +5429,206 @@ textarea {
   }
 }
 
+/* ============================================================
+   Securing Studio 3-Step Wizard
+   ============================================================ */
+.sc-wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sc-wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.sc-wizard-step.is-active {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--text-main);
+}
+
+.sc-wizard-step.is-done {
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+}
+
+.sc-wizard-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.sc-wizard-step.is-active .sc-wizard-num {
+  background: var(--primary);
+  color: #09070B;
+}
+
+.sc-wizard-step.is-done .sc-wizard-num {
+  background: rgba(52, 211, 153, 0.2);
+  color: #34d399;
+}
+
+.sc-preflight-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: #09070B;
+  margin-bottom: 16px;
+}
+
+.sc-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sc-method-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.sc-method-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.sc-method-card.is-selected {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.sc-method-ic {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--primary-blush);
+}
+
+.sc-method-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sc-method-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sc-method-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.sc-proofs-box {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.sc-live-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--primary-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.sc-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sc-stage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.sc-stage-row.is-done {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(52, 211, 153, 0.08);
+  color: #d1fae5;
+}
+
+.sc-stage-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sc-stage-row.is-done .sc-stage-dot {
+  background: #10b981;
+  color: #06281e;
+  font-weight: 700;
+}
+
+.sc-live-fields {
+  margin-top: 16px;
+}
+
+@media (max-width: 767px) {
+  .sc-wizard-stepper,
+  .sc-method-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 

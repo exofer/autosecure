@@ -5,9 +5,148 @@ const {
   updateSecureConfig,
   secureWithOTP,
   secureWithRecoveryCode,
-  secureWithZyger
+  secureWithZyger,
+  generateUid
 } = require('../services/secureService');
-const { query, run, queueBotSync } = require('../db');
+const { query, get, run, queueBotSync } = require('../db');
+
+// In-memory live securing job tracker keyed by uid
+const liveSecureJobs = new Map();
+
+// Start async securing job with live status tracking
+router.post('/start', (req, res) => {
+  try {
+    const { method, email, otp, recoveryCode, password, secretKey, mcign } = req.body || {};
+    const cleanEmail = String(email || '').trim();
+    if (!cleanEmail) {
+      return res.status(400).json({ success: false, error: 'Email is required' });
+    }
+    if (!['otp', 'rec', 'zyger'].includes(method)) {
+      return res.status(400).json({ success: false, error: 'Invalid method (otp, rec, zyger)' });
+    }
+    if (method === 'otp' && !String(otp || '').trim()) {
+      return res.status(400).json({ success: false, error: 'OTP code is required' });
+    }
+    if (method === 'rec' && !String(recoveryCode || '').trim()) {
+      return res.status(400).json({ success: false, error: 'Recovery code is required' });
+    }
+    if (method === 'zyger' && (!String(password || '').trim() || !String(secretKey || '').trim())) {
+      return res.status(400).json({ success: false, error: 'Password and 2FA Secret Key are required' });
+    }
+
+    const uid = generateUid();
+    const job = {
+      uid,
+      userId: req.user.id,
+      method,
+      status: 'running',
+      stage: 'Authenticating Microsoft session…',
+      startedAt: Date.now(),
+      result: null,
+      error: null
+    };
+    liveSecureJobs.set(uid, job);
+
+    setImmediate(async () => {
+      try {
+        let out;
+        if (method === 'otp') {
+          out = await secureWithOTP({
+            userId: req.user.id,
+            email: cleanEmail,
+            otp: String(otp).trim(),
+            mcign: mcign ? String(mcign).trim() : null,
+            uid
+          });
+        } else if (method === 'rec') {
+          job.stage = 'Swapping security email via recovery code…';
+          out = await secureWithRecoveryCode({
+            userId: req.user.id,
+            email: cleanEmail,
+            recoveryCode: String(recoveryCode).trim(),
+            mcign: mcign ? String(mcign).trim() : null,
+            uid
+          });
+        } else {
+          out = await secureWithZyger({
+            userId: req.user.id,
+            email: cleanEmail,
+            password: String(password).trim(),
+            secretKey: String(secretKey).trim(),
+            mcign: mcign ? String(mcign).trim() : null,
+            uid
+          });
+        }
+
+        if (out?.success) {
+          job.status = 'completed';
+          job.stage = out.partial ? 'Recovered (Partial)' : 'Account secured!';
+          job.result = out;
+        } else {
+          job.status = 'failed';
+          job.stage = 'Failed';
+          job.error = out?.error || 'Securing failed';
+        }
+      } catch (err) {
+        job.status = 'failed';
+        job.stage = 'Failed';
+        job.error = err.message;
+      }
+    });
+
+    // Prune old jobs > 30 mins
+    const cutoff = Date.now() - 30 * 60 * 1000;
+    for (const [k, v] of liveSecureJobs.entries()) {
+      if (v.startedAt < cutoff) liveSecureJobs.delete(k);
+    }
+
+    res.json({ success: true, uid });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Poll live securing status + status table rows for uid
+router.get('/status/:uid', (req, res) => {
+  try {
+    const { uid } = req.params;
+    const job = liveSecureJobs.get(uid);
+    if (!job || (!req.user.isAdmin && job.userId !== req.user.id)) {
+      return res.status(404).json({ success: false, error: 'Securing job not found' });
+    }
+
+    let liveFields = {};
+    try {
+      const st = get('SELECT username, email, secemail, recoverycode, password, msauth, cookie FROM status WHERE uid = ?', [uid]);
+      if (st) liveFields = st;
+    } catch (_) {}
+
+    let savedAccount = null;
+    if (job.status === 'completed') {
+      try {
+        savedAccount = get('SELECT uid, username, ownsmc, capes, email, recoverycode, secemail, secretkey, password, time FROM accounts WHERE uid = ?', [uid]);
+      } catch (_) {}
+    }
+
+    res.json({
+      success: true,
+      data: {
+        uid: job.uid,
+        method: job.method,
+        status: job.status,
+        stage: job.stage,
+        elapsedMs: Date.now() - job.startedAt,
+        liveFields,
+        savedAccount,
+        partial: Boolean(job.result?.partial),
+        warning: job.result?.warning || null,
+        error: job.error
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
 
 // Get user secureconfig
 router.get('/config', (req, res) => {

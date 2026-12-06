@@ -141,7 +141,7 @@ async function insertAccountRecord(accData, userId) {
   return { uid, time: currentEpoch };
 }
 
-async function secureWithOTP({ userId, email, otp, mcign }) {
+async function secureWithOTP({ userId, email, otp, mcign, uid: providedUid }) {
   if (!email || !otp) {
     return { success: false, error: 'Email and OTP are required' };
   }
@@ -170,7 +170,7 @@ async function secureWithOTP({ userId, email, otp, mcign }) {
       return { success: false, error: 'Invalid OTP code or login failed.' };
     }
 
-    const uid = generateUid();
+    const uid = providedUid || generateUid();
     const result = await secure(host, settings, uid, mcign);
 
     if (result?.status === 'unauthed') {
@@ -207,7 +207,7 @@ async function secureWithOTP({ userId, email, otp, mcign }) {
   }
 }
 
-async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign }) {
+async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign, uid: providedUid }) {
   if (!email || !recoveryCode) {
     return { success: false, error: 'Email and 25-character recovery code are required' };
   }
@@ -263,7 +263,7 @@ async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign }) {
       }
     } catch (_) {}
 
-    const uid = generateUid();
+    const uid = providedUid || generateUid();
     if (host) {
       const result = await secure(host, settings, uid, mcign);
       if (result?.email === 'No Minecraft!') {
@@ -313,7 +313,7 @@ async function secureWithRecoveryCode({ userId, email, recoveryCode, mcign }) {
   }
 }
 
-async function secureWithZyger({ userId, email, password, secretKey, mcign }) {
+async function secureWithZyger({ userId, email, password, secretKey, mcign, uid: providedUid }) {
   if (!email || !password || !secretKey) {
     return { success: false, error: 'Email, Password, and Secret Key are required' };
   }
@@ -335,7 +335,7 @@ async function secureWithZyger({ userId, email, password, secretKey, mcign }) {
       return { success: false, error: 'Invalid credentials or 2FA is not enabled on this account.' };
     }
 
-    const uid = generateUid();
+    const uid = providedUid || generateUid();
     if (host) {
       const result = await secure(host, settings, uid, mcign);
       if (result?.status === 'unauthed') {
