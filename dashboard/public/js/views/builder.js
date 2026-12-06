@@ -920,14 +920,11 @@ const BuilderView = {
     ['embeds', 'buttons', 'modals', 'presets', 'phisher', 'subusers'].forEach(t => {
       const btn = document.getElementById(`builder-tab-btn-${t}`);
       const content = document.getElementById(`builder-tab-content-${t}`);
-      if (btn && content) {
-        if (t === tabId) {
-          btn.classList.add('active');
-          content.style.display = 'block';
-        } else {
-          btn.classList.remove('active');
-          content.style.display = 'none';
-        }
+      if (btn) {
+        btn.classList.toggle('active', t === tabId);
+      }
+      if (content) {
+        content.style.display = t === tabId ? 'block' : 'none';
       }
     });
 
