@@ -3,6 +3,7 @@ const { queryParams } = require("../../../db/database");
 const shorten = require('../utils/shorten');
 const axios = require("axios");
 const { btnEmoji } = require("../emojis");
+const { calculateAccountValue } = require("../accounts/valueCalculator");
 
 module.exports = async (id, mode = "skyblock", sensored = false, settings = null, autosecdisabled = false) => {
   let stats = await client.queryParams(`SELECT * FROM skyblock_stats WHERE id=?`, [id]);
@@ -59,41 +60,15 @@ module.exports = async (id, mode = "skyblock", sensored = false, settings = null
     let profile = stats?.skyblock;
     embed.description = `**Profile ${profile?.name || 'None'}**`;
 
-    let rankWorth = {
-      "None": 2.5,      
-      "VIP": 3.25,      
-      "VIP+": 4,    
-      "MVP": 4.5,     
-      "MVP+": 6.5,     
-      "MVP++": 10,    
-    };
-
-    let rank = stats.rank;
-    let rankValue = rankWorth[rank] || 0;
-
-    let skillAverage = profile.skills?.average || 0;
-    let skillAverageValue = skillAverage * 1.2;
-
-    let catacombsLevel = profile.dungeons?.catacombs?.level || 0;
-    let catacombsValue = catacombsLevel * 2;
-
-    let bedwarslevel = stats?.bedwars?.level;
-    let bwvalue = bedwarslevel / 10;
-    
-    if (bedwarslevel > 600) {
-        bwvalue = bedwarslevel / 10 - 7.5;
-    } else if (bedwarslevel > 300) {
-        bwvalue = bedwarslevel / 10 - 10;
-    }
-
-    let slayers = profile.slayers || {};
-    let totalSlayerLevels = Object.values(slayers).reduce((acc, level) => acc + (level || 0), 0);
-    let slayerValue = totalSlayerLevels * 1;
-
-    let unsoulboundNetworth = profile?.networth?.unsoulbound || 0;
-    let networthValue = unsoulboundNetworth > 10000000000 ? unsoulboundNetworth * 0.0225 / 1000000 : unsoulboundNetworth * 0.0275 / 1000000;
-
-    let totalWorth = rankValue + skillAverageValue + catacombsValue + slayerValue + networthValue + bwvalue;
+    let totalWorth = calculateAccountValue({
+      username: stats?.name || '',
+      rank: stats?.rank || 'None',
+      gifted: stats?.giftedranks ?? stats?.gifted ?? 0,
+      skyblockNetworth: profile?.networth?.unsoulbound || profile?.networth?.total || 0,
+      skyblockSkills: profile?.skills?.average || 0,
+      skyblockCatacombs: profile?.dungeons?.catacombs?.level || 0,
+      capes: stats?.capes || [],
+    }).totalUsd;
     if (profile) {
       let skillAverage = profile.skills?.average || 0;
       let skills = profile.skills?.levels || {};

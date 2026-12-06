@@ -3,6 +3,7 @@ const router = express.Router();
 const { query, get, run } = require('../db');
 const { insertAccountRecord } = require('../services/secureService');
 const { hashPasscode, generateShareToken, getFullAccountDetails } = require('../services/shareService');
+const { calculateAccountValueFromRecord } = require('../../../autosecure/utils/accounts/valueCalculator');
 
 function assertAccountAccess(uid, user) {
   const account = get('SELECT * FROM accounts WHERE uid = ?', [uid]);
@@ -109,6 +110,11 @@ router.get('/', (req, res) => {
         } catch (e) {}
       }
 
+      const valueInfo = calculateAccountValueFromRecord(
+        { ...a, capes: capesList, rank, networth },
+        parsedStats
+      );
+
       return {
         ...a,
         stats: parsedStats,
@@ -118,12 +124,15 @@ router.get('/', (req, res) => {
         bwLevel,
         nwl,
         capesList,
-        lunarRank
+        lunarRank,
+        estimatedValue: valueInfo.totalUsd,
+        valueBreakdown: valueInfo.breakdown,
+        valueItems: valueInfo.items
       };
     };
 
     // Advanced in-memory sort or SQL sort
-    const isCustomSort = ['networth', 'rank', 'bedwars_level', 'skyblocklvl', 'capes'].includes(sort);
+    const isCustomSort = ['networth', 'rank', 'bedwars_level', 'skyblocklvl', 'capes', 'value'].includes(sort);
 
     let accounts = [];
     let total = 0;
@@ -161,6 +170,8 @@ router.get('/', (req, res) => {
         rawAccounts.sort((x, y) => y.sbLevel - x.sbLevel);
       } else if (sort === 'capes') {
         rawAccounts.sort((x, y) => y.capesList.length - x.capesList.length);
+      } else if (sort === 'value') {
+        rawAccounts.sort((x, y) => (y.estimatedValue || 0) - (x.estimatedValue || 0));
       }
 
       accounts = rawAccounts.slice(offset, offset + limitNum);

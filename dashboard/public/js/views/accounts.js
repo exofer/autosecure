@@ -142,6 +142,7 @@ const AccountsView = {
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Has Capes
             </button>
             <button class="btn btn-sm ${this.state.filter === 'nomc' ? 'btn-primary' : 'btn-secondary'}" onclick="AccountsView.setFilter('nomc')">No MC</button>
+            <button class="btn btn-sm ${this.state.sort === 'value' ? 'btn-primary' : 'btn-secondary'}" onclick="AccountsView.setSort('value')">Top Value</button>
             <button class="btn btn-sm ${this.state.sort === 'networth' ? 'btn-primary' : 'btn-secondary'}" onclick="AccountsView.setSort('networth')">Top Networth</button>
           </div>
 
@@ -157,6 +158,7 @@ const AccountsView = {
               <span style="font-size:0.75rem;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Sort:</span>
               <select class="form-select" style="width:auto;padding:6px 12px;font-size:0.78rem;" onchange="AccountsView.setSort(this.value)">
                 <option value="time_desc" ${this.state.sort === 'time_desc' ? 'selected' : ''}>Newest First</option>
+                <option value="value" ${this.state.sort === 'value' ? 'selected' : ''}>Highest Value ($USD)</option>
                 <option value="networth" ${this.state.sort === 'networth' ? 'selected' : ''}>Highest Networth</option>
                 <option value="rank" ${this.state.sort === 'rank' ? 'selected' : ''}>Hypixel Rank</option>
                 <option value="bedwars_level" ${this.state.sort === 'bedwars_level' ? 'selected' : ''}>Bedwars Stars</option>
@@ -297,13 +299,14 @@ const AccountsView = {
         ? `<span class="badge-tag danger"><svg class="sc-ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-alert"/></svg> Quarantined</span>`
         : '';
 
-      // Networth calculation & display
-      let worthDisplay = '—';
+      // Estimated USD value & Networth display
+      const usdStr = typeof acc.estimatedValue === 'number'
+        ? `$${acc.estimatedValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        : null;
+      let worthDisplay = usdStr || '—';
       if (acc.networth > 0) {
-        worthDisplay = this.formatCoins(acc.networth);
-      } else if (ownsMc) {
-        worthDisplay = '~$15 Base';
-      } else {
+        worthDisplay = usdStr ? `${usdStr} · ${this.formatCoins(acc.networth)}` : this.formatCoins(acc.networth);
+      } else if (!usdStr && !ownsMc) {
         worthDisplay = 'Unranked';
       }
 
@@ -484,7 +487,10 @@ const AccountsView = {
               <tbody>
                 ${accounts.map(acc => {
                   const r = (acc.rank || 'None').toUpperCase();
-                  const worth = acc.networth > 0 ? OverviewView.formatCoins(acc.networth) : (acc.ownsmc === 'Purchased' ? '~$15 Base' : '—');
+                  const usdVal = typeof acc.estimatedValue === 'number'
+                    ? `$${acc.estimatedValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                    : (acc.ownsmc === 'Purchased' ? '$4.75' : '—');
+                  const worth = acc.networth > 0 ? `${usdVal} (${OverviewView.formatCoins(acc.networth)})` : usdVal;
                   return `
                     <tr>
                       <td>

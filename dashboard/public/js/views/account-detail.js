@@ -273,6 +273,39 @@ const AccountDetailView = {
           `}
         </section>
 
+        <!-- Account Valuation ($USD) -->
+        <section class="sc-card sc-detail-section" aria-label="Account valuation">
+          <div class="sc-panel-head">
+            <h2 class="sc-panel-title">Account Valuation</h2>
+            <span class="sc-micro-label" id="detail-val-total" style="color:var(--accent);font-size:0.95rem;font-weight:700;">
+              $${Number(acc.estimatedValue ?? 4.75).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          </div>
+          <div id="detail-val-items" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            ${(acc.valueItems && acc.valueItems.length ? acc.valueItems : [{ label: 'Starting Price', amount: 4.75 }]).map((item) => `
+              <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.78rem;">
+                ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </span>
+            `).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;padding-top:10px;border-top:1px solid var(--border-subtle,rgba(255,255,255,0.08));">
+            <div>
+              <label class="form-label" style="font-size:0.75rem;">Donut SMP Days ($0.50/d)</label>
+              <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+            </div>
+            <div>
+              <label class="form-label" style="font-size:0.75rem;">Donut SMP Coins M ($0.04/M)</label>
+              <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+            </div>
+            <div>
+              <label class="form-checkbox-label" style="padding:8px 0;">
+                <input type="checkbox" id="detail-donut-plus" onchange="AccountDetailView.recalculateDetailValue()" />
+                <span>Donut SMP+ (+$5.00)</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
         <!-- Two-Column Details: Account Details + Extra Details -->
         <div class="sc-detail-columns">
           <section class="sc-card sc-detail-section" aria-label="Account details">
@@ -591,5 +624,41 @@ const AccountDetailView = {
     } finally {
       App.buttonReset(btn);
     }
+  },
+
+  async recalculateDetailValue() {
+    const acc = this.currentAccount;
+    if (!acc) return;
+    const donutDays = Number(document.getElementById('detail-donut-days')?.value || 0);
+    const donutCoinsMillions = Number(document.getElementById('detail-donut-coins')?.value || 0);
+    const donutPlus = Boolean(document.getElementById('detail-donut-plus')?.checked);
+
+    const b = acc.valueBreakdown || {};
+    try {
+      const res = await API.post('/api/tools/value', {
+        username: acc.username || '',
+        rank: b.rank || acc.stats?.rank || 'None',
+        gifted: b.giftedCount ?? acc.stats?.giftedranks ?? acc.stats?.gifted ?? 0,
+        skyblockNetworth: b.skyblockNetworthCoins ?? 0,
+        capes: (b.matchedCapes || []).map((c) => c.name),
+        donutDays,
+        donutCoinsMillions,
+        donutPlus
+      });
+      if (res.success && res.data) {
+        const totalEl = document.getElementById('detail-val-total');
+        const itemsEl = document.getElementById('detail-val-items');
+        if (totalEl) {
+          totalEl.textContent = `$${Number(res.data.totalUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        if (itemsEl) {
+          itemsEl.innerHTML = res.data.items.map((item) => `
+            <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.78rem;">
+              ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          `).join('');
+        }
+      }
+    } catch (_) {}
   }
 };

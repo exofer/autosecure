@@ -41,6 +41,9 @@ const ToolsView = {
           <button class="tab-btn ${this.activeTool === 'quarantine' ? 'active' : ''}" onclick="ToolsView.switchTool('quarantine')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-alert"/></svg> Quarantine Vault
           </button>
+          <button class="tab-btn ${this.activeTool === 'value' ? 'active' : ''}" onclick="ToolsView.switchTool('value')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#chart"/></svg> Value Calculator
+          </button>
         </div>
 
         <div class="card-body">
@@ -199,12 +202,89 @@ const ToolsView = {
             </div>
             <div id="tool-quarantine-table-container"></div>
           </div>
+
+          <!-- TOOL 10: VALUE CALCULATOR -->
+          <div id="tool-view-value" style="${this.activeTool === 'value' ? 'display:block' : 'display:none'}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start;">
+              <div>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
+                  Calculate exact USD valuation using Hypixel ranks, gifted ranks, 3-letter IGN, SkyBlock networth, Donut SMP, and rare capes.
+                </p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Username (IGN)</label>
+                    <input type="text" id="val-username" class="form-input" placeholder="e.g. abc" oninput="ToolsView.runValueCalc()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Hypixel Rank</label>
+                    <select id="val-rank" class="form-select" onchange="ToolsView.runValueCalc()">
+                      <option value="None">None ($0)</option>
+                      <option value="VIP">VIP (+$1.00)</option>
+                      <option value="VIP+">VIP+ (+$1.50)</option>
+                      <option value="MVP">MVP (+$2.50)</option>
+                      <option value="MVP+">MVP+ (+$6.00)</option>
+                      <option value="MVP++">MVP++ (+$6.00)</option>
+                      <option value="YOUTUBE">YOUTUBE (+$600.00)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Ranks Gifted</label>
+                    <input type="number" min="0" id="val-gifted" class="form-input" value="0" oninput="ToolsView.runValueCalc()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">SkyBlock Networth (M)</label>
+                    <input type="number" min="0" step="1" id="val-sb-nw" class="form-input" value="0" oninput="ToolsView.runValueCalc()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Donut SMP Days ($0.50/d)</label>
+                    <input type="number" min="0" step="0.5" id="val-donut-days" class="form-input" value="0" oninput="ToolsView.runValueCalc()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Donut SMP Coins M ($0.04/M)</label>
+                    <input type="number" min="0" step="1" id="val-donut-coins" class="form-input" value="0" oninput="ToolsView.runValueCalc()" />
+                  </div>
+                </div>
+                <label class="form-checkbox-label" style="margin:6px 0 12px;">
+                  <input type="checkbox" id="val-donut-plus" onchange="ToolsView.runValueCalc()" />
+                  <span>Donut SMP+ Bonus (+$5.00)</span>
+                </label>
+                <div class="form-group">
+                  <label class="form-label">Capes</label>
+                  <div id="val-capes-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;max-height:220px;overflow-y:auto;padding:10px;border:1px solid var(--border-color);border-radius:var(--radius-md);background:var(--bg-card);">
+                    ${[
+                      ['Minecon 2016', 1000], ['Minecon 2015', 800], ['Minecon 2013', 800],
+                      ['Minecon 2012', 2000], ['Minecon 2011', 2000], ['Cobalt', 100000],
+                      ['Crafter', 150], ["Founder's", 10], ['Minecraft Experience', 15],
+                      ['Mojang', 50000], ['Mojang Classic', 60000], ['Mojang Studios', 50000],
+                      ['Mojira Moderator', 30000], ['Moonlight Trail', 30], ['Realms Mapmaker', 800],
+                      ['Scrolls', 100000], ['Translator', 30000]
+                    ].map(([capeName, capePrice]) => `
+                      <label class="form-checkbox-label" style="font-size:0.78rem;padding:4px 6px;">
+                        <input type="checkbox" class="val-cape-cb" value="${capeName}" onchange="ToolsView.runValueCalc()" />
+                        <span>${capeName} ($${capePrice.toLocaleString('en-US')})</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div id="tool-value-result" style="padding:20px;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+                <div style="font-size:0.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;">Estimated Account Value</div>
+                <div id="val-total-display" style="font-size:2.1rem;font-weight:800;color:var(--accent);font-family:var(--font-mono);margin:6px 0 14px;">$4.75</div>
+                <div id="val-breakdown-list" style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;">
+                  <div style="display:flex;justify-content:space-between;"><span>Starting Price</span><span style="font-family:var(--font-mono);">$4.75</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     `;
 
     if (this.activeTool === 'quarantine') {
       this.loadQuarantine();
+    } else if (this.activeTool === 'value') {
+      this.runValueCalc();
     }
   },
 
@@ -591,6 +671,45 @@ const ToolsView = {
     } catch (err) {
       Toasts.error(err.message);
     }
+  },
+
+  async runValueCalc() {
+    const username = document.getElementById('val-username')?.value.trim() || '';
+    const rank = document.getElementById('val-rank')?.value || 'None';
+    const gifted = Number(document.getElementById('val-gifted')?.value || 0);
+    const skyblockNetworthMillions = Number(document.getElementById('val-sb-nw')?.value || 0);
+    const donutDays = Number(document.getElementById('val-donut-days')?.value || 0);
+    const donutCoinsMillions = Number(document.getElementById('val-donut-coins')?.value || 0);
+    const donutPlus = Boolean(document.getElementById('val-donut-plus')?.checked);
+    const capes = Array.from(document.querySelectorAll('.val-cape-cb:checked')).map((el) => el.value);
+
+    try {
+      const res = await API.post('/api/tools/value', {
+        username,
+        rank,
+        gifted,
+        skyblockNetworthMillions,
+        capes,
+        donutDays,
+        donutCoinsMillions,
+        donutPlus
+      });
+      if (res.success && res.data) {
+        const totalEl = document.getElementById('val-total-display');
+        const listEl = document.getElementById('val-breakdown-list');
+        if (totalEl) {
+          totalEl.textContent = `$${Number(res.data.totalUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        if (listEl) {
+          listEl.innerHTML = res.data.items.map((item) => `
+            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06);">
+              <span style="color:var(--text-muted);">${item.label}</span>
+              <span style="font-family:var(--font-mono);font-weight:600;">$${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+          `).join('');
+        }
+      }
+    } catch (_) {}
   }
 };
 

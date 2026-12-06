@@ -12,6 +12,16 @@ const {
   checkAccountBan,
   requestOTPCode
 } = require('../services/minecraftService');
+const {
+  STARTING_PRICE,
+  THREE_LETTER_BONUS,
+  RANK_PRICES,
+  GIFTED_CONFIG,
+  SKYBLOCK_MULTIPLIERS,
+  DONUT_SMP_CONFIG,
+  CAPE_PRICES,
+  calculateAccountValue
+} = require('../../../autosecure/utils/accounts/valueCalculator');
 
 // SSID Checker
 router.post('/ssid/check', async (req, res) => {
@@ -187,6 +197,58 @@ router.delete('/quarantine/:id', (req, res) => {
     }
 
     res.json({ success: true, message: 'Removed from quarantine' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Account Value Calculator Rules
+router.get('/value/rules', (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      startingPrice: STARTING_PRICE,
+      threeLetterBonus: THREE_LETTER_BONUS,
+      rankPrices: RANK_PRICES,
+      giftedConfig: GIFTED_CONFIG,
+      skyblockMultipliers: SKYBLOCK_MULTIPLIERS,
+      donutSmpConfig: DONUT_SMP_CONFIG,
+      capePrices: CAPE_PRICES
+    }
+  });
+});
+
+// Account Value Calculator
+router.post('/value', (req, res) => {
+  try {
+    const {
+      username = '',
+      rank = 'None',
+      gifted = 0,
+      skyblockNetworthMillions = 0,
+      skyblockNetworth = null,
+      capes = [],
+      donutDays = 0,
+      donutCoinsMillions = 0,
+      donutPlus = false
+    } = req.body || {};
+
+    const networthCoins = skyblockNetworth !== null && skyblockNetworth !== undefined
+      ? Number(skyblockNetworth) || 0
+      : (Number(skyblockNetworthMillions) || 0) * 1_000_000;
+
+    const result = calculateAccountValue({
+      username,
+      rank,
+      gifted,
+      skyblockNetworth: networthCoins,
+      capes,
+      donutDays,
+      donutCoinsMillions,
+      donutPlus
+    });
+
+    res.json({ success: true, data: result });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

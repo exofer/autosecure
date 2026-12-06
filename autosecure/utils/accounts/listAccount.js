@@ -6,6 +6,7 @@ const generate = require("../utils/generate");
 const getembedautosec = require("../responses/getembedsautosec");
 const statsembed = require("../stats/statsembed");
 const { btnEmoji } = require("../emojis");
+const { calculateAccountValue } = require("./valueCalculator");
  
 
 module.exports = async (acc, uid, client, interaction) => {
@@ -61,6 +62,16 @@ try {
     const skinIgn = acc.newName && acc.newName !== "No Minecraft!" ? acc.newName : (acc.oldName && acc.oldName !== "No Minecraft!" ? acc.oldName : null);
     if (skinIgn && !embed?.data?.thumbnail?.url && typeof embed?.setThumbnail === "function") {
         embed.setThumbnail(`https://visage.surgeplay.com/face/128/${encodeURIComponent(skinIgn)}.png`);
+    }
+    if (skinIgn && typeof embed?.addFields === "function") {
+        const val = calculateAccountValue({
+            username: skinIgn,
+            rank: acc?.stats?.rank || "None",
+            gifted: acc?.stats?.giftedranks ?? acc?.stats?.gifted ?? acc?.gifted ?? 0,
+            skyblockNetworth: acc?.stats?.skyblock || 0,
+            capes: acc?.capes || [],
+        });
+        embed.addFields({ name: "Estimated Value", value: `\`$${val.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\``, inline: true });
     }
     
     let embeds = [embed];

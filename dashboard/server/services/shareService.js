@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { get } = require('../db');
+const { calculateAccountValueFromRecord } = require('../../../autosecure/utils/accounts/valueCalculator');
 
 function hashPasscode(passcode) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -36,12 +37,17 @@ function getFullAccountDetails(uid) {
     } catch (_) {}
   }
 
+  const valueInfo = calculateAccountValueFromRecord(account, parsedStats, extra);
+
   return {
     ...account,
     stats: parsedStats,
     extra: extra || null,
     status: status || null,
-    quarantine: quarantined || null
+    quarantine: quarantined || null,
+    estimatedValue: valueInfo.totalUsd,
+    valueBreakdown: valueInfo.breakdown,
+    valueItems: valueInfo.items
   };
 }
 
