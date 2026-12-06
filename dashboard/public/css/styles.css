@@ -2218,25 +2218,30 @@ re-icon svg {
 
 :root,
 body[data-accent="rose"] {
-  --bg-main: #09070B;
-  --bg-sidebar: #0C0910;
-  --bg-card: #100D14;
-  --bg-card-hover: #15111B;
-  --bg-input: #0D0A11;
-  --border-color: rgba(190, 145, 190, 0.18);
-  --border-hover: rgba(190, 145, 190, 0.30);
+  --bg-main: #09080c;
+  --bg-sidebar: rgba(14, 12, 19, 0.84);
+  --bg-card: rgba(20, 18, 26, 0.68);
+  --bg-card-hover: rgba(28, 25, 37, 0.78);
+  --bg-input: rgba(13, 11, 18, 0.85);
+  --border-color: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.14);
 
-  --primary: #F06BCB;
-  --primary-blush: #F4B6E1;
-  --primary-soft: rgba(240, 107, 203, 0.13);
-  --primary-border: rgba(240, 107, 203, 0.42);
-  --primary-glow: rgba(240, 107, 203, 0.20);
-  --primary-hover: #F584D7;
-  --primary-gradient: linear-gradient(135deg, #F06BCB 0%, #D94BA8 100%);
+  --primary: #e84a9b;
+  --primary-blush: #f9a8d4;
+  --primary-soft: rgba(232, 74, 155, 0.14);
+  --primary-border: rgba(232, 74, 155, 0.42);
+  --primary-glow: rgba(232, 74, 155, 0.22);
+  --primary-hover: #f462ad;
+  --primary-gradient: linear-gradient(135deg, #e84a9b 0%, #c8327e 100%);
 
-  --text-main: #F7F3F8;
-  --text-muted: #A496AE;
-  --text-dim: #7B6D86;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #38bdf8;
+
+  --text-main: #f7f3f8;
+  --text-muted: #a496ae;
+  --text-dim: #7b6d86;
 }
 
 body[data-accent="mauve"] {
@@ -5627,6 +5632,209 @@ textarea {
   .sc-method-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ==========================================================================
+   secured.cat Frosted-Glass Obsidian-Plum Design System & Executive Shell
+   ========================================================================== */
+body {
+  background-color: #09080c;
+}
+
+body[data-bg="horizon"] .sc-bg-layer {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, var(--primary-glow), transparent 70%),
+    radial-gradient(ellipse 55% 35% at 85% 15%, rgba(120, 68, 178, 0.10), transparent 65%);
+}
+
+/* Glass Surfaces & Inner-Lit Borders */
+.card,
+.sc-card,
+.stat-card,
+.sc-kpi-card,
+.sc-account-card,
+.account-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.modal-container,
+.modal-box,
+.sc-cmdk-modal {
+  background: rgba(26, 23, 34, 0.88) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+/* Sticky 56px Frosted Topbar */
+.sc-desktop-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: 56px;
+  min-height: 56px;
+  background: rgba(14, 12, 19, 0.72);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Auto-Minimizing Left Rail (64px collapsed -> 248px on hover or pin) */
+.sc-sidebar {
+  background: rgba(12, 10, 17, 0.84);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  transition: width 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms ease;
+}
+
+.sc-sidebar.collapsed {
+  width: 64px;
+}
+
+body.sidebar-collapsed .main-wrapper {
+  margin-left: 64px;
+}
+
+.sc-sidebar.collapsed:hover {
+  width: 248px;
+  box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
+}
+
+.sc-sidebar.collapsed:hover .sc-brand-name,
+.sc-sidebar.collapsed:hover .sc-nav-text,
+.sc-sidebar.collapsed:hover .sc-nav-sublist,
+.sc-sidebar.collapsed:hover .sc-profile-meta,
+.sc-sidebar.collapsed:hover .sc-sidebar-brand,
+.sc-sidebar.collapsed:hover .sc-cmdk-kbd {
+  display: flex;
+}
+
+.sc-sidebar.collapsed:hover .sc-brand-name,
+.sc-sidebar.collapsed:hover .sc-nav-text {
+  display: inline;
+}
+
+.sc-sidebar.collapsed:hover .sc-nav-sublist,
+.sc-sidebar.collapsed:hover .sc-profile-meta {
+  display: flex;
+}
+
+.sc-sidebar.collapsed:hover .sc-sidebar-header {
+  justify-content: space-between;
+  padding: 16px 14px 14px;
+}
+
+.sc-sidebar.collapsed:hover .sc-nav-link,
+.sc-sidebar.collapsed:hover .sc-profile-pill {
+  justify-content: flex-start;
+  padding: 9px 12px;
+}
+
+.sc-sidebar.collapsed .sc-cmdk-kbd {
+  display: none;
+}
+
+/* Unread Mails Pill Counter */
+.sc-nav-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-blush);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2-Column Executive Account Inspector */
+.sc-inspector-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sc-inspector-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 76px;
+}
+
+.sc-inspector-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sc-totp-ring {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .sc-inspector-layout {
+    grid-template-columns: 1fr;
+  }
+  .sc-inspector-sidebar {
+    position: static;
+  }
+}
+
+/* Tabular numbers across all metrics, currency, timers */
+.sc-stat-num,
+.sc-kpi-val,
+.sc-val-num,
+.sc-timer,
+.sc-badge-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Server Value Split Strip on Account Cards */
+.sc-value-split {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin: 10px 0;
+}
+
+.sc-value-split-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sc-value-split-label {
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+}
+
+.sc-value-split-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.sc-value-split-num.is-total {
+  color: var(--primary-blush);
 }
 
 

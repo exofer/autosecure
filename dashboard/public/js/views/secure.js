@@ -49,6 +49,9 @@ const SecureView = {
           <button class="tab-btn ${this.activeTab === 'rules' ? 'active' : ''}" id="sec-tab-btn-rules" onclick="SecureView.switchTab('rules')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#slider-horizontal"/></svg> Securing Rules &amp; Profile
           </button>
+          <button class="tab-btn ${this.activeTab === 'operations' ? 'active' : ''}" id="sec-tab-btn-operations" onclick="SecureView.switchTab('operations')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#feed"/></svg> Operations (Live Queue)
+          </button>
         </div>
 
         <div class="card-body">
@@ -111,11 +114,21 @@ const SecureView = {
           <div id="sec-tab-content-rules" style="display:${this.activeTab === 'rules' ? 'block' : 'none'};">
             <div id="rules-settings-container">${App.waveDots('Loading rules & profiles...', 'lg')}</div>
           </div>
+
+          <!-- MODE 5: OPERATIONS (LIVE QUEUE) -->
+          <div id="sec-tab-content-operations" style="display:${this.activeTab === 'operations' ? 'block' : 'none'};">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span style="font-size:0.85rem;color:var(--text-muted);">Active and recent securing pipeline jobs.</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SecureView.loadOperationsQueue()">Refresh Queue</button>
+            </div>
+            <div id="operations-queue-container">${App.waveDots('Loading live queue...', 'md')}</div>
+          </div>
         </div>
       </div>
     `;
 
     if (this.activeTab === 'rules') this.loadRulesSettings();
+    if (this.activeTab === 'operations') this.loadOperationsQueue();
   },
 
   _renderWizard() {
@@ -460,7 +473,7 @@ const SecureView = {
 
   switchTab(tabId) {
     this.activeTab = tabId;
-    ['wizard', 'bulk-rec', 'bulk-otp', 'rules'].forEach(t => {
+    ['wizard', 'bulk-rec', 'bulk-otp', 'rules', 'operations'].forEach(t => {
       const btn = document.getElementById(`sec-tab-btn-${t}`);
       const content = document.getElementById(`sec-tab-content-${t}`);
       if (btn && content) {
@@ -476,6 +489,46 @@ const SecureView = {
 
     if (tabId === 'rules') {
       this.loadRulesSettings();
+    } else if (tabId === 'operations') {
+      this.loadOperationsQueue();
+    }
+  },
+
+  async loadOperationsQueue() {
+    const el = document.getElementById('operations-queue-container');
+    if (!el) return;
+    try {
+      const res = await API.get('/api/secure/jobs');
+      const jobs = res.data || [];
+      if (!jobs.length) {
+        el.innerHTML = `<p class="sc-empty-sub">No active or recent securing jobs in this session.</p>`;
+        return;
+      }
+      el.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;">${jobs.map(j => {
+        const elapsedSec = Math.max(0, Math.floor(((j.finishedAt || Date.now()) - j.startedAt) / 1000));
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = String(elapsedSec % 60).padStart(2, '0');
+        const badge = j.status === 'completed' ? 'success' : (j.status === 'failed' ? 'danger' : 'warning');
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);">
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-family:var(--font-mono);font-size:0.86rem;">${this._esc(j.email)}</strong>
+                <span class="badge-tag info">Stage: ${this._esc(j.stage)}</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-dim);font-family:var(--font-mono);">
+                Job #${this._esc(j.uid)} · Method: ${this._esc(String(j.method || '').toUpperCase())} · Elapsed: ${mins}m ${secs}s
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge-tag ${badge}">${this._esc(j.status)}</span>
+              ${j.status === 'completed' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('account',{uid:'${this._esc(j.uid)}'})">Open</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+    } catch (err) {
+      el.innerHTML = `<div style="color:var(--danger);">${this._esc(err.message)}</div>`;
     }
   },
 

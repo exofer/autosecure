@@ -3,11 +3,11 @@ const SettingsView = {
   activeTab: 'appearance',
 
   accents: [
-    { id: 'rose', name: 'Rose', swatch: '#F06BCB', desc: 'Vivid pink' },
-    { id: 'mauve', name: 'Mauve', swatch: '#C88CE0', desc: 'Soft lavender-pink' },
-    { id: 'ember', name: 'Ember', swatch: '#F26B4F', desc: 'Orange-red' },
-    { id: 'green', name: 'Green', swatch: '#6EE7A8', desc: 'Pale green' },
-    { id: 'lime', name: 'Lime', swatch: '#B8F04B', desc: 'Yellow-green' }
+    { id: 'rose', name: 'Rose', swatch: '#e84a9b', desc: 'secured.cat Rose' },
+    { id: 'mauve', name: 'Mauve', swatch: '#a855f7', desc: 'Soft violet-mauve' },
+    { id: 'ember', name: 'Ember', swatch: '#f97316', desc: 'Warm ember' },
+    { id: 'green', name: 'Green', swatch: '#10b981', desc: 'Emerald green' },
+    { id: 'lime', name: 'Lime', swatch: '#84cc16', desc: 'Electric lime' }
   ],
 
   backgrounds: [

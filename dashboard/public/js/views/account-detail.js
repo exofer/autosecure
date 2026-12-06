@@ -3,6 +3,126 @@ const AccountDetailView = {
   currentUid: null,
   currentAccount: null,
   shares: [],
+  activeTab: 'general',
+  activeStatTab: 'bedwars',
+  _totpTimer: null,
+  _passwordVisible: false,
+
+  switchInspectorTab(tab) {
+    this.activeTab = tab;
+    const container = document.getElementById('view-content');
+    if (container && this.currentAccount) {
+      container.innerHTML = this.buildAccountPageHtml(this.currentAccount, { isSharedView: Boolean(this._isSharedView) });
+      this._startTotpTicker();
+    }
+  },
+
+  switchStatTab(tab) {
+    this.activeStatTab = tab;
+    const container = document.getElementById('view-content');
+    if (container && this.currentAccount) {
+      container.innerHTML = this.buildAccountPageHtml(this.currentAccount, { isSharedView: Boolean(this._isSharedView) });
+      this._startTotpTicker();
+    }
+  },
+
+  togglePasswordReveal() {
+    this._passwordVisible = !this._passwordVisible;
+    const el = document.getElementById('inspector-pass-val');
+    if (el && this.currentAccount) {
+      el.textContent = this._passwordVisible ? (this.currentAccount.password || 'None') : '••••••••••••';
+    }
+  },
+
+  async _computeTotp(secretRaw) {
+    try {
+      const clean = String(secretRaw || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+      if (!clean || clean === 'DISABLED') return null;
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      let bits = '';
+      for (const c of clean) {
+        const idx = alphabet.indexOf(c);
+        if (idx >= 0) bits += idx.toString(2).padStart(5, '0');
+      }
+      const bytes = [];
+      for (let i = 0; i + 8 <= bits.length; i += 8) {
+        bytes.push(parseInt(bits.slice(i, i + 8), 2));
+      }
+      if (!bytes.length || !window.crypto?.subtle) return null;
+      const counter = Math.floor(Date.now() / 1000 / 30);
+      const buf = new ArrayBuffer(8);
+      const view = new DataView(buf);
+      view.setUint32(4, counter);
+      const key = await crypto.subtle.importKey('raw', new Uint8Array(bytes), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
+      const offset = sig[sig.length - 1] & 0xf;
+      const bin = ((sig[offset] & 0x7f) << 24) | (sig[offset + 1] << 16) | (sig[offset + 2] << 8) | sig[offset + 3];
+      return String(bin % 1000000).padStart(6, '0');
+    } catch (_) {
+      return null;
+    }
+  },
+
+  _startTotpTicker() {
+    if (this._totpTimer) clearInterval(this._totpTimer);
+    const update = async () => {
+      const ring = document.getElementById('totp-ring-progress');
+      const secEl = document.getElementById('totp-sec-text');
+      const codeEl = document.getElementById('totp-live-code');
+      const nowSec = Math.floor(Date.now() / 1000);
+      const rem = 30 - (nowSec % 30);
+      if (secEl) secEl.textContent = `${rem}s`;
+      if (ring) {
+        const circ = 2 * Math.PI * 14;
+        ring.style.strokeDasharray = `${circ}`;
+        ring.style.strokeDashoffset = `${circ * (1 - rem / 30)}`;
+      }
+      if (codeEl && this.currentAccount?.secretkey && this.currentAccount.secretkey !== 'Disabled') {
+        const code = await this._computeTotp(this.currentAccount.secretkey);
+        if (code) codeEl.textContent = code;
+      }
+    };
+    update();
+    this._totpTimer = setInterval(update, 1000);
+  },
+
+  _renderCapeSvg(name) {
+    const low = String(name || '').toLowerCase();
+    let bg = '#6366f1';
+    let fg = '#e0e7ff';
+    if (low.includes('minecon 2016')) { bg = '#1e293b'; fg = '#f8fafc'; }
+    else if (low.includes('minecon 2015')) { bg = '#0f766e'; fg = '#99f6e4'; }
+    else if (low.includes('minecon 2013')) { bg = '#15803d'; fg = '#bbf7d0'; }
+    else if (low.includes('minecon 2012')) { bg = '#1d4ed8'; fg = '#fde047'; }
+    else if (low.includes('minecon 2011')) { bg = '#b91c1c'; fg = '#fecaca'; }
+    else if (low.includes('cobalt')) { bg = '#2563eb'; fg = '#93c5fd'; }
+    else if (low.includes('mojang')) { bg = '#dc2626'; fg = '#ffffff'; }
+    else if (low.includes('founder')) { bg = '#b45309'; fg = '#fde68a'; }
+    else if (low.includes('pan')) { bg = '#9333ea'; fg = '#f3e8ff'; }
+    else if (low.includes('purple')) { bg = '#7e22ce'; fg = '#e9d5ff'; }
+    else if (low.includes('copper')) { bg = '#c2410c'; fg = '#fed7aa'; }
+    else if (low.includes('scrolls')) { bg = '#854d0e'; fg = '#fef08a'; }
+    return `
+      <svg width="24" height="36" viewBox="0 0 12 18" shape-rendering="crispEdges" style="border-radius:3px;flex-shrink:0;border:1px solid rgba(255,255,255,0.14);" aria-hidden="true">
+        <rect width="12" height="18" fill="${bg}"/>
+        <rect x="2" y="2" width="8" height="2" fill="${fg}" opacity="0.85"/>
+        <rect x="4" y="5" width="4" height="6" fill="${fg}" opacity="0.9"/>
+        <rect x="2" y="13" width="8" height="2" fill="${fg}" opacity="0.55"/>
+      </svg>
+    `;
+  },
+
+  async refreshSsidToken() {
+    const ssid = this.currentAccount?.extra?.ssid;
+    if (!ssid) return Toasts.warning('No SSID stored on this account');
+    try {
+      const res = await API.post('/api/tools/ssid/check', { ssid });
+      if (res.valid) Toasts.success(`SSID valid for ${res.profile?.name || 'account'}`);
+      else Toasts.error(res.error || 'SSID expired or invalid');
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
 
   escapeHtml(val) {
     return String(val ?? '')
@@ -140,6 +260,7 @@ const AccountDetailView = {
       this.shares = sharesRes.data || [];
 
       container.innerHTML = this.buildAccountPageHtml(acc, { isSharedView: false });
+      this._startTotpTicker();
     } catch (err) {
       container.innerHTML = `
         <div class="sc-page">
@@ -212,139 +333,213 @@ const AccountDetailView = {
           </div>
         </div>
 
-        <!-- Account Hero Header -->
-        <section class="sc-card sc-account-hero">
-          <div class="sc-hero-avatar">
-            <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right"
-                 onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'"
-                 alt="${username} skin" />
-          </div>
-          <div class="sc-hero-meta">
-            <div class="sc-hero-title-row">
-              <h1 class="sc-page-title">${username}</h1>
-              <span class="account-uid-tag">#${uid}</span>
-            </div>
-            <div class="sc-hero-badges">
-              <span class="badge-tag ${ownsMc ? 'success' : 'danger'}">${this.escapeHtml(acc.ownsmc || 'Unknown')}</span>
-              <span class="badge-tag warning">${capes}</span>
-              ${rank !== 'None' ? `<span class="badge-tag">${rank}</span>` : ''}
-              ${acc.quarantine ? `<span class="badge-tag danger"><svg class="sc-ic" width="12" height="12" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg> Quarantined</span>` : ''}
-            </div>
-            <p class="sc-hero-sub">Added ${this.formatDate(acc.time, true)}</p>
-          </div>
-        </section>
+        <!-- 2-Column Executive Inspector -->
+        <div class="sc-inspector-layout">
+          <!-- Left Sidebar Column (320px) -->
+          <aside class="sc-inspector-sidebar">
+            <!-- Character Identity Card -->
+            <section class="sc-card sc-detail-section" style="text-align:center;">
+              <div class="sc-hero-avatar" style="margin:0 auto 12px;">
+                <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right"
+                     onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'"
+                     alt="${username} skin" />
+              </div>
+              <h1 class="sc-page-title" style="font-size:1.35rem;">${username}</h1>
+              <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 10px;">
+                <code class="account-uid-tag" style="font-family:var(--font-mono);">#${uid}</code>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px;" onclick="API.copyText('${uid}', 'UID')" aria-label="Copy UID">
+                  <svg class="sc-ic" width="12" height="12" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
+                </button>
+              </div>
+              <div class="sc-hero-badges" style="justify-content:center;">
+                <span class="badge-tag ${ownsMc ? 'success' : 'danger'}">${this.escapeHtml(acc.ownsmc || 'Unknown')}</span>
+                ${rank !== 'None' ? `<span class="badge-tag warning">${rank}</span>` : ''}
+                ${acc.quarantine ? `<span class="badge-tag danger">Quarantined</span>` : ''}
+              </div>
+              <p class="sc-hero-sub" style="margin-top:8px;">Added ${this.formatDate(acc.time, true)}</p>
+            </section>
 
-        <!-- Statistics Section -->
-        <section class="sc-card sc-detail-section" aria-label="Account statistics">
-          <div class="sc-panel-head">
-            <h2 class="sc-panel-title">Statistics</h2>
-            <span class="sc-micro-label">HYPIXEL &amp; SKYBLOCK</span>
-          </div>
-          ${stats ? `
-            <div class="sc-stats-grid">
-              <div class="sc-stat-box">
-                <span class="sc-micro-label">BEDWARS</span>
-                <div class="sc-stat-num">${stats.bedwars?.level || 0}&#9733;</div>
-                <span class="sc-stat-sub">FKDR: ${stats.bedwars?.fkdr || 0} · Wins: ${stats.bedwars?.wins || 0}</span>
+            <!-- Interactive Valuation Card -->
+            <section class="sc-card sc-detail-section" aria-label="Account valuation">
+              <div class="sc-panel-head">
+                <h2 class="sc-panel-title">Account Value</h2>
+                <span class="sc-val-num" id="detail-val-total" style="color:var(--primary-blush);font-size:1.15rem;font-weight:800;font-family:var(--font-mono);">
+                  $${Number(acc.estimatedValue ?? 4.75).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
               </div>
-              <div class="sc-stat-box">
-                <span class="sc-micro-label">SKYWARS</span>
-                <div class="sc-stat-num">${stats.skywars?.levels || 0}&#9733;</div>
-                <span class="sc-stat-sub">Kills: ${stats.skywars?.kills || 0} · Wins: ${stats.skywars?.wins || 0}</span>
+              <div id="detail-val-items" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+                ${(acc.valueItems && acc.valueItems.length ? acc.valueItems : [{ label: 'Starting Price', amount: 4.75 }]).map((item) => `
+                  <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.72rem;">
+                    ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                `).join('')}
               </div>
-              <div class="sc-stat-box">
-                <span class="sc-micro-label">DUELS</span>
-                <div class="sc-stat-num">${stats.duels?.wins || 0}</div>
-                <span class="sc-stat-sub">WLR: ${stats.duels?.WLRatio || 0}</span>
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);">
+                <div>
+                  <label class="form-label" style="font-size:0.72rem;">Donut SMP Days ($0.50/d)</label>
+                  <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+                </div>
+                <div>
+                  <label class="form-label" style="font-size:0.72rem;">Donut SMP Coins M ($0.04/M)</label>
+                  <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+                </div>
+                <label class="form-checkbox-label" style="padding:4px 0;">
+                  <input type="checkbox" id="detail-donut-plus" onchange="AccountDetailView.recalculateDetailValue()" />
+                  <span>Donut SMP+ (+$5.00)</span>
+                </label>
               </div>
-              <div class="sc-stat-box">
-                <span class="sc-micro-label">SKYBLOCK NETWORTH</span>
-                <div class="sc-stat-num is-accent">${this.formatCoins(skyblock?.networth || 0)}</div>
-                <span class="sc-stat-sub">${this.escapeHtml(skyblock?.cute_name || 'No Profile')} · Lv ${skyblock?.levels || 0}</span>
-              </div>
-              <div class="sc-stat-box">
-                <span class="sc-micro-label">NETWORK LEVEL</span>
-                <div class="sc-stat-num">${nwl}</div>
-                <span class="sc-stat-sub">Rank: ${rank}</span>
-              </div>
-            </div>
-          ` : `
-            <p class="sc-empty-sub">No Hypixel statistics stored for this account.</p>
-          `}
-        </section>
+            </section>
 
-        <!-- Account Valuation ($USD) -->
-        <section class="sc-card sc-detail-section" aria-label="Account valuation">
-          <div class="sc-panel-head">
-            <h2 class="sc-panel-title">Account Valuation</h2>
-            <span class="sc-micro-label" id="detail-val-total" style="color:var(--accent);font-size:0.95rem;font-weight:700;">
-              $${Number(acc.estimatedValue ?? 4.75).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-          <div id="detail-val-items" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-            ${(acc.valueItems && acc.valueItems.length ? acc.valueItems : [{ label: 'Starting Price', amount: 4.75 }]).map((item) => `
-              <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.78rem;">
-                ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            `).join('')}
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;padding-top:10px;border-top:1px solid var(--border-subtle,rgba(255,255,255,0.08));">
-            <div>
-              <label class="form-label" style="font-size:0.75rem;">Donut SMP Days ($0.50/d)</label>
-              <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
-            </div>
-            <div>
-              <label class="form-label" style="font-size:0.75rem;">Donut SMP Coins M ($0.04/M)</label>
-              <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
-            </div>
-            <div>
-              <label class="form-checkbox-label" style="padding:8px 0;">
-                <input type="checkbox" id="detail-donut-plus" onchange="AccountDetailView.recalculateDetailValue()" />
-                <span>Donut SMP+ (+$5.00)</span>
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <!-- Two-Column Details: Account Details + Extra Details -->
-        <div class="sc-detail-columns">
-          <section class="sc-card sc-detail-section" aria-label="Account details">
-            <div class="sc-panel-head">
-              <h2 class="sc-panel-title">Account Details</h2>
-              <span class="sc-micro-label">CREDENTIALS</span>
-            </div>
-            <div class="sc-cred-list">
-              ${this.renderCopyRow('Email Address', acc.email || 'None', 'Email')}
-              ${this.renderCopyRow('Password', acc.password || 'None', 'Password')}
-              ${this.renderCopyRow('25-Digit Recovery Code', acc.recoverycode || 'None', 'Recovery Code', true)}
-              ${this.renderCopyRow('Secondary / Rescue Email', acc.secemail || 'None', 'Secondary Email')}
-              ${this.renderCopyRow('Secret Key (2FA TOTP)', acc.secretkey || 'Disabled', 'Secret Key')}
-            </div>
-          </section>
-
-          <section class="sc-card sc-detail-section" aria-label="Extra information">
-            <div class="sc-panel-head">
-              <h2 class="sc-panel-title">Details &amp; Metadata</h2>
-              <span class="sc-micro-label">PROFILE</span>
-            </div>
-            ${extra ? `
-              <div class="sc-meta-grid">
-                ${this.renderMetaItem('Original Account (OGO)', this.formatOgoHtml(extra.ogo), true)}
-                ${this.renderMetaItem('Xbox Gamertag', this.formatGamertagHtml(extra.newgamertag, extra.gtg), true)}
-                ${this.renderMetaItem('Payment Methods / Cards', this.formatCardsHtml(extra.cards), true)}
-                ${this.renderMetaItem('Subscriptions', this.formatArrayFieldHtml(extra.subscriptions), true)}
-                ${this.renderMetaItem('Addresses', this.formatArrayFieldHtml(extra.addresses), true)}
-                ${this.renderMetaItem('Devices', this.formatArrayFieldHtml(extra.devices, 'devices'), true)}
-                ${this.renderMetaItem('Creation Date', extra.creationdate || 'N/A')}
-                ${this.renderMetaItem('SSID Token', this.formatSsidHtml(extra.ssid), true)}
+            <!-- Visual Capes Grid -->
+            <section class="sc-card sc-detail-section" aria-label="Account capes">
+              <div class="sc-panel-head">
+                <h2 class="sc-panel-title">Capes (${acc.valueBreakdown?.matchedCapes?.length || (capes !== 'None' ? capes.split(',').length : 0)})</h2>
+                <span class="sc-micro-label">COSMETICS</span>
               </div>
-            ` : `
-              <p class="sc-empty-sub">No extra metadata captured for this account.</p>
-            `}
-          </section>
+              ${capes !== 'None' ? `
+                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                  ${capes.split(',').map(c => c.trim()).filter(Boolean).map(c => `
+                    <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+                      ${this._renderCapeSvg(c)}
+                      <span style="font-size:0.74rem;font-weight:600;line-height:1.2;word-break:break-word;">${this.escapeHtml(c)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="sc-empty-sub">No capes detected.</p>`}
+            </section>
+          </aside>
+
+          <!-- Right Main Panel (Tabbed Workspace) -->
+          <div class="sc-inspector-main">
+            <section class="sc-card sc-detail-section">
+              <div class="sc-tabs" role="tablist" style="margin-bottom:16px;flex-wrap:wrap;">
+                ${[
+                  ['general', 'General'],
+                  ['ogi', 'OGI Info'],
+                  ['minecraft', 'Minecraft'],
+                  ['billing', 'Billing & Apps']
+                ].map(([tid, tlabel]) => `
+                  <button type="button" class="sc-tab-btn ${this.activeTab === tid ? 'active' : ''}" onclick="AccountDetailView.switchInspectorTab('${tid}')">${tlabel}</button>
+                `).join('')}
+              </div>
+
+              ${this.activeTab === 'general' ? `
+                <div class="sc-cred-list">
+                  ${this.renderCopyRow('Email Address', acc.email || 'None', 'Email')}
+                  <div class="sc-cred-row">
+                    <div class="sc-cred-info">
+                      <span class="sc-micro-label">Password</span>
+                      <code id="inspector-pass-val" class="sc-cred-val">${this._passwordVisible ? this.escapeHtml(acc.password || 'None') : '••••••••••••'}</code>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="AccountDetailView.togglePasswordReveal()">Show/Hide</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('${this.escapeHtml(acc.password || '')}', 'Password')" aria-label="Copy Password">
+                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  ${this.renderCopyRow('25-Digit Recovery Code', acc.recoverycode || 'None', 'Recovery Code', true)}
+                  ${this.renderCopyRow('Secondary / Rescue Email', acc.secemail || 'None', 'Secondary Email')}
+                  <div class="sc-cred-row">
+                    <div class="sc-cred-info">
+                      <span class="sc-micro-label">2FA TOTP Code &amp; Secret</span>
+                      <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
+                        <code id="totp-live-code" class="sc-cred-val is-accent" style="font-size:1.05rem;font-weight:700;">${acc.secretkey && acc.secretkey !== 'Disabled' ? '••••••' : 'Disabled'}</code>
+                        <code class="sc-cred-val" style="font-size:0.75rem;color:var(--text-dim);">${this.escapeHtml(acc.secretkey || 'Disabled')}</code>
+                      </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;" title="TOTP Refresh Timer">
+                        <svg class="sc-totp-ring" viewBox="0 0 36 36">
+                          <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                          <circle id="totp-ring-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                        </svg>
+                        <span id="totp-sec-text" class="sc-timer" style="position:absolute;font-size:0.62rem;font-family:var(--font-mono);color:var(--text-main);">30s</span>
+                      </div>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText(document.getElementById('totp-live-code')?.textContent || '${this.escapeHtml(acc.secretkey || '')}', '2FA Code')" aria-label="Copy 2FA">
+                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              ${this.activeTab === 'ogi' ? (extra ? `
+                <div class="sc-meta-grid">
+                  ${this.renderMetaItem('Original Account (OGO)', this.formatOgoHtml(extra.ogo), true)}
+                  ${this.renderMetaItem('Xbox / MS Gamertag', this.formatGamertagHtml(extra.newgamertag, extra.gtg), true)}
+                  ${this.renderMetaItem('Creation Date', extra.creationdate || 'N/A')}
+                  ${this.renderMetaItem('Addresses', this.formatArrayFieldHtml(extra.addresses), true)}
+                  ${this.renderMetaItem('Devices', this.formatArrayFieldHtml(extra.devices, 'devices'), true)}
+                </div>
+              ` : `<p class="sc-empty-sub">No OGI metadata captured for this account.</p>`) : ''}
+
+              ${this.activeTab === 'minecraft' ? `
+                <div class="sc-meta-grid">
+                  ${this.renderMetaItem('Username', acc.username || 'N/A')}
+                  ${this.renderMetaItem('Account UID / UUID', acc.uid || 'N/A')}
+                  ${this.renderMetaItem('Ownership', acc.ownsmc || 'Unknown')}
+                  ${this.renderMetaItem('Created At', extra?.creationdate || this.formatDate(acc.time, true))}
+                  ${this.renderMetaItem('Session ID (SSID)', this.formatSsidHtml(extra?.ssid), true)}
+                </div>
+                <div style="margin-top:14px;">
+                  <button type="button" class="btn btn-primary" style="width:100%;" onclick="AccountDetailView.refreshSsidToken()">
+                    <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
+                    Verify / Refresh SSID Session
+                  </button>
+                </div>
+              ` : ''}
+
+              ${this.activeTab === 'billing' ? (extra ? `
+                <div class="sc-meta-grid">
+                  ${this.renderMetaItem('Payment Methods / Cards', this.formatCardsHtml(extra.cards), true)}
+                  ${this.renderMetaItem('Subscriptions', this.formatArrayFieldHtml(extra.subscriptions), true)}
+                  ${this.renderMetaItem('Lunar Cosmetics', extra.lunar ? this.escapeHtml(String(extra.lunar).slice(0, 120)) : 'None')}
+                </div>
+              ` : `<p class="sc-empty-sub">No billing or app metadata captured.</p>`) : ''}
+            </section>
+
+            <!-- Server Statistics Card -->
+            <section class="sc-card sc-detail-section" aria-label="Account statistics">
+              <div class="sc-panel-head">
+                <h2 class="sc-panel-title">Server Statistics</h2>
+                <div class="sc-tabs" style="margin:0;">
+                  ${[
+                    ['bedwars', 'BedWars'],
+                    ['skywars', 'SkyWars'],
+                    ['skyblock', 'SkyBlock'],
+                    ['general', 'General']
+                  ].map(([sid, slabel]) => `
+                    <button type="button" class="sc-tab-btn ${this.activeStatTab === sid ? 'active' : ''}" style="padding:4px 10px;font-size:0.74rem;" onclick="AccountDetailView.switchStatTab('${sid}')">${slabel}</button>
+                  `).join('')}
+                </div>
+              </div>
+              ${stats ? `
+                <div class="sc-stats-grid" style="margin-top:12px;">
+                  ${this.activeStatTab === 'bedwars' ? `
+                    <div class="sc-stat-box"><span class="sc-micro-label">BEDWARS STAR</span><div class="sc-stat-num">${stats.bedwars?.level || 0}&#9733;</div><span class="sc-stat-sub">FKDR: ${stats.bedwars?.fkdr || 0}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">WINS</span><div class="sc-stat-num">${stats.bedwars?.wins || 0}</div><span class="sc-stat-sub">Losses: ${stats.bedwars?.losses || 0}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">FINAL KILLS</span><div class="sc-stat-num">${stats.bedwars?.finalKills || 0}</div><span class="sc-stat-sub">WLR: ${stats.bedwars?.wlr || 0}</span></div>
+                  ` : ''}
+                  ${this.activeStatTab === 'skywars' ? `
+                    <div class="sc-stat-box"><span class="sc-micro-label">SKYWARS LEVEL</span><div class="sc-stat-num">${stats.skywars?.levels || 0}&#9733;</div><span class="sc-stat-sub">Kills: ${stats.skywars?.kills || 0}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">WINS</span><div class="sc-stat-num">${stats.skywars?.wins || 0}</div><span class="sc-stat-sub">KDR: ${stats.skywars?.kdr || 0}</span></div>
+                  ` : ''}
+                  ${this.activeStatTab === 'skyblock' ? `
+                    <div class="sc-stat-box"><span class="sc-micro-label">SKYBLOCK NETWORTH</span><div class="sc-stat-num is-accent">${this.formatCoins(skyblock?.networth || 0)}</div><span class="sc-stat-sub">${this.escapeHtml(skyblock?.cute_name || 'Profile')}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">SB LEVEL</span><div class="sc-stat-num">${skyblock?.levels || 0}</div><span class="sc-stat-sub">Skill Avg: ${skyblock?.skills?.average || 0}</span></div>
+                  ` : ''}
+                  ${this.activeStatTab === 'general' ? `
+                    <div class="sc-stat-box"><span class="sc-micro-label">NETWORK LEVEL</span><div class="sc-stat-num">${nwl}</div><span class="sc-stat-sub">Rank: ${rank}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">DUELS WINS</span><div class="sc-stat-num">${stats.duels?.wins || 0}</div><span class="sc-stat-sub">WLR: ${stats.duels?.WLRatio || 0}</span></div>
+                  ` : ''}
+                </div>
+              ` : `<p class="sc-empty-sub">No Hypixel statistics stored for this account.</p>`}
+            </section>
+
+            ${!isSharedView ? this.renderShareManagerCard() : ''}
+          </div>
         </div>
-
-        ${!isSharedView ? this.renderShareManagerCard() : ''}
       </div>
     `;
   },

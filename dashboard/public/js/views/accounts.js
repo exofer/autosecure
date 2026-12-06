@@ -417,6 +417,22 @@ const AccountsView = {
               </div>
             </div>
 
+            <!-- Server Value Split Strip -->
+            <div class="sc-value-split" title="Account Valuation Split">
+              <div class="sc-value-split-cell">
+                <span class="sc-value-split-label">Donut</span>
+                <span class="sc-value-split-num">$${Number(acc.valueBreakdown?.donutTotalValue || 0).toFixed(2)}</span>
+              </div>
+              <div class="sc-value-split-cell">
+                <span class="sc-value-split-label">Hypixel</span>
+                <span class="sc-value-split-num">$${Number((acc.valueBreakdown?.rankValue || 0) + (acc.valueBreakdown?.giftedValue || 0) + (acc.valueBreakdown?.skyblockNetworthValue || 0)).toFixed(2)}</span>
+              </div>
+              <div class="sc-value-split-cell">
+                <span class="sc-value-split-label">Total</span>
+                <span class="sc-value-split-num is-total">$${Number(acc.estimatedValue ?? 4.75).toFixed(2)}</span>
+              </div>
+            </div>
+
             <!-- Capes Showcase Row -->
             <div>
               <div style="font-size:0.68rem;color:var(--text-dim);text-transform:uppercase;font-weight:600;letter-spacing:0.04em;margin-bottom:5px;">

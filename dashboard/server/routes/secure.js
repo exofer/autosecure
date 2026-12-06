@@ -106,6 +106,31 @@ router.post('/start', (req, res) => {
   }
 });
 
+// List active / recent securing jobs for Operations queue
+router.get('/jobs', (req, res) => {
+  try {
+    const jobs = [];
+    for (const [uid, job] of liveSecureJobs.entries()) {
+      if (req.user.isAdmin || job.userId === req.user.id) {
+        jobs.push({
+          uid,
+          email: job.email,
+          method: job.method,
+          status: job.status,
+          stage: job.stage || 'init',
+          startedAt: job.startedAt || Date.now(),
+          finishedAt: job.finishedAt || null,
+          error: job.error || null
+        });
+      }
+    }
+    jobs.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+    res.json({ success: true, data: jobs.slice(0, 40) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Poll live securing status + status table rows for uid
 router.get('/status/:uid', (req, res) => {
   try {

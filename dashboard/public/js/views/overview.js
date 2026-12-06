@@ -21,44 +21,76 @@ const OverviewView = {
     return 'Good evening';
   },
 
+  _smoothPath(pts) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M${pts[0].x},${pts[0].y}`;
+    let d = `M${pts[0].x},${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i];
+      const p1 = pts[i + 1];
+      const cx = ((p0.x + p1.x) / 2).toFixed(1);
+      d += ` C${cx},${p0.y} ${cx},${p1.y} ${p1.x},${p1.y}`;
+    }
+    return d;
+  },
+
   _renderSvgAreaChart(cadence) {
-    const w = 560;
-    const h = 156;
-    const padX = 16;
-    const padTop = 14;
-    const padBot = 24;
+    const w = 580;
+    const h = 178;
+    const padX = 20;
+    const padTop = 18;
+    const padBot = 28;
     const plotH = h - padTop - padBot;
-    const maxVal = Math.max(...cadence.map(b => Number(b.count) || 0), 1);
-    const stepX = cadence.length > 1 ? (w - padX * 2) / (cadence.length - 1) : 0;
-
-    const pts = cadence.map((b, i) => {
-      const x = cadence.length > 1 ? padX + i * stepX : w / 2;
-      const y = padTop + plotH - ((Number(b.count) || 0) / maxVal) * plotH;
-      return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), count: Number(b.count) || 0, label: b.label };
+    const series = cadence.map(b => {
+      const secured = Number(b.secured ?? b.count) || 0;
+      const total = Math.max(secured, Number(b.total ?? b.attempts ?? secured) || 0);
+      return { label: b.label, secured, total };
     });
+    const maxVal = Math.max(...series.map(s => s.total), 1);
+    const stepX = series.length > 1 ? (w - padX * 2) / (series.length - 1) : 0;
 
-    const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
-    const areaPath = `${linePath} L${pts[pts.length - 1].x},${padTop + plotH} L${pts[0].x},${padTop + plotH} Z`;
+    const ptsSecured = series.map((s, i) => ({
+      x: Number((series.length > 1 ? padX + i * stepX : w / 2).toFixed(1)),
+      y: Number((padTop + plotH - (s.secured / maxVal) * plotH).toFixed(1)),
+      ...s
+    }));
+    const ptsTotal = series.map((s, i) => ({
+      x: Number((series.length > 1 ? padX + i * stepX : w / 2).toFixed(1)),
+      y: Number((padTop + plotH - (s.total / maxVal) * plotH).toFixed(1)),
+      ...s
+    }));
+
+    const lineSec = this._smoothPath(ptsSecured);
+    const lineTot = this._smoothPath(ptsTotal);
+    const baseLineY = padTop + plotH;
+    const areaSec = ptsSecured.length ? `${lineSec} L${ptsSecured[ptsSecured.length - 1].x},${baseLineY} L${ptsSecured[0].x},${baseLineY} Z` : '';
+    const gridLines = [0.25, 0.5, 0.75, 1].map(f => Number((padTop + plotH * (1 - f)).toFixed(1)));
 
     return `
-      <svg viewBox="0 0 ${w} ${h}" class="sc-svg-chart" role="img" aria-label="Securing cadence chart">
-        <defs>
-          <linearGradient id="scAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.35"/>
-            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.0"/>
-          </linearGradient>
-        </defs>
-        <path d="${areaPath}" fill="url(#scAreaGrad)"/>
-        <path d="${linePath}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        ${pts.map(p => `
-          <g class="sc-chart-pt">
-            <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--bg-card)" stroke="var(--primary)" stroke-width="2">
-              <title>${AccountDetailView.escapeHtml(p.label)}: ${p.count} secured</title>
-            </circle>
-            <text x="${p.x}" y="${h - 6}" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="var(--font-mono)">${AccountDetailView.escapeHtml(p.label)}</text>
-          </g>
-        `).join('')}
-      </svg>
+      <div style="position:relative;">
+        <svg viewBox="0 0 ${w} ${h}" class="sc-svg-chart" role="img" aria-label="Securing cadence chart" onmouseleave="const t=document.getElementById('sc-chart-tip');const c=document.getElementById('sc-chart-cross');if(t)t.style.opacity='0';if(c)c.style.opacity='0';">
+          <defs>
+            <linearGradient id="scAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          ${gridLines.map(gy => `<line x1="${padX}" y1="${gy}" x2="${w - padX}" y2="${gy}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3 4"/>`).join('')}
+          <line id="sc-chart-cross" x1="0" y1="${padTop}" x2="0" y2="${baseLineY}" stroke="rgba(255,255,255,0.22)" stroke-width="1" stroke-dasharray="2 3" style="opacity:0;transition:opacity 120ms ease;pointer-events:none;"/>
+          <path d="${lineTot}" fill="none" stroke="rgba(245, 158, 11, 0.65)" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>
+          <path d="${areaSec}" fill="url(#scAreaGrad)"/>
+          <path d="${lineSec}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+          ${ptsSecured.map((p, idx) => `
+            <g class="sc-chart-pt" style="cursor:crosshair;"
+               onmouseenter="const c=document.getElementById('sc-chart-cross');const t=document.getElementById('sc-chart-tip');if(c){c.setAttribute('x1','${p.x}');c.setAttribute('x2','${p.x}');c.style.opacity='1';}if(t){t.innerHTML='<strong>${AccountDetailView.escapeHtml(p.label)}</strong> · Secured: <b>${p.secured}</b> · Total: <b>${p.total}</b>';t.style.opacity='1';}">
+              <rect x="${p.x - Math.max(14, stepX / 2)}" y="${padTop}" width="${Math.max(28, stepX)}" height="${plotH + 20}" fill="transparent"/>
+              <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--bg-card)" stroke="var(--primary)" stroke-width="2"/>
+              ${idx % Math.max(1, Math.floor(ptsSecured.length / 7)) === 0 || idx === ptsSecured.length - 1 ? `<text x="${p.x}" y="${h - 6}" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="var(--font-mono)">${AccountDetailView.escapeHtml(p.label)}</text>` : ''}
+            </g>
+          `).join('')}
+        </svg>
+        <div id="sc-chart-tip" style="position:absolute;top:6px;right:10px;padding:4px 10px;border-radius:8px;background:rgba(26,23,34,0.92);border:1px solid rgba(255,255,255,0.1);font-size:0.75rem;color:var(--text-main);pointer-events:none;opacity:0;transition:opacity 120ms ease;font-variant-numeric:tabular-nums;"></div>
+      </div>
     `;
   },
 

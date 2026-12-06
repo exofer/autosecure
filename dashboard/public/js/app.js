@@ -86,10 +86,28 @@ const App = {
       CommandPalette.init();
     }
     this.initLiveEvents();
+    this.refreshMailBadge();
+  },
+
+  async refreshMailBadge() {
+    try {
+      const res = await API.get('/api/emails?limit=15');
+      const rows = res?.data || res?.emails || [];
+      const otpCount = Array.isArray(rows) ? rows.filter((m) => m.extracted_code || m.code || /\b\d{6}\b/.test(String(m.subject || '') + String(m.body || ''))).length : 0;
+      const badge = document.getElementById('nav-mails-badge');
+      if (badge) {
+        if (otpCount > 0) {
+          badge.textContent = otpCount > 99 ? '99+' : String(otpCount);
+          badge.style.display = 'inline-flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    } catch (_) {}
   },
 
   initLiveEvents() {
-    if (this._sseSource || !this.user || typeof EventSource === 'undefined') return;
+    if (this._sseSource || !this.currentUser || typeof EventSource === 'undefined') return;
     try {
       const es = new EventSource('/api/events/stream');
       this._sseSource = es;
@@ -98,7 +116,7 @@ const App = {
         const pill = document.getElementById('sc-sse-pill');
         const lbl = document.getElementById('sc-sse-label');
         if (pill) pill.classList.add('is-live');
-        if (lbl) lbl.textContent = 'Live';
+        if (lbl) lbl.textContent = 'Connected';
       });
 
       es.onerror = () => {
@@ -121,6 +139,7 @@ const App = {
           const data = JSON.parse(e.data);
           const msg = data.code ? `OTP ${data.code} received for ${data.receiver}` : `New email for ${data.receiver}`;
           Toasts.info(msg);
+          this.refreshMailBadge();
           window.dispatchEvent(new CustomEvent('sc:live-event', { detail: { type: 'email_received', data } }));
         } catch (_) {}
       });
@@ -216,10 +235,24 @@ const App = {
     // Update document title
     document.title = `secured.cat | ${this.views[viewKey].name}`;
 
-    // Update topbar title if present
+    // Update topbar dynamic breadcrumb
     const titleEl = document.getElementById('page-title-text');
     if (titleEl) {
-      titleEl.textContent = this.views[viewKey].title;
+      const parentTitles = {
+        accounts: 'Accounts / All Accounts',
+        secure: 'Accounts / Secure Studio',
+        account: `Accounts / ${params?.uid || 'Inspector'}`,
+        tools: 'Tools / MC & Hypixel',
+        proxies: 'Tools / Proxies',
+        guide: 'Tools / Setup Guide',
+        license: 'Purchase / Plans & Licences',
+        'api-docs': 'Purchase / Public API Docs',
+        bots: 'Discord / Bot Fleet',
+        builder: `Discord / ${params?.tab ? params.tab.charAt(0).toUpperCase() + params.tab.slice(1) : 'Designer'}`,
+        settings: `Settings / ${params?.tab ? params.tab.charAt(0).toUpperCase() + params.tab.slice(1) : 'Preferences'}`,
+        admin: 'Settings / Admin Panel'
+      };
+      titleEl.textContent = parentTitles[viewKey] || this.views[viewKey].title;
     }
 
     // Trigger Charles UX view entrance animation
