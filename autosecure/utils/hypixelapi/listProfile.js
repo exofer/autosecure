@@ -2,6 +2,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, M
 const getStats = require('./getStats');
 const { getSkinAttachment } = require('../imageHandler');
 const { btnEmoji } = require('../emojis');
+const { calculateAccountValue } = require('../accounts/valueCalculator');
 
 function short(num) {
     if (!num) return '0';
@@ -26,15 +27,28 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
 
     const displayName = hideText(name);
     const sensored = settings.sensored ? '1' : '0';
+    const isLookup = Boolean(settings.lookup);
+    const estValue = calculateAccountValue({
+        username: name,
+        rank: stats?.rank || 'None',
+        gifted: stats?.giftedranks ?? stats?.gifted ?? 0,
+        skyblockNetworth: stats?.skyblock || 0,
+    }).totalUsd;
 
-    let embed = {
-        title: `${displayName} | Secured`,
-        description: `\`\`\`Account has been secured, /claim ${displayName} to get it!\`\`\``,
-        author: {
-            name: `${settings.userId ? hideText(settings.userId) : 'Unknown'} | ${settings.discordId || 'Unknown ID'}`
-        },
-        color: 0xF06BCB
-    };
+    let embed = isLookup
+        ? {
+            title: `${displayName} — Hypixel Stats`,
+            description: `**Rank:** \`${stats?.rank || 'None'}\` · **Network Level:** \`${Math.round(Number(stats?.nwl) || 0)}\` · **Gifted:** \`${stats?.giftedranks || 0}\` · **Est. Value:** \`$${estValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\``,
+            color: 0xe84a9b,
+        }
+        : {
+            title: `${displayName} | Secured`,
+            description: `\`\`\`Account has been secured, /claim ${displayName} to get it!\`\`\``,
+            author: {
+                name: `${settings.userId ? hideText(settings.userId) : 'Unknown'} | ${settings.discordId || 'Unknown ID'}`
+            },
+            color: 0xF06BCB
+        };
 
     // Only add thumbnail if skinAttachment is valid
     if (skinAttachment && skinAttachment.name) {
@@ -98,14 +112,12 @@ module.exports = async (name, settings = { sensored: false, list: 'skyblock', pi
         ].join(' | ');
 
         embed.fields = [
-            { name: ':island: Skill AVG', value: `${profile?.skills?.avg || 0}`, inline: true },
-            { name: '\u200b', value: '\u200b', inline: true },
-            { name: ':european_castle: Catacombs', value: `${profile?.catacombs?.level || 0}`, inline: true },
-            { name: ':crossed_swords: Slayers   ', value: slayers, inline: true },
-            { name: '\u200b', value: '\u200b', inline: true },
-            { name: ':level_slider: Level', value: `${profile?.levels || 0}`, inline: true },
-            { name: ':bank: Networth', value: `${short(profile?.networth || 0)} (${short(profile?.liquid || 0)} Coins)\n${short(profile?.unsoulboundNetworth || 0)} Unsoulbound Networth`, inline: false },
-            { name: ':pick: Mining', value: `Heart of the Mountain: ${profile?.mining?.hotm || 0}\nMithril Powder: ${short(profile?.mining?.mithrilPowder || 0)}\nGemstone Powder: ${short(profile?.mining?.gemstonePowder || 0)}`, inline: false },
+            { name: 'Skill Average', value: `${Math.round((profile?.skills?.avg || 0) * 10) / 10}`, inline: true },
+            { name: 'Catacombs', value: `Lv ${profile?.catacombs?.level || 0}`, inline: true },
+            { name: 'SkyBlock Level', value: `${profile?.levels || 0}`, inline: true },
+            { name: 'Slayers (Z/S/W/E/B/V)', value: slayers, inline: true },
+            { name: 'Networth', value: `Total: **${short(profile?.networth || 0)}**\nLiquid: ${short(profile?.liquid || 0)}\nUnsoulbound: ${short(profile?.unsoulboundNetworth || 0)}`, inline: true },
+            { name: 'Mining', value: `HOTM: ${profile?.mining?.hotm || 0}\nMithril: ${short(profile?.mining?.mithrilPowder || 0)}\nGemstone: ${short(profile?.mining?.gemstonePowder || 0)}`, inline: true },
         ];
 
         return buildMsg(embed, components);
