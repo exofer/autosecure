@@ -289,6 +289,11 @@
       }
     }
 
+    .nav-links a.is-active {
+      color: #F4B6E1;
+      background: rgba(240, 107, 203, 0.14);
+    }
+
     .nav-actions {
       display: flex;
       align-items: center;
@@ -1870,7 +1875,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a href="/" class="btn btn-primary btn-sm">
+        <a href="/dashboard" class="btn btn-primary btn-sm">
           <span>Open dashboard</span>
           <svg class="sc-ic" width="14" height="14" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
         </a>
@@ -2977,6 +2982,155 @@
         }
       }, 420);
     }
+
+    // ─── 8. Landing Scroll-Spy (updates & clears active nav highlight as you scroll) ───
+    (function initLandingScrollSpy() {
+      const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+      const sections = navLinks
+        .map(a => ({ link: a, target: document.querySelector(a.getAttribute('href')) }))
+        .filter(item => item.target);
+
+      let ticking = false;
+      function updateActiveNav() {
+        ticking = false;
+        const y = window.scrollY + 150;
+        let activeItem = null;
+        for (const item of sections) {
+          if (item.target.offsetTop <= y) activeItem = item;
+        }
+        navLinks.forEach(a => a.classList.remove('is-active'));
+        if (activeItem && window.scrollY > 120) {
+          activeItem.link.classList.add('is-active');
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateActiveNav);
+        }
+      }, { passive: true });
+
+      navLinks.forEach(a => {
+        a.addEventListener('click', () => {
+          a.blur();
+          setTimeout(updateActiveNav, 120);
+        });
+      });
+      updateActiveNav();
+    })();
+
+    // ─── 9. Landing Auth Modal (?login=1 redirect from /dashboard) ───
+    let landingAuthMode = 'login';
+    function openLandingAuthModal(mode = 'login') {
+      landingAuthMode = mode;
+      const modal = document.getElementById('landing-login-modal');
+      const title = document.getElementById('la-title');
+      const sub = document.getElementById('la-sub');
+      const emailWrap = document.getElementById('la-email-wrap');
+      const submitBtn = document.getElementById('la-submit-btn');
+      const toggleBtn = document.getElementById('la-toggle-btn');
+      const errEl = document.getElementById('la-error');
+      if (!modal) return;
+      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+      if (mode === 'register') {
+        title.textContent = 'Create secured.cat account';
+        sub.textContent = 'Register to access your dashboard and bots.';
+        emailWrap.style.display = 'block';
+        submitBtn.textContent = 'Create Account';
+        toggleBtn.textContent = 'Already have an account? Sign in';
+      } else {
+        title.textContent = 'Sign in to secured.cat';
+        sub.textContent = 'Sign in to continue to your dashboard.';
+        emailWrap.style.display = 'none';
+        submitBtn.textContent = 'Sign In';
+        toggleBtn.textContent = 'Need an account? Register';
+      }
+      modal.style.display = 'flex';
+      setTimeout(() => document.getElementById('la-username')?.focus(), 20);
+    }
+
+    function closeLandingAuthModal() {
+      const modal = document.getElementById('landing-login-modal');
+      if (modal) modal.style.display = 'none';
+      if (window.location.search.includes('login=1')) {
+        history.replaceState(null, '', '/landing');
+      }
+    }
+
+    function toggleLandingAuthMode() {
+      openLandingAuthModal(landingAuthMode === 'login' ? 'register' : 'login');
+    }
+
+    async function submitLandingAuth(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('la-error');
+      const btn = document.getElementById('la-submit-btn');
+      const username = document.getElementById('la-username')?.value?.trim();
+      const email = document.getElementById('la-email')?.value?.trim();
+      const password = document.getElementById('la-password')?.value || '';
+      if (errEl) errEl.style.display = 'none';
+      if (btn) btn.disabled = true;
+      try {
+        const endpoint = landingAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        const payload = landingAuthMode === 'register' ? { username, email, password } : { username, password };
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Authentication failed');
+        }
+        window.location.href = '/dashboard';
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err.message;
+          errEl.style.display = 'block';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    (function checkAutoLoginPopup() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === '1' || window.location.hash === '#login') {
+        openLandingAuthModal('login');
+      }
+    })();
   </script>
+
+  <div id="landing-login-modal" onclick="if(event.target===this) closeLandingAuthModal()" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(5,3,8,0.78);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+    <div style="width:100%;max-width:420px;background:#100D14;border:1px solid rgba(240,107,203,0.38);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;">
+      <button type="button" onclick="closeLandingAuthModal()" aria-label="Close login modal" style="position:absolute;top:14px;right:14px;background:transparent;border:1px solid rgba(255,255,255,0.12);color:#A496AE;width:32px;height:32px;border-radius:8px;cursor:pointer;">✕</button>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <img src="/assets/secured-cat-logo.png" alt="secured.cat" width="32" height="32" style="border-radius:8px;">
+        <span style="font-weight:700;color:#F7F3F8;">secured.cat</span>
+      </div>
+      <h2 id="la-title" style="margin:0 0 6px;font-size:1.25rem;color:#F7F3F8;">Sign in to secured.cat</h2>
+      <p id="la-sub" style="margin:0 0 18px;font-size:0.86rem;color:#A496AE;">Sign in to continue to your dashboard.</p>
+      <div id="la-error" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);color:#fda4af;font-size:0.82rem;"></div>
+      <form onsubmit="submitLandingAuth(event)" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label style="display:block;font-size:0.78rem;color:#A496AE;margin-bottom:5px;">Username or Email</label>
+          <input id="la-username" type="text" required style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid rgba(190,145,190,0.22);background:#09070B;color:#F7F3F8;font-size:0.9rem;">
+        </div>
+        <div id="la-email-wrap" style="display:none;">
+          <label style="display:block;font-size:0.78rem;color:#A496AE;margin-bottom:5px;">Email (optional)</label>
+          <input id="la-email" type="email" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid rgba(190,145,190,0.22);background:#09070B;color:#F7F3F8;font-size:0.9rem;">
+        </div>
+        <div>
+          <label style="display:block;font-size:0.78rem;color:#A496AE;margin-bottom:5px;">Password</label>
+          <input id="la-password" type="password" required style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid rgba(190,145,190,0.22);background:#09070B;color:#F7F3F8;font-size:0.9rem;">
+        </div>
+        <button id="la-submit-btn" type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;">Sign In</button>
+      </form>
+      <div style="margin:14px 0;text-align:center;font-size:0.75rem;color:#7B6D86;">OR</div>
+      <a href="/api/auth/discord" class="btn btn-outline" style="width:100%;justify-content:center;padding:10px;text-decoration:none;">Continue with Discord</a>
+      <button id="la-toggle-btn" type="button" onclick="toggleLandingAuthMode()" style="margin-top:12px;width:100%;background:transparent;border:none;color:#F4B6E1;font-size:0.82rem;cursor:pointer;">Need an account? Register</button>
+    </div>
+  </div>
 </body>
 </html>

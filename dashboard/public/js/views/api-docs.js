@@ -464,6 +464,33 @@ Content-Type: application/json</pre>
         </div>
       </div>
     `;
+    this._bindScrollSpy();
+  },
+
+  _bindScrollSpy() {
+    if (this._spyBound) return;
+    this._spyBound = true;
+    let ticking = false;
+    const onScroll = () => {
+      ticking = false;
+      const links = Array.from(document.querySelectorAll('.sc-docs-toc-link[href^="#"]'));
+      if (!links.length) return;
+      const y = window.scrollY + 140;
+      let activeHref = links[0].getAttribute('href');
+      for (const a of links) {
+        const target = document.getElementById(a.getAttribute('href').slice(1));
+        if (target && target.getBoundingClientRect().top + window.scrollY <= y) {
+          activeHref = a.getAttribute('href');
+        }
+      }
+      links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === activeHref));
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    }, { passive: true });
   },
 
   setLang(lang) {

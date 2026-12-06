@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('path');
-const { authMiddleware } = require('./auth');
+const { authMiddleware, getSessionFromRequest } = require('./auth');
 const { get, isOwner, getConfig } = require('./db');
 const { requestLogger } = require('./middleware/requestLogger');
 const { logError } = require('./utils/logger');
@@ -58,6 +58,14 @@ app.use(express.static(publicDir));
 
 app.get('/landing', (req, res) => {
   res.sendFile(path.join(publicDir, 'landing.html'));
+});
+
+app.get(/^\/dashboard(?:\/.*)?$/, (req, res) => {
+  const session = getSessionFromRequest(req);
+  if (!session) {
+    return res.redirect('/landing?login=1');
+  }
+  res.sendFile(path.join(publicDir, 'index.html'));
 });
 
 app.get('/api-docs', (req, res) => {

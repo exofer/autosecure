@@ -283,6 +283,10 @@ const App = {
 
   handleUnauthorized() {
     this.currentUser = null;
+    if (window.location.pathname.startsWith('/dashboard')) {
+      window.location.replace('/landing?login=1');
+      return;
+    }
     document.body.classList.add('auth-locked');
     document.title = 'secured.cat | Sign in';
     if (typeof AuthView !== 'undefined') {
