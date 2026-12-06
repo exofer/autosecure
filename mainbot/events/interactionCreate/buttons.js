@@ -20,6 +20,15 @@ const {
     showembedsmainbot
 } = require("../../handlers/buttons/buttonhandlers");
 const userpermissions = require('../../../autosecure/utils/embeds/userpermissions');
+const {
+  createTicketFlow,
+  closeTicketFlow,
+  reopenTicketFlow,
+  deleteTicketPromptFlow,
+  deleteTicketConfirmFlow
+} = require('../../utils/tickets/ticketService');
+const { buildEphemeralNotice } = require('../../utils/tickets/ticketComponents');
+const { TICKET_TYPES } = require('../../utils/tickets/ticketConstants');
 
 module.exports = async (client, interaction) => {
   if (!interaction.isButton() && !interaction.isStringSelectMenu()) {
@@ -35,6 +44,36 @@ module.exports = async (client, interaction) => {
 
   if (interaction.isStringSelectMenu()) {
     const [action, ...params] = interaction.customId.split('|');
+    if (action === 'ticket_v2' && params[0] === 'create') {
+      if (!interaction.guild) {
+        return interaction.reply(buildEphemeralNotice('Server Only', 'Tickets can only be opened inside a server.', 0xef4444));
+      }
+      await interaction.deferReply({ ephemeral: true });
+      const ticketType = interaction.values?.[0];
+      try {
+        const result = await createTicketFlow({
+          guild: interaction.guild,
+          client,
+          creatorUser: interaction.user,
+          ticketType,
+          createdByUser: interaction.user,
+          manual: false
+        });
+        if (result.error) {
+          return interaction.editReply(buildEphemeralNotice('Cannot Open Ticket', result.error, 0xf59e0b));
+        }
+        return interaction.editReply(
+          buildEphemeralNotice(
+            'Ticket Created',
+            `Your **${TICKET_TYPES[ticketType]?.label || ticketType}** ticket \`${result.ticket.ticket_id}\` is ready: <#${result.channel.id}>`,
+            0x22c55e
+          )
+        );
+      } catch (err) {
+        console.error('[TICKET_V2_CREATE] Error:', err);
+        return interaction.editReply(buildEphemeralNotice('Error', `Failed to create ticket: \`${err.message}\``, 0xef4444));
+      }
+    }
     if (action === 'profiles') {
       await handleprofilesplit(client, interaction);
       return;
@@ -90,6 +129,28 @@ module.exports = async (client, interaction) => {
   try {
     let button;
     const [action, param, value] = interaction.customId.split('|');
+
+    if (action === 'ticket_v2') {
+      if (!interaction.guild) {
+        return interaction.reply(buildEphemeralNotice('Server Only', 'Ticket actions only work inside a server.', 0xef4444));
+      }
+      if (param === 'close') {
+        return await closeTicketFlow(client, interaction, value);
+      }
+      if (param === 'reopen') {
+        return await reopenTicketFlow(client, interaction, value);
+      }
+      if (param === 'delete_prompt') {
+        return await deleteTicketPromptFlow(client, interaction, value);
+      }
+      if (param === 'delete_confirm') {
+        return await deleteTicketConfirmFlow(client, interaction, value);
+      }
+      if (param === 'delete_cancel') {
+        return await interaction.update(buildEphemeralNotice('Cancelled', 'Ticket deletion was cancelled.'));
+      }
+      return;
+    }
 
     if (action === "action") {
       let actionData = await client.queryParams(`SELECT * FROM actions WHERE id=?`, [param]);
