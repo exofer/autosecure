@@ -31,6 +31,11 @@ const App = {
     // Check if visiting a public /share/<token> URL directly
     const pathMatch = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
     if (pathMatch) {
+      document.body.classList.add('share-standalone');
+      try {
+        const me = await API.checkMe();
+        if (me) this.currentUser = me;
+      } catch (_) {}
       await this.navigate('share', { token: decodeURIComponent(pathMatch[1]) }, false);
       return;
     }
@@ -175,6 +180,7 @@ const App = {
   async navigate(viewKey, params = {}, updateHash = true) {
     if (!this.views[viewKey]) viewKey = 'overview';
     this.currentView = viewKey;
+    document.body.classList.toggle('share-standalone', viewKey === 'share');
 
     if (updateHash) {
       let nextHash = viewKey;

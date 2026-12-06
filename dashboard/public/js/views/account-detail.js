@@ -359,6 +359,12 @@ const AccountDetailView = {
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
               Copy Combo
             </button>
+            ${isSharedView && typeof App !== 'undefined' && App.currentUser ? `
+              <button type="button" class="btn btn-primary btn-sm" id="btn-save-shared-account" onclick="AccountDetailView.saveSharedAccount()">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg>
+                Save to My Accounts
+              </button>
+            ` : ''}
             ${!isSharedView ? `
               <button type="button" class="btn btn-primary btn-sm" onclick="AccountDetailView.openShareModal()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
@@ -856,9 +862,13 @@ const AccountDetailView = {
       }
 
       this.currentAccount = payload.data;
+      this._isSharedView = true;
+      this._sharedToken = token;
+      this._sharedPasscode = passcode;
       const container = document.getElementById('view-content');
       if (container) {
         container.innerHTML = this.buildAccountPageHtml(payload.data, { isSharedView: true });
+        this._startTotpTicker();
       }
     } catch (err) {
       if (errEl) {
@@ -866,6 +876,25 @@ const AccountDetailView = {
         errEl.style.display = 'block';
       }
     } finally {
+      App.buttonReset(btn);
+    }
+  },
+
+  async saveSharedAccount() {
+    const btn = document.getElementById('btn-save-shared-account');
+    if (!this._sharedToken || !this._sharedPasscode) return;
+    App.buttonLoading(btn, 'Saving...');
+    try {
+      const res = await API.post(`/api/share/${encodeURIComponent(this._sharedToken)}/save`, {
+        passcode: this._sharedPasscode
+      });
+      Toasts.success(res.message || 'Saved to your account list');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saved';
+      }
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save account');
       App.buttonReset(btn);
     }
   },

@@ -3576,13 +3576,27 @@ body[data-bg="grainient"] .sc-bg-layer {
    Authentication Gate (Login & Register)
    ========================================================================== */
 body.auth-locked .sc-rail,
+body.auth-locked .sc-sidebar,
+body.auth-locked .sc-desktop-topbar,
 body.auth-locked .sc-mobile-bar,
-body.auth-locked .sc-mobile-drawer {
+body.auth-locked .sc-mobile-drawer,
+body.share-standalone .sc-rail,
+body.share-standalone .sc-sidebar,
+body.share-standalone .sc-desktop-topbar,
+body.share-standalone .sc-mobile-bar,
+body.share-standalone .sc-mobile-drawer {
   display: none !important;
 }
 
-body.auth-locked .main-wrapper {
-  margin-left: 0;
+body.auth-locked .main-wrapper,
+body.share-standalone .main-wrapper {
+  margin-left: 0 !important;
+}
+
+body.share-standalone .content-area {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
 }
 
 .sc-auth-gate {
