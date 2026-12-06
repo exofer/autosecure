@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const os = require('os');
 const { query, get, run, getConfig } = require('../db');
 const { requireAdmin } = require('../auth');
@@ -571,6 +573,96 @@ router.get('/logs', (req, res) => {
     `) || {};
 
     res.json({ success: true, data: { rows, stats } });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+function maskKey(k) {
+  if (!k || k.length < 10) return k ? '••••••••' : '';
+  return `${k.slice(0, 6)}...${k.slice(-4)}`;
+}
+
+function getConfigJsonPath() {
+  return path.join(__dirname, '../../../config.json');
+}
+
+router.get('/hypixel-key', (req, res) => {
+  try {
+    const envKey = process.env.HYPIXEL_API_KEY && process.env.HYPIXEL_API_KEY.trim();
+    const cfg = getConfig() || {};
+    const cfgKey = typeof cfg.hypixelApiKey === 'string' ? cfg.hypixelApiKey.trim() : '';
+    const dbRow = get('SELECT apikey, time FROM apikey WHERE id = 2');
+    const dbKey = dbRow?.apikey ? String(dbRow.apikey).trim() : '';
+
+    const activeKey = envKey || cfgKey || dbKey || '';
+    const source = envKey ? 'env' : (cfgKey ? 'config.json' : (dbKey ? 'database' : 'none'));
+
+    res.json({
+      success: true,
+      data: {
+        configured: Boolean(activeKey),
+        maskedKey: maskKey(activeKey),
+        source,
+        updatedAt: dbRow?.time ? Number(dbRow.time) : null
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/hypixel-key', (req, res) => {
+  try {
+    const apiKey = String(req.body?.apiKey || '').trim();
+    if (!apiKey) {
+      return res.status(400).json({ success: false, error: 'Hypixel API key is required' });
+    }
+
+    const now = Date.now().toString();
+    const existing = get('SELECT id FROM apikey WHERE id = 2');
+    if (existing) {
+      run('UPDATE apikey SET apikey = ?, time = ? WHERE id = 2', [apiKey, now]);
+    } else {
+      run('INSERT INTO apikey (id, apikey, time) VALUES (2, ?, ?)', [apiKey, now]);
+    }
+
+    // Keep config.json in sync if hypixelApiKey is already defined there so it doesn't shadow the DB key
+    const cfgPath = getConfigJsonPath();
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const rawCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        if (Object.prototype.hasOwnProperty.call(rawCfg, 'hypixelApiKey')) {
+          rawCfg.hypixelApiKey = apiKey;
+          fs.writeFileSync(cfgPath, JSON.stringify(rawCfg, null, 2));
+        }
+      } catch (_) {}
+    }
+
+    res.json({
+      success: true,
+      message: 'Hypixel API key saved',
+      data: { configured: true, maskedKey: maskKey(apiKey), source: 'database' }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/hypixel-key', (req, res) => {
+  try {
+    run('DELETE FROM apikey WHERE id = 2');
+    const cfgPath = getConfigJsonPath();
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const rawCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        if (Object.prototype.hasOwnProperty.call(rawCfg, 'hypixelApiKey')) {
+          delete rawCfg.hypixelApiKey;
+          fs.writeFileSync(cfgPath, JSON.stringify(rawCfg, null, 2));
+        }
+      } catch (_) {}
+    }
+    res.json({ success: true, message: 'Hypixel API key removed' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

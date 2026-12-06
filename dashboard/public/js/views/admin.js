@@ -532,10 +532,33 @@ const AdminView = {
     if (!container) return;
 
     try {
-      const res = await API.get('/api/admin/system/info');
+      const [res, hkRes] = await Promise.all([
+        API.get('/api/admin/system/info'),
+        API.get('/api/admin/hypixel-key').catch(() => ({ data: { configured: false, maskedKey: '', source: 'none' } }))
+      ]);
       const { tables, os, process: proc } = res.data;
+      const hk = hkRes?.data || { configured: false, maskedKey: '', source: 'none' };
 
       container.innerHTML = `
+        <div style="margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h4 style="font-size:1.05rem;font-weight:700;">Hypixel API Key</h4>
+              <p style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">
+                Used for Hypixel player, SkyBlock, Bedwars, and Rank stats across both the bot and dashboard.
+              </p>
+            </div>
+            <span class="badge-tag ${hk.configured ? 'success' : 'danger'}" id="admin-hypixel-key-badge">
+              ${hk.configured ? `Configured (${hk.source}): ${hk.maskedKey}` : 'Not Set'}
+            </span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="password" id="admin-hypixel-key-input" class="form-input" placeholder="Enter Hypixel API Key (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)" style="flex:1;min-width:260px;font-family:var(--font-mono);" autocomplete="off" />
+            <button class="btn btn-primary" onclick="AdminView.saveHypixelKey()">Save Key</button>
+            ${hk.configured ? `<button class="btn btn-danger" onclick="AdminView.removeHypixelKey()">Remove Key</button>` : ''}
+          </div>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div>
             <h4 style="font-size:1.05rem;font-weight:700;">PM2 Bot Process Engine</h4>
@@ -823,6 +846,30 @@ const AdminView = {
           </div>`;
       }).join('')}</div>`;
     } catch (err) { el.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`; }
+  },
+
+  async saveHypixelKey() {
+    const input = document.getElementById('admin-hypixel-key-input');
+    const apiKey = input?.value.trim() || '';
+    if (!apiKey) return Toasts.warning('Please enter a Hypixel API key');
+    try {
+      await API.post('/api/admin/hypixel-key', { apiKey });
+      Toasts.success('Hypixel API key saved');
+      this.loadSystemInfo();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async removeHypixelKey() {
+    if (!confirm('Remove the stored Hypixel API key?')) return;
+    try {
+      await API.delete('/api/admin/hypixel-key');
+      Toasts.success('Hypixel API key removed');
+      this.loadSystemInfo();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
   }
 };
 
