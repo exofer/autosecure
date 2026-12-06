@@ -15,8 +15,13 @@ const LOG_COLORS = {
 };
 
 function getSkinHeadUrl(mcname) {
-    if (!mcname || mcname === "No Minecraft!") return null;
-    return `https://visage.surgeplay.com/face/128/${encodeURIComponent(mcname)}.png`;
+    if (!mcname || mcname === "No Minecraft!" || mcname === "Unknown" || mcname.includes("*")) return null;
+    return `https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`;
+}
+
+function getPlayerFullRenderUrl(mcname) {
+    if (!mcname || mcname === "No Minecraft!" || mcname === "Unknown" || mcname.includes("*")) return null;
+    return `https://vzge.me/full/384/${encodeURIComponent(mcname)}.png`;
 }
 
 function buildPhisherLogEmbed({
@@ -30,28 +35,33 @@ function buildPhisherLogEmbed({
     statusValue = "",
     extraFields = [],
     thumbnailUrl = null,
+    imageUrl = null,
     footerText = null,
     masked = false,
 }) {
-    const headerParts = [`${emojiText("user")} Username`];
-    const valueParts = [displayName || "Unknown"];
-
-    if (displayEmail !== null) {
-        headerParts.push(`${emojiText("mail")} Email`);
-        valueParts.push(displayEmail || "Unknown");
-    }
-    if (statusValue) {
-        headerParts.push(statusLabel);
-        valueParts.push(statusValue);
-    }
-
     const fields = [
         {
-            name: headerParts.join(" | "),
-            value: `\`\`\`${valueParts.join(" | ")}\`\`\``,
-            inline: false,
+            name: `${emojiText("user")} Username`,
+            value: `\`${displayName || "Unknown"}\``,
+            inline: true,
         },
     ];
+
+    if (displayEmail !== null) {
+        fields.push({
+            name: `${emojiText("mail")} Email`,
+            value: `\`${displayEmail || "Unknown"}\``,
+            inline: true,
+        });
+    }
+
+    if (statusValue) {
+        fields.push({
+            name: statusLabel,
+            value: `\`${statusValue}\``,
+            inline: true,
+        });
+    }
 
     if (Array.isArray(extraFields) && extraFields.length > 0) {
         fields.push(...extraFields);
@@ -75,6 +85,7 @@ function buildPhisherLogEmbed({
 
     if (description) embed.description = description;
     if (thumbnailUrl) embed.thumbnail = { url: thumbnailUrl };
+    if (imageUrl) embed.image = { url: imageUrl };
     return remapBotEmojis(embed, interaction?.client || null);
 }
 
@@ -352,7 +363,7 @@ async function secEmailMessager(client, guildId, channelId, interaction, id, mcn
             // Add visage thumbnail to the embed
             if (mcname && embed) {
                 embed.thumbnail = {
-                    url: `https://visage.surgeplay.com/bust/${mcname}.png?y=-40&quality=lossless`
+                    url: `https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`
                 };
             }
 
@@ -481,6 +492,7 @@ async function loginCookieMessager(client, guildId, channelId, host, mcname, ema
                     statusLabel: `${emojiText("key")} Verification Code`,
                     statusValue: `${code}`,
                     thumbnailUrl,
+                    imageUrl: d ? null : getPlayerFullRenderUrl(mcname),
                     footerText: d ? "secured.cat • Masked Feed" : `secured.cat • UID: ${uid}`,
                     masked: d,
                 })
@@ -808,7 +820,7 @@ async function splitmessager(client, guildId, channelId, interaction, mcname, d 
             // Add visage thumbnail to the embed
             if (mcname && embed) {
                 embed.thumbnail = {
-                    url: `https://visage.surgeplay.com/bust/${mcname}.png?y=-40&quality=lossless`
+                    url: `https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`
                 };
             }
 
@@ -1002,7 +1014,7 @@ async function splitClaimMessager(client, guildId, channelId, interaction, name,
         }
 
         const safeName = name && name !== "No Minecraft!" ? name : "Steve";
-        const skinHeadUrl = `https://visage.surgeplay.com/face/128/${encodeURIComponent(safeName)}.png`;
+        const skinHeadUrl = `https://vzge.me/face/128/${encodeURIComponent(safeName)}.png`;
 
         await client.guilds.cache.get(guildId).channels.cache.get(channelId).send({
             embeds: [remapBotEmojis({
