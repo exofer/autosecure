@@ -426,11 +426,11 @@ const AccountDetailView = {
               <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);">
                 <div>
                   <label class="form-label" style="font-size:0.72rem;">Donut SMP Days ($0.50/d)</label>
-                  <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+                  <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="${Number(stats?.donut?.playtimeDays ?? acc.valueBreakdown?.donutDays ?? 0)}" oninput="AccountDetailView.recalculateDetailValue()" />
                 </div>
                 <div>
                   <label class="form-label" style="font-size:0.72rem;">Donut SMP Coins M ($0.04/M)</label>
-                  <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="0" oninput="AccountDetailView.recalculateDetailValue()" />
+                  <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="${Number(stats?.donut?.moneyMillions ?? acc.valueBreakdown?.donutCoinsMillions ?? 0)}" oninput="AccountDetailView.recalculateDetailValue()" />
                 </div>
                 <label class="form-checkbox-label" style="padding:4px 0;">
                   <input type="checkbox" id="detail-donut-plus" onchange="AccountDetailView.recalculateDetailValue()" />
@@ -558,18 +558,32 @@ const AccountDetailView = {
             <section class="sc-card sc-detail-section" aria-label="Account statistics">
               <div class="sc-panel-head">
                 <h2 class="sc-panel-title">Server Statistics</h2>
-                <div class="sc-tabs" style="margin:0;">
+                <div class="sc-tabs" style="margin:0;flex-wrap:wrap;">
                   ${[
                     ['bedwars', 'BedWars'],
                     ['skywars', 'SkyWars'],
                     ['skyblock', 'SkyBlock'],
-                    ['general', 'General']
+                    ['general', 'General'],
+                    ['donut', 'DonutSMP']
                   ].map(([sid, slabel]) => `
                     <button type="button" class="sc-tab-btn ${this.activeStatTab === sid ? 'active' : ''}" style="padding:4px 10px;font-size:0.74rem;" onclick="AccountDetailView.switchStatTab('${sid}')">${slabel}</button>
                   `).join('')}
                 </div>
               </div>
-              ${stats ? `
+              ${this.activeStatTab === 'donut' ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 12px;">
+                  <span style="font-size:0.78rem;color:var(--text-muted);">Live data from <code>donutapi.xyz</code></span>
+                  ${!isSharedView ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-donut" onclick="AccountDetailView.refreshDonutStats()">Fetch / Refresh DonutSMP</button>` : ''}
+                </div>
+                ${stats?.donut ? `
+                  <div class="sc-stats-grid">
+                    <div class="sc-stat-box"><span class="sc-micro-label">BALANCE</span><div class="sc-stat-num is-accent">${this.formatCoins(stats.donut.money)}</div><span class="sc-stat-sub">${stats.donut.moneyMillions}M coins</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">PLAYTIME</span><div class="sc-stat-num">${stats.donut.playtimeDays}d</div><span class="sc-stat-sub">${stats.donut.playtimeHours}h total</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">SHARDS</span><div class="sc-stat-num">${Number(stats.donut.shards || 0).toLocaleString()}</div><span class="sc-stat-sub">Mobs: ${Number(stats.donut.mobsKilled || 0).toLocaleString()}</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">KILLS / DEATHS</span><div class="sc-stat-num">${stats.donut.kills || 0} / ${stats.donut.deaths || 0}</div><span class="sc-stat-sub">Broken: ${Number(stats.donut.brokenBlocks || 0).toLocaleString()}</span></div>
+                  </div>
+                ` : `<p class="sc-empty-sub">No DonutSMP stats fetched yet. Click <b>Fetch / Refresh DonutSMP</b> above.</p>`}
+              ` : stats ? `
                 <div class="sc-stats-grid" style="margin-top:12px;">
                   ${this.activeStatTab === 'bedwars' ? `
                     <div class="sc-stat-box"><span class="sc-micro-label">BEDWARS STAR</span><div class="sc-stat-num">${stats.bedwars?.level || 0}&#9733;</div><span class="sc-stat-sub">FKDR: ${stats.bedwars?.fkdr || 0}</span></div>
@@ -895,6 +909,29 @@ const AccountDetailView = {
       }
     } catch (err) {
       Toasts.error(err.message || 'Failed to save account');
+      App.buttonReset(btn);
+    }
+  },
+
+  async refreshDonutStats() {
+    if (!this.currentUid) return;
+    const btn = document.getElementById('btn-refresh-donut');
+    App.buttonLoading(btn, 'Fetching...');
+    try {
+      const res = await API.post(`/api/accounts/${encodeURIComponent(this.currentUid)}/refresh-donut`, {});
+      if (res.success && res.data) {
+        this.currentAccount = res.data;
+        this.activeStatTab = 'donut';
+        const container = document.getElementById('view-content');
+        if (container) {
+          container.innerHTML = this.buildAccountPageHtml(res.data, { isSharedView: false });
+          this._startTotpTicker();
+        }
+        Toasts.success('DonutSMP stats updated');
+      }
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to fetch DonutSMP stats');
+    } finally {
       App.buttonReset(btn);
     }
   },

@@ -44,6 +44,9 @@ const ToolsView = {
           <button class="tab-btn ${this.activeTool === 'value' ? 'active' : ''}" onclick="ToolsView.switchTool('value')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#chart"/></svg> Value Calculator
           </button>
+          <button class="tab-btn ${this.activeTool === 'donut' ? 'active' : ''}" onclick="ToolsView.switchTool('donut')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#coins"/></svg> DonutSMP Stats
+          </button>
         </div>
 
         <div class="card-body">
@@ -275,6 +278,20 @@ const ToolsView = {
                   <div style="display:flex;justify-content:space-between;"><span>Starting Price</span><span style="font-family:var(--font-mono);">$4.75</span></div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- TOOL 11: DONUTSMP STATS -->
+          <div id="tool-view-donut" style="${this.activeTool === 'donut' ? 'display:block' : 'display:none'}">
+            <div style="max-width:660px;">
+              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
+                Look up live DonutSMP player balance, playtime, shards, kills, and blocks via <code>donutapi.xyz</code>.
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                <input type="text" id="tool-donut-username" class="form-input" placeholder="Minecraft username (e.g. Notch)" style="flex:1;min-width:220px;" />
+                <button class="btn btn-primary" onclick="ToolsView.runDonutStats()">Lookup DonutSMP</button>
+              </div>
+              <div id="tool-donut-result" style="display:none;"></div>
             </div>
           </div>
         </div>
@@ -710,6 +727,29 @@ const ToolsView = {
         }
       }
     } catch (_) {}
+  },
+
+  async runDonutStats() {
+    const username = document.getElementById('tool-donut-username')?.value.trim();
+    if (!username) return Toasts.warning('Please enter a Minecraft username');
+    const out = document.getElementById('tool-donut-result');
+    out.style.display = 'block';
+    out.innerHTML = App.waveDots('Fetching DonutSMP stats...', 'sm');
+
+    try {
+      const res = await API.post('/api/tools/donut/stats', { username });
+      const s = res.data.stats;
+      out.innerHTML = `
+        <div class="sc-stats-grid">
+          <div class="sc-stat-box"><span class="sc-micro-label">BALANCE</span><div class="sc-stat-num is-accent">${OverviewView.formatCoins(s.money)}</div><span class="sc-stat-sub">${s.moneyMillions}M coins</span></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">PLAYTIME</span><div class="sc-stat-num">${s.playtimeDays}d</div><span class="sc-stat-sub">${s.playtimeHours}h total</span></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">SHARDS</span><div class="sc-stat-num">${Number(s.shards || 0).toLocaleString()}</div><span class="sc-stat-sub">Mobs: ${Number(s.mobsKilled || 0).toLocaleString()}</span></div>
+          <div class="sc-stat-box"><span class="sc-micro-label">KILLS / DEATHS</span><div class="sc-stat-num">${s.kills} / ${s.deaths}</div><span class="sc-stat-sub">Broken: ${Number(s.brokenBlocks || 0).toLocaleString()}</span></div>
+        </div>
+      `;
+    } catch (err) {
+      out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;">${AccountDetailView.escapeHtml(err.message)}</div>`;
+    }
   }
 };
 

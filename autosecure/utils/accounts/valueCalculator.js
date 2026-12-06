@@ -285,15 +285,17 @@ function calculateAccountValueFromRecord(account = {}, stats = null, extra = nul
   const rank = parsedStats?.rank || account.rank || 'None';
   const gifted = parsedStats?.giftedranks ?? parsedStats?.gifted ?? account.gifted ?? 0;
 
+  const donut = parsedStats?.donut || null;
+
   return calculateAccountValue({
     username: account.username || account.newName || parsedStats?.name || '',
     rank,
     gifted,
     skyblockNetworth: parsedStats?.skyblock || account.networth || 0,
     capes,
-    donutDays: account.donutDays || 0,
-    donutCoinsMillions: account.donutCoinsMillions || 0,
-    donutPlus: Boolean(account.donutPlus),
+    donutDays: account.donutDays ?? donut?.playtimeDays ?? 0,
+    donutCoinsMillions: account.donutCoinsMillions ?? donut?.moneyMillions ?? 0,
+    donutPlus: Boolean(account.donutPlus ?? donut?.plus),
   });
 }
 

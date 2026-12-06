@@ -1,6 +1,7 @@
 const { queryParams } = require("./db");
 const getStats = require("../autosecure/utils/hypixelapi/getStats");
 const getuuid = require("../autosecure/utils/hypixelapi/getUUID");
+const { getDonutStats } = require("../autosecure/utils/donutapi/getDonutStats");
 const { autosecurelogs } = require("../autosecure/utils/embeds/autosecurelogs");
 
 function formatCapesForDb(capes) {
@@ -108,6 +109,15 @@ async function insertaccount(acc, uid, user, secureifnomc = true, flag) {
 
         let uuid = await getuuid(acc.oldName);
         stats = uuid ? await getStats(acc.oldName) : null;
+        try {
+            const ignForDonut = acc.oldName || acc.newName;
+            if (ignForDonut && ignForDonut !== "No Minecraft!") {
+                const donutRes = await getDonutStats(ignForDonut);
+                if (donutRes.ok && donutRes.stats) {
+                    stats = stats && typeof stats === 'object' ? { ...stats, donut: donutRes.stats } : { donut: donutRes.stats };
+                }
+            }
+        } catch (_) {}
         let networth = 0;
 
         if (stats) {

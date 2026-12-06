@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run } = require('../db');
+const { query, get, run, getConfig } = require('../db');
+const { getDonutStats } = require('../../../autosecure/utils/donutapi/getDonutStats');
 const {
   checkSSID,
   changeSkin,
@@ -248,6 +249,27 @@ router.post('/value', (req, res) => {
       donutPlus
     });
 
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// DonutSMP Stats Lookup (donutapi.xyz)
+router.post('/donut/stats', async (req, res) => {
+  try {
+    const username = String(req.body?.username || '').trim();
+    if (!username) return res.status(400).json({ success: false, error: 'Username is required' });
+
+    const envKey = process.env.DONUT_API_KEY && process.env.DONUT_API_KEY.trim();
+    const cfgKey = typeof getConfig()?.donutApiKey === 'string' ? getConfig().donutApiKey.trim() : '';
+    const dbRow = get('SELECT apikey FROM apikey WHERE id = 3');
+    const key = envKey || cfgKey || (dbRow?.apikey ? String(dbRow.apikey).trim() : null);
+
+    const result = await getDonutStats(username, key);
+    if (!result.ok) {
+      return res.status(result.needsKey ? 400 : 404).json({ success: false, error: result.error, needsKey: Boolean(result.needsKey) });
+    }
     res.json({ success: true, data: result });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

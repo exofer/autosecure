@@ -668,4 +668,84 @@ router.delete('/hypixel-key', (req, res) => {
   }
 });
 
+router.get('/donut-key', (req, res) => {
+  try {
+    const envKey = process.env.DONUT_API_KEY && process.env.DONUT_API_KEY.trim();
+    const cfg = getConfig() || {};
+    const cfgKey = typeof cfg.donutApiKey === 'string' ? cfg.donutApiKey.trim() : '';
+    const dbRow = get('SELECT apikey, time FROM apikey WHERE id = 3');
+    const dbKey = dbRow?.apikey ? String(dbRow.apikey).trim() : '';
+
+    const activeKey = envKey || cfgKey || dbKey || '';
+    const source = envKey ? 'env' : (cfgKey ? 'config.json' : (dbKey ? 'database' : 'none'));
+
+    res.json({
+      success: true,
+      data: {
+        configured: Boolean(activeKey),
+        maskedKey: maskKey(activeKey),
+        source,
+        updatedAt: dbRow?.time ? Number(dbRow.time) : null
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/donut-key', (req, res) => {
+  try {
+    const apiKey = String(req.body?.apiKey || '').trim();
+    if (!apiKey) {
+      return res.status(400).json({ success: false, error: 'DonutAPI key is required' });
+    }
+
+    const now = Date.now().toString();
+    const existing = get('SELECT id FROM apikey WHERE id = 3');
+    if (existing) {
+      run('UPDATE apikey SET apikey = ?, time = ? WHERE id = 3', [apiKey, now]);
+    } else {
+      run('INSERT INTO apikey (id, apikey, time) VALUES (3, ?, ?)', [apiKey, now]);
+    }
+
+    const cfgPath = getConfigJsonPath();
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const rawCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        if (Object.prototype.hasOwnProperty.call(rawCfg, 'donutApiKey')) {
+          rawCfg.donutApiKey = apiKey;
+          fs.writeFileSync(cfgPath, JSON.stringify(rawCfg, null, 2));
+        }
+      } catch (_) {}
+    }
+
+    res.json({
+      success: true,
+      message: 'DonutAPI key saved',
+      data: { configured: true, maskedKey: maskKey(apiKey), source: 'database' }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/donut-key', (req, res) => {
+  try {
+    run('DELETE FROM apikey WHERE id = 3');
+    const cfgPath = getConfigJsonPath();
+    if (fs.existsSync(cfgPath)) {
+      try {
+        const rawCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+        if (Object.prototype.hasOwnProperty.call(rawCfg, 'donutApiKey')) {
+          delete rawCfg.donutApiKey;
+          fs.writeFileSync(cfgPath, JSON.stringify(rawCfg, null, 2));
+        }
+      } catch (_) {}
+    }
+    res.json({ success: true, message: 'DonutAPI key removed' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 module.exports = router;

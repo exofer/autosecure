@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run } = require('../db');
+const { query, get, run, getConfig } = require('../db');
 const { insertAccountRecord } = require('../services/secureService');
 const { hashPasscode, generateShareToken, getFullAccountDetails } = require('../services/shareService');
 const { calculateAccountValueFromRecord } = require('../../../autosecure/utils/accounts/valueCalculator');
+const { getDonutStats } = require('../../../autosecure/utils/donutapi/getDonutStats');
 
 function assertAccountAccess(uid, user) {
   const account = get('SELECT * FROM accounts WHERE uid = ?', [uid]);
@@ -506,6 +507,43 @@ router.get('/export/recovery-codes', (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename="recovery_codes.txt"');
     const text = rows.map(r => `${r.email} -> ${r.recoverycode}`).join('\n');
     res.send(text);
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Refresh & store DonutSMP stats for an account via donutapi.xyz
+router.post('/:uid/refresh-donut', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const access = assertAccountAccess(uid, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ success: false, error: access.error });
+    }
+
+    const ign = access.account.username;
+    if (!ign || ign === 'No Minecraft!' || ign === 'Unknown') {
+      return res.status(400).json({ success: false, error: 'Account has no valid Minecraft username' });
+    }
+
+    const envKey = process.env.DONUT_API_KEY && process.env.DONUT_API_KEY.trim();
+    const cfgKey = typeof getConfig()?.donutApiKey === 'string' ? getConfig().donutApiKey.trim() : '';
+    const dbRow = get('SELECT apikey FROM apikey WHERE id = 3');
+    const key = envKey || cfgKey || (dbRow?.apikey ? String(dbRow.apikey).trim() : null);
+
+    const donutRes = await getDonutStats(ign, key);
+    if (!donutRes.ok) {
+      return res.status(donutRes.needsKey ? 400 : 404).json({ success: false, error: donutRes.error, needsKey: Boolean(donutRes.needsKey) });
+    }
+
+    let parsedStats = {};
+    if (access.account.stats_id && access.account.stats_id !== 'null') {
+      try { parsedStats = JSON.parse(access.account.stats_id) || {}; } catch (_) {}
+    }
+    parsedStats.donut = donutRes.stats;
+    run('UPDATE accounts SET stats_id = ? WHERE uid = ?', [JSON.stringify(parsedStats), uid]);
+
+    res.json({ success: true, data: getFullAccountDetails(uid) });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
