@@ -3,7 +3,7 @@ const SettingsView = {
   activeTab: 'appearance',
 
   accents: [
-    { id: 'rose', name: 'Rose', swatch: '#e84a9b', desc: 'secured.cat Rose' },
+    { id: 'rose', name: 'Rose', swatch: '#F06BCB', desc: 'secured.cat Rose Pink' },
     { id: 'mauve', name: 'Mauve', swatch: '#a855f7', desc: 'Soft violet-mauve' },
     { id: 'ember', name: 'Ember', swatch: '#f97316', desc: 'Warm ember' },
     { id: 'green', name: 'Green', swatch: '#10b981', desc: 'Emerald green' },

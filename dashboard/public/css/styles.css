@@ -2218,30 +2218,36 @@ re-icon svg {
 
 :root,
 body[data-accent="rose"] {
-  --bg-main: #09080c;
-  --bg-sidebar: rgba(14, 12, 19, 0.84);
-  --bg-card: rgba(20, 18, 26, 0.68);
-  --bg-card-hover: rgba(28, 25, 37, 0.78);
-  --bg-input: rgba(13, 11, 18, 0.85);
-  --border-color: rgba(255, 255, 255, 0.07);
-  --border-hover: rgba(255, 255, 255, 0.14);
+  --bg-main: #09090b;
+  --bg-stealth: #101014;
+  --bg-stealth-elevated: #17171d;
+  --bg-sidebar: rgba(16, 16, 21, 0.78);
+  --bg-card: rgba(16, 16, 21, 0.72);
+  --bg-card-hover: rgba(23, 23, 30, 0.88);
+  --bg-input: #0d0d11;
+  --border-color: rgba(255, 255, 255, 0.09);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-hover: rgba(240, 107, 203, 0.45);
+  --glass-ring: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-  --primary: #e84a9b;
-  --primary-blush: #f9a8d4;
-  --primary-soft: rgba(232, 74, 155, 0.14);
-  --primary-border: rgba(232, 74, 155, 0.42);
-  --primary-glow: rgba(232, 74, 155, 0.22);
-  --primary-hover: #f462ad;
-  --primary-gradient: linear-gradient(135deg, #e84a9b 0%, #c8327e 100%);
+  --primary: #F06BCB;
+  --primary-blush: #F4B6E1;
+  --primary-soft: rgba(240, 107, 203, 0.12);
+  --primary-border: rgba(240, 107, 203, 0.45);
+  --primary-glow: rgba(240, 107, 203, 0.22);
+  --primary-hover: #F584D7;
+  --primary-gradient: linear-gradient(135deg, #F06BCB 0%, #D94BA8 100%);
 
-  --success: #22c55e;
-  --warning: #f59e0b;
+  --success: #34d399;
+  --warning: #F06BCB;
   --danger: #ef4444;
   --info: #38bdf8;
 
-  --text-main: #f7f3f8;
-  --text-muted: #a496ae;
-  --text-dim: #7b6d86;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-dim: #8b8b96;
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 body[data-accent="mauve"] {
@@ -5649,19 +5655,71 @@ textarea {
 }
 
 /* ==========================================================================
-   secured.cat Frosted-Glass Obsidian-Plum Design System & Executive Shell
+   secured.cat Landing-Matched Design System (Stealth Black, Frosted Carbon, Outfit + Rose Pink)
    ========================================================================== */
 body {
-  background-color: #09080c;
+  background-color: #09090b;
+  color: #f4f4f5;
 }
 
-body[data-bg="horizon"] .sc-bg-layer {
-  background:
-    radial-gradient(ellipse 80% 45% at 50% -10%, var(--primary-glow), transparent 70%),
-    radial-gradient(ellipse 55% 35% at 85% 15%, rgba(120, 68, 178, 0.10), transparent 65%);
+h1, h2, h3, h4,
+.sc-page-title,
+.sc-panel-title,
+.card-title,
+.sc-brand-name {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  letter-spacing: -0.02em;
 }
 
-/* Glass Surfaces & Inner-Lit Borders */
+/* Landing-page Atmospheric Stealth Backdrop & Dot Grid */
+body[data-bg="horizon"] .atmo {
+  background: linear-gradient(180deg, #09090b 0%, #0d0d11 50%, #09090b 100%);
+}
+
+body[data-bg="horizon"] .atmo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0.5px, transparent 0.6px);
+  background-size: 28px 28px;
+}
+
+.atmo-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.atmo-orb-amber {
+  top: -12%;
+  right: 4%;
+  width: clamp(420px, 48vw, 760px);
+  height: clamp(420px, 48vw, 760px);
+  background: radial-gradient(circle, rgba(240, 107, 203, 0.11) 0%, rgba(244, 182, 225, 0.04) 45%, transparent 72%);
+}
+
+.atmo-orb-stealth {
+  top: 32%;
+  left: -8%;
+  width: clamp(380px, 42vw, 680px);
+  height: clamp(380px, 42vw, 680px);
+  background: radial-gradient(circle, rgba(244, 182, 225, 0.045) 0%, transparent 68%);
+}
+
+.atmo-orb-lower {
+  bottom: -15%;
+  right: 12%;
+  width: clamp(420px, 46vw, 720px);
+  height: clamp(420px, 46vw, 720px);
+  background: radial-gradient(circle, rgba(244, 182, 225, 0.08) 0%, transparent 70%);
+}
+
+body:not([data-bg="horizon"]) .atmo-orb {
+  display: none;
+}
+
+/* Frosted Carbon Surfaces & Hairline Ring */
 .card,
 .sc-card,
 .stat-card,
@@ -5671,39 +5729,60 @@ body[data-bg="horizon"] .sc-bg-layer {
   background: var(--bg-card);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px -6px rgba(0, 0, 0, 0.32);
+  border-radius: 16px;
+}
+
+.sc-account-card:hover,
+.account-card:hover,
+.stat-card:hover {
+  border-color: rgba(240, 107, 203, 0.45);
+  box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.42);
+}
+
+.btn-primary {
+  background: var(--primary-gradient);
+  color: #09090b;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 4px 18px var(--primary-glow);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 22px rgba(240, 107, 203, 0.32);
 }
 
 .modal-container,
 .modal-box,
 .sc-cmdk-modal {
-  background: rgba(26, 23, 34, 0.88) !important;
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 64px rgba(0, 0, 0, 0.65);
+  background: rgba(16, 16, 21, 0.92) !important;
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 64px rgba(0, 0, 0, 0.65);
 }
 
-/* Sticky 56px Frosted Topbar */
+/* Sticky 56px Frosted Carbon Topbar */
 .sc-desktop-topbar {
   position: sticky;
   top: 0;
   z-index: 45;
   height: 56px;
   min-height: 56px;
-  background: rgba(14, 12, 19, 0.72);
+  background: rgba(16, 16, 21, 0.72);
   backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Auto-Minimizing Left Rail (64px collapsed -> 248px on hover or pin) */
 .sc-sidebar {
-  background: rgba(12, 10, 17, 0.84);
+  background: rgba(16, 16, 21, 0.78);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   transition: width 220ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 220ms ease;
 }
 
