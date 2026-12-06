@@ -1,6 +1,7 @@
 const { AttachmentBuilder, EmbedBuilder } = require('discord.js');
 const { createTranscript } = require('discord-html-transcripts');
 const { TICKET_TYPES, GREY_ACCENT } = require('./ticketConstants');
+const { emojiText } = require('../../../autosecure/utils/emojis');
 
 function escHtml(str) {
   return String(str ?? '')
@@ -103,7 +104,7 @@ async function generateAndSaveTranscript({ client, channel, ticket, transcriptCh
 
   const summaryEmbed = new EmbedBuilder()
     .setColor(GREY_ACCENT)
-    .setTitle(`Ticket Transcript — ${ticket.ticket_id}`)
+    .setTitle(`${emojiText('download')} secured.cat Transcript — ${ticket.ticket_id}`)
     .setDescription(`**Channel:** \`#${channel.name}\`\n**Category:** ${typeInfo.label}`)
     .addFields(
       { name: 'Creator', value: creatorLabel, inline: true },
@@ -115,6 +116,7 @@ async function generateAndSaveTranscript({ client, channel, ticket, transcriptCh
       { name: 'Timestamps', value: `Created: <t:${Math.floor(ticket.created_at / 1000)}:F>\nClosed: <t:${Math.floor(closedAt / 1000)}:F>`, inline: false },
       { name: 'Ticket Events', value: eventsSummary.slice(0, 1020), inline: false }
     )
+    .setFooter({ text: 'secured.cat Support Archive' })
     .setTimestamp();
 
   if (attachmentUrls.length > 0) {

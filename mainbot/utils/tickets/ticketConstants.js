@@ -6,6 +6,7 @@ const TICKET_TYPES = {
     label: 'Securing Issue',
     categoryName: 'Tickets [Securing Issue]',
     emoji: '🛡️',
+    emojiKey: 'shield',
     shortDesc: 'Report errors that occur when trying to secure',
     instructions: [
       '• Describe what securing method you used (`OTP`, `Recovery Code`, `MS Auth`, or `Zyger`).',
@@ -18,6 +19,7 @@ const TICKET_TYPES = {
     label: 'License Issue',
     categoryName: 'Tickets [License Issue]',
     emoji: '🔑',
+    emojiKey: 'key',
     shortDesc: 'Transfer your license and resolve key or billing issues',
     instructions: [
       '• Provide your current license key (or order/transaction reference).',
@@ -30,6 +32,7 @@ const TICKET_TYPES = {
     label: 'Autosecure Issue',
     categoryName: 'Tickets [Autosecure Issue]',
     emoji: '🤖',
+    emojiKey: 'terminal',
     shortDesc: 'Report issues with the website or bots',
     instructions: [
       '• Specify whether the issue affects the web dashboard or a Discord bot.',
@@ -42,6 +45,7 @@ const TICKET_TYPES = {
     label: 'Suggestions',
     categoryName: 'Tickets [Suggestions]',
     emoji: '💡',
+    emojiKey: 'edit',
     shortDesc: 'Suggest features/improvements for the website or bots',
     instructions: [
       '• Clearly explain the feature or improvement you would like to see.',

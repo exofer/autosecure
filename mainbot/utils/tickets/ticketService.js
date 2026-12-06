@@ -26,6 +26,7 @@ const {
   buildEphemeralNotice
 } = require('./ticketComponents');
 const { generateAndSaveTranscript } = require('./ticketTranscript');
+const { emojiText } = require('../../../autosecure/utils/emojis');
 
 const STAFF_CHANNEL_ALLOW = [
   PermissionsBitField.Flags.ViewChannel,
@@ -425,7 +426,7 @@ async function closeTicketFlow(client, interaction, ticketId) {
   await refreshTicketPanelMessage(channel, finalTicket);
 
   await channel.send({
-    content: `🔒 Ticket \`${ticket.ticket_id}\` was closed by <@${interaction.user.id}>. Transcript archived in <#${transcriptRes.channel.id}>.`
+    content: `${emojiText('lock')} Ticket \`${ticket.ticket_id}\` was closed by <@${interaction.user.id}>. Transcript archived in <#${transcriptRes.channel.id}>.`
   }).catch(() => {});
 
   return interaction.editReply(
@@ -470,7 +471,7 @@ async function reopenTicketFlow(client, interaction, ticketId) {
   await refreshTicketPanelMessage(interaction.channel, updated);
 
   await interaction.channel.send({
-    content: `🔓 Ticket \`${ticket.ticket_id}\` was reopened by <@${interaction.user.id}>.`
+    content: `${emojiText('refresh')} Ticket \`${ticket.ticket_id}\` was reopened by <@${interaction.user.id}>.`
   }).catch(() => {});
 
   return interaction.editReply(
@@ -576,7 +577,7 @@ async function addUserToTicketFlow(client, interaction, targetUser) {
   await refreshTicketPanelMessage(interaction.channel, updated);
 
   await interaction.channel.send({
-    content: `➕ <@${targetUser.id}> was added to the ticket by <@${interaction.user.id}>.`
+    content: `${emojiText('plus')} <@${targetUser.id}> was added to the ticket by <@${interaction.user.id}>.`
   }).catch(() => {});
 
   return interaction.reply(
@@ -623,7 +624,7 @@ async function removeUserFromTicketFlow(client, interaction, targetUser) {
   await refreshTicketPanelMessage(interaction.channel, updated);
 
   await interaction.channel.send({
-    content: `➖ <@${targetUser.id}> was removed from the ticket by <@${interaction.user.id}>.`
+    content: `${emojiText('minus')} <@${targetUser.id}> was removed from the ticket by <@${interaction.user.id}>.`
   }).catch(() => {});
 
   return interaction.reply(

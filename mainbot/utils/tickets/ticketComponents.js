@@ -10,6 +10,7 @@ const {
   MessageFlags
 } = require('discord.js');
 const { TICKET_TYPES, GREY_ACCENT, CLOSED_ACCENT } = require('./ticketConstants');
+const { emojiText, btnEmoji } = require('../../../autosecure/utils/emojis');
 
 function buildTicketPanelMessage() {
   const selectMenu = new StringSelectMenuBuilder()
@@ -20,32 +21,34 @@ function buildTicketPanelMessage() {
         label: TICKET_TYPES.securing.label,
         value: TICKET_TYPES.securing.key,
         description: TICKET_TYPES.securing.shortDesc,
-        emoji: TICKET_TYPES.securing.emoji
+        emoji: btnEmoji(TICKET_TYPES.securing.emojiKey)
       },
       {
         label: TICKET_TYPES.license.label,
         value: TICKET_TYPES.license.key,
         description: TICKET_TYPES.license.shortDesc,
-        emoji: TICKET_TYPES.license.emoji
+        emoji: btnEmoji(TICKET_TYPES.license.emojiKey)
       },
       {
         label: TICKET_TYPES.autosecure.label,
         value: TICKET_TYPES.autosecure.key,
         description: TICKET_TYPES.autosecure.shortDesc,
-        emoji: TICKET_TYPES.autosecure.emoji
+        emoji: btnEmoji(TICKET_TYPES.autosecure.emojiKey)
       },
       {
         label: TICKET_TYPES.suggestions.label,
         value: TICKET_TYPES.suggestions.key,
         description: TICKET_TYPES.suggestions.shortDesc,
-        emoji: TICKET_TYPES.suggestions.emoji
+        emoji: btnEmoji(TICKET_TYPES.suggestions.emojiKey)
       }
     );
 
   const container = new ContainerBuilder()
     .setAccentColor(GREY_ACCENT)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent('## Secured.cat - Tickets')
+      new TextDisplayBuilder().setContent(
+        `## ${emojiText('ticket')} Secured.cat - Tickets\n-# Select a category below to open a private support channel.`
+      )
     )
     .addSeparatorComponents(
       new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
@@ -53,10 +56,10 @@ function buildTicketPanelMessage() {
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
         [
-          `**Securing Issue** - Report errors that occur when trying to secure`,
-          `**Autosecure Issue** - Report issues with the website or bots`,
-          `**License Issue** - Transfer your license and resolve key or billing issues`,
-          `**Suggestions** - Suggest features/improvements for the website or bots`
+          `${emojiText('shield')} **Securing Issue** - Report errors that occur when trying to secure`,
+          `${emojiText('terminal')} **Autosecure Issue** - Report issues with the website or bots`,
+          `${emojiText('key')} **License Issue** - Transfer your license and resolve key or billing issues`,
+          `${emojiText('edit')} **Suggestions** - Suggest features/improvements for the website or bots`
         ].join('\n')
       )
     )
@@ -80,21 +83,21 @@ function buildTicketChannelMessage(ticket) {
 
   const metaLines = [
     `**Ticket ID:** \`${ticket.ticket_id}\``,
-    `**Category:** ${typeInfo.emoji} ${typeInfo.label}`,
-    `**Status:** ${isClosed ? '🔒 Closed' : '🟢 Open'}`,
-    `**Creator:** <@${ticket.creator_id}> (\`${ticket.creator_id}\`)`,
-    `**Created:** <t:${createdSec}:F> (<t:${createdSec}:R>)`
+    `**Category:** ${emojiText(typeInfo.emojiKey || 'ticket')} ${typeInfo.label}`,
+    `**Status:** ${isClosed ? `${emojiText('lock')} Closed` : `${emojiText('check')} Open`}`,
+    `${emojiText('user')} **Creator:** <@${ticket.creator_id}> (\`${ticket.creator_id}\`)`,
+    `${emojiText('clock')} **Created:** <t:${createdSec}:F> (<t:${createdSec}:R>)`
   ];
 
   if (ticket.created_by_id && ticket.created_by_id !== ticket.creator_id) {
-    metaLines.push(`**Opened By Staff:** <@${ticket.created_by_id}>`);
+    metaLines.push(`${emojiText('shield')} **Opened By Staff:** <@${ticket.created_by_id}>`);
   }
   if (Array.isArray(ticket.added_users) && ticket.added_users.length > 0) {
-    metaLines.push(`**Added Users:** ${ticket.added_users.map(id => `<@${id}>`).join(', ')}`);
+    metaLines.push(`${emojiText('plus')} **Added Users:** ${ticket.added_users.map(id => `<@${id}>`).join(', ')}`);
   }
   if (isClosed && ticket.closed_by) {
     const closedSec = Math.floor((ticket.closed_at || Date.now()) / 1000);
-    metaLines.push(`**Closed By:** <@${ticket.closed_by}> (<t:${closedSec}:R>)`);
+    metaLines.push(`${emojiText('lock')} **Closed By:** <@${ticket.closed_by}> (<t:${closedSec}:R>)`);
   }
 
   const actionButtons = isClosed
@@ -103,31 +106,31 @@ function buildTicketChannelMessage(ticket) {
           .setCustomId(`ticket_v2|reopen|${ticket.ticket_id}`)
           .setLabel('Reopen Ticket')
           .setStyle(ButtonStyle.Success)
-          .setEmoji('🔓'),
+          .setEmoji(btnEmoji('refresh')),
         new ButtonBuilder()
           .setCustomId(`ticket_v2|delete_prompt|${ticket.ticket_id}`)
           .setLabel('Delete Ticket')
           .setStyle(ButtonStyle.Danger)
-          .setEmoji('🗑️')
+          .setEmoji(btnEmoji('cross'))
       ]
     : [
         new ButtonBuilder()
           .setCustomId(`ticket_v2|close|${ticket.ticket_id}`)
           .setLabel('Close Ticket')
           .setStyle(ButtonStyle.Secondary)
-          .setEmoji('🔒'),
+          .setEmoji(btnEmoji('lock')),
         new ButtonBuilder()
           .setCustomId(`ticket_v2|delete_prompt|${ticket.ticket_id}`)
           .setLabel('Delete Ticket')
           .setStyle(ButtonStyle.Danger)
-          .setEmoji('🗑️')
+          .setEmoji(btnEmoji('cross'))
       ];
 
   const container = new ContainerBuilder()
     .setAccentColor(isClosed ? CLOSED_ACCENT : GREY_ACCENT)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
-        `## ${typeInfo.emoji} ${typeInfo.label} — \`${ticket.ticket_id}\``
+        `## ${emojiText(typeInfo.emojiKey || 'ticket')} ${typeInfo.label} — \`${ticket.ticket_id}\`\n-# secured.cat Support Desk`
       )
     )
     .addSeparatorComponents(
@@ -142,7 +145,7 @@ function buildTicketChannelMessage(ticket) {
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
         isClosed
-          ? `**Ticket Closed**\nThis ticket is currently closed. Staff can reopen it or permanently delete the channel after verifying the transcript.`
+          ? `${emojiText('lock')} **Ticket Closed**\nThis ticket is currently closed. Staff can reopen it or permanently delete the channel after verifying the transcript.`
           : `**${typeInfo.shortDesc}**\n\n**Instructions**\n${typeInfo.instructions}`
       )
     )
@@ -164,7 +167,7 @@ function buildDeleteConfirmMessage(ticketId) {
     .setAccentColor(0xef4444)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
-        `### Confirm Permanent Deletion\nAre you sure you want to permanently delete ticket \`${ticketId}\`?\nA complete HTML transcript will be verified and saved to **#ticket-transcripts** before deletion.`
+        `### ${emojiText('warn')} Confirm Permanent Deletion\nAre you sure you want to permanently delete ticket \`${ticketId}\`?\nA complete HTML transcript will be verified and saved to **#ticket-transcripts** before deletion.`
       )
     )
     .addActionRowComponents(
@@ -173,7 +176,7 @@ function buildDeleteConfirmMessage(ticketId) {
           .setCustomId(`ticket_v2|delete_confirm|${ticketId}`)
           .setLabel('Confirm Delete')
           .setStyle(ButtonStyle.Danger)
-          .setEmoji('🗑️'),
+          .setEmoji(btnEmoji('cross')),
         new ButtonBuilder()
           .setCustomId(`ticket_v2|delete_cancel|${ticketId}`)
           .setLabel('Cancel')
@@ -188,10 +191,11 @@ function buildDeleteConfirmMessage(ticketId) {
 }
 
 function buildEphemeralNotice(title, body, accentColor = GREY_ACCENT) {
+  const iconKey = accentColor === 0x22c55e ? 'check' : (accentColor === 0xef4444 ? 'cross' : (accentColor === 0xf59e0b ? 'warn' : 'ticket'));
   const container = new ContainerBuilder()
     .setAccentColor(accentColor)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`### ${title}\n${body}`)
+      new TextDisplayBuilder().setContent(`### ${emojiText(iconKey)} ${title}\n${body}`)
     );
 
   return {
