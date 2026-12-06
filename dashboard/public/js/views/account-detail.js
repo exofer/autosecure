@@ -65,6 +65,9 @@ const AccountDetailView = {
 
   _startTotpTicker() {
     if (this._totpTimer) clearInterval(this._totpTimer);
+    if (!this.currentAccount?.secretkey || this.currentAccount.secretkey === 'Disabled') {
+      return;
+    }
     const update = async () => {
       const ring = document.getElementById('totp-ring-progress');
       const secEl = document.getElementById('totp-sec-text');
@@ -86,30 +89,65 @@ const AccountDetailView = {
     this._totpTimer = setInterval(update, 1000);
   },
 
+  _getCapeImageUrl(name) {
+    const low = String(name || '').toLowerCase().replace(/[’`]/g, "'");
+    const fileMap = [
+      ['minecon 2016', 'MINECON_2016_Cape.png'],
+      ['minecon 2015', 'MINECON_2015_Cape.png'],
+      ['minecon 2013', 'MINECON_2013_Cape.png'],
+      ['minecon 2012', 'MINECON_2012_Cape.png'],
+      ['minecon 2011', 'MINECON_2011_Cape.png'],
+      ['minecon 2019', 'MINECON_2019_Cape.png'],
+      ['mojang classic', 'Mojang_Classic_Cape.png'],
+      ['mojang studios', 'Mojang_Studios_Cape.png'],
+      ['mojang', 'Mojang_Cape.png'],
+      ['mojira', 'Moderator_Cape.png'],
+      ['migrator', 'Migrator_Cape.png'],
+      ['vanilla', 'Vanilla_Cape.png'],
+      ['pan', 'The_Pan_Cape.png'],
+      ["founder's", "Founder's_Cape.png"],
+      ['founders', "Founder's_Cape.png"],
+      ['common', 'Common_Cape_BE.png'],
+      ['cherry', 'Cherry_Blossom_Cape_JE.png'],
+      ['purple heart', 'Purple_Heart_Cape_JE.png'],
+      ["follower's", "Follower's_Cape_JE.png"],
+      ['followers', "Follower's_Cape_JE.png"],
+      ['mcc', 'MCC_15th_Year_Cape_JE.png'],
+      ['15th anniversary', '15th_Anniversary_Cape_JE.png'],
+      ['creeper', '15th_Anniversary_Cape_JE.png'],
+      ['copper', 'Copper_Cape.png'],
+      ['cobalt', 'Cobalt_Cape_render.png'],
+      ['crafter', 'Crafter_Cape_JE.png'],
+      ['experience', 'Minecraft_Experience_Cape_JE.png'],
+      ['moonlight', 'Moonlight_Trail_Cape_JE.png'],
+      ['realms', 'Realms_MapMaker_Cape.png'],
+      ['mapmaker', 'Realms_MapMaker_Cape.png'],
+      ['scrolls', 'Scrolls_Champion_Cape.png'],
+      ['translator', 'Translator_Cape.png'],
+      ['home', 'Home_Cape_JE.png'],
+      ['menace', 'Menace_Cape_JE.png'],
+      ['oxeye', 'OxeyeCape.png'],
+      ['progress pride', 'Progress_Pride_Cape_rv3.png'],
+      ['pride', 'Progress_Pride_Cape_rv3.png']
+    ];
+    for (const [key, filename] of fileMap) {
+      if (low.includes(key)) {
+        return `https://minecraft.wiki/wiki/Special:FilePath/${encodeURIComponent(filename)}`;
+      }
+    }
+    return null;
+  },
+
   _renderCapeSvg(name) {
-    const low = String(name || '').toLowerCase();
-    let bg = '#6366f1';
-    let fg = '#e0e7ff';
-    if (low.includes('minecon 2016')) { bg = '#1e293b'; fg = '#f8fafc'; }
-    else if (low.includes('minecon 2015')) { bg = '#0f766e'; fg = '#99f6e4'; }
-    else if (low.includes('minecon 2013')) { bg = '#15803d'; fg = '#bbf7d0'; }
-    else if (low.includes('minecon 2012')) { bg = '#1d4ed8'; fg = '#fde047'; }
-    else if (low.includes('minecon 2011')) { bg = '#b91c1c'; fg = '#fecaca'; }
-    else if (low.includes('cobalt')) { bg = '#2563eb'; fg = '#93c5fd'; }
-    else if (low.includes('mojang')) { bg = '#dc2626'; fg = '#ffffff'; }
-    else if (low.includes('founder')) { bg = '#b45309'; fg = '#fde68a'; }
-    else if (low.includes('pan')) { bg = '#9333ea'; fg = '#f3e8ff'; }
-    else if (low.includes('purple')) { bg = '#7e22ce'; fg = '#e9d5ff'; }
-    else if (low.includes('copper')) { bg = '#c2410c'; fg = '#fed7aa'; }
-    else if (low.includes('scrolls')) { bg = '#854d0e'; fg = '#fef08a'; }
-    return `
-      <svg width="24" height="36" viewBox="0 0 12 18" shape-rendering="crispEdges" style="border-radius:3px;flex-shrink:0;border:1px solid rgba(255,255,255,0.14);" aria-hidden="true">
-        <rect width="12" height="18" fill="${bg}"/>
-        <rect x="2" y="2" width="8" height="2" fill="${fg}" opacity="0.85"/>
-        <rect x="4" y="5" width="4" height="6" fill="${fg}" opacity="0.9"/>
-        <rect x="2" y="13" width="8" height="2" fill="${fg}" opacity="0.55"/>
-      </svg>
-    `;
+    const url = this._getCapeImageUrl(name);
+    if (url) {
+      return `
+        <img src="${url}" alt="${this.escapeHtml(name)}" loading="lazy"
+             style="width:26px;height:40px;object-fit:contain;image-rendering:pixelated;border-radius:3px;flex-shrink:0;"
+             onerror="this.style.display='none'" />
+      `;
+    }
+    return `<svg class="sc-ic" width="20" height="20" style="flex-shrink:0;color:var(--primary-blush);" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>`;
   },
 
   async refreshSsidToken() {
@@ -443,23 +481,29 @@ const AccountDetailView = {
                   <div class="sc-cred-row">
                     <div class="sc-cred-info">
                       <span class="sc-micro-label">2FA TOTP Code &amp; Secret</span>
-                      <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
-                        <code id="totp-live-code" class="sc-cred-val is-accent" style="font-size:1.05rem;font-weight:700;">${acc.secretkey && acc.secretkey !== 'Disabled' ? '••••••' : 'Disabled'}</code>
-                        <code class="sc-cred-val" style="font-size:0.75rem;color:var(--text-dim);">${this.escapeHtml(acc.secretkey || 'Disabled')}</code>
-                      </div>
+                      ${acc.secretkey && acc.secretkey !== 'Disabled' ? `
+                        <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
+                          <code id="totp-live-code" class="sc-cred-val is-accent" style="font-size:1.05rem;font-weight:700;">••••••</code>
+                          <code class="sc-cred-val" style="font-size:0.75rem;color:var(--text-dim);">${this.escapeHtml(acc.secretkey)}</code>
+                        </div>
+                      ` : `
+                        <code class="sc-cred-val" style="color:var(--text-dim);">Disabled</code>
+                      `}
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;">
-                      <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;" title="TOTP Refresh Timer">
-                        <svg class="sc-totp-ring" viewBox="0 0 36 36">
-                          <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
-                          <circle id="totp-ring-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/>
-                        </svg>
-                        <span id="totp-sec-text" class="sc-timer" style="position:absolute;font-size:0.62rem;font-family:var(--font-mono);color:var(--text-main);">30s</span>
+                    ${acc.secretkey && acc.secretkey !== 'Disabled' ? `
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;" title="TOTP Refresh Timer">
+                          <svg class="sc-totp-ring" viewBox="0 0 36 36">
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                            <circle id="totp-ring-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                          </svg>
+                          <span id="totp-sec-text" class="sc-timer" style="position:absolute;font-size:0.62rem;font-family:var(--font-mono);color:var(--text-main);">30s</span>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText(document.getElementById('totp-live-code')?.textContent || '${this.escapeHtml(acc.secretkey)}', '2FA Code')" aria-label="Copy 2FA">
+                          <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
+                        </button>
                       </div>
-                      <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText(document.getElementById('totp-live-code')?.textContent || '${this.escapeHtml(acc.secretkey || '')}', '2FA Code')" aria-label="Copy 2FA">
-                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
-                      </button>
-                    </div>
+                    ` : ''}
                   </div>
                 </div>
               ` : ''}
