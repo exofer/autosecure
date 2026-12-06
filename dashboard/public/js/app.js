@@ -160,7 +160,7 @@ const App = {
     }
     if (raw.startsWith('share/')) {
       const token = decodeURIComponent(raw.slice('share/'.length));
-      this.navigate('share', { token }, false);
+      window.location.replace(`/share/${encodeURIComponent(token)}`);
       return;
     }
     if (raw.startsWith('builder/')) {

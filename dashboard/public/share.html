@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>secured.cat | Shared Account</title>
+  <link rel="icon" type="image/png" href="/assets/secured-cat-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    body {
+      background: #09080c;
+      color: #f7f3f8;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .share-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(232, 74, 155, 0.22), transparent 70%),
+        radial-gradient(ellipse 55% 35% at 85% 15%, rgba(120, 68, 178, 0.10), transparent 65%);
+    }
+    .share-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    .share-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(20, 18, 26, 0.68);
+      backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+    .share-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #f7f3f8;
+      text-decoration: none;
+    }
+    .share-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 9999;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(26, 23, 34, 0.94);
+      border: 1px solid rgba(232, 74, 155, 0.45);
+      color: #f7f3f8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+  </style>
+</head>
+<body data-accent="rose" data-bg="horizon">
+  <div class="share-bg" aria-hidden="true"></div>
+  <main class="share-shell">
+    <header class="share-brand-bar">
+      <a href="/landing" class="share-brand-left">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="rgba(232,74,155,0.14)" stroke="rgba(232,74,155,0.42)" stroke-width="1.2"/>
+          <path d="M9 11.5L12 7.5L14.5 10.5H17.5L20 7.5L23 11.5V17.2C23 21.3 19.9 24.4 16 25.5C12.1 24.4 9 21.3 9 17.2V11.5Z" stroke="#e84a9b" stroke-width="1.6" stroke-linejoin="round" fill="rgba(232,74,155,0.12)"/>
+          <circle cx="13.5" cy="15.5" r="1.1" fill="#f9a8d4"/>
+          <circle cx="18.5" cy="15.5" r="1.1" fill="#f9a8d4"/>
+          <path d="M14.5 18.8C15.4 19.6 16.6 19.6 17.5 18.8" stroke="#f9a8d4" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>secured.cat</span>
+      </a>
+      <span class="badge-tag info" id="share-user-pill">Shared Snapshot</span>
+    </header>
+
+    <div id="share-root">
+      <div class="sc-card sc-share-lock-card" style="text-align:center;padding:36px;">
+        <p style="color:var(--text-muted);">Loading shared account...</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="share-toast" id="share-toast"></div>
+
+  <script>
+    const SharePage = {
+      token: null,
+      passcode: null,
+      account: null,
+      currentUser: null,
+      activeTab: 'general',
+      activeStatTab: 'bedwars',
+      passwordVisible: false,
+      totpTimer: null,
+
+      esc(v) {
+        return String(v ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      },
+
+      toast(msg) {
+        const el = document.getElementById('share-toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(this._toastT);
+        this._toastT = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      },
+
+      async copy(text, label) {
+        try {
+          await navigator.clipboard.writeText(String(text || ''));
+          this.toast(`Copied ${label || 'text'}`);
+        } catch {
+          this.toast('Copy failed');
+        }
+      },
+
+      formatCoins(num) {
+        const n = Number(num) || 0;
+        if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B`;
+        if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+        if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+        return String(Math.round(n));
+      },
+
+      getCapeUrl(name) {
+        const low = String(name || '').toLowerCase().replace(/[’`]/g, "'");
+        const map = [
+          ['minecon 2016', 'MINECON_2016_Cape.png'],
+          ['minecon 2015', 'MINECON_2015_Cape.png'],
+          ['minecon 2013', 'MINECON_2013_Cape.png'],
+          ['minecon 2012', 'MINECON_2012_Cape.png'],
+          ['minecon 2011', 'MINECON_2011_Cape.png'],
+          ['minecon 2019', 'MINECON_2019_Cape.png'],
+          ['mojang classic', 'Mojang_Classic_Cape.png'],
+          ['mojang studios', 'Mojang_Studios_Cape.png'],
+          ['mojang', 'Mojang_Cape.png'],
+          ['mojira', 'Moderator_Cape.png'],
+          ['migrator', 'Migrator_Cape.png'],
+          ['vanilla', 'Vanilla_Cape.png'],
+          ['pan', 'The_Pan_Cape.png'],
+          ["founder's", "Founder's_Cape.png"],
+          ['founders', "Founder's_Cape.png"],
+          ['common', 'Common_Cape_BE.png'],
+          ['cherry', 'Cherry_Blossom_Cape_JE.png'],
+          ['purple heart', 'Purple_Heart_Cape_JE.png'],
+          ["follower's", "Follower's_Cape_JE.png"],
+          ['followers', "Follower's_Cape_JE.png"],
+          ['mcc', 'MCC_15th_Year_Cape_JE.png'],
+          ['15th anniversary', '15th_Anniversary_Cape_JE.png'],
+          ['copper', 'Copper_Cape.png'],
+          ['cobalt', 'Cobalt_Cape_render.png'],
+          ['crafter', 'Crafter_Cape_JE.png'],
+          ['experience', 'Minecraft_Experience_Cape_JE.png'],
+          ['moonlight', 'Moonlight_Trail_Cape_JE.png'],
+          ['realms', 'Realms_MapMaker_Cape.png'],
+          ['scrolls', 'Scrolls_Champion_Cape.png'],
+          ['translator', 'Translator_Cape.png'],
+          ['home', 'Home_Cape_JE.png'],
+          ['menace', 'Menace_Cape_JE.png'],
+          ['oxeye', 'OxeyeCape.png']
+        ];
+        for (const [k, file] of map) {
+          if (low.includes(k)) return `https://minecraft.wiki/wiki/Special:FilePath/${encodeURIComponent(file)}`;
+        }
+        return null;
+      },
+
+      async computeTotp(secretRaw) {
+        try {
+          const clean = String(secretRaw || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+          if (!clean || clean === 'DISABLED') return null;
+          const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+          let bits = '';
+          for (const c of clean) {
+            const idx = alphabet.indexOf(c);
+            if (idx >= 0) bits += idx.toString(2).padStart(5, '0');
+          }
+          const bytes = [];
+          for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+          if (!bytes.length || !window.crypto?.subtle) return null;
+          const counter = Math.floor(Date.now() / 1000 / 30);
+          const buf = new ArrayBuffer(8);
+          new DataView(buf).setUint32(4, counter);
+          const key = await crypto.subtle.importKey('raw', new Uint8Array(bytes), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+          const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, buf));
+          const offset = sig[sig.length - 1] & 0xf;
+          const bin = ((sig[offset] & 0x7f) << 24) | (sig[offset + 1] << 16) | (sig[offset + 2] << 8) | sig[offset + 3];
+          return String(bin % 1000000).padStart(6, '0');
+        } catch {
+          return null;
+        }
+      },
+
+      startTotpTicker() {
+        if (this.totpTimer) clearInterval(this.totpTimer);
+        if (!this.account?.secretkey || this.account.secretkey === 'Disabled') return;
+        const tick = async () => {
+          const ring = document.getElementById('totp-ring-progress');
+          const secEl = document.getElementById('totp-sec-text');
+          const codeEl = document.getElementById('totp-live-code');
+          const rem = 30 - (Math.floor(Date.now() / 1000) % 30);
+          if (secEl) secEl.textContent = `${rem}s`;
+          if (ring) {
+            const circ = 2 * Math.PI * 14;
+            ring.style.strokeDasharray = `${circ}`;
+            ring.style.strokeDashoffset = `${circ * (1 - rem / 30)}`;
+          }
+          if (codeEl) {
+            const code = await this.computeTotp(this.account.secretkey);
+            if (code) codeEl.textContent = code;
+          }
+        };
+        tick();
+        this.totpTimer = setInterval(tick, 1000);
+      },
+
+      async init() {
+        const m = window.location.pathname.match(/^\/share\/([^/]+)\/?$/);
+        this.token = m ? decodeURIComponent(m[1]) : '';
+        if (!this.token) {
+          this.renderError('Invalid share link.');
+          return;
+        }
+
+        // Silently check if viewer is logged into secured.cat
+        try {
+          const meRes = await fetch('/api/auth/me', { credentials: 'include' });
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            if (meData?.user) {
+              this.currentUser = meData.user;
+              const pill = document.getElementById('share-user-pill');
+              if (pill) pill.textContent = `Logged in as ${meData.user.username}`;
+            }
+          }
+        } catch {}
+
+        try {
+          const res = await fetch(`/api/share/${encodeURIComponent(this.token)}`);
+          const payload = await res.json();
+          if (!res.ok || !payload.success) throw new Error(payload.error || 'Share link not found or expired');
+          const meta = payload.data;
+          document.getElementById('share-root').innerHTML = `
+            <div class="sc-share-gate">
+              <section class="sc-card sc-share-lock-card">
+                <h1 class="sc-page-title">Shared Account Protected</h1>
+                <p class="sc-page-subtitle">Enter the passcode to view <strong>${this.esc(meta.username)}</strong> (${this.esc(meta.ownsmc)}).</p>
+                <form class="sc-share-unlock-form" onsubmit="SharePage.unlock(); return false;">
+                  <input type="password" id="unlock-passcode-input" class="form-input" placeholder="Enter passcode..." required autofocus />
+                  <button type="submit" id="btn-unlock" class="btn btn-primary">Unlock Account</button>
+                </form>
+                <p id="unlock-err" class="sc-unlock-error" style="display:none;"></p>
+              </section>
+            </div>
+          `;
+        } catch (err) {
+          this.renderError(err.message);
+        }
+      },
+
+      renderError(msg) {
+        document.getElementById('share-root').innerHTML = `
+          <div class="sc-share-gate">
+            <section class="sc-card sc-share-lock-card">
+              <h1 class="sc-page-title">Share Link Unavailable</h1>
+              <p class="sc-page-subtitle">${this.esc(msg)}</p>
+            </section>
+          </div>
+        `;
+      },
+
+      async unlock() {
+        const input = document.getElementById('unlock-passcode-input');
+        const errEl = document.getElementById('unlock-err');
+        const btn = document.getElementById('btn-unlock');
+        const passcode = input ? input.value : '';
+        if (errEl) errEl.style.display = 'none';
+        if (btn) { btn.disabled = true; btn.textContent = 'Unlocking...'; }
+
+        try {
+          const res = await fetch(`/api/share/${encodeURIComponent(this.token)}/unlock`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode })
+          });
+          const payload = await res.json();
+          if (!res.ok || !payload.success) throw new Error(payload.error || 'Incorrect passcode');
+          this.passcode = passcode;
+          this.account = payload.data;
+          this.renderAccount();
+        } catch (err) {
+          if (errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+          if (btn) { btn.disabled = false; btn.textContent = 'Unlock Account'; }
+        }
+      },
+
+      async saveToMyAccounts() {
+        const btn = document.getElementById('btn-save-account');
+        if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+        try {
+          const res = await fetch(`/api/share/${encodeURIComponent(this.token)}/save`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ passcode: this.passcode })
+          });
+          const payload = await res.json();
+          if (!res.ok || !payload.success) throw new Error(payload.error || 'Failed to save');
+          this.toast(payload.message || 'Saved to your account list');
+          if (btn) btn.textContent = 'Saved to My Accounts';
+        } catch (err) {
+          this.toast(err.message);
+          if (btn) { btn.disabled = false; btn.textContent = 'Save to My Accounts'; }
+        }
+      },
+
+      copyCombo() {
+        const a = this.account;
+        if (!a) return;
+        const combo = `${a.username || ''}:${a.email || ''}:${a.password || ''}:${a.recoverycode || ''}`;
+        this.copy(combo, 'Combo');
+      },
+
+      renderCredRow(label, val, copyLabel) {
+        return `
+          <div class="sc-cred-row">
+            <div class="sc-cred-info">
+              <span class="sc-micro-label">${label}</span>
+              <code class="sc-cred-val">${this.esc(val)}</code>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="SharePage.copy('${this.esc(val)}', '${copyLabel}')">Copy</button>
+          </div>
+        `;
+      },
+
+      renderAccount() {
+        const acc = this.account;
+        if (!acc) return;
+        const stats = acc.stats || null;
+        const extra = acc.extra || null;
+        const skyblock = stats?.skyblock?.find(p => p.current) || stats?.skyblock?.[0] || null;
+        const nwl = stats?.nwl && !isNaN(stats.nwl) ? Math.round(Number(stats.nwl)) : 0;
+        const rank = stats?.rank && stats.rank !== 'null' ? this.esc(stats.rank) : 'None';
+        const capesList = Array.isArray(acc.capesList) ? acc.capesList : [];
+        const has2fa = acc.secretkey && acc.secretkey !== 'Disabled';
+
+        document.getElementById('share-root').innerHTML = `
+          <div class="sc-detail-topbar" style="margin-bottom:16px;">
+            <span class="sc-micro-label">UNLOCKED SHARED ACCOUNT</span>
+            <div class="sc-detail-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="SharePage.copyCombo()">Copy Combo</button>
+              ${this.currentUser ? `<button type="button" class="btn btn-primary btn-sm" id="btn-save-account" onclick="SharePage.saveToMyAccounts()">+ Save to My Accounts</button>` : ''}
+            </div>
+          </div>
+
+          <div class="sc-inspector-layout">
+            <aside class="sc-inspector-sidebar">
+              <section class="sc-card sc-detail-section" style="text-align:center;">
+                <div class="sc-hero-avatar" style="margin:0 auto 12px;">
+                  <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right" onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'" alt="Skin" />
+                </div>
+                <h1 class="sc-page-title" style="font-size:1.35rem;">${this.esc(acc.username || 'Unknown')}</h1>
+                <div style="margin:8px 0;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;">
+                  <span class="badge-tag ${acc.ownsmc && !String(acc.ownsmc).includes('Failed') && acc.ownsmc !== 'No MC' ? 'success' : 'danger'}">${this.esc(acc.ownsmc || 'Unknown')}</span>
+                  ${rank !== 'None' ? `<span class="badge-tag warning">${rank}</span>` : ''}
+                </div>
+              </section>
+
+              <section class="sc-card sc-detail-section">
+                <div class="sc-panel-head">
+                  <h2 class="sc-panel-title">Account Value</h2>
+                  <span class="sc-val-num" style="color:var(--primary-blush);font-size:1.1rem;font-weight:800;font-family:var(--font-mono);">
+                    $${Number(acc.estimatedValue ?? 4.75).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${(acc.valueItems || [{ label: 'Starting Price', amount: 4.75 }]).map(i => `
+                    <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.72rem;">${this.esc(i.label)}: $${Number(i.amount).toFixed(2)}</span>
+                  `).join('')}
+                </div>
+              </section>
+
+              <section class="sc-card sc-detail-section">
+                <div class="sc-panel-head">
+                  <h2 class="sc-panel-title">Capes (${capesList.length})</h2>
+                </div>
+                ${capesList.length ? `
+                  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+                    ${capesList.map(c => {
+                      const u = this.getCapeUrl(c);
+                      return `
+                        <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+                          ${u ? `<img src="${u}" alt="${this.esc(c)}" style="width:26px;height:40px;object-fit:contain;image-rendering:pixelated;border-radius:3px;flex-shrink:0;" onerror="this.style.display='none'"/>` : ''}
+                          <span style="font-size:0.74rem;font-weight:600;line-height:1.2;">${this.esc(c)}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : `<p class="sc-empty-sub">No capes detected.</p>`}
+              </section>
+            </aside>
+
+            <div class="sc-inspector-main">
+              <section class="sc-card sc-detail-section">
+                <div class="sc-tabs" style="margin-bottom:16px;flex-wrap:wrap;">
+                  ${[['general','General'],['minecraft','Minecraft'],['ogi','OGI Info']].map(([id, lbl]) => `
+                    <button type="button" class="sc-tab-btn ${this.activeTab === id ? 'active' : ''}" onclick="SharePage.activeTab='${id}';SharePage.renderAccount();">${lbl}</button>
+                  `).join('')}
+                </div>
+
+                ${this.activeTab === 'general' ? `
+                  <div class="sc-cred-list">
+                    ${this.renderCredRow('Email Address', acc.email || 'None', 'Email')}
+                    <div class="sc-cred-row">
+                      <div class="sc-cred-info">
+                        <span class="sc-micro-label">Password</span>
+                        <code class="sc-cred-val">${this.passwordVisible ? this.esc(acc.password || 'None') : '••••••••••••'}</code>
+                      </div>
+                      <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="SharePage.passwordVisible=!SharePage.passwordVisible;SharePage.renderAccount();">Show/Hide</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="SharePage.copy('${this.esc(acc.password || '')}', 'Password')">Copy</button>
+                      </div>
+                    </div>
+                    ${this.renderCredRow('25-Digit Recovery Code', acc.recoverycode || 'None', 'Recovery Code')}
+                    ${this.renderCredRow('Secondary / Rescue Email', acc.secemail || 'None', 'Secondary Email')}
+                    <div class="sc-cred-row">
+                      <div class="sc-cred-info">
+                        <span class="sc-micro-label">2FA TOTP Code &amp; Secret</span>
+                        ${has2fa ? `
+                          <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
+                            <code id="totp-live-code" class="sc-cred-val is-accent" style="font-size:1.05rem;font-weight:700;">••••••</code>
+                            <code class="sc-cred-val" style="font-size:0.75rem;color:var(--text-dim);">${this.esc(acc.secretkey)}</code>
+                          </div>
+                        ` : `<code class="sc-cred-val" style="color:var(--text-dim);">Disabled</code>`}
+                      </div>
+                      ${has2fa ? `
+                        <div style="display:flex;align-items:center;gap:8px;">
+                          <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
+                            <svg class="sc-totp-ring" viewBox="0 0 36 36">
+                              <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                              <circle id="totp-ring-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+                            </svg>
+                            <span id="totp-sec-text" class="sc-timer" style="position:absolute;font-size:0.62rem;font-family:var(--font-mono);">30s</span>
+                          </div>
+                          <button type="button" class="btn btn-secondary btn-sm" onclick="SharePage.copy(document.getElementById('totp-live-code')?.textContent || '', '2FA Code')">Copy</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${this.activeTab === 'minecraft' ? `
+                  <div class="sc-meta-grid">
+                    <div class="sc-meta-item"><span class="sc-micro-label">Username</span><div class="sc-meta-val">${this.esc(acc.username || 'N/A')}</div></div>
+                    <div class="sc-meta-item"><span class="sc-micro-label">Ownership</span><div class="sc-meta-val">${this.esc(acc.ownsmc || 'Unknown')}</div></div>
+                    <div class="sc-meta-item"><span class="sc-micro-label">Created At</span><div class="sc-meta-val">${this.esc(extra?.creationdate || 'N/A')}</div></div>
+                    <div class="sc-meta-item"><span class="sc-micro-label">Session ID (SSID)</span><div class="sc-meta-val"><code>${this.esc(extra?.ssid ? String(extra.ssid).slice(0, 32) + '...' : 'Unavailable')}</code></div></div>
+                  </div>
+                ` : ''}
+
+                ${this.activeTab === 'ogi' ? `
+                  <div class="sc-meta-grid">
+                    <div class="sc-meta-item"><span class="sc-micro-label">Gamertag</span><div class="sc-meta-val">${this.esc(extra?.newgamertag || extra?.gtg || 'N/A')}</div></div>
+                    <div class="sc-meta-item"><span class="sc-micro-label">Creation Date</span><div class="sc-meta-val">${this.esc(extra?.creationdate || 'N/A')}</div></div>
+                  </div>
+                ` : ''}
+              </section>
+
+              <section class="sc-card sc-detail-section">
+                <div class="sc-panel-head">
+                  <h2 class="sc-panel-title">Server Statistics</h2>
+                  <div class="sc-tabs" style="margin:0;flex-wrap:wrap;">
+                    ${[['bedwars','BedWars'],['skywars','SkyWars'],['skyblock','SkyBlock'],['general','General'],['donut','DonutSMP']].map(([id, lbl]) => `
+                      <button type="button" class="sc-tab-btn ${this.activeStatTab === id ? 'active' : ''}" style="padding:4px 10px;font-size:0.74rem;" onclick="SharePage.activeStatTab='${id}';SharePage.renderAccount();">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+                ${this.activeStatTab === 'donut' ? (stats?.donut ? `
+                  <div class="sc-stats-grid" style="margin-top:12px;">
+                    <div class="sc-stat-box"><span class="sc-micro-label">BALANCE</span><div class="sc-stat-num is-accent">${this.formatCoins(stats.donut.money)}</div><span class="sc-stat-sub">${stats.donut.moneyMillions}M coins</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">PLAYTIME</span><div class="sc-stat-num">${stats.donut.playtimeDays}d</div><span class="sc-stat-sub">${stats.donut.playtimeHours}h total</span></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">SHARDS</span><div class="sc-stat-num">${Number(stats.donut.shards || 0).toLocaleString()}</div></div>
+                    <div class="sc-stat-box"><span class="sc-micro-label">KILLS / DEATHS</span><div class="sc-stat-num">${stats.donut.kills || 0} / ${stats.donut.deaths || 0}</div></div>
+                  </div>
+                ` : `<p class="sc-empty-sub">No DonutSMP stats stored.</p>`) : (stats ? `
+                  <div class="sc-stats-grid" style="margin-top:12px;">
+                    ${this.activeStatTab === 'bedwars' ? `<div class="sc-stat-box"><span class="sc-micro-label">BEDWARS</span><div class="sc-stat-num">${stats.bedwars?.level || 0}&#9733;</div><span class="sc-stat-sub">FKDR: ${stats.bedwars?.fkdr || 0}</span></div><div class="sc-stat-box"><span class="sc-micro-label">WINS</span><div class="sc-stat-num">${stats.bedwars?.wins || 0}</div></div>` : ''}
+                    ${this.activeStatTab === 'skywars' ? `<div class="sc-stat-box"><span class="sc-micro-label">SKYWARS</span><div class="sc-stat-num">${stats.skywars?.levels || 0}&#9733;</div></div><div class="sc-stat-box"><span class="sc-micro-label">WINS</span><div class="sc-stat-num">${stats.skywars?.wins || 0}</div></div>` : ''}
+                    ${this.activeStatTab === 'skyblock' ? `<div class="sc-stat-box"><span class="sc-micro-label">NETWORTH</span><div class="sc-stat-num is-accent">${this.formatCoins(skyblock?.networth || 0)}</div></div><div class="sc-stat-box"><span class="sc-micro-label">SB LEVEL</span><div class="sc-stat-num">${skyblock?.levels || 0}</div></div>` : ''}
+                    ${this.activeStatTab === 'general' ? `<div class="sc-stat-box"><span class="sc-micro-label">NETWORK LEVEL</span><div class="sc-stat-num">${nwl}</div></div><div class="sc-stat-box"><span class="sc-micro-label">DUELS WINS</span><div class="sc-stat-num">${stats.duels?.wins || 0}</div></div>` : ''}
+                  </div>
+                ` : `<p class="sc-empty-sub">No Hypixel statistics stored.</p>`)}
+              </section>
+            </div>
+          </div>
+        `;
+        this.startTotpTicker();
+      }
+    };
+
+    SharePage.init();
+  </script>
+</body>
+</html>

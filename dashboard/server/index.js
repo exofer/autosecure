@@ -72,6 +72,11 @@ app.get('/api-docs', (req, res) => {
   res.sendFile(path.join(publicDir, 'api-docs.html'));
 });
 
+// Standalone public share page (completely separate from dashboard shell)
+app.get('/share/:token', (req, res) => {
+  res.sendFile(path.join(publicDir, 'share.html'));
+});
+
 // Authentication, registration, sessions & Discord account linking
 app.use('/api/auth', require('./routes/auth'));
 
