@@ -75,6 +75,10 @@ const App = {
 
     // Listen to hash changes
     window.addEventListener('hashchange', () => {
+      if (this._suppressHashChange) {
+        this._suppressHashChange = false;
+        return;
+      }
       this.navigateFromHash();
     });
 
@@ -135,6 +139,16 @@ const App = {
       this.navigate('share', { token }, false);
       return;
     }
+    if (raw.startsWith('builder/')) {
+      const tab = decodeURIComponent(raw.slice('builder/'.length));
+      this.navigate('builder', { tab }, false);
+      return;
+    }
+    if (raw.startsWith('settings/')) {
+      const tab = decodeURIComponent(raw.slice('settings/'.length));
+      this.navigate('settings', { tab }, false);
+      return;
+    }
     const viewKey = raw || 'overview';
     this.navigate(viewKey, {}, false);
   },
@@ -144,12 +158,19 @@ const App = {
     this.currentView = viewKey;
 
     if (updateHash) {
+      let nextHash = viewKey;
       if (viewKey === 'account' && params.uid) {
-        window.location.hash = `account/${encodeURIComponent(params.uid)}`;
+        nextHash = `account/${encodeURIComponent(params.uid)}`;
       } else if (viewKey === 'share' && params.token) {
-        window.location.hash = `share/${encodeURIComponent(params.token)}`;
-      } else {
-        window.location.hash = viewKey;
+        nextHash = `share/${encodeURIComponent(params.token)}`;
+      } else if (viewKey === 'builder' && params.tab) {
+        nextHash = `builder/${encodeURIComponent(params.tab)}`;
+      } else if (viewKey === 'settings' && params.tab) {
+        nextHash = `settings/${encodeURIComponent(params.tab)}`;
+      }
+      if (window.location.hash !== `#${nextHash}`) {
+        this._suppressHashChange = true;
+        window.location.hash = nextHash;
       }
     }
 
