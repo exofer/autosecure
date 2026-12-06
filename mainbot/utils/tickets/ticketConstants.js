@@ -57,8 +57,9 @@ const TICKET_TYPES = {
 
 const PANEL_CHANNEL_NAME = 'tickets';
 const TRANSCRIPT_CHANNEL_NAME = 'ticket-transcripts';
-const GREY_ACCENT = 0x6b7280;
-const CLOSED_ACCENT = 0x4b5563;
+const BRAND_ACCENT = 0xe84a9b;
+const GREY_ACCENT = BRAND_ACCENT;
+const CLOSED_ACCENT = 0xf59e0b;
 
 function getConfiguredAdminRoleIds(guild) {
   const candidates = [];
@@ -82,6 +83,7 @@ module.exports = {
   TICKET_TYPES,
   PANEL_CHANNEL_NAME,
   TRANSCRIPT_CHANNEL_NAME,
+  BRAND_ACCENT,
   GREY_ACCENT,
   CLOSED_ACCENT,
   getConfiguredAdminRoleIds,
