@@ -5,16 +5,14 @@ const LicenseView = {
     container.innerHTML = App.waveDots('Loading license & billing credentials...', 'lg');
 
     try {
-      const [res, plansRes, ordersRes] = await Promise.all([
+      const [res, plansRes] = await Promise.all([
         API.get('/api/license'),
-        API.get('/api/license/plans').catch(() => ({ data: { plans: [] } })),
-        API.get('/api/license/orders').catch(() => ({ data: [] }))
+        API.get('/api/license/plans').catch(() => ({ data: { plans: [] } }))
       ]);
       const lic = res.data;
       const plansData = plansRes.data || {};
       const plans = plansData.plans || [];
       const apiPlans = plansData.apiPlans || [];
-      const orders = ordersRes.data || [];
 
       container.innerHTML = `
         <!-- Active Plan Banner -->
@@ -116,29 +114,6 @@ const LicenseView = {
                     <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
                     Purchase in Discord
                   </button>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        ` : ''}
-
-        ${orders.length ? `
-          <section class="sc-card sc-detail-section" style="margin-bottom:20px;" aria-label="Recent orders">
-            <div class="sc-panel-head">
-              <h2 class="sc-panel-title">Recent Orders</h2>
-              <span class="sc-micro-label">HISTORY</span>
-            </div>
-            <div class="sc-info-rows">
-              ${orders.map(o => `
-                <div class="sc-info-row">
-                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <code class="sc-cred-val is-accent">${AccountDetailView.escapeHtml(o.order_ref)}</code>
-                    <span class="sc-info-val">${AccountDetailView.escapeHtml(o.plan_name)}</span>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="sc-info-val">$${Number(o.amount_usd).toFixed(2)}</span>
-                    <span class="badge-tag ${o.status === 'completed' ? 'success' : 'warning'}">${AccountDetailView.escapeHtml(o.status)}</span>
-                  </div>
                 </div>
               `).join('')}
             </div>
