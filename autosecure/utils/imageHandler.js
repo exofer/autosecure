@@ -3,7 +3,17 @@ const fs = require("fs");
 const path = require("path");
 const { AttachmentBuilder } = require("discord.js");
 
-const IMAGE_CHANNEL_ID = "1459536907955343392";
+function getHitImageChannelId() {
+  try {
+    const cfgPath = path.join(__dirname, "../../config.json");
+    if (fs.existsSync(cfgPath)) {
+      const cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+      const id = cfg.hitImageChannel || cfg.hitsChannel || cfg.hitimagechannel;
+      if (id && String(id).trim()) return String(id).trim();
+    }
+  } catch (_) {}
+  return "1459536907955343392";
+}
 
 async function generateAndSendImage(acc, interaction) {
   try {
@@ -41,10 +51,9 @@ async function generateAndSendImage(acc, interaction) {
       name: `${acc.newName}_stats.png`,
     });
 
-    // Fetch channel
-    const channel = await interaction.client.channels.fetch(
-      IMAGE_CHANNEL_ID
-    );
+    // Fetch channel from config.json (hitImageChannel)
+    const targetChannelId = getHitImageChannelId();
+    const channel = await interaction.client.channels.fetch(targetChannelId);
 
     if (!channel) return;
 
