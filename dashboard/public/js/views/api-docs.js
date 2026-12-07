@@ -489,11 +489,18 @@ Content-Type: application/json</pre>
 
       if (this._lastActiveHref !== activeHref) {
         this._lastActiveHref = activeHref;
+        const toc = document.querySelector('.sc-docs-toc');
         links.forEach(a => {
           const match = a.getAttribute('href') === activeHref;
           a.classList.toggle('is-active', match);
-          if (match) {
-            a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          if (match && toc) {
+            const top = a.offsetTop;
+            const bottom = top + a.offsetHeight;
+            if (top < toc.scrollTop) {
+              toc.scrollTop = Math.max(0, top - 12);
+            } else if (bottom > toc.scrollTop + toc.clientHeight) {
+              toc.scrollTop = bottom - toc.clientHeight + 12;
+            }
           }
         });
       }
