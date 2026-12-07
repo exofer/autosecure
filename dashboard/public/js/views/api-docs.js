@@ -468,29 +468,53 @@ Content-Type: application/json</pre>
   },
 
   _bindScrollSpy() {
+    const updateActive = () => {
+      const links = Array.from(document.querySelectorAll('.sc-docs-toc-link[href^="#"]'));
+      if (!links.length) return;
+
+      const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40);
+      let activeHref = links[0].getAttribute('href');
+
+      if (atBottom) {
+        activeHref = links[links.length - 1].getAttribute('href');
+      } else {
+        for (const a of links) {
+          const id = a.getAttribute('href').slice(1);
+          const target = document.getElementById(id);
+          if (target && target.getBoundingClientRect().top <= 165) {
+            activeHref = `#${id}`;
+          }
+        }
+      }
+
+      if (this._lastActiveHref !== activeHref) {
+        this._lastActiveHref = activeHref;
+        links.forEach(a => {
+          const match = a.getAttribute('href') === activeHref;
+          a.classList.toggle('is-active', match);
+          if (match) {
+            a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        });
+      }
+    };
+
+    updateActive();
+
     if (this._spyBound) return;
     this._spyBound = true;
     let ticking = false;
-    const onScroll = () => {
-      ticking = false;
-      const links = Array.from(document.querySelectorAll('.sc-docs-toc-link[href^="#"]'));
-      if (!links.length) return;
-      const y = window.scrollY + 140;
-      let activeHref = links[0].getAttribute('href');
-      for (const a of links) {
-        const target = document.getElementById(a.getAttribute('href').slice(1));
-        if (target && target.getBoundingClientRect().top + window.scrollY <= y) {
-          activeHref = a.getAttribute('href');
-        }
-      }
-      links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === activeHref));
-    };
-    window.addEventListener('scroll', () => {
+    const schedule = () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(onScroll);
+        requestAnimationFrame(() => {
+          ticking = false;
+          updateActive();
+        });
       }
-    }, { passive: true });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('scroll', schedule, { passive: true, capture: true });
   },
 
   setLang(lang) {
