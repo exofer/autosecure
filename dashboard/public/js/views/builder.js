@@ -1120,6 +1120,8 @@ const BuilderView = {
 
   async saveEmbedConfig() {
     try {
+      this.embedData.componentsV2 = document.getElementById('emb-mode')?.value === 'v2';
+      this.embedData.separator = document.getElementById('emb-v2-separator')?.checked !== false;
       this.embedData.title = document.getElementById('emb-title')?.value || '';
       this.embedData.description = document.getElementById('emb-desc')?.value || '';
       this.embedData.color = document.getElementById('emb-color')?.value || '#00ff00';
