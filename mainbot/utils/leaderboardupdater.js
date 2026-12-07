@@ -6,7 +6,9 @@ const {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  AttachmentBuilder,
 } = require("discord.js");
+const { generateLeaderboardImage } = require("./leaderboardImage");
 
 /* =========================
    VISUAL CONFIG
@@ -51,7 +53,6 @@ async function updatemessageid(id, channelId) {
 ========================= */
 async function generateLeaderboardEmbeds(client) {
   try {
-    // Safely grab a server icon (no crashes)
     const guildIcon =
       client?.guilds?.cache?.first()?.iconURL({ size: 256 }) ?? null;
 
@@ -63,63 +64,33 @@ async function generateLeaderboardEmbeds(client) {
       "SELECT user_id, networth FROM leaderboard ORDER BY networth DESC LIMIT 10"
     );
 
-    let countDescription = "";
-    for (let i = 0; i < countLeaderboard.length; i++) {
-      const entry = countLeaderboard[i];
-      const hidden = await checkhidden(entry.user_id);
-      const user = hidden ? "`Hidden user`" : `<@${entry.user_id}>`;
-      const amount = Number(entry.amount) || 0;
+    const pngBuffer = await generateLeaderboardImage(client, {
+      countRows: countLeaderboard,
+      networthRows: networthLeaderboard,
+      checkHiddenFn: checkhidden,
+    });
 
-      countDescription +=
-        `**#${i + 1}** ${user}\n` +
-        `↳ Secured \`${amount.toLocaleString()}\` accounts\n\n`;
-    }
-
-    let networthDescription = "";
-    for (let i = 0; i < networthLeaderboard.length; i++) {
-      const entry = networthLeaderboard[i];
-      const hidden = await checkhidden(entry.user_id);
-      const user = hidden ? "`Hidden user`" : `<@${entry.user_id}>`;
-      const networth = shorten(Number(entry.networth) || 0);
-
-      networthDescription +=
-        `**#${i + 1}** ${user}\n` +
-        `↳ Networth \`${networth}\`\n\n`;
-    }
+    const attachment = new AttachmentBuilder(pngBuffer, {
+      name: "secured-cat-leaderboard.png",
+    });
 
     const leaderboardEmbed = new EmbedBuilder()
-      .setTitle("<:sc_trophy:1578646753346060422> AutoSecure Leaderboard")
+      .setTitle("<:sc_trophy:1578646753346060422> secured.cat — Live Leaderboard")
       .setDescription(
-        countDescription
-          ? `${DIVIDER}\n${countDescription.trim()}\n${DIVIDER}`
-          : "_No leaderboard data available._"
+        `Top 10 securers by **Accounts Secured** and **SkyBlock Networth**.`
       )
       .setColor(EMBED_COLOR)
-      .setThumbnail(guildIcon)
+      .setImage("attachment://secured-cat-leaderboard.png")
       .setFooter({
-        text: "AutoSecure • Leaderboard",
-        iconURL: guildIcon ?? undefined,
-      })
-      .setTimestamp();
-
-    const networthEmbed = new EmbedBuilder()
-      .setTitle("<:sc_shield:1578646739983007764> Networth Leaderboard")
-      .setDescription(
-        networthDescription
-          ? `${DIVIDER}\n${networthDescription.trim()}\n${DIVIDER}`
-          : "_No networth data available._"
-      )
-      .setColor(EMBED_COLOR)
-      .setThumbnail(guildIcon)
-      .setFooter({
-        text: "AutoSecure • Networth",
+        text: "secured.cat • Live Leaderboard",
         iconURL: guildIcon ?? undefined,
       })
       .setTimestamp();
 
     return {
       content: `🕒 Last updated: <t:${Math.floor(Date.now() / 1000)}:R>`,
-      embeds: [leaderboardEmbed, networthEmbed],
+      embeds: [leaderboardEmbed],
+      files: [attachment],
       components: [
         new ActionRowBuilder().addComponents(
           new ButtonBuilder()
@@ -191,7 +162,7 @@ async function startLeaderboardUpdater(client) {
 
   const interval = setInterval(
     () => updateLeaderboardMessage(client),
-    60 * 60 * 1000
+    5 * 60 * 1000
   );
 
   return () => clearInterval(interval);
@@ -199,6 +170,7 @@ async function startLeaderboardUpdater(client) {
 
 module.exports = {
   startLeaderboardUpdater,
+  updateLeaderboardMessage,
   getMessageId,
   generateLeaderboardEmbeds,
   updatemessageid,

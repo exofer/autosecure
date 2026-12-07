@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require('discord.js');
 const { queryParams } = require('../../../db/database');
+const { updateLeaderboardMessage } = require('../../utils/leaderboardupdater');
 
 module.exports = {
   name: 'hideleaderboard',
@@ -33,7 +34,7 @@ module.exports = {
 
     const lbshown = newValue === 1
       ? "Set to: Shown \nYou won't be hidden on leaderboard anymore!"
-      : "Set to: Hidden \nYou'll now be shown as Hidden User! (The next time the leaderboard refreshes)";
+      : "Set to: Hidden \nYou'll now be shown as Hidden User!";
 
     const embed = new EmbedBuilder()
       .setColor(0xF06BCB)
@@ -41,5 +42,6 @@ module.exports = {
       .setDescription(lbshown);
 
     await interaction.editReply({ embeds: [embed] });
+    updateLeaderboardMessage(client).catch(() => {});
   }
 };
