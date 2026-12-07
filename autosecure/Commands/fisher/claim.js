@@ -29,14 +29,13 @@ module.exports = {
       settings = settings[0];
 
       const isBotOwner = interaction.user.id === client.username;
-      const hasAllRole = Boolean(interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "all"));
       const hasClaimRole = Boolean(
         (settings.claim_role && interaction.member?.roles?.cache?.has(String(settings.claim_role))) ||
         interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "claim")
       );
       let user = null;
 
-      if (!isBotOwner && !hasAllRole) {
+      if (!isBotOwner) {
         user = await client.queryParams(`SELECT * FROM users WHERE user_id=? AND child=?`, [client.username, interaction.user.id]);
 
         if (user.length === 0) {
@@ -88,7 +87,7 @@ module.exports = {
         } else {
           const { acc, uid, mcname } = hit;
 
-          if (isBotOwner || hasAllRole) {
+          if (isBotOwner) {
             await handleBotOwnerClaim(client, interaction, acc, uid, guildId, channelId, name);
           } else if (user?.split > 1) {
             await handleSplitClaim(client, interaction, acc, uid, guildId, channelId, name, user);
