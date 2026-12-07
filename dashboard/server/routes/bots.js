@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run, getDefaultDomain, queueBotSync } = require('../db');
+const { query, get, run, getDefaultDomain, getConfig, queueBotSync } = require('../db');
 
 // List bots
 router.get('/', (req, res) => {
@@ -150,6 +150,205 @@ router.get('/:id/config', (req, res) => {
     };
 
     res.json({ success: true, config: safeBot });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Get full Discord-/bots-equivalent settings & blacklists for a specific bot
+router.get('/:id/settings', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+
+    const botNum = bot.botnumber || 1;
+    const blacklistedUsers = query(
+      'SELECT id, user_id FROM blacklisted WHERE client_id = ? AND (botnumber = ? OR botnumber IS NULL)',
+      [bot.user_id, botNum]
+    );
+    const blacklistedEmails = query(
+      'SELECT id, email FROM blacklistedemails WHERE client_id = ? AND (botnumber = ? OR botnumber IS NULL)',
+      [bot.user_id, botNum]
+    );
+    const claimUsers = query(
+      'SELECT id, child, addedby, claiming FROM users WHERE user_id = ? AND (botnumber = ? OR botnumber IS NULL)',
+      [bot.user_id, botNum]
+    );
+
+    const cfg = getConfig() || {};
+    const safeBot = {
+      ...bot,
+      token: bot.token ? `${bot.token.slice(0, 8)}...${bot.token.slice(-4)}` : '',
+      hasToken: Boolean(bot.token)
+    };
+
+    res.json({
+      success: true,
+      data: {
+        bot: safeBot,
+        blacklistedUsers,
+        blacklistedEmails,
+        claimUsers,
+        availableDomains: Array.isArray(cfg.domains) ? cfg.domains : [getDefaultDomain()].filter(Boolean)
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Update bot settings (Identity, Autosecure modules/profile, Phisher/channels) and sync to running bot
+router.put('/:id/settings', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+
+    const body = req.body || {};
+    const boolCols = [
+      'auto_secure', 'changeprimary', 'change_ign', 'multiplayer', 'oauthapps',
+      'removedevices', 'changegamertag', 'signout', 'autoquarantine', 'checkban',
+      'claiming', 'changedob', 'changename', 'changepfp', 'changelanguage',
+      'secureifnomc', 'addzyger', 'subscribemail', 'validateusername', 'exploit',
+      'blacklistemails'
+    ];
+    const strCols = [
+      'prefix', 'activity', 'server_id', 'postserver', 'domain', 'aftersecure',
+      'ping', 'dob', 'name', 'pfp', 'language', 'webhook', 'verifymsg', 'oauth_link',
+      'logs_channel', 'notification_channel', 'hits_channel', 'users_channel',
+      'high_value_channel'
+    ];
+    const intCols = ['verification_type', 'high_value_threshold'];
+
+    const sets = [];
+    const params = [];
+
+    for (const col of boolCols) {
+      if (Object.prototype.hasOwnProperty.call(body, col)) {
+        sets.push(`${col} = ?`);
+        params.push(body[col] ? 1 : 0);
+      }
+    }
+    for (const col of strCols) {
+      if (Object.prototype.hasOwnProperty.call(body, col)) {
+        sets.push(`${col} = ?`);
+        params.push(String(body[col] ?? '').trim());
+      }
+    }
+    for (const col of intCols) {
+      if (Object.prototype.hasOwnProperty.call(body, col)) {
+        sets.push(`${col} = ?`);
+        params.push(parseInt(body[col], 10) || 0);
+      }
+    }
+
+    let tokenChanged = false;
+    if (typeof body.token === 'string' && body.token.trim() && !body.token.includes('...')) {
+      sets.push('token = ?');
+      params.push(body.token.trim());
+      tokenChanged = true;
+    }
+
+    if (!sets.length) {
+      return res.status(400).json({ success: false, error: 'No valid settings fields provided' });
+    }
+
+    params.push(id);
+    run(`UPDATE autosecure SET ${sets.join(', ')} WHERE id = ?`, params);
+
+    const botNum = bot.botnumber || 1;
+    if (tokenChanged) {
+      queueBotSync('restart_bot', bot.user_id, botNum);
+    } else {
+      if (Object.prototype.hasOwnProperty.call(body, 'activity')) {
+        queueBotSync('update_activity', bot.user_id, botNum, { activity: String(body.activity || '') });
+      }
+      queueBotSync('reload_config', bot.user_id, botNum);
+    }
+
+    res.json({ success: true, message: tokenChanged ? 'Settings saved and bot restarting with new token' : 'Bot settings saved and synced to live bot' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Blacklisted Users for a bot
+router.post('/:id/blacklist/users', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const targetId = String(req.body?.userId || '').trim();
+    if (!targetId) return res.status(400).json({ success: false, error: 'Discord User ID is required' });
+
+    const botNum = bot.botnumber || 1;
+    const exists = get('SELECT id FROM blacklisted WHERE client_id = ? AND botnumber = ? AND user_id = ?', [bot.user_id, botNum, targetId]);
+    if (!exists) {
+      run('INSERT INTO blacklisted (botnumber, client_id, user_id) VALUES (?, ?, ?)', [botNum, bot.user_id, targetId]);
+      queueBotSync('reload_config', bot.user_id, botNum);
+    }
+    res.json({ success: true, message: 'User added to bot blacklist' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/:id/blacklist/users/:targetId', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const botNum = bot.botnumber || 1;
+    run('DELETE FROM blacklisted WHERE client_id = ? AND (botnumber = ? OR botnumber IS NULL) AND user_id = ?', [bot.user_id, botNum, req.params.targetId]);
+    queueBotSync('reload_config', bot.user_id, botNum);
+    res.json({ success: true, message: 'User removed from bot blacklist' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Blacklisted Emails for a bot
+router.post('/:id/blacklist/emails', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!email) return res.status(400).json({ success: false, error: 'Email is required' });
+
+    const botNum = bot.botnumber || 1;
+    const exists = get('SELECT id FROM blacklistedemails WHERE client_id = ? AND botnumber = ? AND LOWER(email) = ?', [bot.user_id, botNum, email]);
+    if (!exists) {
+      run('INSERT INTO blacklistedemails (botnumber, client_id, email) VALUES (?, ?, ?)', [botNum, bot.user_id, email]);
+      queueBotSync('reload_config', bot.user_id, botNum);
+    }
+    res.json({ success: true, message: 'Email added to bot blacklist' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.delete('/:id/blacklist/emails', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const email = String(req.body?.email || req.query?.email || '').trim().toLowerCase();
+    const botNum = bot.botnumber || 1;
+    run('DELETE FROM blacklistedemails WHERE client_id = ? AND (botnumber = ? OR botnumber IS NULL) AND LOWER(email) = ?', [bot.user_id, botNum, email]);
+    queueBotSync('reload_config', bot.user_id, botNum);
+    res.json({ success: true, message: 'Email removed from bot blacklist' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
