@@ -39,46 +39,35 @@ function buildPhisherLogEmbed({
     footerText = null,
     masked = false,
 }) {
+    const botUser = interaction?.client?.user;
+    const cleanTitle = String(title || '').replace(/<a?:[^:]+:\d+>\s*/g, '').trim();
+    const statusLine = statusValue || cleanTitle || "Active";
+    const emailPart = displayEmail && displayEmail !== "Requesting Email" ? ` | ${displayEmail}` : "";
+
     const fields = [
         {
-            name: `${emojiText("user")} Username`,
-            value: `\`${displayName || "Unknown"}\``,
-            inline: true,
+            name: "Username | Status",
+            value: `\`\`\`${displayName || "Unknown"} | ${statusLine}${emailPart}\`\`\``,
+            inline: false,
         },
     ];
-
-    if (displayEmail !== null) {
-        fields.push({
-            name: `${emojiText("mail")} Email`,
-            value: `\`${displayEmail || "Unknown"}\``,
-            inline: true,
-        });
-    }
-
-    if (statusValue) {
-        fields.push({
-            name: statusLabel,
-            value: `\`${statusValue}\``,
-            inline: true,
-        });
-    }
 
     if (Array.isArray(extraFields) && extraFields.length > 0) {
         fields.push(...extraFields);
     }
 
     const embed = {
-        title,
         color,
         fields,
         author: masked
             ? { name: "secured.cat • Masked User Feed" }
             : {
-                  name: `${interaction.user.username} • ${interaction.user.id}`,
+                  name: `${interaction.user.username} | ${interaction.user.id}`,
                   icon_url: interaction.user.displayAvatarURL?.({ size: 64 }) || undefined,
               },
         footer: {
-            text: footerText || (masked ? "secured.cat • Masked Feed" : "secured.cat • Phisher Logs"),
+            text: footerText || (masked ? "secured.cat • Masked Feed" : `${botUser?.username || "secured.cat"} - Bot`),
+            icon_url: botUser?.displayAvatarURL?.({ size: 64 }) || undefined,
         },
         timestamp: new Date().toISOString(),
     };
@@ -134,81 +123,77 @@ const hideUsernameAndEmail = (mcname, email, hide = false) => {
 
 
 const createActionRows = (interaction, mcname = null, uid = null, id = null, d = false) => {
-    const emojiClient = interaction?.client || null;
-
     const banButton = new ButtonBuilder()
         .setCustomId(`ban|${interaction.user.id}`)
         .setLabel("Ban")
-        .setEmoji(btnEmoji("cross", emojiClient))
         .setStyle(ButtonStyle.Danger);
     const kickButton = new ButtonBuilder()
         .setCustomId(`kick|${interaction.user.id}`)
         .setLabel("Kick")
-        .setEmoji(btnEmoji("warn", emojiClient))
-        .setStyle(ButtonStyle.Danger);
-    const blacklistButton = new ButtonBuilder()
-        .setCustomId(`blacklist|${interaction.user.id}`)
-        .setLabel("Blacklist")
-        .setEmoji(btnEmoji("lock", emojiClient))
         .setStyle(ButtonStyle.Danger);
     const unbanButton = new ButtonBuilder()
         .setCustomId(`unban|${interaction.user.id}`)
         .setLabel("Unban")
-        .setEmoji(btnEmoji("check", emojiClient))
         .setStyle(ButtonStyle.Primary);
+    const blacklistButton = new ButtonBuilder()
+        .setCustomId(`blacklist|${interaction.user.id}`)
+        .setLabel("Blacklist")
+        .setStyle(ButtonStyle.Danger);
     const unblacklistButton = new ButtonBuilder()
         .setCustomId(`unblacklist|${interaction.user.id}`)
         .setLabel("Unblacklist")
-        .setEmoji(btnEmoji("refresh", emojiClient))
         .setStyle(ButtonStyle.Primary);
 
     const actionRow1 = new ActionRowBuilder().addComponents(
-        banButton, kickButton, blacklistButton, unbanButton, unblacklistButton
+        banButton, kickButton, unbanButton, blacklistButton, unblacklistButton
     );
 
-
-    const skyblockButton = new ButtonBuilder()
-        .setCustomId(`skyblock2|${mcname}`)
-        .setLabel("Skyblock")
-        .setEmoji(btnEmoji("island", emojiClient))
-        .setStyle(ButtonStyle.Secondary);
     const bedwarsButton = new ButtonBuilder()
         .setCustomId(`bedwars2|${mcname}`)
         .setLabel("Bedwars")
-        .setEmoji(btnEmoji("bed", emojiClient))
-        .setStyle(ButtonStyle.Secondary);
-    const skywarsButton = new ButtonBuilder()
-        .setCustomId(`skywars2|${mcname}`)
-        .setLabel("Skywars")
-        .setEmoji(btnEmoji("cloud", emojiClient))
+        .setEmoji("🛏️")
         .setStyle(ButtonStyle.Secondary);
     const duelsButton = new ButtonBuilder()
         .setCustomId(`duels2|${mcname}`)
         .setLabel("Duels")
-        .setEmoji(btnEmoji("sword", emojiClient))
+        .setEmoji("⚔️")
         .setStyle(ButtonStyle.Secondary);
-    const actionRow2 = new ActionRowBuilder().addComponents(duelsButton, skywarsButton, skyblockButton, bedwarsButton);
-
+    const skyblockButton = new ButtonBuilder()
+        .setCustomId(`skyblock2|${mcname}`)
+        .setLabel("Skyblock")
+        .setEmoji("💰")
+        .setStyle(ButtonStyle.Secondary);
+    const donutButton = new ButtonBuilder()
+        .setCustomId(`donut2|${mcname}`)
+        .setLabel("Donut")
+        .setEmoji("🍩")
+        .setStyle(ButtonStyle.Secondary);
+    const valueButton = new ButtonBuilder()
+        .setCustomId(`value2|${mcname}`)
+        .setLabel("Value")
+        .setEmoji("💎")
+        .setStyle(ButtonStyle.Secondary);
+    const actionRow2 = new ActionRowBuilder().addComponents(bedwarsButton, duelsButton, skyblockButton, donutButton, valueButton);
 
     const statusButton = new ButtonBuilder()
         .setCustomId(`status|${uid}`)
         .setLabel("Status")
-        .setEmoji(btnEmoji("clock", emojiClient))
-        .setStyle(ButtonStyle.Primary)
+        .setStyle(ButtonStyle.Primary);
     const retryButton = new ButtonBuilder()
         .setCustomId(`action|${id}`)
         .setLabel("Retry")
-        .setEmoji(btnEmoji("refresh", emojiClient))
         .setStyle(ButtonStyle.Primary);
     const actionRow3 = new ActionRowBuilder().addComponents(statusButton, retryButton);
-
 
     const dmbutton = new ButtonBuilder()
         .setCustomId(`dm|${interaction.user.id}`)
         .setLabel("DM")
-        .setEmoji(btnEmoji("mail", emojiClient))
-        .setStyle(ButtonStyle.Primary)
-    const actionRow4 = new ActionRowBuilder().addComponents(dmbutton);
+        .setStyle(ButtonStyle.Secondary);
+    const dmPresetButton = new ButtonBuilder()
+        .setCustomId(`dmpreset|${interaction.user.id}`)
+        .setLabel("DM Preset")
+        .setStyle(ButtonStyle.Secondary);
+    const actionRow4 = new ActionRowBuilder().addComponents(dmbutton, dmPresetButton);
 
     if (d) {
         return { actionRow2, actionRow4 };
