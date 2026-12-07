@@ -223,7 +223,7 @@ router.put('/:id/settings', (req, res) => {
       'prefix', 'activity', 'server_id', 'postserver', 'domain', 'aftersecure',
       'ping', 'dob', 'name', 'pfp', 'language', 'webhook', 'verifymsg', 'oauth_link',
       'logs_channel', 'notification_channel', 'hits_channel', 'users_channel',
-      'high_value_channel'
+      'high_value_channel', 'claim_role'
     ];
     const intCols = ['verification_type', 'high_value_threshold'];
 

@@ -33,6 +33,13 @@ try {
       }
     }
   }
+  const autoTbl = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='autosecure'").get();
+  if (autoTbl) {
+    const autoCols = db.prepare('PRAGMA table_info(autosecure)').all();
+    if (!autoCols.some(c => c.name === 'claim_role')) {
+      db.exec('ALTER TABLE autosecure ADD COLUMN claim_role TEXT');
+    }
+  }
   const hasAccounts = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='accounts'").get();
   const hasByUser = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='accountsbyuser'").get();
   const hasExtra = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='extrainformation'").get();

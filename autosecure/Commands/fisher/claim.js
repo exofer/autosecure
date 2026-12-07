@@ -21,9 +21,19 @@ module.exports = {
   callback: async (client, interaction) => {
     try {
       const name = interaction.options.getString("username");
+      let settings = await client.queryParams(`SELECT * FROM autosecure WHERE user_id=?`, [client.username]);
+      if (settings.length === 0) {
+        console.log(`Server not configured for ${client.user.tag}`);
+        return interaction.reply({ content: `This server isn't setup properly!`, ephemeral: true });
+      }
+      settings = settings[0];
+
       const isBotOwner = interaction.user.id === client.username;
       const hasAllRole = Boolean(interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "all"));
-      const hasClaimRole = Boolean(interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "claim"));
+      const hasClaimRole = Boolean(
+        (settings.claim_role && interaction.member?.roles?.cache?.has(String(settings.claim_role))) ||
+        interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "claim")
+      );
       let user = null;
 
       if (!isBotOwner && !hasAllRole) {
@@ -43,13 +53,6 @@ module.exports = {
           }
         }
       }
-
-      let settings = await client.queryParams(`SELECT * FROM autosecure WHERE user_id=?`, [client.username]);
-      if (settings.length === 0) {
-        console.log(`Server not configured for ${client.user.tag}`);
-        return interaction.reply({ content: `This server isn't setup properly!`, ephemeral: true });
-      }
-      settings = settings[0];
 
       if (settings.claiming === 0) {
         console.log(`Claiming disabled attempt by ${interaction.user.tag}`);

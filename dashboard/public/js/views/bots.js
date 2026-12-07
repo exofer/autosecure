@@ -331,6 +331,10 @@ const BotsView = {
                 <label class="form-label">High Value Threshold (Coins)</label>
                 <input type="number" id="bot-set-hv-thresh" class="form-input" value="${Number(b.high_value_threshold ?? 500000000)}" />
               </div>
+              <div class="form-group">
+                <label class="form-label">Claim Role ID</label>
+                <input type="text" id="bot-set-claim-role" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.claim_role || '')}" placeholder="Discord Role ID for /claim" />
+              </div>
             </div>
             <div class="form-group">
               <label class="form-label">Verify Message</label>
@@ -441,6 +445,7 @@ const BotsView = {
         users_channel: document.getElementById('bot-set-users-ch')?.value.trim() || '',
         high_value_channel: document.getElementById('bot-set-hv-ch')?.value.trim() || '',
         high_value_threshold: Number(document.getElementById('bot-set-hv-thresh')?.value || 500000000),
+        claim_role: document.getElementById('bot-set-claim-role')?.value.trim() || '',
         verifymsg: document.getElementById('bot-set-verifymsg')?.value || ''
       };
       const res = await API.put(`/api/bots/${botId}/settings`, payload);

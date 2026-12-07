@@ -100,7 +100,8 @@ const queries = {
     high_value_threshold INTEGER DEFAULT 500000000,
     activity TEXT,
     domain TEXT DEFAULT '${config.domains[0]}',
-    verification_type NUMBER DEFAULT 0
+    verification_type NUMBER DEFAULT 0,
+    claim_role TEXT
   )`,
 
   profiles: `CREATE TABLE IF NOT EXISTS profiles(

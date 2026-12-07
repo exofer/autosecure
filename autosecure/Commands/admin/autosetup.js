@@ -2,7 +2,8 @@ const {
   ChannelType,
   PermissionsBitField,
   ActionRowBuilder,
-  EmbedBuilder
+  EmbedBuilder,
+  ApplicationCommandOptionType
 } = require("discord.js");
 const config = require("../../../config.json");
 const getEmbed = require("../../utils/responses/getEmbed");
@@ -79,6 +80,14 @@ module.exports = {
   name: "autosetup",
   description: "Automatically create verify, hits, logs, claim (censored), high-value channels and ALL/Claim roles",
   sendembeds: true,
+  options: [
+    {
+      name: "claim_role",
+      description: "Optional existing role to use as the Claim role",
+      type: ApplicationCommandOptionType.Role,
+      required: false
+    }
+  ],
   callback: async (client, interaction) => {
     if (!interaction.inGuild()) {
       return interaction.reply({ content: "This command can only be used inside a Discord server.", ephemeral: true });
@@ -103,9 +112,20 @@ module.exports = {
       await guild.channels.fetch().catch(() => {});
       await guild.roles.fetch().catch(() => {});
 
-      // 1. Ensure Roles: ALL, Claim, and detect Member role
+      // 1. Ensure Roles: ALL, Claim (from option -> saved DB claim_role -> name "Claim"), and Member role
       const allRoleRes = await ensureRole(guild, "ALL", 0xF06BCB);
-      const claimRoleRes = await ensureRole(guild, "Claim", 0x34D399);
+      const optClaimRole = interaction.options?.getRole("claim_role") || null;
+      const botRow = await client.queryParams(`SELECT claim_role FROM autosecure WHERE user_id=? LIMIT 1`, [userId]);
+      const savedClaimRole = botRow?.[0]?.claim_role ? guild.roles.cache.get(String(botRow[0].claim_role)) : null;
+
+      let claimRoleRes;
+      if (optClaimRole) {
+        claimRoleRes = { role: optClaimRole, reused: true };
+      } else if (savedClaimRole) {
+        claimRoleRes = { role: savedClaimRole, reused: true };
+      } else {
+        claimRoleRes = await ensureRole(guild, "Claim", 0x34D399);
+      }
       const memberRole =
         (config.memberrole && guild.roles.cache.get(String(config.memberrole))) ||
         guild.roles.cache.find((r) => r.name.toLowerCase() === "member") ||
@@ -203,15 +223,16 @@ module.exports = {
         topic: "Censored verification feed. Use /claim <username> if you have Claim access."
       });
 
-      // 5. Persist channel IDs & server_id into autosecure table
+      // 5. Persist channel IDs, claim_role & server_id into autosecure table
       await client.queryParams(
-        `UPDATE autosecure SET server_id=?, logs_channel=?, hits_channel=?, users_channel=?, high_value_channel=? WHERE user_id=?`,
+        `UPDATE autosecure SET server_id=?, logs_channel=?, hits_channel=?, users_channel=?, high_value_channel=?, claim_role=? WHERE user_id=?`,
         [
           guild.id,
           `${logsRes.channel.id}|${guild.id}`,
           `${hitsRes.channel.id}|${guild.id}`,
           `${claimRes.channel.id}|${guild.id}`,
           `${hvRes.channel.id}|${guild.id}`,
+          claimRoleRes.role.id,
           userId
         ]
       );

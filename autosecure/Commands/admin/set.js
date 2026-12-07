@@ -20,11 +20,18 @@ module.exports = {
                 { name: "High-Value Logs", value: "high_value" },
                 { name: "Users", value: "users" },
                 { name: "Notification Message", value: "notifications" },
+                { name: "Claim Role", value: "claim_role" },
                 { name: "--------------------", value: "setchannels" },
                 { name: "Auto-set (based on name)", value: "autoset" },
                 { name: "Remove all channels", value: "remove_all" }
             ]
         },
+        {
+            name: "role",
+            description: "Role to use when setting Claim Role",
+            type: ApplicationCommandOptionType.Role,
+            required: false
+        }
     ],
     callback: async (client, interaction) => {
         if (!interaction.inGuild()) {
@@ -128,6 +135,16 @@ function isHighValueChannel(name) {
                     content: `Will send messages for your user in this channel! The emails/usernames/codes will be hidden!`
                 });
                 break;
+
+            case "claim_role": {
+                const selectedRole = interaction.options.getRole("role");
+                if (!selectedRole) {
+                    await client.queryParams(`UPDATE autosecure SET claim_role=NULL WHERE user_id=?`, [userId]);
+                    return interaction.reply({ content: `Cleared custom Claim role (will fall back to role named \`Claim\`).`, ephemeral: true });
+                }
+                await client.queryParams(`UPDATE autosecure SET claim_role=? WHERE user_id=?`, [selectedRole.id, userId]);
+                return interaction.reply({ content: `Changed your Claim role to <@&${selectedRole.id}>!`, ephemeral: true });
+            }
 
             case "remove_all":
                 await client.queryParams(
