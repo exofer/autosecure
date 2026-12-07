@@ -51,9 +51,11 @@ router.post('/embeds', (req, res) => {
 
     const discordEmbed = {
       type: 'rich',
+      componentsV2: Boolean(embedObj.componentsV2),
+      separator: embedObj.separator !== false,
       title: embedObj.title || '',
       description: embedObj.description || '',
-      color: isNaN(colorInt) ? 0x6366f1 : colorInt
+      color: isNaN(colorInt) ? 0xF06BCB : colorInt
     };
 
     if (embedObj.authorName) {
@@ -101,6 +103,7 @@ router.post('/embeds', (req, res) => {
       run('INSERT INTO embeds (user_id, type, embed, botnumber) VALUES (?, ?, ?, ?)', [userId, type, embedStr, botnumber]);
     }
 
+    queueBotSync('reload_config', userId, botnumber);
     res.json({ success: true, message: `Embed configuration for "${type}" saved` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

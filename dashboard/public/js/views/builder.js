@@ -477,6 +477,21 @@ const BuilderView = {
               <span style="font-size:0.75rem;color:var(--text-dim);white-space:nowrap;">Replaced automatically at runtime</span>
             </div>
 
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:rgba(255,255,255,0.02);">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="form-label" style="margin:0;">Format Mode</span>
+                <select id="emb-mode" class="form-select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="BuilderView.updateLivePreview()">
+                  <option value="classic">Classic Embed</option>
+                  <option value="v2">Components V2 (Container)</option>
+                </select>
+              </div>
+              <label class="form-checkbox-label" style="margin:0;padding:0;font-size:0.82rem;">
+                <input type="checkbox" id="emb-v2-separator" checked onchange="BuilderView.updateLivePreview()" />
+                <span>Show V2 Separators</span>
+              </label>
+              <span id="emb-v2-badge" class="badge-tag info" style="margin-left:auto;display:none;">Components V2 Enabled</span>
+            </div>
+
             <div style="display:grid;grid-template-columns:1fr 460px;gap:28px;">
               <!-- Left: Controls -->
               <div>
@@ -870,6 +885,8 @@ const BuilderView = {
     })) : [];
 
     return {
+      componentsV2: Boolean(obj.componentsV2),
+      separator: obj.separator !== false,
       title: obj.title || '',
       description: obj.description || '',
       color: color || '#00ff00',
@@ -884,6 +901,8 @@ const BuilderView = {
   },
 
   fillFormControls() {
+    const elMode = document.getElementById('emb-mode');
+    const elSep = document.getElementById('emb-v2-separator');
     const elTitle = document.getElementById('emb-title');
     const elDesc = document.getElementById('emb-desc');
     const elColor = document.getElementById('emb-color');
@@ -895,6 +914,8 @@ const BuilderView = {
     const elFooterText = document.getElementById('emb-footer-text');
     const elFooterIcon = document.getElementById('emb-footer-icon');
 
+    if (elMode) elMode.value = this.embedData.componentsV2 ? 'v2' : 'classic';
+    if (elSep) elSep.checked = this.embedData.separator !== false;
     if (elTitle) elTitle.value = this.embedData.title || '';
     if (elDesc) elDesc.value = this.embedData.description || '';
     if (elColor) elColor.value = this.embedData.color || '#00ff00';
@@ -983,6 +1004,11 @@ const BuilderView = {
   },
 
   updateLivePreview() {
+    this.embedData.componentsV2 = document.getElementById('emb-mode')?.value === 'v2';
+    this.embedData.separator = document.getElementById('emb-v2-separator')?.checked !== false;
+    const v2Badge = document.getElementById('emb-v2-badge');
+    if (v2Badge) v2Badge.style.display = this.embedData.componentsV2 ? 'inline-flex' : 'none';
+
     this.embedData.title = document.getElementById('emb-title')?.value || '';
     this.embedData.description = document.getElementById('emb-desc')?.value || '';
     this.embedData.color = document.getElementById('emb-color')?.value || '#00ff00';
@@ -1011,6 +1037,26 @@ const BuilderView = {
           `).join('')}
         </div>
       `;
+    }
+
+    if (this.embedData.componentsV2) {
+      const sepHtml = this.embedData.separator
+        ? `<div style="height:1px;background:rgba(255,255,255,0.1);margin:10px 0;"></div>`
+        : '';
+      preview.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:0.68rem;font-family:var(--font-mono);color:var(--primary-blush);letter-spacing:0.06em;">COMPONENTS V2 CONTAINER</span>
+        </div>
+        ${this.embedData.authorName ? `<div style="font-size:0.75rem;color:#a1a1aa;margin-bottom:2px;">${this.escapeHtml(this.embedData.authorName)}</div>` : ''}
+        ${this.embedData.title ? `<div class="embed-title" style="font-size:1.05rem;">${this.escapeHtml(this.embedData.title)}</div>` : ''}
+        ${(this.embedData.title || this.embedData.authorName) && (this.embedData.description || fields.length) ? sepHtml : ''}
+        ${this.embedData.description ? `<div class="embed-desc">${this.formatDiscordMarkdown(this.embedData.description)}</div>` : ''}
+        ${this.embedData.description && fields.length ? sepHtml : ''}
+        ${fieldsHtml}
+        ${this.embedData.image ? `<img src="${this.embedData.image}" onerror="this.style.display='none'" style="max-width:100%;border-radius:8px;margin-top:8px;" />` : ''}
+        ${this.embedData.footerText ? `${sepHtml}<div style="font-size:0.74rem;color:#8b8b96;">${this.escapeHtml(this.embedData.footerText)}</div>` : ''}
+      `;
+      return;
     }
 
     preview.innerHTML = `

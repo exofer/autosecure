@@ -1,6 +1,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { queryParams } = require("../../../db/database");
 const defaultEmbeds = require("./defaultEmbeds");
+const { toComponentsV2Message } = require("./componentsV2Helper");
 
 module.exports = async (client, userid, type, botnumber) => {
 
@@ -54,17 +55,17 @@ module.exports = async (client, userid, type, botnumber) => {
     const exportEmbed = new ButtonBuilder().setCustomId(`exportembed|${type}|${botnumber2}|${userid}`).setLabel("Export Embed").setStyle(ButtonStyle.Secondary);
     const placeholders = new ButtonBuilder().setCustomId(`placeholders|${type}`).setLabel("Placeholders").setStyle(ButtonStyle.Secondary);
     const basicEditor = new ButtonBuilder().setCustomId(`basiceditor|${type}|${botnumber2}|${userid}`).setLabel("Basic Editor").setStyle(ButtonStyle.Secondary);
+    const toggleV2 = new ButtonBuilder()
+        .setCustomId(`togglev2|${type}|${botnumber2}|${userid}`)
+        .setLabel(embed?.componentsV2 ? "Components V2: ON" : "Components V2: OFF")
+        .setStyle(embed?.componentsV2 ? ButtonStyle.Success : ButtonStyle.Secondary);
 
     const components = [
         new ActionRowBuilder().addComponents(loadEmbed, saveEmbed, resetEmbed, exportEmbed, placeholders),
-        new ActionRowBuilder().addComponents(basicEditor)
+        new ActionRowBuilder().addComponents(basicEditor, toggleV2)
     ];
 
-
-    return {
-        content: msg.content,
-        embeds: [embed],
-        components: components,
-        ephemeral: true
-    };
+    const out = toComponentsV2Message(embed, components, msg.content);
+    out.ephemeral = true;
+    return out;
 };
