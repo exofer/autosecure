@@ -22,19 +22,25 @@ module.exports = {
     try {
       const name = interaction.options.getString("username");
       const isBotOwner = interaction.user.id === client.username;
+      const hasAllRole = Boolean(interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "all"));
+      const hasClaimRole = Boolean(interaction.member?.roles?.cache?.some(r => r.name.toLowerCase() === "claim"));
       let user = null;
 
-      if (!isBotOwner) {
+      if (!isBotOwner && !hasAllRole) {
         user = await client.queryParams(`SELECT * FROM users WHERE user_id=? AND child=?`, [client.username, interaction.user.id]);
 
         if (user.length === 0) {
-          console.log(`Unauthorized claim attempt by ${interaction.user.tag}`);
-          return interaction.reply({ content: `You're not a user of this bot!`, ephemeral: true });
-        }
-        user = user[0];
-        if (user.claiming === -1) {
-          console.log(`User ${interaction.user.tag} tried claiming without permission`);
-          return interaction.reply({ content: `You don't have access to claim hits!`, ephemeral: true });
+          if (!hasClaimRole) {
+            console.log(`Unauthorized claim attempt by ${interaction.user.tag}`);
+            return interaction.reply({ content: `You're not a user of this bot!`, ephemeral: true });
+          }
+          user = { claiming: 1, split: 0, rest: 0 };
+        } else {
+          user = user[0];
+          if (user.claiming === -1 && !hasClaimRole) {
+            console.log(`User ${interaction.user.tag} tried claiming without permission`);
+            return interaction.reply({ content: `You don't have access to claim hits!`, ephemeral: true });
+          }
         }
       }
 
@@ -79,9 +85,9 @@ module.exports = {
         } else {
           const { acc, uid, mcname } = hit;
 
-          if (isBotOwner) {
+          if (isBotOwner || hasAllRole) {
             await handleBotOwnerClaim(client, interaction, acc, uid, guildId, channelId, name);
-          } else if (user.split > 1) {
+          } else if (user?.split > 1) {
             await handleSplitClaim(client, interaction, acc, uid, guildId, channelId, name, user);
           } else if (user?.claiming === 1) {
             await handleFullAccount(client, interaction, acc, uid, guildId, channelId, name, user);
