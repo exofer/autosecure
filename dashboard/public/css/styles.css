@@ -86,7 +86,7 @@ body {
   background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 
@@ -4236,7 +4236,7 @@ body.auth-locked .sc-sidebar {
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .content-area,
