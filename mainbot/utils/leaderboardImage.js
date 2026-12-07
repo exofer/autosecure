@@ -1,6 +1,11 @@
 const { createCanvas, loadImage } = require('canvas');
+const path = require('path');
+const fs = require('fs');
 const axios = require('axios');
 const shorten = require('../../autosecure/utils/utils/shorten');
+
+const LOGO_PATH = path.join(__dirname, '../../dashboard/public/assets/secured-cat-logo.png');
+let _cachedLogoImg = null;
 
 const WIDTH = 1360;
 const HEIGHT = 880;
@@ -318,6 +323,29 @@ async function resolveLeaderboardEntries(client, rows, checkHiddenFn) {
   return resolved;
 }
 
+async function drawBrandLogo(ctx, x, y, size) {
+  if (!_cachedLogoImg && fs.existsSync(LOGO_PATH)) {
+    try {
+      _cachedLogoImg = await loadImage(LOGO_PATH);
+    } catch {}
+  }
+  if (_cachedLogoImg) {
+    ctx.save();
+    roundRect(ctx, x, y, size, size, 10);
+    ctx.clip();
+    ctx.drawImage(_cachedLogoImg, x, y, size, size);
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, x, y, size, size, 10);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(240, 107, 203, 0.45)';
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+  drawCatShieldLogo(ctx, x, y, size);
+}
+
 async function generateLeaderboardImage(client, { countRows = [], networthRows = [], checkHiddenFn }) {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
@@ -325,7 +353,7 @@ async function generateLeaderboardImage(client, { countRows = [], networthRows =
   drawBackdrop(ctx);
 
   // Header
-  drawCatShieldLogo(ctx, 38, 28, 42);
+  await drawBrandLogo(ctx, 38, 28, 42);
 
   ctx.font = '800 28px sans-serif';
   ctx.fillStyle = PALETTE.textMain;
