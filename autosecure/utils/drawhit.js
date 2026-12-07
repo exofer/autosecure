@@ -169,63 +169,41 @@ async function makeCard(stats, outputPath = "output.png") {
   const theme = resolveRankTheme(stats);
   const username = String(stats.username || "Player");
 
-  /* ───────── BACKGROUND ───────── */
-  ctx.fillStyle = "#090B10";
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  try {
-    const bgDir = path.join(__dirname, "assets/backgrounds");
-    const files = fs.existsSync(bgDir)
-      ? fs.readdirSync(bgDir).filter(f => /\.(png|jpg|jpeg)$/i.test(f))
-      : [];
-    const fallbackBg = path.join(__dirname, "assets/bg.png");
-    const bgFile = files.length > 0
-      ? path.join(bgDir, files[Math.floor(Math.random() * files.length)])
-      : (fs.existsSync(fallbackBg) ? fallbackBg : null);
-
-    if (bgFile) {
-      const bg = await loadImage(bgFile);
-      ctx.save();
-      ctx.globalAlpha = 0.34;
-      drawCoverImage(ctx, bg, WIDTH, HEIGHT);
-      ctx.restore();
-    }
-  } catch {
-    // base dark gradient remains
-  }
-
-  // Deep atmospheric gradient + subtle vignette
-  const bgGrad = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  bgGrad.addColorStop(0, "rgba(10, 12, 18, 0.86)");
-  bgGrad.addColorStop(0.55, "rgba(13, 17, 25, 0.78)");
-  bgGrad.addColorStop(1, "rgba(8, 10, 15, 0.92)");
+  /* ───────── BACKGROUND (secured.cat Stealth Carbon) ───────── */
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  bgGrad.addColorStop(0, "#09090b");
+  bgGrad.addColorStop(0.5, "#0d0d11");
+  bgGrad.addColorStop(1, "#09090b");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Subtle ambient glow behind character showcase & header accent
-  const charGlow = ctx.createRadialGradient(230, 320, 20, 230, 320, 290);
-  charGlow.addColorStop(0, theme.glow);
+  // Subtle ambient glow behind character showcase & Rose Pink top-right orb
+  const charGlow = ctx.createRadialGradient(230, 320, 20, 230, 320, 300);
+  charGlow.addColorStop(0, theme.glow || "rgba(240, 107, 203, 0.22)");
   charGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = charGlow;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  const topRightGlow = ctx.createRadialGradient(1040, 90, 10, 1040, 90, 320);
-  topRightGlow.addColorStop(0, "rgba(245, 158, 11, 0.14)");
+  const topRightGlow = ctx.createRadialGradient(1040, 80, 10, 1040, 80, 360);
+  topRightGlow.addColorStop(0, "rgba(240, 107, 203, 0.16)");
+  topRightGlow.addColorStop(0.5, "rgba(244, 182, 225, 0.05)");
   topRightGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = topRightGlow;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Subtle dot grid texture
-  ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
-  for (let gx = 28; gx < WIDTH; gx += 28) {
-    for (let gy = 28; gy < HEIGHT; gy += 28) {
-      ctx.fillRect(gx, gy, 1.5, 1.5);
+  // 28px dot matrix matching landing.html & dashboard
+  ctx.fillStyle = "rgba(255, 255, 255, 0.065)";
+  for (let gx = 14; gx < WIDTH; gx += 28) {
+    for (let gy = 14; gy < HEIGHT; gy += 28) {
+      ctx.beginPath();
+      ctx.arc(gx, gy, 0.9, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
   /* ───────── OUTER FRAME ───────── */
-  roundRectPath(ctx, 20, 20, WIDTH - 40, HEIGHT - 40, 24);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  roundRectPath(ctx, 20, 20, WIDTH - 40, HEIGHT - 40, 22);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -236,10 +214,10 @@ async function makeCard(stats, outputPath = "output.png") {
   const leftH = HEIGHT - 88;
 
   ctx.save();
-  roundRectPath(ctx, leftX, leftY, leftW, leftH, 20);
-  ctx.fillStyle = "rgba(15, 19, 28, 0.78)";
+  roundRectPath(ctx, leftX, leftY, leftW, leftH, 18);
+  ctx.fillStyle = "rgba(16, 16, 21, 0.86)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
@@ -364,9 +342,9 @@ async function makeCard(stats, outputPath = "output.png") {
 
     ctx.save();
     roundRectPath(ctx, cx, cy, cardW, cardH, 16);
-    ctx.fillStyle = "rgba(18, 22, 32, 0.82)";
+    ctx.fillStyle = "rgba(16, 16, 21, 0.86)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
@@ -386,17 +364,30 @@ async function makeCard(stats, outputPath = "output.png") {
     ctx.restore();
   });
 
-  /* ───────── FOOTER BAR ───────── */
-  const footerY = HEIGHT - 46;
-  ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
-  ctx.font = "bold 12px DejaVu Sans";
-  ctx.fillText("secured.cat", rightX, footerY);
+  /* ───────── FOOTER BAR WITH ACTUAL LOGO ───────── */
+  const footerY = HEIGHT - 44;
+  const logoPath = path.join(__dirname, "../../dashboard/public/assets/secured-cat-logo.png");
+  let textOffset = rightX;
+  if (fs.existsSync(logoPath)) {
+    try {
+      const logoImg = await loadImage(logoPath);
+      ctx.save();
+      roundRectPath(ctx, rightX, footerY - 19, 24, 24, 6);
+      ctx.clip();
+      ctx.drawImage(logoImg, rightX, footerY - 19, 24, 24);
+      ctx.restore();
+      textOffset = rightX + 32;
+    } catch {}
+  }
+  ctx.fillStyle = "#F4B6E1";
+  ctx.font = "bold 13px DejaVu Sans";
+  ctx.fillText("secured.cat", textOffset, footerY - 2);
 
   const dateStr = new Date().toISOString().slice(0, 16).replace("T", " ") + " UTC";
   ctx.textAlign = "right";
-  ctx.fillStyle = "rgba(148, 163, 184, 0.45)";
+  ctx.fillStyle = "rgba(161, 161, 170, 0.65)";
   ctx.font = "12px DejaVu Sans";
-  ctx.fillText(dateStr, rightX + rightW, footerY);
+  ctx.fillText(dateStr, rightX + rightW, footerY - 2);
   ctx.textAlign = "left";
 
   /* ───────── SAVE & RETURN ───────── */
