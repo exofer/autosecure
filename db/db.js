@@ -308,6 +308,28 @@ accountsbyuser: `CREATE TABLE IF NOT EXISTS accountsbyuser(
     proxy TEXT
   )`,
 
+  invoices: `CREATE TABLE IF NOT EXISTS invoices(
+    invoice_id TEXT PRIMARY KEY,
+    user_id TEXT,
+    thread_id TEXT,
+    message_id TEXT,
+    coin TEXT,
+    price REAL,
+    usd_price REAL,
+    address TEXT,
+    status TEXT,
+    product_type TEXT,
+    option_value TEXT,
+    duration_days INTEGER,
+    quantity INTEGER,
+    paid_amount REAL,
+    tx_hash TEXT,
+    confirmations INTEGER,
+    delivery_status TEXT,
+    created_at INTEGER,
+    available_until INTEGER
+  )`,
+
   status: `CREATE TABLE IF NOT EXISTS status(
     uid TEXT PRIMARY KEY,
     msauth TEXT,

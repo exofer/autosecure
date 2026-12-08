@@ -291,7 +291,29 @@ class Invoice {
     this._delivering = false;
   }
 
+  async saveToDb() {
+    try {
+      await ensureInvoicesTable();
+      await queryParams(
+        `INSERT OR REPLACE INTO invoices (
+          invoice_id, user_id, thread_id, message_id, coin, price, usd_price, address,
+          status, product_type, option_value, duration_days, quantity, paid_amount,
+          tx_hash, confirmations, delivery_status, created_at, available_until
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          this.invoiceId, this.user_id, this.thread_id, this.messageId, this.coin,
+          this.price, this.usdPrice, this.address, this.status, this.product_type,
+          this.optionValue, this.durationDays, this.quantity, this.paidAmount,
+          this.txHash, this.confirmations, this.deliveryStatus, this.createdAt, this.availableUntil
+        ]
+      );
+    } catch (err) {
+      console.error(`[PURCHASE] Failed saving invoice ${this.invoiceId}:`, err.message);
+    }
+  }
+
   async updateInvoiceMessage(client) {
+    await this.saveToDb();
     if (!client || !this.thread_id || !this.messageId) return;
     try {
       const ch = await client.channels.fetch(this.thread_id).catch(() => null);
@@ -580,13 +602,104 @@ class Invoice {
   }
 }
 
+let invoicesTableReady = false;
+async function ensureInvoicesTable() {
+  if (invoicesTableReady) return;
+  await queryParams(
+    `CREATE TABLE IF NOT EXISTS invoices(
+      invoice_id TEXT PRIMARY KEY,
+      user_id TEXT,
+      thread_id TEXT,
+      message_id TEXT,
+      coin TEXT,
+      price REAL,
+      usd_price REAL,
+      address TEXT,
+      status TEXT,
+      product_type TEXT,
+      option_value TEXT,
+      duration_days INTEGER,
+      quantity INTEGER,
+      paid_amount REAL,
+      tx_hash TEXT,
+      confirmations INTEGER,
+      delivery_status TEXT,
+      created_at INTEGER,
+      available_until INTEGER
+    )`
+  );
+  invoicesTableReady = true;
+}
+
+function invoiceFromRow(r) {
+  const inv = new Invoice(r.user_id, r.thread_id, r.invoice_id);
+  inv.messageId = r.message_id || null;
+  inv.coin = r.coin || "LTC";
+  inv.price = Number(r.price || 0);
+  inv.usdPrice = Number(r.usd_price || 0);
+  inv.address = r.address || "";
+  inv.status = r.status || INVOICE_STATUS.PENDING;
+  inv.product_type = r.product_type || "license";
+  inv.optionValue = r.option_value || "1M";
+  inv.durationDays = Number(r.duration_days || 30);
+  inv.quantity = Number(r.quantity || 1);
+  inv.paidAmount = Number(r.paid_amount || 0);
+  inv.txHash = r.tx_hash || null;
+  inv.confirmations = Number(r.confirmations || 0);
+  inv.deliveryStatus = r.delivery_status || "PENDING";
+  inv.createdAt = Number(r.created_at || Date.now());
+  inv.availableUntil = Number(r.available_until || Date.now());
+  return inv;
+}
+
+async function getInvoice(invoiceId) {
+  if (invoicesMap.has(invoiceId)) return invoicesMap.get(invoiceId);
+  try {
+    await ensureInvoicesTable();
+    const rows = await queryParams("SELECT * FROM invoices WHERE invoice_id = ? LIMIT 1", [invoiceId]);
+    if (rows && rows.length > 0) {
+      const inv = invoiceFromRow(rows[0]);
+      if (inv.status === INVOICE_STATUS.PENDING || inv.status === INVOICE_STATUS.CONFIRMING || inv.status === INVOICE_STATUS.DELIVERING) {
+        invoicesMap.set(inv.invoiceId, inv);
+      }
+      return inv;
+    }
+  } catch (err) {
+    console.error("[PURCHASE] Failed loading invoice from DB:", err.message);
+  }
+  return null;
+}
+
+async function loadPendingInvoices() {
+  try {
+    await ensureInvoicesTable();
+    const rows = await queryParams(
+      "SELECT * FROM invoices WHERE status IN (?, ?, ?)",
+      [INVOICE_STATUS.PENDING, INVOICE_STATUS.CONFIRMING, INVOICE_STATUS.DELIVERING]
+    );
+    let restored = 0;
+    for (const r of rows || []) {
+      const inv = invoiceFromRow(r);
+      invoicesMap.set(inv.invoiceId, inv);
+      restored++;
+    }
+    if (restored > 0) {
+      console.log(`[PURCHASE] Restored ${restored} open invoice(s) from database.`);
+    }
+  } catch (err) {
+    console.error("[PURCHASE] Failed restoring invoices:", err.message);
+  }
+}
+
 async function addInvoice(invoice) {
   invoicesMap.set(invoice.invoiceId, invoice);
+  await invoice.saveToDb();
 }
 
 let checkerInterval = null;
 async function startInvoiceChecker(client) {
   if (checkerInterval) return;
+  await loadPendingInvoices();
   console.log("[PURCHASE] Starting automated multi-chain invoice checker (20s interval)...");
   checkerInterval = setInterval(async () => {
     for (const [invoiceId, invoice] of invoicesMap) {
@@ -623,6 +736,7 @@ module.exports = {
   getAddressFromMnemonic,
   formatCoinAmount,
   buildInvoiceMessagePayload,
+  getInvoice,
   addInvoice,
   startInvoiceChecker
 };

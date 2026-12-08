@@ -23,6 +23,7 @@ const {
   STATUS_LABELS,
   fetchCryptoPrice,
   buildInvoiceMessagePayload,
+  getInvoice,
   addInvoice
 } = require("./combined");
 
@@ -251,6 +252,7 @@ async function handleCreateInvoice(interaction, mode, targetUserId) {
 
     const sentMsg = await thread.send(buildInvoiceMessagePayload(invoice, interaction.client));
     invoice.messageId = sentMsg.id;
+    await invoice.saveToDb();
 
     checkoutDrafts.delete(key);
 
@@ -281,7 +283,7 @@ function canManageInvoice(interaction, invoice) {
 }
 
 async function handleCopyAddress(interaction, invoiceId) {
-  const invoice = invoicesMap.get(invoiceId);
+  const invoice = await getInvoice(invoiceId);
   if (!invoice) {
     return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or expired.`, ephemeral: true });
   }
@@ -292,7 +294,7 @@ async function handleCopyAddress(interaction, invoiceId) {
 }
 
 async function handleCopyAmount(interaction, invoiceId) {
-  const invoice = invoicesMap.get(invoiceId);
+  const invoice = await getInvoice(invoiceId);
   if (!invoice) {
     return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or expired.`, ephemeral: true });
   }
@@ -308,8 +310,8 @@ async function handleCopyButton(interaction, invoiceId) {
 }
 
 async function handleCloseButton(interaction, invoiceId) {
-  const invoice = invoicesMap.get(invoiceId);
-  if (!invoice) {
+  const invoice = await getInvoice(invoiceId);
+  if (!invoice || invoice.status === INVOICE_STATUS.CLOSED) {
     return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or already closed.`, ephemeral: true });
   }
 
@@ -345,7 +347,7 @@ async function handleConfirmClose(interaction, invoiceId) {
 }
 
 async function handleRefreshInvoice(interaction, invoiceId) {
-  const invoice = invoicesMap.get(invoiceId);
+  const invoice = await getInvoice(invoiceId);
   if (!invoice) {
     return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found, closed, or expired.`, ephemeral: true });
   }
