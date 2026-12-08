@@ -107,11 +107,11 @@ const PRODUCTS = {
     unitPriceUsd: 10,
     dropdownPlaceholder: "How many months do you want to buy",
     options: [
-      { value: "1M", label: "1 Month (1M) — $10", months: 1, days: 30, usd: 10 },
-      { value: "2M", label: "2 Months (2M) — $20", months: 2, days: 60, usd: 20 },
-      { value: "3M", label: "3 Months (3M) — $30", months: 3, days: 90, usd: 30 },
-      { value: "6M", label: "6 Months (6M) — $60", months: 6, days: 180, usd: 60 },
-      { value: "1Y", label: "1 Year (1Y) — $120", months: 12, days: 365, usd: 120 }
+      { value: "1M", label: "1 Month — $10", months: 1, days: 30, usd: 10 },
+      { value: "2M", label: "2 Months — $20", months: 2, days: 60, usd: 20 },
+      { value: "3M", label: "3 Months — $30", months: 3, days: 90, usd: 30 },
+      { value: "6M", label: "6 Months — $60", months: 6, days: 180, usd: 60 },
+      { value: "1Y", label: "1 Year — $120", months: 12, days: 365, usd: 120 }
     ]
   },
   slot: {
@@ -135,11 +135,11 @@ const PRODUCTS = {
     unitPriceUsd: 12,
     dropdownPlaceholder: "How many months do you want to buy",
     options: [
-      { value: "1M", label: "1 Month (1M) — $12", months: 1, days: 30, usd: 12 },
-      { value: "2M", label: "2 Months (2M) — $24", months: 2, days: 60, usd: 24 },
-      { value: "3M", label: "3 Months (3M) — $36", months: 3, days: 90, usd: 36 },
-      { value: "6M", label: "6 Months (6M) — $72", months: 6, days: 180, usd: 72 },
-      { value: "1Y", label: "1 Year (1Y) — $144", months: 12, days: 365, usd: 144 }
+      { value: "1M", label: "1 Month — $12", months: 1, days: 30, usd: 12 },
+      { value: "2M", label: "2 Months — $24", months: 2, days: 60, usd: 24 },
+      { value: "3M", label: "3 Months — $36", months: 3, days: 90, usd: 36 },
+      { value: "6M", label: "6 Months — $72", months: 6, days: 180, usd: 72 },
+      { value: "1Y", label: "1 Year — $144", months: 12, days: 365, usd: 144 }
     ]
   }
 };
