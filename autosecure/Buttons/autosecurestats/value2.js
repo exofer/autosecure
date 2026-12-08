@@ -40,12 +40,9 @@ module.exports = {
       const embed = new EmbedBuilder()
         .setTitle(isCensored ? '💎 Account Value' : `💎 Account Value — ${mcname}`)
         .setColor(0xF06BCB)
+        .setThumbnail(`https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`)
         .setDescription(`**Estimated Total:** \`$${val.totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n\n${breakdownText}`)
         .setFooter({ text: 'secured.cat • Valuation' });
-
-      if (!isCensored) {
-        embed.setThumbnail(`https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`);
-      }
 
       return interaction.editReply({ embeds: [embed] });
     } catch (err) {

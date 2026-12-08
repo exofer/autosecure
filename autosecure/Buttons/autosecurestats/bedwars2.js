@@ -45,7 +45,7 @@ module.exports = {
                 `\`•\`BBLR: \`${bedwars.bblr || 0}\` (Beds Broken: \`${bedwars.bedsBroken || 0}\`, Beds Lost: \`${bedwars.bedsLost || 0}\`)`;
 
             console.log(`[BEDWARS_STATS] Generating stats embed`);
-            const skinAttachment = isCensored ? null : await getSkinAttachment(mcname);
+            const skinAttachment = await getSkinAttachment(mcname);
             
             const embed = new EmbedBuilder()
                 .setDescription(output)

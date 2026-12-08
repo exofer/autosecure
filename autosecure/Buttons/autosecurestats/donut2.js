@@ -31,6 +31,7 @@ module.exports = {
       const embed = new EmbedBuilder()
         .setTitle(isCensored ? '🍩 DonutSMP Stats' : `🍩 DonutSMP Stats — ${mcname}`)
         .setColor(0xF06BCB)
+        .setThumbnail(`https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`)
         .addFields(
           { name: 'Balance', value: `\`${s.moneyMillions}M\` ($${s.money.toLocaleString()})`, inline: true },
           { name: 'Playtime', value: `\`${s.playtimeDays}d\` (${s.playtimeHours}h)`, inline: true },
@@ -40,10 +41,6 @@ module.exports = {
           { name: 'Broken / Placed', value: `\`${s.brokenBlocks.toLocaleString()} / ${s.placedBlocks.toLocaleString()}\``, inline: true }
         )
         .setFooter({ text: 'secured.cat • donutapi.xyz' });
-
-      if (!isCensored) {
-        embed.setThumbnail(`https://vzge.me/bust/256/${encodeURIComponent(mcname)}.png?y=-40`);
-      }
 
       return interaction.editReply({ embeds: [embed] });
     } catch (err) {
