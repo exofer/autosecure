@@ -25,10 +25,12 @@ const Modal = {
       this.backdrop.addEventListener('click', (e) => {
         if (e.target === this.backdrop) this.close();
       });
+    }
 
-      // Close on ESC
+    if (!this._escBound) {
+      this._escBound = true;
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && this.backdrop.classList.contains('open')) {
+        if (e.key === 'Escape' && this.backdrop?.classList.contains('open')) {
           this.close();
         }
       });

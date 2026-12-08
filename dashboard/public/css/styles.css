@@ -54,9 +54,9 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
-  /* Charles UX Motion Tokens */
-  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);      /* appearing, opening, responding */
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);       /* leaving, closing, exits */
+  /* Motion Tokens (Emil Kowalski / Interface Craft) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* appearing, opening, responding */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS-like sheets & drawers */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* moving or resizing on screen */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);/* tactile spring feedback */
   --duration-instant: 100ms;
@@ -1100,13 +1100,13 @@ tr:hover td {
   padding: 20px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms var(--ease-in);
+  transition: opacity 150ms var(--ease-out);
 }
 
 .modal-backdrop.open {
   opacity: 1;
   pointer-events: auto;
-  transition-duration: 220ms;
+  transition-duration: 200ms;
   transition-timing-function: var(--ease-out);
 }
 
@@ -1117,18 +1117,19 @@ tr:hover td {
   border-radius: var(--radius-xl);
   width: 100%;
   max-width: 650px;
-  max-height: 85vh;
+  max-height: 85dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7);
   opacity: 0;
-  transform: scale(0.97);
-  transition: opacity 160ms var(--ease-in), transform 160ms var(--ease-in);
+  transform: scale(0.95) translateY(4px);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
 
 .modal-backdrop.open .modal-box {
   opacity: 1;
-  transform: scale(1);
-  transition-duration: 220ms;
+  transform: scale(1) translateY(0);
+  transition-duration: 200ms;
   transition-timing-function: var(--ease-out);
 }
 
@@ -1208,22 +1209,22 @@ tr:hover td {
   color: var(--text-main);
   font-size: 0.88rem;
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 170ms var(--ease-in), transform 170ms var(--ease-in);
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .toast.open {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
   transition-duration: 240ms;
   transition-timing-function: var(--ease-out);
 }
 
 .toast.closing {
   opacity: 0;
-  transform: translateY(16px);
-  transition-duration: 170ms;
-  transition-timing-function: var(--ease-in);
+  transform: translateY(12px) scale(0.97);
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
 }
 
 .toast.success { border-left: 4px solid #10b981; }
@@ -2579,7 +2580,8 @@ body[data-bg="grainient"] .sc-bg-layer {
   position: absolute;
   left: calc(100% + 10px);
   top: 50%;
-  transform: translateY(-50%) translateX(-4px);
+  transform: translateY(-50%) translateX(-4px) scale(0.96);
+  transform-origin: left center;
   background: #17121E;
   color: var(--text-main);
   border: 1px solid var(--border-color);
@@ -2590,7 +2592,7 @@ body[data-bg="grainient"] .sc-bg-layer {
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 120ms ease, transform 120ms ease;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
   z-index: 100;
 }
 
@@ -2601,7 +2603,7 @@ body[data-bg="grainient"] .sc-bg-layer {
 .sc-avatar-btn[data-tooltip]:hover::after,
 .sc-avatar-btn[data-tooltip]:focus-visible::after {
   opacity: 1;
-  transform: translateY(-50%) translateX(0);
+  transform: translateY(-50%) translateX(0) scale(1);
 }
 
 .sc-rail-footer {
@@ -6164,6 +6166,18 @@ button,
   textarea,
   select {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .stagger-in > *,
+  .modal-box,
+  .toast,
+  .mobile-more-sheet {
+    animation-duration: 120ms !important;
+    transition-duration: 120ms !important;
+    transform: none !important;
   }
 }
 

@@ -36,7 +36,7 @@ const Toasts = {
       toast.classList.add('closing');
       setTimeout(() => {
         if (toast.parentElement) toast.remove();
-      }, 170); // 170ms exit matching recipe
+      }, 180);
     };
 
     toast.querySelector('.toast-close-btn').addEventListener('click', closeToast);
@@ -50,8 +50,30 @@ const Toasts = {
       });
     });
 
-    // Auto dismiss after duration
-    setTimeout(closeToast, duration);
+    // Sonner-style pause-on-hover and pause when tab is hidden
+    let remaining = duration;
+    let startTime = Date.now();
+    let timer = setTimeout(closeToast, remaining);
+
+    const pauseTimer = () => {
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      remaining = Math.max(0, remaining - (Date.now() - startTime));
+    };
+
+    const resumeTimer = () => {
+      if (timer || document.hidden || toast.classList.contains('closing')) return;
+      startTime = Date.now();
+      timer = setTimeout(closeToast, Math.max(400, remaining));
+    };
+
+    toast.addEventListener('mouseenter', pauseTimer);
+    toast.addEventListener('mouseleave', resumeTimer);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pauseTimer();
+      else resumeTimer();
+    });
   },
 
   success(msg) { this.show(msg, 'success'); },
