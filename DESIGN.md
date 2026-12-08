@@ -29,31 +29,31 @@ colors:
   edge-subtle: "rgba(255, 255, 255, 0.06)"
 typography:
   display:
-    fontFamily: "'Outfit', 'Public Sans', sans-serif"
+    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
     fontSize: "1.65rem"
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "'Outfit', 'Public Sans', sans-serif"
+    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
     fontSize: "1.55rem"
     fontWeight: 700
     lineHeight: 1.18
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "'Outfit', 'Public Sans', sans-serif"
+    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.015em"
   body:
-    fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
   label:
-    fontFamily: "'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
     fontSize: "0.72rem"
     fontWeight: 600
     lineHeight: 1.2
@@ -134,7 +134,7 @@ Operational clarity remains non-negotiable beneath the dimensional craft: metric
 - Frosted plum-carbon panels (`rgba(17, 17, 24, 0.78)` with `backdrop-filter: blur(16px)`) bounded by 1px translucent edge rings and top-lip inset highlights.
 - Signature Rose Pink (`#F06BCB`) primary accent paired with obsidian `#09090b` ink on filled controls, plus configurable accent and backdrop presets in Settings.
 - Pointer-reactive 3D perspective tilt (`perspective(900px)`, max `5.5deg`) and radial hover specular sheen on KPI cells and cards, collapsing cleanly under `prefers-reduced-motion: reduce`.
-- Tri-font hierarchy pairing `Outfit` for display/KPIs, `Public Sans` for UI copy, and `JetBrains Mono` for credentials, OTPs, and UIDs.
+- Tri-font hierarchy pairing `Plus Jakarta Sans` for display/KPIs, `Inter` for UI copy, and `JetBrains Mono` for credentials, OTPs, and UIDs.
 
 ## Colors
 
@@ -168,11 +168,11 @@ A dark obsidian-and-plum glass palette anchored by high-contrast zinc inks and a
 
 ## Typography
 
-**Display Font:** `Outfit` (with `'Public Sans', sans-serif`)
-**Body Font:** `Public Sans` (with `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`)
+**Display Font:** `Plus Jakarta Sans` (with `'Inter', sans-serif`)
+**Body Font:** `Inter` (with `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`)
 **Label/Mono Font:** `JetBrains Mono` (with `ui-monospace, SFMono-Regular, Menlo, monospace`)
 
-**Character:** Geometric, confident display numerals and headings (`Outfit`) paired with legible grotesque UI copy (`Public Sans`) and crisp technical monospace (`JetBrains Mono`).
+**Character:** Geometric, confident display numerals and headings (`Plus Jakarta Sans`) paired with legible grotesque UI copy (`Inter`) and crisp technical monospace (`JetBrains Mono`).
 
 ### Hierarchy
 - **Display** (`700`, `1.65rem`, `1.15`, `-0.025em`): Primary KPI strip values (`.sc-kpi-value`) and stat callouts.
@@ -185,13 +185,13 @@ A dark obsidian-and-plum glass palette anchored by high-contrast zinc inks and a
 ### Named Rules
 **The Tabular Ledger Rule.** Every numeric readout—KPI cells, stat cards, tables, timers, leaderboard positions, and micro-labels—must enforce `font-variant-numeric: tabular-nums` so columns align vertically on scan.
 
-**The Tri-Font Role Rule.** Reserve `Outfit` for page titles, panel headings, and KPI/stat numerals; keep body copy, navigation, and form controls in `Public Sans`; isolate credentials, OTPs, UIDs, and code blocks in `JetBrains Mono`.
+**The Tri-Font Role Rule.** Reserve `Plus Jakarta Sans` for page titles, panel headings, and KPI/stat numerals; keep body copy, navigation, and form controls in `Inter`; isolate credentials, OTPs, UIDs, and code blocks in `JetBrains Mono`.
 
 ## Layout
 
 The application uses a fixed-rail + parallax-backdrop + fluid-workspace shell:
 - **Atmospheric Backdrop:** Fixed `#sc-bg-layer` (`z-index: 0`) renders three blurred radial orbs (`.sc-orb-rose`, `.sc-orb-violet`, `.sc-orb-deep`) that shift subtly with pointer coordinates (`--px`, `--py`) and scroll depth (`--sy`). Three backdrop presets (`horizon`, `nebula`, `stealth`) are selectable in Settings.
-- **Desktop Rail & Topbar:** A sticky `224px` (`--rail-width`) frosted carbon left sidebar (collapsing to `64px`) paired with a `54px` (`--topbar-height`) sticky translucent breadcrumb and SSE status topbar.
+- **Desktop Rail & Topbar:** A sticky `216px floating capsule` (`--rail-width`) frosted carbon left sidebar (collapsing to `60px`) paired with a `54px` (`--topbar-height`) sticky translucent breadcrumb and SSE status topbar.
 - **Workspace Container:** `.content-area` centers content up to `1440px` with `24px` padding (`14px` below `820px`), stacking `.sc-page` sections with an `18px` vertical gap.
 - **Responsive Grids:** Overview KPIs use a 4-column `.sc-kpi-strip` (`repeat(4, minmax(0, 1fr))` with `12px` gap), collapsing to 2 columns at `<=1120px` and 1 column at `<=820px`. Split panels use `1.4fr 1fr` (`.sc-main-split`) and `1.25fr 1fr` (`.sc-overview-ops-grid`), stacking to `1fr` at `<=1120px`.
 - **Mobile Breakpoint (`<=820px`):** Hides the desktop rail and topbar, revealing a sticky frosted `.sc-mobile-bar` and collapsible `.sc-mobile-drawer`.
@@ -246,12 +246,12 @@ Deep carbon single-line and multiline fields with translucent borders and Rose P
 
 ### Navigation
 Sticky frosted carbon (`rgba(12, 12, 18, 0.88)`) left rail with grouped sub-links, `⌘K` quick-jump trigger, and profile footer.
-- **Style:** `224px` rail (`64px` collapsed) with `1px solid rgba(255, 255, 255, 0.08)` right divider and `blur(18px)`.
+- **Style:** `216px floating capsule` rail (`60px` collapsed) with `1px solid rgba(255, 255, 255, 0.08)` right divider and `blur(18px)`.
 - **States:** Muted rail text (`#a1a1b0`) shifts to `#f4f4f5` with `2px` spring nudge on hover; active view uses `--bg-rail-active` (`rgba(240, 107, 203, 0.14)`), `--primary-border`, white bold text, and subtle rose glow.
 - **Mobile Treatment:** Below `820px`, switches to a sticky frosted `.sc-mobile-bar` and collapsible `.sc-mobile-drawer`.
 
 ### 3D KPI Strip & Credential Row (Signature Components)
-- **3D KPI Strip (`.sc-kpi-strip`):** A 4-column grid of independent frosted `.sc-kpi-cell` tiles (`12px` gap) that tilt smoothly toward the pointer (`fx.js`), pairing `1.65rem` `Outfit` tabular numerals with `0.72rem` uppercase labels.
+- **3D KPI Strip (`.sc-kpi-strip`):** A 4-column grid of independent frosted `.sc-kpi-cell` tiles (`12px` gap) that tilt smoothly toward the pointer (`fx.js`), pairing `1.65rem` `Plus Jakarta Sans` tabular numerals with `0.72rem` uppercase labels.
 - **Credential Row (`.sc-cred-row`):** Compact `8px`-radius translucent box pairing `JetBrains Mono` credential text with an inline `.cred-copy-btn` that highlights in Plum Blush on hover.
 
 ## Do's and Don'ts
@@ -260,7 +260,7 @@ Sticky frosted carbon (`rgba(12, 12, 18, 0.88)`) left rail with grouped sub-link
 - **Do** use obsidian `#09090b` for the base ground and frosted plum-carbon (`rgba(17, 17, 24, 0.78)` with `blur(16px)`) for operational panels.
 - **Do** pair filled primary (`#F06BCB`), success (`#34d399`), and danger (`#f87171`) buttons with obsidian `#09090b` text for high contrast.
 - **Do** apply `font-variant-numeric: tabular-nums` to every metric, table column, timer, and monospace value.
-- **Do** keep corners consistent (`4px` stamps, `8px` controls, `12px` panels) and preserve `Outfit` / `Public Sans` / `JetBrains Mono` role separation.
+- **Do** keep corners consistent (`4px` stamps, `8px` controls, `12px` panels) and preserve `Plus Jakarta Sans` / `Inter` / `JetBrains Mono` role separation.
 - **Do** disable 3D tilt transforms and collapse animation/transition durations under `prefers-reduced-motion: reduce`.
 
 ### Don't:

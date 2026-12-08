@@ -62,15 +62,10 @@ const App = {
 
     // Global Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      // '/' focuses quick view search if not inside an input/textarea
-      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      // '/' opens CommandPalette when not inside an input/textarea
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
-        const searchInput = document.getElementById('sidebar-filter-input');
-        if (searchInput) {
-          // If sidebar is collapsed, expand it first
-          document.getElementById('main-sidebar')?.classList.remove('collapsed');
-          searchInput.focus();
-        }
+        if (typeof CommandPalette !== 'undefined') CommandPalette.open();
       }
       // ESC closes mobile more sheet
       if (e.key === 'Escape') {
@@ -210,29 +205,23 @@ const App = {
     };
     const navActiveKey = parentMap[viewKey] || viewKey;
 
-    // Update active state in desktop sidebar & submenu items
+    // Update active state in desktop sidebar & accordion section expansion
     document.querySelectorAll('.nav-item').forEach(el => {
       const target = el.getAttribute('data-view');
       const isActive = target === navActiveKey || target === viewKey;
       el.classList.toggle('active', isActive);
       if (isActive) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
+      const sec = el.closest('.sc-nav-section');
+      if (sec) sec.classList.toggle('is-open', isActive);
     });
-    const subKey = viewKey === 'builder' ? `builder-${params?.tab || 'embeds'}` : viewKey;
+    const subKey = viewKey === 'builder'
+      ? `builder-${params?.tab || 'embeds'}`
+      : (viewKey === 'settings'
+        ? `settings-${params?.tab || (typeof SettingsView !== 'undefined' ? SettingsView.activeTab : 'appearance')}`
+        : viewKey);
     document.querySelectorAll('.sc-nav-sublink[data-subview], .sc-mobile-nav-item[data-subview]').forEach(el => {
       el.classList.toggle('active', el.getAttribute('data-subview') === subKey);
-    });
-
-    // Update active state in mobile bottom app dock
-    document.querySelectorAll('.dock-item, .dock-center-action').forEach(el => {
-      const icon = el.querySelector('re-icon');
-      if (el.getAttribute('data-dock-view') === viewKey) {
-        el.classList.add('active');
-        if (icon) icon.setAttribute('weight', 'filled');
-      } else {
-        el.classList.remove('active');
-        if (icon) icon.setAttribute('weight', 'outline');
-      }
     });
 
     // Close mobile more sheet if open
@@ -493,31 +482,6 @@ const App = {
     const isCollapsed = sidebar.classList.toggle('collapsed');
     document.body.classList.toggle('sidebar-collapsed', isCollapsed);
     localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
-  },
-
-  // Dynamic Sidebar Nav Filter
-  filterNav(rawQuery) {
-    const q = (rawQuery || '').toLowerCase().trim();
-    const navItems = document.querySelectorAll('.nav-item');
-    const sections = document.querySelectorAll('.nav-section');
-
-    if (!q) {
-      navItems.forEach(el => el.style.display = 'flex');
-      sections.forEach(sec => sec.style.display = 'block');
-      return;
-    }
-
-    navItems.forEach(el => {
-      const text = el.textContent.toLowerCase();
-      const match = text.includes(q);
-      el.style.display = match ? 'flex' : 'none';
-    });
-
-    // Hide section titles if all items in section are hidden
-    sections.forEach(sec => {
-      const visibleChildren = sec.querySelectorAll('.nav-item[style*="display: flex"]');
-      sec.style.display = visibleChildren.length > 0 ? 'block' : 'none';
-    });
   },
 
   toggleMobileMenu() {

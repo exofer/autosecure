@@ -117,10 +117,10 @@
             <span class="sc-nav-text">Settings</span>
           </button>
           <div class="sc-nav-sublist">
-            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'account' })">Account &amp; Discord</button>
-            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
-            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
-            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
+            <button type="button" class="sc-nav-sublink" data-subview="settings-account" onclick="App.navigate('settings', { tab: 'account' })">Account &amp; Discord</button>
+            <button type="button" class="sc-nav-sublink" data-subview="settings-sessions" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
+            <button type="button" class="sc-nav-sublink" data-subview="settings-apikeys" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
+            <button type="button" class="sc-nav-sublink" data-subview="settings-appearance" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
             <button type="button" class="sc-nav-sublink" id="nav-item-admin" style="display:none;" data-subview="admin" onclick="App.navigate('admin')">Admin Panel</button>
           </div>
         </div>
@@ -215,11 +215,9 @@
         </button>
       </nav>
 
-      <!-- Desktop Editorial Status Topbar -->
+      <!-- Desktop Transparent Floating HUD -->
       <header class="sc-desktop-topbar" id="sc-desktop-topbar">
         <div class="sc-topbar-crumb">
-          <span class="sc-topbar-brand">secured.cat</span>
-          <span class="sc-topbar-sep" aria-hidden="true">/</span>
           <span class="sc-topbar-current" id="page-title-text">Dashboard Overview</span>
         </div>
         <div class="sc-topbar-actions">

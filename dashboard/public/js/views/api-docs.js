@@ -549,6 +549,10 @@ Content-Type: application/json</pre>
   },
 
   copyText(text, btn) {
+    if (!navigator.clipboard) {
+      if (typeof Toasts !== 'undefined') Toasts.error('Clipboard unavailable — copy manually.');
+      return;
+    }
     navigator.clipboard.writeText(text).then(() => {
       if (btn) {
         const orig = btn.textContent;
@@ -556,6 +560,8 @@ Content-Type: application/json</pre>
         setTimeout(() => { btn.textContent = orig; }, 1500);
       }
       if (typeof App !== 'undefined' && App.toast) App.toast('Copied to clipboard', 'success');
+    }).catch(() => {
+      if (typeof Toasts !== 'undefined') Toasts.error('Clipboard access denied — copy manually.');
     });
   }
 };

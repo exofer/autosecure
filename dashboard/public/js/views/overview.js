@@ -74,8 +74,10 @@ const OverviewView = {
           <path d="${areaSec}" fill="url(#scAreaGrad)"/>
           <path d="${lineSec}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
           ${ptsSecured.map((p, idx) => `
-            <g class="sc-chart-pt" style="cursor:crosshair;"
-               onmouseenter="const c=document.getElementById('sc-chart-cross');const t=document.getElementById('sc-chart-tip');if(c){c.setAttribute('x1','${p.x}');c.setAttribute('x2','${p.x}');c.style.opacity='1';}if(t){t.innerHTML='<strong>${AccountDetailView.escapeHtml(p.label)}</strong> · Secured: <b>${p.secured}</b> · Total: <b>${p.total}</b>';t.style.opacity='1';}">
+            <g class="sc-chart-pt" tabindex="0" role="button" aria-label="${AccountDetailView.escapeHtml(p.label)}: ${p.secured} secured, ${p.total} total" style="cursor:crosshair;outline:none;"
+               onmouseenter="const c=document.getElementById('sc-chart-cross');const t=document.getElementById('sc-chart-tip');if(c){c.setAttribute('x1','${p.x}');c.setAttribute('x2','${p.x}');c.style.opacity='1';}if(t){t.innerHTML='<strong>${AccountDetailView.escapeHtml(p.label)}</strong> · Secured: <b>${p.secured}</b> · Total: <b>${p.total}</b>';t.style.opacity='1';}"
+               onfocus="const c=document.getElementById('sc-chart-cross');const t=document.getElementById('sc-chart-tip');if(c){c.setAttribute('x1','${p.x}');c.setAttribute('x2','${p.x}');c.style.opacity='1';}if(t){t.innerHTML='<strong>${AccountDetailView.escapeHtml(p.label)}</strong> · Secured: <b>${p.secured}</b> · Total: <b>${p.total}</b>';t.style.opacity='1';}"
+               onblur="const t=document.getElementById('sc-chart-tip');const c=document.getElementById('sc-chart-cross');if(t)t.style.opacity='0';if(c)c.style.opacity='0';">
               <rect x="${p.x - Math.max(14, stepX / 2)}" y="${padTop}" width="${Math.max(28, stepX)}" height="${plotH + 20}" fill="transparent"/>
               <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--bg-card)" stroke="var(--primary)" stroke-width="2"/>
               ${idx % Math.max(1, Math.floor(ptsSecured.length / 7)) === 0 || idx === ptsSecured.length - 1 ? `<text x="${p.x}" y="${h - 6}" text-anchor="middle" fill="var(--text-dim)" font-size="10" font-family="var(--font-mono)">${AccountDetailView.escapeHtml(p.label)}</text>` : ''}
@@ -139,8 +141,9 @@ const OverviewView = {
     const licLabel = lic ? (lic.active ? 'Active Licence' : 'Expired Licence') : (u.discordId ? 'Linked Discord' : 'Dashboard Account');
     const licSub = lic && lic.expiry ? `Expires ${new Date(lic.expiry).toLocaleDateString()}` : (u.discordId ? `ID ${u.discordId}` : 'Link Discord to sync bot DB');
     const recentAccounts = Array.isArray(stats.recentAccounts) ? stats.recentAccounts.slice(0, 8) : [];
-    const hasCadenceData = Array.isArray(stats.cadence) && stats.cadence.some(b => b.count > 0);
+    const hasCadenceData = Array.isArray(stats.cadence) && stats.cadence.some(b => (Number(b.secured ?? b.count) || 0) > 0 || (Number(b.total) || 0) > 0);
     const sseConnected = Boolean(document.getElementById('sc-sse-pill') && !document.getElementById('sc-sse-pill').classList.contains('is-disconnected') && document.getElementById('sc-sse-label')?.textContent !== 'Connecting');
+    const latestIgn = recentAccounts[0]?.username || '—';
 
     container.innerHTML = `
       <div class="sc-page">
@@ -152,26 +155,15 @@ const OverviewView = {
           </div>
 
           <div class="sc-header-right">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('accounts')">All Accounts</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('secure')">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg>
               Secure Studio
             </button>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="CommandPalette.open()">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
-              Quick Jump (⌘K)
-            </button>
-            <div class="sc-header-divider" aria-hidden="true"></div>
-            <div class="sc-licence-pill" aria-label="Licence status">
-              <span class="sc-status-dot ${licActive ? '' : 'is-inactive'}" aria-hidden="true"></span>
-              <div class="sc-licence-copy">
-                <span class="sc-licence-label">${AccountDetailView.escapeHtml(licLabel)}</span>
-                <span class="sc-licence-sub">${AccountDetailView.escapeHtml(licSub)}</span>
-              </div>
-            </div>
           </div>
         </header>
 
-        <!-- 4-Column Ruled KPI Strip -->
+        <!-- 4-Column KPI Strip -->
         <section class="sc-card sc-kpi-strip" aria-label="Key metrics">
           <div class="sc-kpi-cell">
             <div class="sc-kpi-value is-accent">${totalAccounts}</div>
@@ -186,8 +178,8 @@ const OverviewView = {
             <div class="sc-kpi-label">BOTS ONLINE</div>
           </div>
           <div class="sc-kpi-cell">
-            <div class="sc-kpi-value">${stats.bestDay ? stats.bestDay.count : 0}</div>
-            <div class="sc-kpi-label">PEAK DAY</div>
+            <div class="sc-kpi-value">${AccountDetailView.escapeHtml(latestIgn)}</div>
+            <div class="sc-kpi-label">LATEST HIT</div>
           </div>
         </section>
 
@@ -202,14 +194,14 @@ const OverviewView = {
             </div>
           </div>
           <form id="ov-quick-secure-form" class="sc-inline-share-form" onsubmit="OverviewView.submitQuickSecure(event)">
-            <input id="ov-qs-email" type="email" class="form-input" placeholder="Microsoft email" required>
+            <input id="ov-qs-email" type="email" class="form-input" aria-label="Microsoft account email" placeholder="Microsoft email" required>
             ${this.quickTab === 'otp' ? `
-              <input id="ov-qs-code" type="text" class="form-input" placeholder="6-digit OTP code" required>
+              <input id="ov-qs-code" type="text" inputmode="numeric" maxlength="6" class="form-input" aria-label="6-digit OTP code" placeholder="6-digit OTP code" required>
             ` : (this.quickTab === 'rec' ? `
-              <input id="ov-qs-code" type="text" class="form-input" placeholder="25-character recovery code" required>
+              <input id="ov-qs-code" type="text" maxlength="29" class="form-input" aria-label="25-character recovery code" placeholder="25-char recovery code (XXXXX-XXXXX-...)" required>
             ` : `
-              <input id="ov-qs-pass" type="password" class="form-input" placeholder="Password" required>
-              <input id="ov-qs-code" type="text" class="form-input" placeholder="2FA Secret Key" required>
+              <input id="ov-qs-pass" type="password" class="form-input" aria-label="Account password" placeholder="Password" required>
+              <input id="ov-qs-code" type="text" class="form-input" aria-label="2FA Secret Key" placeholder="2FA Secret Key" required>
             `)}
             <button type="submit" id="ov-qs-submit" class="btn btn-primary btn-sm">Secure Now</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('secure')">Full Studio &rarr;</button>
@@ -249,8 +241,9 @@ const OverviewView = {
                 </table>
               </div>
             ` : `
-              <div class="sc-chart-empty">
+              <div class="sc-chart-empty" style="flex-direction:column;gap:10px;">
                 <p>No secured hits recorded yet.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('secure')">Open Secure Studio</button>
               </div>
             `}
           </div>
@@ -325,6 +318,7 @@ const OverviewView = {
               </div>
               <p class="sc-empty-title">No bots yet</p>
               <p class="sc-empty-sub">Bot slots will appear here when connected.</p>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">Connect Bot Slot</button>
             </div>
           `}
         </section>
@@ -342,7 +336,7 @@ const OverviewView = {
       return;
     }
     el.innerHTML = this._feedItems.slice(0, 6).map(item => `
-      <div class="sc-info-row" style="cursor:pointer;" onclick="${item.type === 'account' ? `App.navigate('account', { uid: '${AccountDetailView.escapeHtml(item.id)}' })` : `App.navigate('emails')`}">
+      <button type="button" class="sc-info-row" style="width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--border-subtle);cursor:pointer;" onclick="${item.type === 'account' ? `App.navigate('account', { uid: '${AccountDetailView.escapeHtml(item.id)}' })` : `App.navigate('emails')`}">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <span class="badge-tag ${item.type === 'account' ? 'success' : 'info'}">${item.type === 'account' ? 'SECURED' : 'MAIL'}</span>
           <div style="min-width:0;">
@@ -351,7 +345,7 @@ const OverviewView = {
           </div>
         </div>
         <span class="sc-share-meta" style="font-variant-numeric:tabular-nums;">${item.ts ? new Date(item.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
-      </div>
+      </button>
     `).join('');
   },
 
