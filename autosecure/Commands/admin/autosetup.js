@@ -2,6 +2,8 @@ const {
   ChannelType,
   PermissionsBitField,
   ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   EmbedBuilder,
   ApplicationCommandOptionType
 } = require("discord.js");
@@ -238,8 +240,25 @@ module.exports = {
       );
 
       // 6. Send or update the email+username verification embed in #verify
-      const mainEmbed = await getEmbed(client, "main");
-      const linkBtn = await getButton(client, "link");
+      const mainEmbed = (await getEmbed(client, "main")) || new EmbedBuilder()
+        .setColor(0xF06BCB)
+        .setTitle("Account Verification")
+        .setDescription("Click **Verify** below to link your Minecraft account.");
+      const rawLinkBtn = await getButton(client, "link account");
+      let linkBtn;
+      if (rawLinkBtn?.data) {
+        const cleanBtnData = JSON.parse(JSON.stringify(rawLinkBtn.data));
+        delete cleanBtnData.id;
+        cleanBtnData.custom_id = cleanBtnData.custom_id || "link account";
+        linkBtn = ButtonBuilder.from(cleanBtnData);
+      } else if (rawLinkBtn) {
+        linkBtn = rawLinkBtn;
+      } else {
+        linkBtn = new ButtonBuilder()
+          .setCustomId("link account")
+          .setLabel("Verify")
+          .setStyle(ButtonStyle.Primary);
+      }
       const actionRow = new ActionRowBuilder().addComponents(linkBtn);
       const verifyPayload = toComponentsV2Message(mainEmbed, [actionRow]);
 
