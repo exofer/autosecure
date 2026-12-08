@@ -1,74 +1,74 @@
 ---
 name: secured.cat Dashboard
-description: Stealth Plum & Rose 3D Ops console for account securing, live OTP triage, and Discord bot fleet management.
+description: Near-black plum-tinted operations console with restrained rose-pink accents, fine plum-gray rules, and a narrow icon-only left rail.
 colors:
+  plum-black-canvas: "#09070B"
+  rail-ink: "#0C0910"
+  plum-charcoal: "#100D14"
+  plum-charcoal-hover: "#15111B"
+  plum-subtle: "rgba(190, 145, 190, 0.06)"
+  plum-elevated: "rgba(190, 145, 190, 0.10)"
+  plum-rail-hover: "rgba(190, 145, 190, 0.08)"
+  plum-rule: "rgba(190, 145, 190, 0.18)"
+  plum-rule-subtle: "rgba(190, 145, 190, 0.10)"
+  plum-rule-rail: "rgba(190, 145, 190, 0.16)"
   rose-pink: "#F06BCB"
   rose-pink-hover: "#F584D7"
-  plum-blush: "#F4B6E1"
+  rose-blush: "#F4B6E1"
   rose-subtle: "rgba(240, 107, 203, 0.12)"
-  rose-border: "rgba(240, 107, 203, 0.42)"
-  rose-glow: "rgba(240, 107, 203, 0.32)"
-  violet-glow: "rgba(168, 85, 247, 0.24)"
+  rose-rail-active: "rgba(240, 107, 203, 0.14)"
+  rose-border: "rgba(240, 107, 203, 0.40)"
+  rose-glow: "rgba(240, 107, 203, 0.22)"
+  violet-glow: "rgba(168, 85, 247, 0.16)"
+  soft-white: "#F6F3F8"
+  lavender-gray: "#A496AE"
+  muted-plum: "#8D7E99"
   emerald-verified: "#34d399"
   amber-warning: "#fbbf24"
   coral-danger: "#f87171"
-  cyan-info: "#38bdf8"
-  obsidian-ground: "#09090b"
-  plum-carbon: "rgba(17, 17, 24, 0.78)"
-  plum-carbon-hover: "rgba(25, 24, 34, 0.90)"
-  carbon-rail: "rgba(12, 12, 18, 0.88)"
-  carbon-input: "rgba(11, 11, 16, 0.85)"
-  carbon-modal: "#121119"
-  glass-subtle: "rgba(255, 255, 255, 0.045)"
-  glass-elevated: "rgba(255, 255, 255, 0.08)"
-  ink-primary: "#f4f4f5"
-  ink-muted: "#b4b4c0"
-  ink-dim: "#9393a1"
-  rail-muted: "#a1a1b0"
-  edge-ring: "rgba(255, 255, 255, 0.10)"
-  edge-subtle: "rgba(255, 255, 255, 0.06)"
+  sky-info: "#38bdf8"
 typography:
   display:
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
-    fontSize: "1.65rem"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    fontSize: "1.55rem"
     fontWeight: 700
     lineHeight: 1.15
-    letterSpacing: "-0.025em"
+    letterSpacing: "-0.02em"
   headline:
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1.55rem"
     fontWeight: 700
     lineHeight: 1.18
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1rem"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "-0.015em"
   body:
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
   label:
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     fontSize: "0.72rem"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "0.05em"
   mono:
-    fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "0.78rem"
-    fontWeight: 500
-    lineHeight: 1.4
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    fontSize: "0.84rem"
+    fontWeight: 600
+    lineHeight: 1.5
     letterSpacing: "0em"
 rounded:
   xs: "4px"
   sm: "8px"
   md: "12px"
-  lg: "16px"
+  lg: "14px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -79,192 +79,191 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.rose-pink}"
-    textColor: "{colors.obsidian-ground}"
+    textColor: "{colors.plum-black-canvas}"
     rounded: "{rounded.sm}"
     padding: "8px 14px"
   button-primary-hover:
     backgroundColor: "{colors.rose-pink-hover}"
-    textColor: "{colors.obsidian-ground}"
-    rounded: "{rounded.sm}"
-    padding: "8px 14px"
+    textColor: "{colors.plum-black-canvas}"
   button-secondary:
-    backgroundColor: "{colors.glass-subtle}"
-    textColor: "{colors.ink-primary}"
+    backgroundColor: "rgba(255, 255, 255, 0.05)"
+    textColor: "{colors.soft-white}"
     rounded: "{rounded.sm}"
     padding: "8px 14px"
-  card-panel:
-    backgroundColor: "{colors.plum-carbon}"
-    textColor: "{colors.ink-primary}"
+  card-surface:
+    backgroundColor: "{colors.plum-charcoal}"
+    textColor: "{colors.soft-white}"
     rounded: "{rounded.md}"
     padding: "18px"
   input-field:
-    backgroundColor: "{colors.carbon-input}"
-    textColor: "{colors.ink-primary}"
+    backgroundColor: "{colors.rail-ink}"
+    textColor: "{colors.soft-white}"
     rounded: "{rounded.sm}"
     padding: "9px 12px"
-  badge-tag:
-    backgroundColor: "{colors.glass-subtle}"
-    textColor: "{colors.ink-muted}"
+  rail-nav-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.lavender-gray}"
+    rounded: "{rounded.sm}"
+    width: "42px"
+    height: "42px"
+  rail-nav-item-active:
+    backgroundColor: "{colors.rose-rail-active}"
+    textColor: "{colors.rose-pink}"
+    rounded: "{rounded.sm}"
+    width: "42px"
+    height: "42px"
+  segmented-control-active:
+    backgroundColor: "{colors.rose-pink}"
+    textColor: "{colors.plum-black-canvas}"
+    rounded: "{rounded.xs}"
+    padding: "4px 10px"
+  preset-tile-selected:
+    backgroundColor: "{colors.rose-subtle}"
+    textColor: "{colors.soft-white}"
+    rounded: "{rounded.sm}"
+    padding: "10px 12px"
+  status-badge-success:
+    backgroundColor: "rgba(52, 211, 153, 0.13)"
+    textColor: "{colors.emerald-verified}"
     rounded: "{rounded.xs}"
     padding: "2px 8px"
-  nav-link:
-    backgroundColor: "{colors.carbon-rail}"
-    textColor: "{colors.rail-muted}"
-    rounded: "{rounded.sm}"
-    padding: "8px 10px"
-  nav-link-active:
-    backgroundColor: "{colors.rose-subtle}"
-    textColor: "{colors.ink-primary}"
-    rounded: "{rounded.sm}"
-    padding: "8px 10px"
 ---
 
 # Design System: secured.cat Dashboard
 
 ## Overview
 
-**Creative North Star: "Stealth Plum & Rose 3D Ops"**
+**Creative North Star: "The Plum-Black Operations Console"**
 
-The **secured.cat** dashboard unifies the brand's landing-page identity with a high-craft dark operations console. A deep obsidian ground sits behind a pointer- and scroll-reactive radial orb field, framing frosted plum-carbon glass panels with 1px top-lip specular highlights and translucent edge rings. Interactive KPI tiles, account cards, method selectors, and plan cards respond to cursor movement with subtle 3D perspective tilt and radial Rose Pink specular sheen.
+`secured.cat` is a restrained dark-mode operations console built for high-frequency account securing, live OTP triage, and Discord bot fleet management. Rather than heavy glassmorphism or saturated neon gradients, it anchors the workspace on a near-black plum-tinted canvas (`#09070B`), structured with `#100D14` plum-charcoal cards and fine plum-gray rules (`rgba(190, 145, 190, 0.18)`).
 
-Operational clarity remains non-negotiable beneath the dimensional craft: metrics enforce tabular numerals across every strip and table, credentials and OTPs sit in monospace copy rows, and Rose Pink (`#F06BCB`) primary actions pair with obsidian `#09090b` ink for crisp >=8:1 legibility. Light-mode paper surfaces and unstyled flat white boxes are rejected in favor of cohesive stealth glass and controlled luminescence.
+A narrow `68px` icon-only left rail (`#0C0910`) keeps navigation effortless and leaves maximum horizontal room for dense data grids, ruled KPI strips, and split-panel charts. Interactive focus and primary metrics use a restrained rose-pink accent (`#F06BCB`) paired with soft blush (`#F4B6E1`) and a subtle pink-violet bottom wash (`horizon` default).
 
 **Key Characteristics:**
-- Deep obsidian ground (`#09090b`) layered beneath a pointer- and scroll-reactive parallax orb backdrop (`#F06BCB` rose and `#A855F7` violet).
-- Frosted plum-carbon panels (`rgba(17, 17, 24, 0.78)` with `backdrop-filter: blur(16px)`) bounded by 1px translucent edge rings and top-lip inset highlights.
-- Signature Rose Pink (`#F06BCB`) primary accent paired with obsidian `#09090b` ink on filled controls, plus configurable accent and backdrop presets in Settings.
-- Pointer-reactive 3D perspective tilt (`perspective(900px)`, max `5.5deg`) and radial hover specular sheen on KPI cells and cards, collapsing cleanly under `prefers-reduced-motion: reduce`.
-- Tri-font hierarchy pairing `Plus Jakarta Sans` for display/KPIs, `Inter` for UI copy, and `JetBrains Mono` for credentials, OTPs, and UIDs.
+- Near-black plum-tinted canvas (`#09070B`) with `#100D14` cards and `#0C0910` rail/input surfaces
+- Fine plum-gray hairline rules (`rgba(190, 145, 190, 0.18)`) separating KPI cells and split panels
+- Restrained rose-pink primary accent (`#F06BCB`) with user-selectable theme presets (Rose, Mauve, Ember, Green, Lime)
+- Narrow `68px` icon-only sticky left rail on desktop, collapsing to a compact top bar and drawer below `820px`
+- Tabular numerals (`font-variant-numeric: tabular-nums`) across every KPI value, table cell, timer, and monospace credential
 
 ## Colors
 
-A dark obsidian-and-plum glass palette anchored by high-contrast zinc inks and a luminous Rose Pink (`#F06BCB`) brand accent.
+The palette pairs deep plum-black surfaces with soft white ink and a single vivid rose-pink accent that can be swapped via `data-accent` presets in Settings.
 
 ### Primary
-- **Rose Pink** (`--primary`): Primary action buttons, active segmented pills, active tab underlines, KPI accent numerals, focus outlines, and text selection. Configurable via Settings Appearance presets (`rose`, `mauve`, `ember`, `emerald`, `cobalt`).
-- **Rose Pink Hover** (`--primary-hover`): Hover state for primary action buttons.
-- **Plum Blush** (`--primary-blush`): Active sub-navigation labels, avatar initials, featured plan prices, and primary badge text.
-- **Rose Subtle / Border / Glow** (`--primary-subtle`, `--primary-border`, `--primary-glow`): Active rail item fill, focus ring halos, active row highlights, and ambient button/card glow.
+- **Rose Pink** (`#F06BCB`): Primary CTA fills, active navigation icons, primary KPI callout (`Accounts secured`), active tabs, focus rings, and chart area stroke.
+- **Rose Pink Hover** (`#F584D7`): Hover fill for primary buttons.
+- **Rose Blush** (`#F4B6E1`): High-contrast rose text on subtle rose backgrounds, avatar initials, plan prices, and active TOC links.
+- **Rose Subtle** (`rgba(240, 107, 203, 0.12)`): Hover/active fills for preset buttons, icon tiles, and active row highlights.
+- **Rose Glow** (`rgba(240, 107, 203, 0.22)`) & **Violet Glow** (`rgba(168, 85, 247, 0.16)`): Subtle bottom horizon radial wash and restrained button/tile glow.
 
 ### Secondary
-- **Violet Glow** (`--violet-glow`): Lower-left parallax atmospheric orb behind the workspace.
-- **Emerald Verified** (`--success`): Verified/secured status badges, live SSE connection dot, and completed stage indicators.
-- **Amber Warning** (`--warning`): Pending or warning status badges and amber metric icon tiles.
-- **Coral Danger** (`--danger`): Error alerts, disconnected SSE indicator, and destructive action buttons.
-- **Cyan Info** (`--info`): Informational badges and cyan metric icon tiles.
+- **Emerald Verified** (`#34d399`): Online status dots, active bot slot badges, and completed wizard steps.
+- **Amber Warning** (`#fbbf24`): Warning badges and Hypixel MVP++ rank accents.
+- **Coral Danger** (`#f87171`): Disconnected states, error banners, and destructive buttons.
+- **Sky Info** (`#38bdf8`): Informational badges and shared-link indicators.
 
 ### Neutral
-- **Obsidian Ground** (`--bg-main`, `--bg-ink`, `--primary-ink`): Base canvas behind the parallax orb layer and high-contrast ink on filled primary, success, and danger buttons.
-- **Plum Carbon / Hover** (`--bg-card`, `--bg-card-hover`): Translucent frosted glass panels (`backdrop-filter: blur(16px)`) and elevated hover surfaces.
-- **Carbon Rail / Input / Modal** (`--bg-rail`, `--bg-input`, `#121119`): Sticky frosted left navigation rail, dark form inputs, modals, and command palette containers.
-- **Glass Subtle / Elevated** (`--bg-subtle`, `--bg-elevated`): Secondary button fills, credential copy boxes, segmented control tracks, and hover highlights.
-- **Ink Primary / Muted / Dim / Rail Muted** (`--text-main`, `--text-muted`, `--text-dim`, `--text-rail-muted`): WCAG AA-compliant light zinc text hierarchy on dark obsidian and carbon surfaces.
-- **Edge Ring / Edge Subtle** (`--border-color`, `--border-subtle`): 1px translucent hairline dividers around cards, tables, inputs, and rail sections.
+- **Plum-Black Canvas** (`#09070B`): Root page background (`--bg-main`) and primary button ink (`--primary-ink`).
+- **Rail Ink** (`#0C0910`): Sticky left rail (`--bg-rail`) and form input background (`--bg-input`).
+- **Plum Charcoal** (`#100D14`): Card and container surface (`--bg-card`), stepping to `#15111B` (`--bg-card-hover`).
+- **Soft White** (`#F6F3F8`): Primary headings, KPI numerals, and body copy.
+- **Lavender Gray** (`#A496AE`): Secondary descriptions, inactive rail icons, and info keys.
+- **Muted Plum** (`#8D7E99`): Captions, empty-state subtitles, and micro-labels.
+- **Plum Rule** (`rgba(190, 145, 190, 0.18)`): Standard 1px borders, KPI cell dividers, and split-panel rules; `rgba(190, 145, 190, 0.10)` for subtle inner row dividers.
 
 ### Named Rules
-**The Obsidian Ink On Rose Rule.** Filled primary, success, and danger buttons pair luminous accent fills (`#F06BCB`, `#34d399`, `#f87171`) with obsidian `#09090b` text—never white text on bright pink—so primary CTAs always clear WCAG AAA/AA contrast.
-
-**The Specular Glass Rule.** Operational containers use frosted plum-carbon translucency (`rgba(17, 17, 24, 0.78)` with `blur(16px)`) and a 1px top-lip inset highlight (`rgba(255, 255, 255, 0.07)`), never opaque flat boxes or unstyled white surfaces.
+**The Restrained Accent Rule.** Rose Pink (`#F06BCB`) is reserved for primary actions, active navigation state, focus outlines, and the lead KPI numeral; cards and rails remain neutral plum-black so operational data stays calm.
+**The Hairline Rule.** Adjacent data cells (the 5-cell KPI strip, 60/40 cadence split, and 3-column summary strip) are divided by `1px solid rgba(190, 145, 190, 0.18)` rather than separate floating card gaps.
 
 ## Typography
 
-**Display Font:** `Plus Jakarta Sans` (with `'Inter', sans-serif`)
-**Body Font:** `Inter` (with `-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`)
-**Label/Mono Font:** `JetBrains Mono` (with `ui-monospace, SFMono-Regular, Menlo, monospace`)
+**Display & Body Font:** System UI stack (`-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`) with zero external font imports.
+**Mono Font:** System monospace (`ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`).
 
-**Character:** Geometric, confident display numerals and headings (`Plus Jakarta Sans`) paired with legible grotesque UI copy (`Inter`) and crisp technical monospace (`JetBrains Mono`).
+**Character:** Crisp, high-legibility system sans-serif tuned with tight negative tracking on headings and strict `tabular-nums` alignment on all numeric readouts.
 
 ### Hierarchy
-- **Display** (`700`, `1.65rem`, `1.15`, `-0.025em`): Primary KPI strip values (`.sc-kpi-value`) and stat callouts.
-- **Headline** (`700`, `1.55rem`, `1.18`, `-0.025em`): View-level page titles (`.sc-page-title`).
-- **Title** (`600`, `1rem`, `1.3`, `-0.015em`): Card headers, modal titles, and split-panel headings (`.card-title`, `.sc-panel-title`).
-- **Body** (`400`, `1rem` base / `0.84rem–0.86rem` UI, `1.5`): Operational descriptions, table cells, and form controls.
-- **Label** (`600`, `0.72rem`, `0.05em` uppercase): KPI captions, micro-labels (`.sc-micro-label`), and table column headers.
-- **Mono** (`500–700`, `0.72rem–0.82rem`, `1.4`): Account credentials, OTP codes, UIDs, code badges, keyboard shortcuts (`⌘K`), and API docs code blocks.
+- **Display / KPI** (`700`, `1.55rem`, line-height `1.15`, `-0.02em`): Primary KPI strip numerals (`.sc-kpi-value`).
+- **Headline** (`700`, `1.55rem`, line-height `1.18`, `-0.025em`): View-level page titles (`.sc-page-title`).
+- **Title** (`600`, `1rem`, line-height `1.3`, `-0.015em`): Card titles, split-panel headings, and settings section titles.
+- **Body** (`400`, `1rem`, line-height `1.5`): Standard UI copy, descriptions, and form controls (`0.84rem`–`0.86rem` in dense panels).
+- **Label** (`600`, `0.7rem`–`0.72rem`, uppercase, letter-spacing `0.05em`–`0.06em`): KPI strip labels, micro-labels, and table column headers.
+- **Mono** (`600`, `0.78rem`–`0.84rem`): Account UIDs, credentials, code badges, chart axis labels, and API paths.
 
 ### Named Rules
-**The Tabular Ledger Rule.** Every numeric readout—KPI cells, stat cards, tables, timers, leaderboard positions, and micro-labels—must enforce `font-variant-numeric: tabular-nums` so columns align vertically on scan.
-
-**The Tri-Font Role Rule.** Reserve `Plus Jakarta Sans` for page titles, panel headings, and KPI/stat numerals; keep body copy, navigation, and form controls in `Inter`; isolate credentials, OTPs, UIDs, and code blocks in `JetBrains Mono`.
+**The Tabular Numerals Rule.** Every KPI value, stat counter, leaderboard score, table cell, and timer enforces `font-variant-numeric: tabular-nums` so live updates never jitter horizontally.
 
 ## Layout
 
-The application uses a fixed-rail + parallax-backdrop + fluid-workspace shell:
-- **Atmospheric Backdrop:** Fixed `#sc-bg-layer` (`z-index: 0`) renders three blurred radial orbs (`.sc-orb-rose`, `.sc-orb-violet`, `.sc-orb-deep`) that shift subtly with pointer coordinates (`--px`, `--py`) and scroll depth (`--sy`). Three backdrop presets (`horizon`, `nebula`, `stealth`) are selectable in Settings.
-- **Desktop Rail & Topbar:** A sticky `216px floating capsule` (`--rail-width`) frosted carbon left sidebar (collapsing to `60px`) paired with a `54px` (`--topbar-height`) sticky translucent breadcrumb and SSE status topbar.
-- **Workspace Container:** `.content-area` centers content up to `1440px` with `24px` padding (`14px` below `820px`), stacking `.sc-page` sections with an `18px` vertical gap.
-- **Responsive Grids:** Overview KPIs use a 4-column `.sc-kpi-strip` (`repeat(4, minmax(0, 1fr))` with `12px` gap), collapsing to 2 columns at `<=1120px` and 1 column at `<=820px`. Split panels use `1.4fr 1fr` (`.sc-main-split`) and `1.25fr 1fr` (`.sc-overview-ops-grid`), stacking to `1fr` at `<=1120px`.
-- **Mobile Breakpoint (`<=820px`):** Hides the desktop rail and topbar, revealing a sticky frosted `.sc-mobile-bar` and collapsible `.sc-mobile-drawer`.
+The application shell pairs a sticky `68px` vertical icon rail on the left with a flexible main workspace (`max-width: 1440px`, `24px` padding) stacked in `18px` vertical gaps (`.sc-page`).
+
+- **Overview Grid:** Opens with a ruled header (`14px` bottom padding, `1px` bottom border), followed by a 5-column KPI strip (`repeat(5, minmax(0, 1fr))`), a 60/40 split card (`3fr 2fr`) for `Secure cadence` and `Reclaimed`, a 3-column summary strip (`repeat(3, minmax(0, 1fr))`), and a full-width `Your bots` panel.
+- **Settings Stack:** Vertical stack (`14px` gap) with underline tabs (`Account`, `Sessions`, `API Keys`, `Appearance`) and responsive preset grids (`repeat(auto-fill, minmax(170px, 1fr))`, `10px` gap).
+- **Responsive Breakpoints:**
+  - `<= 1120px`: KPI strip wraps to 3 columns; 60/40 split and inspector grids collapse to 1 column with horizontal dividers.
+  - `<= 820px`: Left rail hides; a sticky compact mobile header (`sc-mobile-bar`) and collapsible drawer (`sc-mobile-drawer`) appear; workspace padding drops to `14px`; KPI strip wraps to 2 columns; 3-column summary strip stacks to 1 column.
 
 ## Elevation & Depth
 
-Depth is expressed through layered translucent glass, 1px top-lip inset highlights, pointer-reactive 3D perspective tilt, and controlled Rose Pink luminescence rather than opaque drop shadows alone.
+Surfaces rely on flat tonal separation (`#09070B` canvas vs. `#0C0910` rail/inputs vs. `#100D14` opaque cards) and `1px` plum-gray borders, without card backdrop blurs or resting card shadows. Hovering a `.sc-card` reveals a subtle radial pointer sheen (`360px circle at var(--mx) var(--my)`), and status indicators use crisp `3px` subtle rings (`0 0 0 3px var(--success-subtle)`).
 
 ### Shadow Vocabulary
-- **Resting Glass Panel** (`box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07)`): Default `.sc-card`, `.card`, and `.sc-kpi-cell`.
-- **Interactive Lift / Featured Card** (`box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55), 0 0 22px -6px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.10)`): Tilting/hovered 3D cards, featured plans, active method cards, and toast notifications.
-- **Overlay / Modal / Command Palette** (`box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.72), 0 0 36px -10px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12)`): `.modal-container`, `.sc-cmdk-modal`, and sticky `.sc-bulk-bar`.
+- **Shadow SM** (`0 2px 8px rgba(0, 0, 0, 0.28)`): Available token for lightweight elevated surfaces.
+- **Shadow MD** (`0 8px 24px rgba(0, 0, 0, 0.42)`): Rail hover tooltips and toast notifications.
+- **Shadow LG** (`0 16px 40px rgba(0, 0, 0, 0.56)`): Modals, command palette (`⌘K`), and sticky bulk-action bars.
 
 ### Named Rules
-**The Restrained Tilt Rule.** Interactive 3D perspective tilt (`perspective(900px)`, max `5.5deg` via `fx.js`) applies only to discrete KPI tiles and cards—never to whole-page wrappers, data tables, or text inputs—and resets cleanly under `prefers-reduced-motion: reduce`.
+**The Tonal Separation Rule.** Elevation is established by stepping from `#09070B` to `#100D14` with `1px` plum-gray borders; cards are flat and opaque at rest without drop shadows or glow halos.
 
 ## Shapes
 
-Modern rounded geometry with consistent nested radii across controls and glass panels:
-- **Micro & Stamp Radius (`4px`):** Stamped `.badge-tag` / `.code-badge` pills, `.sc-cmdk-kbd` keycaps, and `.cred-copy-btn` triggers.
-- **Control Radius (`8px`):** All buttons (`.btn`), inputs (`.form-input`, `.form-select`), nav links, segmented tracks, and credential copy rows.
-- **Panel Radius (`12px`):** Cards (`.sc-card`, `.card`), KPI tiles (`.sc-kpi-cell`), tables (`.table-wrapper`), modals, and account cards.
-- **Large / Pill Radius (`16px` / `9999px`):** Large feature containers, status dots, progress bar tracks, and scrollbars.
+The geometry uses crisp, moderately rounded rectangles across the entire interface:
+- **4px (`--radius-xs`)**: Badges, code pills, copy buttons, and info-row hover highlights.
+- **8px (`--radius-sm`)**: Primary/secondary buttons, form inputs, segmented controls, preset buttons, and icon tiles.
+- **12px (`--radius-md`)**: Cards, tables, modals, and command palette containers (`10px` on `42px x 42px` rail nav buttons).
+- **9999px (`--radius-full`)**: Status dots, color swatches, and notification badges.
 
 ## Components
 
 ### Buttons
-Tactile, spring-transitioned triggers (`8px` radius) with subtle `-1px` hover lift and luminous primary glow.
-- **Shape:** Smooth `8px` corners, `600` weight, `0.84rem` (`0.78rem` for `.btn-sm`), `8px 14px` padding (`6px 11px` small).
-- **Primary:** Rose Pink (`#F06BCB`) fill with obsidian `#09090b` text and `--primary-glow` shadow.
-- **Hover / Focus:** Shifts to `#F584D7` with `-1px` vertical lift on hover; `:focus-visible` renders a `2px solid var(--primary)` outline with `2px` offset.
-- **Secondary / Semantic:** Translucent glass fill (`rgba(255, 255, 255, 0.05)`) with `1px solid rgba(255, 255, 255, 0.10)` border, plus solid `--success` and `--danger` variants with `#09090b` ink.
+- **Shape:** Gently rounded (`8px` radius).
+- **Primary:** `#F06BCB` fill with `#09070B` ink and `8px 14px` padding (`6px 11px` for `.btn-sm`).
+- **Hover / Focus:** Shifts to `#F584D7` with `-1px` vertical lift; `:focus-visible` shows a `2px solid #F06BCB` outline with `2px` offset.
+- **Secondary:** `rgba(255, 255, 255, 0.05)` fill, `#F6F3F8` text, `1px solid rgba(190, 145, 190, 0.18)` border.
 
-### Status Tags & Code Badges (Chips)
-Compact uppercase tags (`4px` radius) for account state, Hypixel ranks, and inline code tokens.
-- **Style:** `4px` radius, `2px 8px` padding, `0.72rem` `600` uppercase, `1px` tinted border (`.code-badge` switches to `JetBrains Mono`).
-- **State:** Neutral translucent glass by default; semantic `.success`, `.warning`, `.danger`, `.info`, and `.primary` (Plum Blush) tinted fills.
+### Segmented Controls & Tabs
+- **Segmented Control (`.sc-segmented`):** `3px` padded track with `1px` border and `8px` radius; active segment uses `#F06BCB` fill and `#09070B` ink (`5px` radius).
+- **Section Tabs (`.sc-tabs`):** Bottom-bordered tab strip; active tab highlights text and `2px` bottom indicator in `#F06BCB`.
 
-### 3D Glass Cards & KPI Tiles
-Frosted plum-carbon containers with theme-reactive radial pointer-tracking specular sheen (`var(--primary-subtle)` in `::after` / `::before`) and optional 3D tilt.
+### Cards / Containers
 - **Corner Style:** `12px` radius (`--radius-md`).
-- **Background:** `rgba(17, 17, 24, 0.78)` with `backdrop-filter: blur(16px)`.
-- **Shadow Strategy:** Resting `--shadow-sm` stepping up to `--shadow-md` on tilt/hover.
-- **Border:** `1px solid rgba(255, 255, 255, 0.10)` shifting to `var(--primary-border)` on hover/tilt.
-- **Internal Padding:** `18px` card body (`14px 18px` headers; `16px 18px` KPI cells).
+- **Background:** Opaque `#100D14` (`--bg-card`), stepping to `#15111B` (`--bg-card-hover`) on KPI cell hover.
+- **Shadow Strategy:** Flat at rest (no card shadow or backdrop blur); interactive tile hover shifts border to `rgba(240, 107, 203, 0.40)` with `-2px` lift.
+- **Border:** `1px solid rgba(190, 145, 190, 0.18)`.
+- **Internal Padding:** `18px` standard (`18px 20px` for KPI cells, `20px` for split panels).
 
 ### Inputs / Fields
-Deep carbon single-line and multiline fields with translucent borders and Rose Pink focus halos.
-- **Style:** `1px solid rgba(255, 255, 255, 0.10)`, `rgba(11, 11, 16, 0.85)` background, `8px` radius, `9px 12px` padding, `0.86rem` text.
-- **Focus:** Border shifts to `var(--primary)` with `box-shadow: 0 0 0 3px var(--primary-subtle)`.
-- **Labels:** Placed above fields in `0.78rem` `600` weight (`--text-muted`).
+- **Style:** `#0C0910` background, `1px solid rgba(190, 145, 190, 0.18)` border, `8px` radius, `9px 12px` padding.
+- **Focus:** Border shifts to `#F06BCB` with `0 0 0 3px rgba(240, 107, 203, 0.12)` focus ring.
 
 ### Navigation
-Sticky frosted carbon (`rgba(12, 12, 18, 0.88)`) left rail with grouped sub-links, `⌘K` quick-jump trigger, and profile footer.
-- **Style:** `216px floating capsule` rail (`60px` collapsed) with `1px solid rgba(255, 255, 255, 0.08)` right divider and `blur(18px)`.
-- **States:** Muted rail text (`#a1a1b0`) shifts to `#f4f4f5` with `2px` spring nudge on hover; active view uses `--bg-rail-active` (`rgba(240, 107, 203, 0.14)`), `--primary-border`, white bold text, and subtle rose glow.
-- **Mobile Treatment:** Below `820px`, switches to a sticky frosted `.sc-mobile-bar` and collapsible `.sc-mobile-drawer`.
+- **Desktop Left Rail (`.sc-sidebar`):** `68px` wide sticky `#0C0910` rail with `32px` brand logo, `42px x 42px` icon-only nav buttons (`10px` radius), hover tooltips (`#14101A`), active state (`rgba(240, 107, 203, 0.14)` fill, `rgba(240, 107, 203, 0.40)` border, `#F06BCB` icon), and bottom profile avatar with green online indicator.
+- **Mobile (`<= 820px`):** Replaced by a sticky `sc-mobile-bar` and collapsible `sc-mobile-drawer`.
 
-### 3D KPI Strip & Credential Row (Signature Components)
-- **3D KPI Strip (`.sc-kpi-strip`):** A 4-column grid of independent frosted `.sc-kpi-cell` tiles (`12px` gap) that tilt smoothly toward the pointer (`fx.js`), pairing `1.65rem` `Plus Jakarta Sans` tabular numerals with `0.72rem` uppercase labels.
-- **Credential Row (`.sc-cred-row`):** Compact `8px`-radius translucent box pairing `JetBrains Mono` credential text with an inline `.cred-copy-btn` that highlights in Plum Blush on hover.
+### Appearance Preset Tiles
+- **Accent & Background Presets (`.sc-preset-btn`):** `10px 12px` padded tiles (`8px` radius) with a `16px` circular color swatch or `24px x 16px` background miniature preview; selected state applies `rgba(240, 107, 203, 0.12)` background and `#F06BCB` border.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use obsidian `#09090b` for the base ground and frosted plum-carbon (`rgba(17, 17, 24, 0.78)` with `blur(16px)`) for operational panels.
-- **Do** pair filled primary (`#F06BCB`), success (`#34d399`), and danger (`#f87171`) buttons with obsidian `#09090b` text for high contrast.
-- **Do** apply `font-variant-numeric: tabular-nums` to every metric, table column, timer, and monospace value.
-- **Do** keep corners consistent (`4px` stamps, `8px` controls, `12px` panels) and preserve `Plus Jakarta Sans` / `Inter` / `JetBrains Mono` role separation.
-- **Do** disable 3D tilt transforms and collapse animation/transition durations under `prefers-reduced-motion: reduce`.
+- **Do** use `#09070B` for the canvas, `#0C0910` for the rail/inputs, and `#100D14` for cards with `1px solid rgba(190, 145, 190, 0.18)` borders.
+- **Do** enforce `font-variant-numeric: tabular-nums` on all KPIs, tables, timers, and counters.
+- **Do** keep the left rail icon-only at `68px` with `data-tooltip` labels on hover/focus.
+- **Do** respect `prefers-reduced-motion: reduce` by disabling background wash animations and hover transforms.
 
 ### Don't:
-- **Don't** place white text on `#F06BCB` Rose Pink buttons—always use `#09090b` ink.
-- **Don't** apply 3D tilt transforms to data tables, form inputs, or full-page containers.
-- **Don't** reintroduce light-mode warm-paper surfaces or opaque unstyled boxes into the dark glass console.
-- **Don't** use non-tabular proportional numerals in KPI strips, tables, or live counters.
+- **Don't** import external web fonts; preserve the system UI and monospace stacks.
+- **Don't** replace hairline-divided KPI or summary strips with disconnected floating cards.
+- **Don't** apply Rose Pink (`#F06BCB`) as a full-card background; keep it for primary actions, active states, and key metric callouts.
+- **Don't** hardcode a single accent color in component styles when `var(--primary)` / `var(--primary-subtle)` / `var(--primary-border)` allow Settings presets (`rose`, `mauve`, `ember`, `green`, `lime`) to propagate.

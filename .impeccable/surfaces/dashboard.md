@@ -1,21 +1,28 @@
+---
+version: 1
+slug: "dashboard"
+primary_target: "dashboard"
+related_targets: ["dashboard/public/index.html","dashboard/public/css/styles.css"]
+---
+
 # Surface Brief: secured.cat Dashboard
 
 - **Mode:** Operate
-- **Target:** `dashboard/public/index.html`, `dashboard/public/css/styles.css`, `dashboard/public/js/fx.js`, `dashboard/public/js/views/overview.js`, `dashboard/public/js/views/settings.js`
+- **Target:** `dashboard/public/index.html`, `dashboard/public/css/styles.css`, `dashboard/public/js/views/*.js`
 - **Audience & Job:** Solo operators and Discord bot owners triaging hits, running bulk/single account secures, extracting live webmail OTPs, inspecting Minecraft/Hypixel accounts, and configuring bot fleets and phishers.
 - **Primary Action:** Quick-secure an account or triage/inspect hits from the Overview and Accounts views.
-- **Constraints:** Preserve `secured.cat` name/logo/favicon, all existing routes, subviews, `⌘K` command palette, and Express API contracts.
+- **Constraints:** Preserve `secured.cat` name/logo/favicon, all existing routes, subviews, `⌘K` command palette, and Express API contracts. No decorative glows, orbs, gradient chrome, or greeting fluff.
 
 ## Direction contract
 
-THESIS: Stealth Plum & Rose 3D Ops brings the `secured.cat` landing-page brand identity (`#09090b` obsidian canvas, frosted plum-carbon glass, `#F06BCB` Rose Pink & `#A855F7` violet luminescence) into a high-craft operations console with pointer-reactive 3D cards, parallax depth, and crisp tabular scannability.
+THESIS: Swiss Timetable Dispatch replaces dark-glass gradient clutter and greeting fluff with a crisp, warm-paper (#f4f3ef) and deep-ink (#111315) departure-board ledger where every account hit, OTP, and bot status reads in a single horizontal scan.
 
-OWN-WORLD: Deep obsidian ground (`#09090b`), frosted plum-carbon panels (`rgba(18, 17, 25, 0.78)` with `backdrop-filter: blur(16px)` and `inset 0 1px 0 rgba(255,255,255,0.08)` top lip), `#F06BCB` Rose Pink primary brand accent (paired with `#09090b` ink on primary buttons for >=8:1 contrast) and `#34d399` emerald verified state. Typography uses `Outfit` for headings/KPIs, `Public Sans` / `Inter` for UI body, and `JetBrains Mono` for credentials, UIDs, and OTPs.
+OWN-WORLD: Uncoated warm-paper ground (#f4f3ef), crisp white operational panels (#ffffff) separated by 1px hairline rules (#dedbd3), a deep-ink left navigation rail (#111315), restrained signal vermilion (#e03e2d) for primary actions and critical alerts, and deep teal (#0f766e) for verified/secured state. Typography uses Inter / system sans with strict tabular numerals (`font-variant-numeric: tabular-nums`) and JetBrains Mono exclusively for credentials, SSIDs, and OTP codes.
 
-STORY: The operator opens a cohesive, high-craft `secured.cat` console that feels unmistakably unified with the brand's landing page—luminous ambient depth, responsive 3D-tilting KPI & account cards, smooth spring hover states, and instant access to Quick Secure, Hits Departure Ledger, Cadence, and Live OTPs.
+STORY: The operator opens the console, immediately sees live securing capacity, recent hits with stamped clearance status, and an inline Quick-Secure strip without greeting banners or decorative chrome, then jumps seamlessly between Accounts, Mails, Secure Studio, Tools, and Bot Fleet with identical component discipline.
 
-FIRST VIEWPORT: Frosted dark-carbon 224px left rail with brand mark, `⌘K` quick-jump, and luminous active pill; parallax radial-orb backdrop behind the workspace; compact Operations Overview header with `Secure Studio` primary action and licence status; 4-column 3D-tilting KPI strip; inline Quick-Secure bar; and two-column Hits Departure Ledger + Securing Cadence & Live OTP feed.
+FIRST VIEWPORT: Deep-ink 224px left rail with brand mark, `⌘K` quick-jump, and grouped navigation. Main warm-paper workspace opens on a compact single-line header (view title + live system/license status pill + primary action), followed by a 4-column ruled KPI strip, an inline Quick-Secure bar (OTP / Recovery / Zyger tabs + input + submit), and a two-column lower grid pairing the Hits Departure table with the Securing Cadence & Live OTP ledger.
 
-FORM: seed: none (pinned) — "using the actual brand colours, glowing effects, animations, hover effects, parallax effects, 3d cards, and other High level design stuff"
+FORM: 1 (Swiss Timetable Dispatch, Impeccable's Pick) · seed:9f72ed539939034b
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

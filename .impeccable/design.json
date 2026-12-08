@@ -1,67 +1,79 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T10:12:00Z",
+  "generatedAt": "2026-12-08T10:35:00Z",
   "title": "Design System: secured.cat Dashboard",
   "extensions": {
     "colorMeta": {
+      "plum-black-canvas": {
+        "role": "neutral",
+        "displayName": "Plum-Black Canvas",
+        "canonical": "#09070B",
+        "tonalRamp": ["#09070B", "#120E16", "#1D1724", "#2B2235", "#3E324C", "#5B4B6E", "#8A789F", "#D5CCE0"]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#0C0910",
+        "tonalRamp": ["#0C0910", "#14101B", "#20192A", "#2E243C", "#423456", "#5F4D7A", "#8C78A8", "#D4CBE2"]
+      },
+      "plum-charcoal": {
+        "role": "neutral",
+        "displayName": "Plum Charcoal",
+        "canonical": "#100D14",
+        "tonalRamp": ["#100D14", "#18131E", "#241D2D", "#332940", "#473A58", "#65547B", "#9180A8", "#D8D0E4"]
+      },
       "rose-pink": {
         "role": "primary",
         "displayName": "Rose Pink",
         "canonical": "#F06BCB",
-        "tonalRamp": ["#2d0b24", "#541443", "#7d1f64", "#a82b86", "#d446ab", "#F06BCB", "#f69edc", "#fde8f7"]
+        "tonalRamp": ["#2D0B24", "#541443", "#7D1F64", "#A82B86", "#D446AB", "#F06BCB", "#F69EDC", "#FDE8F7"]
       },
-      "plum-blush": {
+      "rose-blush": {
         "role": "primary",
-        "displayName": "Plum Blush",
+        "displayName": "Rose Blush",
         "canonical": "#F4B6E1",
-        "tonalRamp": ["#2e1326", "#542346", "#7c3568", "#a64a8c", "#cf6eb3", "#e696cf", "#F4B6E1", "#fdf0f9"]
+        "tonalRamp": ["#2E1326", "#542346", "#7C3568", "#A64A8C", "#CF6EB3", "#E696CF", "#F4B6E1", "#FDF0F9"]
+      },
+      "soft-white": {
+        "role": "neutral",
+        "displayName": "Soft White",
+        "canonical": "#F6F3F8",
+        "tonalRamp": ["#1A161D", "#2B2430", "#3F3647", "#584C63", "#776985", "#9F91AD", "#CBC2D4", "#F6F3F8"]
+      },
+      "lavender-gray": {
+        "role": "neutral",
+        "displayName": "Lavender Gray",
+        "canonical": "#A496AE",
+        "tonalRamp": ["#1B171F", "#2D2733", "#423A4B", "#5B5066", "#786A87", "#A496AE", "#C7BDD0", "#ECE7F0"]
       },
       "emerald-verified": {
         "role": "secondary",
         "displayName": "Emerald Verified",
         "canonical": "#34d399",
-        "tonalRamp": ["#06261b", "#0b4632", "#11684b", "#188c65", "#22b281", "#34d399", "#7be5be", "#e2fbf1"]
-      },
-      "obsidian-ground": {
-        "role": "neutral",
-        "displayName": "Obsidian Ground",
-        "canonical": "#09090b",
-        "tonalRamp": ["#09090b", "#141418", "#222229", "#34343f", "#4f4f5e", "#767687", "#a8a8b5", "#e4e4ea"]
-      },
-      "plum-carbon": {
-        "role": "neutral",
-        "displayName": "Plum Carbon",
-        "canonical": "rgba(17, 17, 24, 0.78)",
-        "tonalRamp": ["#0d0d13", "#111118", "#1c1c27", "#2b2b3a", "#414154", "#63637a", "#9494a8", "#d4d4df"]
-      },
-      "ink-primary": {
-        "role": "neutral",
-        "displayName": "Ink Primary",
-        "canonical": "#f4f4f5",
-        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5"]
+        "tonalRamp": ["#06261B", "#0B4632", "#11684B", "#188C65", "#22B281", "#34D399", "#7BE5BE", "#E2FBF1"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display / KPI", "purpose": "KPI strip numerals and primary stat callouts." },
+      "display": { "displayName": "Display / KPI", "purpose": "Primary KPI strip numerals and hero stat readouts." },
       "headline": { "displayName": "Headline", "purpose": "View-level page titles." },
-      "title": { "displayName": "Panel Title", "purpose": "Card headers, modal titles, and split-panel headings." },
+      "title": { "displayName": "Panel Title", "purpose": "Card headers, split-panel titles, and settings headings." },
       "body": { "displayName": "Body", "purpose": "Operational descriptions, tables, and form controls." },
-      "label": { "displayName": "Micro Label", "purpose": "Uppercase KPI captions and table column headers." },
-      "mono": { "displayName": "Monospace", "purpose": "Credentials, OTP codes, UIDs, and code badges." }
+      "label": { "displayName": "Micro Label", "purpose": "Uppercase KPI captions, micro-labels, and table column headers." },
+      "mono": { "displayName": "Monospace", "purpose": "Credentials, UIDs, code badges, and chart axis labels." }
     },
     "shadows": [
-      { "name": "shadow-sm", "value": "0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07)", "purpose": "Resting frosted plum-carbon cards and KPI tiles." },
-      { "name": "shadow-md", "value": "0 12px 30px -6px rgba(0, 0, 0, 0.55), 0 0 22px -6px rgba(240, 107, 203, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10)", "purpose": "Hovered/tilting 3D cards, featured plans, and toasts." },
-      { "name": "shadow-lg", "value": "0 24px 56px -12px rgba(0, 0, 0, 0.72), 0 0 36px -10px rgba(240, 107, 203, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12)", "purpose": "Modals, command palette, and sticky bulk-action bar." }
+      { "name": "shadow-sm", "value": "0 2px 8px rgba(0, 0, 0, 0.28)", "purpose": "Lightweight elevation token (cards remain flat at rest)." },
+      { "name": "shadow-md", "value": "0 8px 24px rgba(0, 0, 0, 0.42)", "purpose": "Rail hover tooltips and toast notifications." },
+      { "name": "shadow-lg", "value": "0 16px 40px rgba(0, 0, 0, 0.56)", "purpose": "Modals, command palette, and sticky bulk bars." }
     ],
     "motion": [
-      { "name": "ease-spring", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "3D card tilt recovery, button hover lift, and sidebar collapse." },
-      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Parallax orb translation and view fade-in." },
-      { "name": "duration-fast", "value": "160ms", "purpose": "Button, input border, and nav hover transitions." },
-      { "name": "duration-normal", "value": "260ms", "purpose": "Card elevation, glow, and sidebar width transitions." }
+      { "name": "ease-spring", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Tactile hover lift and button press transitions." },
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "View fade-in and border/shadow transitions." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Interactive hover, tab, and focus transitions." },
+      { "name": "duration-normal", "value": "220ms", "purpose": "Card sheen and view entrance transitions." }
     ],
     "breakpoints": [
-      { "name": "tablet-lg", "value": "1120px" },
+      { "name": "tablet", "value": "1120px" },
       { "name": "mobile", "value": "820px" }
     ]
   },
@@ -70,108 +82,110 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Rose Pink primary trigger with obsidian ink and ambient glow.",
-      "html": "<button type=\"button\" class=\"ds-btn-primary\">Secure Studio</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--primary, #F06BCB); background: var(--primary, #F06BCB); color: var(--primary-ink, #09090b); font-family: var(--font-sans, sans-serif); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; box-shadow: 0 0 18px -4px rgba(240, 107, 203, 0.32); transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #F584D7); border-color: var(--primary-hover, #F584D7); box-shadow: 0 4px 22px -2px rgba(240, 107, 203, 0.32); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--primary, #F06BCB); outline-offset: 2px; }"
+      "description": "Primary action trigger with Rose Pink fill and dark canvas ink.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Secure Account</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--primary, #F06BCB); background: var(--primary, #F06BCB); color: var(--primary-ink, #09070B); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #F584D7); border-color: var(--primary-hover, #F584D7); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--primary, #F06BCB); outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Translucent glass secondary button with 1px edge ring.",
-      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Quick Jump (⌘K)</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 8px); border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.05); color: var(--text-main, #f4f4f5); font-family: var(--font-sans, sans-serif); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(240, 107, 203, 0.42); transform: translateY(-1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--primary, #F06BCB); outline-offset: 2px; }"
+      "description": "Restrained neutral button for secondary actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Reset to Default</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); background: rgba(255, 255, 255, 0.05); color: var(--text-main, #F6F3F8); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-secondary:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--primary-border, rgba(240, 107, 203, 0.40)); transform: translateY(-1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--primary, #F06BCB); outline-offset: 2px; }"
     },
     {
-      "name": "Status Badge",
-      "kind": "chip",
-      "refersTo": "badge-tag",
-      "description": "Compact uppercase status pill with tinted glass border.",
-      "html": "<div style=\"display:flex;gap:8px;background:#09090b;padding:8px;border-radius:8px;\"><span class=\"ds-badge ds-badge-success\">SECURED</span><span class=\"ds-badge ds-badge-primary\">OTP READY</span></div>",
-      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-xs, 4px); font-family: var(--font-sans, sans-serif); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.045); color: #b4b4c0; } .ds-badge-success { background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.35); color: #34d399; } .ds-badge-primary { background: rgba(240, 107, 203, 0.12); border-color: rgba(240, 107, 203, 0.42); color: #F4B6E1; }"
-    },
-    {
-      "name": "Text Input Field",
-      "kind": "input",
-      "refersTo": "input-field",
-      "description": "Deep carbon input field with Rose Pink focus halo.",
-      "html": "<div class=\"ds-form-group\" style=\"background:#09090b;padding:12px;border-radius:10px;\"><label class=\"ds-form-label\" for=\"ds-otp-in\">OTP Code</label><input id=\"ds-otp-in\" class=\"ds-form-input\" type=\"text\" placeholder=\"Enter 6-digit code\" /></div>",
-      "css": ".ds-form-group { display: flex; flex-direction: column; gap: 5px; } .ds-form-label { font-family: var(--font-sans, sans-serif); font-size: 0.78rem; font-weight: 600; color: #b4b4c0; } .ds-form-input { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm, 8px); border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(11, 11, 16, 0.85); color: #f4f4f5; font-family: var(--font-sans, sans-serif); font-size: 0.86rem; transition: border-color 160ms ease, box-shadow 160ms ease; } .ds-form-input:focus { outline: none; border-color: var(--primary, #F06BCB); box-shadow: 0 0 0 3px rgba(240, 107, 203, 0.12); }"
-    },
-    {
-      "name": "3D KPI Tile",
+      "name": "Ruled KPI Strip",
       "kind": "card",
-      "refersTo": "card-panel",
-      "description": "Frosted plum-carbon KPI card with specular border and Outfit tabular numerals.",
-      "html": "<section class=\"ds-kpi-strip\"><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value is-accent\">142</div><div class=\"ds-kpi-label\">ACCOUNTS SECURED</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">4.82B</div><div class=\"ds-kpi-label\">SKYBLOCK NET WORTH</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">3 / 4</div><div class=\"ds-kpi-label\">BOTS ONLINE</div></div></section>",
-      "css": ".ds-kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: #09090b; padding: 12px; border-radius: 12px; } .ds-kpi-cell { padding: 16px 18px; border-radius: var(--radius-md, 12px); background: rgba(17, 17, 24, 0.78); border: 1px solid rgba(255, 255, 255, 0.10); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 5px; transition: border-color 160ms ease, box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-kpi-cell:hover { border-color: rgba(240, 107, 203, 0.42); box-shadow: 0 12px 30px -6px rgba(0, 0, 0, 0.55), 0 0 22px -6px rgba(240, 107, 203, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10); transform: perspective(900px) rotateX(2deg) rotateY(-2deg); } .ds-kpi-value { font-family: var(--font-display, 'Outfit', sans-serif); font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; color: #f4f4f5; line-height: 1.15; font-variant-numeric: tabular-nums; } .ds-kpi-value.is-accent { color: var(--primary, #F06BCB); text-shadow: 0 0 22px rgba(240, 107, 203, 0.32); } .ds-kpi-label { font-family: var(--font-sans, sans-serif); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #9393a1; font-variant-numeric: tabular-nums; }"
+      "refersTo": "card-surface",
+      "description": "Plum-charcoal card divided by 1px plum-gray rules with tabular numerals.",
+      "html": "<div class=\"ds-kpi-strip\"><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value is-accent\">142</div><div class=\"ds-kpi-label\">ACCOUNTS SECURED</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">4.82B</div><div class=\"ds-kpi-label\">SKYBLOCK NET WORTH</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">3 / 4</div><div class=\"ds-kpi-label\">BOTS ONLINE</div></div></div>",
+      "css": ".ds-kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bg-card, #100D14); border: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); border-radius: var(--radius-md, 12px); overflow: hidden; } .ds-kpi-cell { padding: 18px 20px; border-right: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); display: flex; flex-direction: column; gap: 6px; transition: background 150ms ease; } .ds-kpi-cell:last-child { border-right: none; } .ds-kpi-cell:hover { background: var(--bg-card-hover, #15111B); } .ds-kpi-value { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main, #F6F3F8); line-height: 1.15; font-variant-numeric: tabular-nums; } .ds-kpi-value.is-accent { color: var(--primary, #F06BCB); } .ds-kpi-label { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim, #8D7E99); }"
     },
     {
       "name": "Rail Navigation Item",
       "kind": "nav",
-      "refersTo": "nav-link-active",
-      "description": "Frosted carbon left rail item with luminous rose active pill.",
-      "html": "<div class=\"ds-rail-sample\"><button type=\"button\" class=\"ds-nav-link active\">Overview</button><button type=\"button\" class=\"ds-nav-link\">Accounts</button></div>",
-      "css": ".ds-rail-sample { background: rgba(12, 12, 18, 0.88); padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 4px; width: 204px; } .ds-nav-link { display: flex; align-items: center; width: 100%; padding: 8px 10px; border-radius: var(--radius-sm, 8px); border: 1px solid transparent; background: transparent; color: #a1a1b0; font-family: var(--font-sans, sans-serif); font-size: 0.86rem; font-weight: 500; text-align: left; cursor: pointer; transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #f4f4f5; transform: translateX(2px); } .ds-nav-link.active { background: rgba(240, 107, 203, 0.14); border-color: rgba(240, 107, 203, 0.42); color: #ffffff; font-weight: 600; box-shadow: 0 0 18px -6px rgba(240, 107, 203, 0.32); }"
+      "refersTo": "rail-nav-item",
+      "description": "42x42 icon-only left-rail navigation button with active rose-pink state.",
+      "html": "<div class=\"ds-rail\"><button type=\"button\" class=\"ds-nav-link is-active\" aria-label=\"Overview\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg></button><button type=\"button\" class=\"ds-nav-link\" aria-label=\"Settings\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M4.93 4.93l2.12 2.12m9.9 9.9l2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9l2.12-2.12\"/></svg></button></div>",
+      "css": ".ds-rail { display: inline-flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg-rail, #0C0910); border: 1px solid var(--border-rail, rgba(190, 145, 190, 0.16)); border-radius: var(--radius-md, 12px); } .ds-nav-link { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-rail-muted, #A496AE); cursor: pointer; transition: background 150ms ease, color 150ms ease, border-color 150ms ease; } .ds-nav-link:hover { background: var(--bg-rail-hover, rgba(190, 145, 190, 0.08)); color: var(--text-on-ink, #F6F3F8); } .ds-nav-link.is-active { background: var(--bg-rail-active, rgba(240, 107, 203, 0.14)); border-color: var(--primary-border, rgba(240, 107, 203, 0.40)); color: var(--primary, #F06BCB); } .ds-nav-link:focus-visible { outline: 2px solid var(--primary, #F06BCB); outline-offset: 2px; }"
     },
     {
-      "name": "Credential Copy Row",
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented-control-active",
+      "description": "Timeframe switcher used in Secure cadence (Week / Month / Year).",
+      "html": "<div class=\"ds-segmented\" role=\"tablist\"><button type=\"button\" class=\"ds-seg-btn is-active\" role=\"tab\" aria-selected=\"true\">Week</button><button type=\"button\" class=\"ds-seg-btn\" role=\"tab\" aria-selected=\"false\">Month</button><button type=\"button\" class=\"ds-seg-btn\" role=\"tab\" aria-selected=\"false\">Year</button></div>",
+      "css": ".ds-segmented { display: inline-flex; align-items: center; padding: 3px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); background: var(--bg-rail, #0C0910); gap: 2px; } .ds-seg-btn { padding: 4px 10px; border: none; border-radius: 5px; background: transparent; color: var(--text-muted, #A496AE); font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-seg-btn:hover { color: var(--text-main, #F6F3F8); } .ds-seg-btn.is-active { background: var(--primary, #F06BCB); color: var(--primary-ink, #09070B); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Dark plum input field with rose-pink focus ring.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Enter recovery code or email...\" />",
+      "css": ".ds-input { width: 100%; padding: 9px 12px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); background: var(--bg-input, #0C0910); color: var(--text-main, #F6F3F8); font-size: 0.86rem; transition: border-color 150ms ease, box-shadow 150ms ease; } .ds-input::placeholder { color: var(--text-dim, #8D7E99); } .ds-input:focus { outline: none; border-color: var(--primary, #F06BCB); box-shadow: 0 0 0 3px var(--primary-subtle, rgba(240, 107, 203, 0.12)); }"
+    },
+    {
+      "name": "Appearance Preset Tile",
       "kind": "custom",
-      "refersTo": "badge-tag",
-      "description": "Monospace credential/OTP container with inline copy action.",
-      "html": "<div style=\"background:#09090b;padding:10px;border-radius:10px;\"><div class=\"ds-cred-row\"><span class=\"ds-cred-val\">operator@secured.cat</span><button type=\"button\" class=\"ds-cred-copy\">Copy</button></div></div>",
-      "css": ".ds-cred-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm, 8px); border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.045); } .ds-cred-val { font-family: var(--font-mono, monospace); font-size: 0.78rem; color: #f4f4f5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-cred-copy { padding: 3px 8px; border-radius: var(--radius-xs, 4px); border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.06); color: #b4b4c0; font-family: var(--font-sans, sans-serif); font-size: 0.72rem; font-weight: 600; cursor: pointer; } .ds-cred-copy:hover { border-color: var(--primary, #F06BCB); color: #F4B6E1; }"
+      "refersTo": "preset-tile-selected",
+      "description": "Selectable accent or background preset tile from Settings Appearance.",
+      "html": "<div class=\"ds-preset-row\"><button type=\"button\" class=\"ds-preset-btn is-selected\"><span class=\"ds-swatch\" style=\"background:#F06BCB;\"></span><span>Rose</span></button><button type=\"button\" class=\"ds-preset-btn\"><span class=\"ds-swatch\" style=\"background:#C084FC;\"></span><span>Mauve</span></button></div>",
+      "css": ".ds-preset-row { display: flex; gap: 10px; } .ds-preset-btn { display: inline-flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-color, rgba(190, 145, 190, 0.18)); background: var(--bg-subtle, rgba(190, 145, 190, 0.06)); color: var(--text-main, #F6F3F8); font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: border-color 150ms ease, background 150ms ease; } .ds-preset-btn:hover { border-color: var(--primary-border, rgba(240, 107, 203, 0.40)); } .ds-preset-btn.is-selected { border-color: var(--primary, #F06BCB); background: var(--primary-subtle, rgba(240, 107, 203, 0.12)); } .ds-swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge-success",
+      "description": "Compact uppercase status pill for bot slots and account tags.",
+      "html": "<span class=\"ds-badge-success\">Slot #1</span>",
+      "css": ".ds-badge-success { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-xs, 4px); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; background: rgba(52, 211, 153, 0.13); border: 1px solid rgba(52, 211, 153, 0.35); color: var(--success, #34d399); }"
     }
   ],
   "narrative": {
-    "northStar": "Stealth Plum & Rose 3D Ops",
-    "overview": "The secured.cat dashboard unifies the brand's landing-page identity with a high-craft dark operations console. A deep obsidian ground sits behind a pointer- and scroll-reactive radial orb field, framing frosted plum-carbon glass panels with 1px top-lip specular highlights and translucent edge rings. Interactive KPI tiles, account cards, method selectors, and plan cards respond to cursor movement with subtle 3D perspective tilt and radial Rose Pink specular sheen.\n\nOperational clarity remains non-negotiable beneath the dimensional craft: metrics enforce tabular numerals across every strip and table, credentials and OTPs sit in monospace copy rows, and Rose Pink (#F06BCB) primary actions pair with obsidian #09090b ink for crisp >=8:1 legibility. Light-mode paper surfaces and unstyled flat white boxes are rejected in favor of cohesive stealth glass and controlled luminescence.",
+    "northStar": "The Plum-Black Operations Console",
+    "overview": "secured.cat is a restrained dark-mode operations console built for high-frequency account securing, live OTP triage, and Discord bot fleet management. Rather than heavy glassmorphism or saturated neon gradients, it anchors the workspace on a near-black plum-tinted canvas (#09070B), structured with #100D14 plum-charcoal cards and fine plum-gray rules (rgba(190, 145, 190, 0.18)).\n\nA narrow 68px icon-only left rail (#0C0910) keeps navigation effortless and leaves maximum horizontal room for dense data grids, ruled KPI strips, and split-panel charts. Interactive focus and primary metrics use a restrained rose-pink accent (#F06BCB) paired with soft blush (#F4B6E1) and a subtle pink-violet bottom wash (horizon default).",
     "keyCharacteristics": [
-      "Deep obsidian ground (#09090b) layered beneath a pointer- and scroll-reactive parallax orb backdrop (#F06BCB rose and #A855F7 violet).",
-      "Frosted plum-carbon panels (rgba(17, 17, 24, 0.78) with backdrop-filter: blur(16px)) bounded by 1px translucent edge rings and top-lip inset highlights.",
-      "Signature Rose Pink (#F06BCB) primary accent paired with obsidian #09090b ink on filled controls, plus configurable accent and backdrop presets in Settings.",
-      "Pointer-reactive 3D perspective tilt (perspective(900px), max 5.5deg) and radial hover specular sheen on KPI cells and cards, collapsing cleanly under prefers-reduced-motion: reduce.",
-      "Tri-font hierarchy pairing Outfit for display/KPIs, Public Sans for UI copy, and JetBrains Mono for credentials, OTPs, and UIDs."
+      "Near-black plum-tinted canvas (#09070B) with #100D14 cards and #0C0910 rail/input surfaces",
+      "Fine plum-gray hairline rules (rgba(190, 145, 190, 0.18)) separating KPI cells and split panels",
+      "Restrained rose-pink primary accent (#F06BCB) with user-selectable theme presets (Rose, Mauve, Ember, Green, Lime)",
+      "Narrow 68px icon-only sticky left rail on desktop, collapsing to a compact top bar and drawer below 820px",
+      "Tabular numerals (font-variant-numeric: tabular-nums) across every KPI value, table cell, timer, and monospace credential"
     ],
     "rules": [
       {
-        "name": "The Obsidian Ink On Rose Rule",
-        "body": "Filled primary, success, and danger buttons pair luminous accent fills (#F06BCB, #34d399, #f87171) with obsidian #09090b text—never white text on bright pink—so primary CTAs always clear WCAG AAA/AA contrast.",
+        "name": "The Restrained Accent Rule",
+        "body": "Rose Pink (#F06BCB) is reserved for primary actions, active navigation state, focus outlines, and the lead KPI numeral; cards and rails remain neutral plum-black so operational data stays calm.",
         "section": "colors"
       },
       {
-        "name": "The Specular Glass Rule",
-        "body": "Operational containers use frosted plum-carbon translucency (rgba(17, 17, 24, 0.78) with blur(16px)) and a 1px top-lip inset highlight (rgba(255, 255, 255, 0.07)), never opaque flat boxes or unstyled white surfaces.",
+        "name": "The Hairline Rule",
+        "body": "Adjacent data cells (the 5-cell KPI strip, 60/40 cadence split, and 3-column summary strip) are divided by 1px solid rgba(190, 145, 190, 0.18) rather than separate floating card gaps.",
         "section": "colors"
       },
       {
-        "name": "The Tabular Ledger Rule",
-        "body": "Every numeric readout—KPI cells, stat cards, tables, timers, leaderboard positions, and micro-labels—must enforce font-variant-numeric: tabular-nums so columns align vertically on scan.",
+        "name": "The Tabular Numerals Rule",
+        "body": "Every KPI value, stat counter, leaderboard score, table cell, and timer enforces font-variant-numeric: tabular-nums so live updates never jitter horizontally.",
         "section": "typography"
       },
       {
-        "name": "The Tri-Font Role Rule",
-        "body": "Reserve Outfit for page titles, panel headings, and KPI/stat numerals; keep body copy, navigation, and form controls in Public Sans; isolate credentials, OTPs, UIDs, and code blocks in JetBrains Mono.",
-        "section": "typography"
-      },
-      {
-        "name": "The Restrained Tilt Rule",
-        "body": "Interactive 3D perspective tilt (perspective(900px), max 5.5deg via fx.js) applies only to discrete KPI tiles and cards—never to whole-page wrappers, data tables, or text inputs—and resets cleanly under prefers-reduced-motion: reduce.",
+        "name": "The Tonal Separation Rule",
+        "body": "Elevation is established by stepping from #09070B to #100D14 with 1px plum-gray borders; cards are flat and opaque at rest without drop shadows or glow halos.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do use obsidian #09090b for the base ground and frosted plum-carbon (rgba(17, 17, 24, 0.78) with blur(16px)) for operational panels.",
-      "Do pair filled primary (#F06BCB), success (#34d399), and danger (#f87171) buttons with obsidian #09090b text for high contrast.",
-      "Do apply font-variant-numeric: tabular-nums to every metric, table column, timer, and monospace value.",
-      "Do keep corners consistent (4px stamps, 8px controls, 12px panels) and preserve Outfit / Public Sans / JetBrains Mono role separation.",
-      "Do disable 3D tilt transforms and collapse animation/transition durations under prefers-reduced-motion: reduce."
+      "Do use #09070B for the canvas, #0C0910 for the rail/inputs, and #100D14 for cards with 1px solid rgba(190, 145, 190, 0.18) borders.",
+      "Do enforce font-variant-numeric: tabular-nums on all KPIs, tables, timers, and counters.",
+      "Do keep the left rail icon-only at 68px with data-tooltip labels on hover/focus.",
+      "Do respect prefers-reduced-motion: reduce by disabling background wash animations and hover transforms."
     ],
     "donts": [
-      "Don't place white text on #F06BCB Rose Pink buttons—always use #09090b ink.",
-      "Don't apply 3D tilt transforms to data tables, form inputs, or full-page containers.",
-      "Don't reintroduce light-mode warm-paper surfaces or opaque unstyled boxes into the dark glass console.",
-      "Don't use non-tabular proportional numerals in KPI strips, tables, or live counters."
+      "Don't import external web fonts; preserve the system UI and monospace stacks.",
+      "Don't replace hairline-divided KPI or summary strips with disconnected floating cards.",
+      "Don't apply Rose Pink (#F06BCB) as a full-card background; keep it for primary actions, active states, and key metric callouts.",
+      "Don't hardcode a single accent color in component styles when var(--primary) / var(--primary-subtle) / var(--primary-border) allow Settings presets (rose, mauve, ember, green, lime) to propagate."
     ]
   }
 }

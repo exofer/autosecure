@@ -6,22 +6,23 @@
   <title>secured.cat | Dashboard</title>
   <link rel="icon" type="image/png" href="/assets/secured-cat-favicon.png">
 
-  <!-- Fonts: Plus Jakarta Sans (Display/Headings) + Inter (UI Body) + JetBrains Mono (Credentials & API) -->
+  <!-- Fonts matching landing.html: Outfit (Display) + Inter (Body) + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Main Stylesheet & Duotone Icons -->
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/assets/icons/icons.css">
 </head>
 <body data-accent="rose" data-bg="horizon">
-  <!-- Parallax Atmospheric Backdrop -->
-  <div id="sc-bg-layer" class="sc-bg-layer" aria-hidden="true">
-    <div class="sc-orb sc-orb-rose"></div>
-    <div class="sc-orb sc-orb-violet"></div>
-    <div class="sc-orb sc-orb-deep"></div>
+  <!-- Atmospheric Stealth Backdrop matching landing.html -->
+  <div id="sc-bg-layer" class="sc-bg-layer atmo" aria-hidden="true">
+    <div class="atmo-orb atmo-orb-amber"></div>
+    <div class="atmo-orb atmo-orb-stealth"></div>
+    <div class="atmo-orb atmo-orb-lower"></div>
   </div>
+  <div class="sc-bottom-glow" aria-hidden="true"></div>
 
   <div class="app-container">
     <!-- Left Sidebar Panel -->
@@ -117,10 +118,10 @@
             <span class="sc-nav-text">Settings</span>
           </button>
           <div class="sc-nav-sublist">
-            <button type="button" class="sc-nav-sublink" data-subview="settings-account" onclick="App.navigate('settings', { tab: 'account' })">Account &amp; Discord</button>
-            <button type="button" class="sc-nav-sublink" data-subview="settings-sessions" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
-            <button type="button" class="sc-nav-sublink" data-subview="settings-apikeys" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
-            <button type="button" class="sc-nav-sublink" data-subview="settings-appearance" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
+            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'account' })">Account &amp; Discord</button>
+            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
+            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
+            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
             <button type="button" class="sc-nav-sublink" id="nav-item-admin" style="display:none;" data-subview="admin" onclick="App.navigate('admin')">Admin Panel</button>
           </div>
         </div>
@@ -215,9 +216,11 @@
         </button>
       </nav>
 
-      <!-- Desktop Transparent Floating HUD -->
+      <!-- Desktop Editorial Status Topbar -->
       <header class="sc-desktop-topbar" id="sc-desktop-topbar">
         <div class="sc-topbar-crumb">
+          <span class="sc-topbar-brand">secured.cat</span>
+          <span class="sc-topbar-sep" aria-hidden="true">/</span>
           <span class="sc-topbar-current" id="page-title-text">Dashboard Overview</span>
         </div>
         <div class="sc-topbar-actions">
@@ -284,8 +287,7 @@
   <script src="/js/views/settings.js"></script>
   <script src="/js/views/leaderboard.js"></script>
 
-  <!-- Interactive 3D & Parallax FX + App Controller -->
-  <script src="/js/fx.js"></script>
+  <!-- App Controller -->
   <script src="/js/app.js"></script>
 </body>
 </html>
