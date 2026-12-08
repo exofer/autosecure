@@ -7,7 +7,16 @@ const { ChannelType, PermissionsBitField, EmbedBuilder, ActionRowBuilder, Button
 const isOwner = require('../../../db/isOwner');
 const access = require("../../../db/access")
 const listConfiguration = require('../../../autosecure/utils/settings/listConfiguration');
-const { handleConfirmClose, handleCopyButton, handleCloseButton } = require('../../utils/purchase/purchasethread');
+const {
+  handleConfirmClose,
+  handleCopyButton,
+  handleCopyAddress,
+  handleCopyAmount,
+  handleCloseButton,
+  handleRefreshInvoice,
+  handleCheckoutSelect,
+  handleCreateInvoice
+} = require('../../utils/purchase/purchasethread');
 const {
     handlesecureconfig,
     handlecosmetics,
@@ -44,6 +53,9 @@ module.exports = async (client, interaction) => {
 
   if (interaction.isStringSelectMenu()) {
     const [action, ...params] = interaction.customId.split('|');
+    if (action === 'pay_opt' || action === 'pay_coin') {
+      return await handleCheckoutSelect(interaction, action, params[0], params[1]);
+    }
     if (action === 'ticket_v2' && params[0] === 'create') {
       if (!interaction.guild) {
         return interaction.reply(buildEphemeralNotice('Server Only', 'Tickets can only be opened inside a server.', 0xef4444));
@@ -172,7 +184,17 @@ module.exports = async (client, interaction) => {
       button = client.buttons.find((btn) => btn.name === action);
     }
 
-    if (action === "purchaseclose"){
+    if (action === "pay_create") {
+      return await handleCreateInvoice(interaction, param, value);
+    } else if (action === "inv_copy_addr") {
+      return await handleCopyAddress(interaction, param);
+    } else if (action === "inv_copy_amt") {
+      return await handleCopyAmount(interaction, param);
+    } else if (action === "inv_close") {
+      return await handleCloseButton(interaction, param);
+    } else if (action === "inv_refresh") {
+      return await handleRefreshInvoice(interaction, param);
+    } else if (action === "purchaseclose"){
       await handleCloseButton(interaction, interaction.customId.split("|")[1])
     } else if (action === "purchasecopy"){
       console.log(`Handling purchase copy.`)

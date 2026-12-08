@@ -1,206 +1,387 @@
-// purchasethread.js
 const config = require("../../../config.json");
 const {
-  EmbedBuilder,
+  ContainerBuilder,
+  TextDisplayBuilder,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ThreadChannel,
-  PermissionsBitField,
-  ChannelType
-} = require('discord.js');
-const { v4: uuidv4 } = require('uuid');
-const bip39 = require('bip39');
+  StringSelectMenuBuilder,
+  ChannelType,
+  MessageFlags
+} = require("discord.js");
 const generateuid = require("../../../autosecure/utils/generateuid");
 const { autosecurelogs } = require("../../../autosecure/utils/embeds/autosecurelogs");
+const { emojiText, btnEmoji } = require("../../../autosecure/utils/emojis");
 const {
   Invoice,
   invoicesMap,
-  fetchLtcPrice,
+  CRYPTOS,
+  PRODUCTS,
   INVOICE_STATUS,
-  getAddressFromMnemonic,
+  STATUS_LABELS,
+  fetchCryptoPrice,
+  buildInvoiceMessagePayload,
   addInvoice
 } = require("./combined");
 
 const TRANSACTION_TIMEOUT = 60 * 60 * 1000; // 1 hour
+const checkoutDrafts = new Map(); // `${userId}:${mode}` -> { option, coin }
 
-async function purchasethread(interaction, mode) {
+function parseEmojiForSelect(rawEmoji) {
+  const m = /^<(a?):([A-Za-z0-9_]+):(\d+)>$/.exec(String(rawEmoji || "").trim());
+  if (!m) return undefined;
+  return { animated: Boolean(m[1]), name: m[2], id: m[3] };
+}
+
+function buildCheckoutPayload(mode, draft = {}, client = null) {
+  const prod = PRODUCTS[mode] || PRODUCTS.license;
+  const userId = draft.userId || "";
+  const selectedOpt = draft.option || null;
+  const selectedCoin = draft.coin || null;
+  const ready = Boolean(selectedOpt && selectedCoin);
+
+  const optObj = prod.options.find((o) => o.value === selectedOpt);
+  const coinObj = selectedCoin ? CRYPTOS[selectedCoin] : null;
+
+  const summaryLines = [];
+  if (optObj || coinObj) {
+    summaryLines.push(
+      `-# Selection: **${optObj ? optObj.label : "Pending"}** • **${coinObj ? `${coinObj.emoji} ${coinObj.code}` : "Select crypto"}**`
+    );
+  }
+
+  const container = new ContainerBuilder()
+    .setAccentColor(0xF06BCB)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        [`# ${prod.title}`, ...summaryLines].join("\n")
+      )
+    )
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+    );
+
+  const optMenu = new StringSelectMenuBuilder()
+    .setCustomId(`pay_opt|${prod.id}|${userId}`)
+    .setPlaceholder(prod.dropdownPlaceholder)
+    .setMinValues(1)
+    .setMaxValues(1)
+    .addOptions(
+      prod.options.map((o) => ({
+        label: o.label,
+        value: o.value,
+        default: o.value === selectedOpt
+      }))
+    );
+
+  const coinMenu = new StringSelectMenuBuilder()
+    .setCustomId(`pay_coin|${prod.id}|${userId}`)
+    .setPlaceholder("Which crypto are you paying in")
+    .setMinValues(1)
+    .setMaxValues(1)
+    .addOptions(
+      Object.values(CRYPTOS).map((c) => ({
+        label: c.code,
+        description: c.name,
+        value: c.code,
+        emoji: parseEmojiForSelect(c.emoji),
+        default: c.code === selectedCoin
+      }))
+    );
+
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(optMenu));
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(coinMenu));
+  container.addSeparatorComponents(
+    new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+  );
+
+  const createBtn = new ButtonBuilder()
+    .setCustomId(`pay_create|${prod.id}|${userId}`)
+    .setLabel("Create Invoice")
+    .setStyle(ButtonStyle.Primary)
+    .setEmoji(btnEmoji("card", client))
+    .setDisabled(!ready);
+
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(createBtn));
+
+  return {
+    flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+    components: [container]
+  };
+}
+
+async function openCheckoutInterface(interaction, mode) {
+  if (!PRODUCTS[mode]) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} Invalid purchase mode.`,
+      ephemeral: true
+    });
+  }
+
+  const key = `${interaction.user.id}:${mode}`;
+  const draft = { userId: interaction.user.id, option: null, coin: null };
+  checkoutDrafts.set(key, draft);
+
+  return interaction.reply(buildCheckoutPayload(mode, draft, interaction.client));
+}
+
+async function handleCheckoutSelect(interaction, action, mode, targetUserId) {
+  if (targetUserId && interaction.user.id !== targetUserId) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} This checkout menu belongs to another user.`,
+      ephemeral: true
+    });
+  }
+
+  if (!PRODUCTS[mode]) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} Invalid product type.`,
+      ephemeral: true
+    });
+  }
+
+  const key = `${interaction.user.id}:${mode}`;
+  const draft = checkoutDrafts.get(key) || { userId: interaction.user.id, option: null, coin: null };
+  const val = interaction.values?.[0] || null;
+
+  if (action === "pay_opt") {
+    draft.option = val;
+  } else if (action === "pay_coin") {
+    draft.coin = val;
+  }
+  checkoutDrafts.set(key, draft);
+
+  return interaction.update(buildCheckoutPayload(mode, draft, interaction.client));
+}
+
+async function handleCreateInvoice(interaction, mode, targetUserId) {
+  if (targetUserId && interaction.user.id !== targetUserId) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} This checkout menu belongs to another user.`,
+      ephemeral: true
+    });
+  }
+
+  const prod = PRODUCTS[mode];
+  if (!prod) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} Invalid product type.`,
+      ephemeral: true
+    });
+  }
+
+  const key = `${interaction.user.id}:${mode}`;
+  const draft = checkoutDrafts.get(key);
+  if (!draft || !draft.option || !draft.coin) {
+    return interaction.reply({
+      content: `${emojiText("warn", interaction.client)} Please select an option in **both** dropdown menus before creating an invoice.`,
+      ephemeral: true
+    });
+  }
+
+  const optObj = prod.options.find((o) => o.value === draft.option);
+  const coinObj = CRYPTOS[draft.coin];
+  if (!optObj || !coinObj) {
+    return interaction.reply({
+      content: `${emojiText("cross", interaction.client)} Invalid selection. Please re-select your plan and cryptocurrency.`,
+      ephemeral: true
+    });
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+
   try {
-    await interaction.deferReply({ flags: 64 });
-    if (!['slot', 'license'].includes(mode)) {
+    // Prevent duplicate active invoices for this customer
+    for (const [, existing] of invoicesMap) {
+      if (
+        existing.user_id === interaction.user.id &&
+        (existing.status === INVOICE_STATUS.PENDING || existing.status === INVOICE_STATUS.CONFIRMING) &&
+        Date.now() < existing.availableUntil
+      ) {
+        return interaction.editReply({
+          content: `${emojiText("warn", interaction.client)} You already have an active invoice (\`${existing.invoiceId}\`) in <#${existing.thread_id}>. Complete or close it first.`
+        });
+      }
+    }
+
+    const coinUsd = await fetchCryptoPrice(coinObj.code);
+    if (coinUsd <= 0) {
       return interaction.editReply({
-        content: "Invalid purchase mode."
+        content: `${emojiText("cross", interaction.client)} Could not fetch live ${coinObj.code} price. Please try again in a moment.`
       });
     }
 
-    // Fetch LTC price
-    const ltcPrice = await fetchLtcPrice();
-    if (ltcPrice <= 0) {
+    const usdPrice = optObj.usd;
+    const baseAmount = usdPrice / coinUsd;
+    const microOffset = (Math.floor(Math.random() * 89) + 10) / Math.pow(10, coinObj.decimals);
+    const cryptoAmount = Number((baseAmount + microOffset).toFixed(coinObj.decimals));
+
+    if (!interaction.channel || !interaction.channel.threads) {
       return interaction.editReply({
-        content: "<:sc_cross:1578646679815585864> Could not fetch LTC price. Please try again later."
+        content: `${emojiText("cross", interaction.client)} Invoices must be created inside a server text channel.`
       });
     }
 
-    const usdPrice = 0.05; // example base price
-    // We add a tiny randomized fractional amount so we can perfectly distinguish transactions reaching the single static wallet
-    const baseLtcAmount = usdPrice / ltcPrice;
-    const ltcAmount = Number((baseLtcAmount + (Math.random() * 0.001)).toFixed(8));
-
-    // Create thread for purchase
-    const threadName = `${mode === 'slot' ? 'Slot' : 'License'} Purchase - ${interaction.user.username}`;
     const thread = await interaction.channel.threads.create({
-      name: threadName,
+      name: `${prod.orderLabel} - ${interaction.user.username}`.slice(0, 100),
       autoArchiveDuration: 60,
       type: ChannelType.PrivateThread,
-      reason: `${mode} purchase transaction`,
+      reason: `${prod.orderLabel} checkout invoice`
     });
 
     const uid = await generateuid(8);
-    const invoiceId = `INV-${uid}-${mode.toUpperCase().slice(0, 3)}`;
+    const invoiceId = `INV-${uid}-${prod.id.toUpperCase().slice(0, 3)}`;
 
-    // Use static LTC address
-    const staticAddress = "Le6ckuCtNf8H3YX7VJXWFHWtV8we8PNb9o";
-
-    // Create invoice object
-    const invoice = new Invoice(
-      interaction.user.id,
-      thread.id,
-      invoiceId
-    );
-    invoice.price = ltcAmount;
-    invoice.address = staticAddress;
-    invoice.mnemonic = ""; // Static address doesn't require a mnemonic
+    const invoice = new Invoice(interaction.user.id, thread.id, invoiceId);
+    invoice.coin = coinObj.code;
+    invoice.price = cryptoAmount;
+    invoice.usdPrice = usdPrice;
+    invoice.address = coinObj.address;
     invoice.availableUntil = Date.now() + TRANSACTION_TIMEOUT;
     invoice.status = INVOICE_STATUS.PENDING;
-    invoice.product_type = mode;
+    invoice.product_type = prod.id;
+    invoice.optionValue = optObj.value;
+    invoice.durationDays = optObj.days || 30;
+    invoice.quantity = optObj.quantity || 1;
 
     await addInvoice(invoice);
-
-    // Add user to thread
     await thread.members.add(interaction.user.id);
 
-    // Send invoice message
-    await sendInvoiceMessage(thread, interaction.user, invoice, mode, usdPrice);
+    const sentMsg = await thread.send(buildInvoiceMessagePayload(invoice, interaction.client));
+    invoice.messageId = sentMsg.id;
+
+    checkoutDrafts.delete(key);
+
     autosecurelogs(
       interaction.client,
       "purchase",
       interaction.user.id,
-      mode,
+      `${prod.id}:${optObj.value}`,
       invoiceId,
       null,
-      `${ltcAmount.toFixed(6)} LTC ($${usdPrice.toFixed(2)})`
+      `${cryptoAmount.toFixed(coinObj.decimals)} ${coinObj.code} ($${usdPrice.toFixed(2)})`
     ).catch(() => {});
 
     return interaction.editReply({
-      content: `<:sc_check:1578646668742754443> Purchase thread created: <#${thread.id}>`
+      content: `${emojiText("check", interaction.client)} Checkout thread created: <#${thread.id}>`
     });
-
   } catch (error) {
-    console.error('Error creating purchase thread:', error);
+    console.error("[PURCHASE] Error creating invoice:", error);
     return interaction.editReply({
-      content: '<:sc_cross:1578646679815585864> An error occurred while creating the purchase thread.'
+      content: `${emojiText("cross", interaction.client)} Failed to create checkout thread: \`${error.message}\``
     });
   }
 }
 
-async function sendInvoiceMessage(thread, user, invoice, mode, usdPrice) {
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=litecoin:${invoice.address}?amount=${invoice.price.toFixed(8)}`;
+function canManageInvoice(interaction, invoice) {
+  const owners = Array.isArray(config.owners) ? config.owners : [];
+  return interaction.user.id === invoice.user_id || owners.includes(interaction.user.id);
+}
 
-  const embed = new EmbedBuilder()
-    .setTitle(`${mode === 'slot' ? 'Bot Slot' : 'License'} Purchase`)
-    .setDescription(`Please send **${invoice.price.toFixed(8)} LTC** ($${usdPrice.toFixed(2)} USD) to the address below.`)
-    .addFields(
-      { name: 'LTC Address', value: `\`${invoice.address}\``, inline: false },
-      { name: 'Amount', value: `${invoice.price.toFixed(8)} LTC`, inline: true },
-      { name: 'USD Value', value: `$${usdPrice.toFixed(2)}`, inline: true },
-      { name: 'Invoice ID', value: invoice.invoiceId, inline: true },
-      { name: 'Status', value: '<:sc_warn:1578646764091609148> Awaiting Payment', inline: true },
-      { name: 'Expires', value: `<t:${Math.floor(invoice.availableUntil / 1000)}:R>`, inline: true }
-    )
-    .setColor('#F06BCB')
-    .setThumbnail(qrCodeUrl)
-    .setFooter({ text: 'Payments are automatically verified.' });
+async function handleCopyAddress(interaction, invoiceId) {
+  const invoice = invoicesMap.get(invoiceId);
+  if (!invoice) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or expired.`, ephemeral: true });
+  }
+  return interaction.reply({
+    content: invoice.address,
+    ephemeral: true
+  });
+}
 
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId(`purchaseclose|${invoice.invoiceId}`)
-      .setLabel('Close Invoice')
-      .setStyle(ButtonStyle.Danger),
-    new ButtonBuilder()
-      .setCustomId(`purchasecopy|${invoice.invoiceId}`)
-      .setLabel('Copy Details')
-      .setStyle(ButtonStyle.Primary),
-    new ButtonBuilder()
-      .setCustomId(`applypromo|${invoice.invoiceId}`)
-      .setLabel('Apply Promo')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setURL(`https://blockchair.com/litecoin/address/${invoice.address}`)
-      .setLabel('View on Explorer')
-      .setStyle(ButtonStyle.Link)
-  );
-
-  await thread.send({
-    content: `${user}, here are your payment details:`,
-    embeds: [embed],
-    components: [row],
-    files: [{
-      attachment: qrCodeUrl,
-      name: 'qrcode.png'
-    }]
+async function handleCopyAmount(interaction, invoiceId) {
+  const invoice = invoicesMap.get(invoiceId);
+  if (!invoice) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or expired.`, ephemeral: true });
+  }
+  const coin = CRYPTOS[invoice.coin] || CRYPTOS.LTC;
+  return interaction.reply({
+    content: Number(invoice.price || 0).toFixed(coin.decimals),
+    ephemeral: true
   });
 }
 
 async function handleCopyButton(interaction, invoiceId) {
-  const invoice = invoicesMap.get(invoiceId);
-  if (!invoice) {
-    return interaction.reply({ content: '<:sc_cross:1578646679815585864> Invoice not found or expired.', ephemeral: true });
-  }
-  await interaction.reply({
-    content: `**Address:**\n\`${invoice.address}\`\n\n**Amount:**\n\`${invoice.price.toFixed(8)}\``,
-    ephemeral: true
-  });
+  return handleCopyAddress(interaction, invoiceId);
 }
 
 async function handleCloseButton(interaction, invoiceId) {
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId(`confirmclose|${invoiceId}`)
-      .setLabel('Confirm Close')
-      .setStyle(ButtonStyle.Danger)
-  );
-  
-  await interaction.reply({
-    content: 'Are you sure you want to close this invoice? This action cannot be undone.',
-    components: [row],
-    ephemeral: true
-  });
+  const invoice = invoicesMap.get(invoiceId);
+  if (!invoice) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found or already closed.`, ephemeral: true });
+  }
+
+  if (!canManageInvoice(interaction, invoice)) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} You do not have permission to close this invoice.`, ephemeral: true });
+  }
+
+  if (invoice.status === INVOICE_STATUS.PAID || invoice.status === INVOICE_STATUS.DELIVERING) {
+    return interaction.reply({ content: `${emojiText("warn", interaction.client)} This invoice has already been paid and cannot be closed.`, ephemeral: true });
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+  invoice.status = INVOICE_STATUS.CLOSED;
+  await invoice.updateInvoiceMessage(interaction.client);
+  invoicesMap.delete(invoiceId);
+
+  try {
+    const ch = await interaction.client.channels.fetch(invoice.thread_id).catch(() => null);
+    if (ch && ch.isThread()) {
+      await ch.send({ content: `${emojiText("warn", interaction.client)} Invoice closed by <@${interaction.user.id}>.` }).catch(() => {});
+      setTimeout(() => {
+        ch.setLocked(true).catch(() => {});
+        ch.setArchived(true).catch(() => {});
+      }, 2000);
+    }
+  } catch (_) {}
+
+  return interaction.editReply({ content: `${emojiText("check", interaction.client)} Invoice \`${invoiceId}\` closed.` });
 }
 
 async function handleConfirmClose(interaction, invoiceId) {
+  return handleCloseButton(interaction, invoiceId);
+}
+
+async function handleRefreshInvoice(interaction, invoiceId) {
   const invoice = invoicesMap.get(invoiceId);
-  
-  if (invoice) {
-    invoice.status = INVOICE_STATUS.CLOSED;
-    invoicesMap.delete(invoiceId);
+  if (!invoice) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} Invoice not found, closed, or expired.`, ephemeral: true });
   }
 
-  await interaction.reply({ content: 'Closing invoice and archiving thread...', ephemeral: true });
-  
-  setTimeout(async () => {
-    try {
-      if (interaction.channel.isThread()) {
-        await interaction.channel.setArchived(true, 'Invoice closed by user');
-      }
-    } catch (e) {
-      console.error('Failed to close thread:', e);
-    }
-  }, 3000);
+  if (!canManageInvoice(interaction, invoice)) {
+    return interaction.reply({ content: `${emojiText("cross", interaction.client)} You do not have permission to refresh this invoice.`, ephemeral: true });
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+
+  if (invoice.status === INVOICE_STATUS.CLOSED) {
+    return interaction.editReply({ content: `${emojiText("warn", interaction.client)} This invoice is closed.` });
+  }
+
+  const confirmed = await invoice.checkForTransactions();
+  if (confirmed) {
+    await invoice.deliverProduct(interaction.client);
+  } else {
+    await invoice.updateInvoiceMessage(interaction.client);
+  }
+
+  const statusText = STATUS_LABELS[invoice.status] || "Awaiting Payment";
+  return interaction.editReply({
+    content: `${emojiText("refresh", interaction.client)} Invoice refreshed — **Status:** ${statusText}`
+  });
 }
 
 module.exports = {
-  purchasethread,
+  purchasethread: openCheckoutInterface,
+  openCheckoutInterface,
+  handleCheckoutSelect,
+  handleCreateInvoice,
+  handleCopyAddress,
+  handleCopyAmount,
   handleCopyButton,
   handleCloseButton,
-  handleConfirmClose
+  handleConfirmClose,
+  handleRefreshInvoice
 };

@@ -1,61 +1,81 @@
-const { EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } = require("discord.js");
+const {
+  ContainerBuilder,
+  TextDisplayBuilder,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags
+} = require("discord.js");
 const { emojiText, btnEmoji } = require("../../autosecure/utils/emojis");
-const { SC_LOGO_URL, getLogoAttachment } = require("../../autosecure/utils/logoHelper");
 
-async function purchasepanel() {
-  const msg = {};
-  msg.embeds = [
-    new EmbedBuilder()
-      .setColor(0xF06BCB)
-      .setTitle(`${emojiText("card")} secured.cat — Storefront`)
-      .setThumbnail(SC_LOGO_URL)
-      .setDescription(
+async function purchasepanel(client = null) {
+  const check = emojiText("check", client);
+
+  const container = new ContainerBuilder()
+    .setAccentColor(0xF06BCB)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
         [
-          "Select a plan below to open a private checkout thread with instant automated delivery.",
-          "",
+          "# **Buy a license**",
+          "-# Select a plan below to open a private checkout thread with instant automated delivery."
         ].join("\n")
       )
-      .addFields(
-        {
-          name: `${emojiText("shield")} AutoSecure Pro License`,
-          value: [
-            "**$11.99** — Full Phisher & Autosecure Suite",
-            `${emojiText("check")} Dedicated bot hosting & instant deployment`,
-            `${emojiText("check")} Automated securing, OTP bypass & inbox access`,
-            `${emojiText("check")} Hypixel & Skyblock stat tracking + presets`,
-          ].join("\n"),
-          inline: false,
-        },
-        {
-          name: `${emojiText("plus")} Extra Bot Slot [Addon]`,
-          value: [
-            "**$4.99/mo** — Scale Your Operation",
-            `${emojiText("check")} Unlock an additional independent bot instance`,
-            `${emojiText("check")} Separate token, custom domain & presets`,
-            `${emojiText("check")} Instant activation linked to your license`,
-          ].join("\n"),
-          inline: false,
-        }
+    )
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+    )
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        [
+          "## **$10/mo** — Full Phisher & Autosecure",
+          `${check} Dedicated bot hosting & instant deployment`,
+          `${check} Automated securing, OTP bypass & inbox access`,
+          `${check} Hypixel & Skyblock stat tracking + presets`,
+          "",
+          "## $5/mo — Extra Bot slot",
+          `${check} Unlock an additional independent bot instance`,
+          `${check} Separate token, custom domain & presets`,
+          `${check} Instant activation linked to your license`,
+          "",
+          "## $12/mo — API access",
+          `${check} Secure accounts, Request OTPs & 2FA Auth`,
+          `${check} Integrate features into your own projects`,
+          `${check} Beginner friendly setup`,
+          "",
+          "-# Payments accepted: LTC, SOL, BTC, ETH, GRAM & BNB"
+        ].join("\n")
       )
-      .setFooter({ text: "secured.cat • Instant Automated Delivery" })
-      .setTimestamp(),
-  ];
+    )
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+    );
 
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("purchaselicense")
       .setLabel("Purchase License")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji(btnEmoji("card")),
+      .setEmoji(btnEmoji("card", client)),
     new ButtonBuilder()
       .setCustomId("purchaseslot")
-      .setLabel("Extra Bot Slot [Addon]")
+      .setLabel("Purchase Bot slot")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji(btnEmoji("plus"))
+      .setEmoji(btnEmoji("plus", client)),
+    new ButtonBuilder()
+      .setCustomId("purchaseapi")
+      .setLabel("Purchase API access")
+      .setStyle(ButtonStyle.Secondary)
+      .setEmoji(btnEmoji("key", client))
   );
-  msg.components = [row];
-  msg.files = [getLogoAttachment()];
-  return msg;
+
+  container.addActionRowComponents(row);
+
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container]
+  };
 }
 
 module.exports = purchasepanel;

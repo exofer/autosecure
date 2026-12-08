@@ -544,7 +544,7 @@ async function handlesendembed(client, interaction, selected) {
         });
 
       case "purchase":
-        const purchasemsg = await purchasepanel();
+        const purchasemsg = await purchasepanel(client);
         await interaction.channel.send(purchasemsg);
         return interaction.reply({ 
           content: `<:sc_check:1578646668742754443> Successfully sent purchase msg to this channel!`, 
