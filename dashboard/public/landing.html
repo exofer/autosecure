@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#09090b">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08070B">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#08070B">
   <meta name="color-scheme" content="dark">
   <title>secured.cat — Account Protection Suite</title>
   <meta name="description" content="A complete security, recovery, and claiming suite for Microsoft and Minecraft accounts. 100% automated credential rotation, 2FA removal, and session validation.">
@@ -22,44 +22,54 @@
     :root {
       color-scheme: dark;
 
-      /* Stealth Black Canvas & Frosted Carbon Surfaces */
-      --bg-main: #09090b;
-      --bg-stealth: #101014;
-      --bg-stealth-elevated: #17171d;
-      --bg-card: rgba(16, 16, 21, 0.72);
-      --bg-card-hover: rgba(23, 23, 30, 0.88);
-      --bg-input: #0d0d11;
-      --border-color: rgba(255, 255, 255, 0.09);
-      --border-subtle: rgba(255, 255, 255, 0.05);
-      --border-card: rgba(255, 255, 255, 0.1);
+      /* Stealth Plum Obsidian Canvas & Surfaces (aligned with dashboard) */
+      --bg-main: #08070B;
+      --bg-stealth: #100D14;
+      --bg-stealth-elevated: #17131E;
+      --bg-card: #100D14;
+      --bg-card-hover: #17131E;
+      --bg-input: #09070B;
+      --border-color: rgba(190, 145, 190, 0.14);
+      --border-subtle: rgba(190, 145, 190, 0.08);
+      --border-card: rgba(190, 145, 190, 0.16);
       --border-card-hover: rgba(240, 107, 203, 0.45);
-      --glass-ring: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --glass-ring: 0 0 0 1px rgba(190, 145, 190, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
-      /* Neutral Typography */
-      --text-main: #f4f4f5;
-      --text-muted: #a1a1aa;
-      --text-dim: #8b8b96;             /* oklch(0.64 0.014 285.9) — >= 5.2:1 on #101014 */
-      --ink-dark: #09090b;
+      /* Neutral Plum-Tinted Typography */
+      --text-main: #F7F3F8;
+      --text-muted: #A496AE;
+      --text-dim: #7B6D86;
+      --ink-dark: #08070B;
 
-      /* Single-Hue Amber Scale (oklch hue 68deg, chroma toned down 25% for dark mode) */
+      /* Single Rose Accent Scale */
       --primary: #F06BCB;
       --amber-orange: #F06BCB;
       --primary-hover: #F584D7;
       --primary-light: #F4B6E1;
       --primary-gradient: linear-gradient(135deg, #F06BCB 0%, #D94BA8 100%);
-      --primary-glow: rgba(240, 107, 203, 0.22);
+      --primary-glow: rgba(240, 107, 203, 0.18);
       --primary-glow-subtle: rgba(240, 107, 203, 0.1);
 
-      /* Layered 3-Shadow Tokens (Edge Ring + Contact + Soft Lift, opacity <= 0.16, blur <= 28px) */
+      /* Spacing Scale */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-7: 3rem;
+      --space-8: 4.5rem;
+
+      /* Layered Elevation */
       --shadow-card:
-        0 0 0 1px rgba(0, 0, 0, 0.12),
-        0 2px 4px rgba(0, 0, 0, 0.10),
-        0 12px 28px -6px rgba(0, 0, 0, 0.16);
+        0 0 0 1px rgba(0, 0, 0, 0.18),
+        0 2px 6px rgba(0, 0, 0, 0.14),
+        0 12px 28px -6px rgba(0, 0, 0, 0.22);
       --shadow-elevated:
-        0 0 0 1px rgba(0, 0, 0, 0.14),
-        0 4px 8px rgba(0, 0, 0, 0.12),
-        0 16px 28px -6px rgba(0, 0, 0, 0.16);
+        0 0 0 1px rgba(0, 0, 0, 0.22),
+        0 4px 10px rgba(0, 0, 0, 0.18),
+        0 16px 32px -6px rgba(0, 0, 0, 0.26);
 
       /* Functional Status */
       --success: #34d399;
@@ -78,9 +88,9 @@
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
 
-      /* Transitions (Named Properties Only) */
+      /* Motion Tokens (Crisp & Technical) */
       --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     /* Universal Responsive Reset — Prevents Grid & Flex Blowout */
@@ -114,14 +124,16 @@
     }
 
     /* ==========================================================================
-       Atmospheric Stealth Backdrop & Parallax Light Planes
+       Stealth Plum Obsidian Canvas + Subtle Dot Matrix
        ========================================================================== */
     .atmo {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, #09090b 0%, #0d0d11 50%, #09090b 100%);
+      background:
+        radial-gradient(ellipse 75% 42% at 50% -8%, rgba(240, 107, 203, 0.09), transparent 70%),
+        linear-gradient(180deg, #08070B 0%, #0C0910 55%, #08070B 100%);
       overflow: hidden;
     }
 
@@ -129,56 +141,9 @@
       content: "";
       position: absolute;
       inset: 0;
-      opacity: 0.22;
-      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0.5px, transparent 0.6px);
+      opacity: 0.18;
+      background-image: radial-gradient(circle, rgba(247, 243, 248, 0.22) 0.5px, transparent 0.6px);
       background-size: 28px 28px;
-    }
-
-    .atmo-orb {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      will-change: transform;
-    }
-
-    .atmo-orb-amber {
-      top: -12%;
-      right: 4%;
-      width: clamp(420px, 48vw, 760px);
-      height: clamp(420px, 48vw, 760px);
-      background: radial-gradient(circle, rgba(240, 107, 203, 0.11) 0%, rgba(244, 182, 225, 0.04) 45%, transparent 72%);
-    }
-
-    .atmo-orb-stealth {
-      top: 32%;
-      left: -8%;
-      width: clamp(380px, 42vw, 680px);
-      height: clamp(380px, 42vw, 680px);
-      background: radial-gradient(circle, rgba(244, 182, 225, 0.045) 0%, transparent 68%);
-    }
-
-    .atmo-orb-lower {
-      bottom: -15%;
-      right: 12%;
-      width: clamp(420px, 46vw, 720px);
-      height: clamp(420px, 46vw, 720px);
-      background: radial-gradient(circle, rgba(244, 182, 225, 0.08) 0%, transparent 70%);
-    }
-
-    /* Ambient Cursor Glow (GPU Positioned) */
-    #ambient-glow {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 440px;
-      height: 440px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(240, 107, 203, 0.055), transparent 68%);
-      pointer-events: none;
-      z-index: 1;
-      transition: opacity 0.3s ease;
-      opacity: 0;
-      will-change: transform;
     }
 
     /* Responsive Fluid Container */
@@ -1758,16 +1723,16 @@
       }
     }
 
-    /* Scroll-reveal utility classes (Enter at scale 0.96, never 0) */
+    /* Scroll-reveal utility classes (below-fold sections only; hero is visible at t=0) */
     .reveal-on-scroll {
       opacity: 0;
-      transform: translateY(20px) scale(0.98);
-      transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+      transform: translateY(24px);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
     }
 
     .reveal-on-scroll.revealed {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
     /* Reduced Motion */
@@ -1871,17 +1836,10 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Atmospheric Stealth Black Backdrop with Parallax Depth Orbs -->
-  <div class="atmo" aria-hidden="true">
-    <div class="atmo-orb atmo-orb-amber" data-parallax="-0.14"></div>
-    <div class="atmo-orb atmo-orb-stealth" data-parallax="0.10"></div>
-    <div class="atmo-orb atmo-orb-lower" data-parallax="-0.08"></div>
-  </div>
+  <!-- Stealth Plum Obsidian Backdrop -->
+  <div class="atmo" aria-hidden="true"></div>
 
-  <!-- Interactive Ambient Cursor Follower Glow -->
-  <div id="ambient-glow" aria-hidden="true"></div>
-
-  <!-- Refined Glassmorphic Navigation Bar (Without Amber 2.0 Text) -->
+  <!-- Navigation Bar -->
   <div class="navbar-wrapper">
     <header class="navbar" id="main-nav">
       <a href="/" class="brand">
@@ -1897,8 +1855,6 @@
         <ul class="nav-links">
           <li><a href="#features">Features</a></li>
           <li><a href="#pricing">Pricing</a></li>
-          <li><a href="#core">Securing core</a></li>
-          <li><a href="#phisher">Phisher suite</a></li>
           <li><a href="#commands">Commands</a></li>
           <li><a href="#workflow">How it works</a></li>
           <li><a href="/api-docs">API Docs</a></li>
@@ -1919,19 +1875,13 @@
 
   <!-- Main Content -->
   <main id="main-content">
-    <!-- Hero Section — Stealth Black Glass & Amber Orange -->
-    <section class="hero reveal-on-scroll">
-      <div class="hero-watermark" data-parallax="0.18" aria-hidden="true">SECURED.CAT</div>
-
+    <!-- Hero Section (Always visible at t=0, no scroll-hide) -->
+    <section class="hero">
       <div class="container">
         <div class="hero-grid">
-          <!-- Left Column: Stealth Black Canvas with Crisp Neutral Type & Amber Orange Accent -->
-          <div class="hero-content" data-parallax="-0.04">
+          <div class="hero-content">
             <div class="hero-pill">
-              <div class="wave-dot-wrapper">
-                <div class="wave-ring"></div>
-                <div class="wave-dot"></div>
-              </div>
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(52,211,153,0.16);display:inline-block;flex-shrink:0;" aria-hidden="true"></span>
               <span>AEGIS-01 // ACTIVE ROTATION ENGINE</span>
             </div>
 
@@ -1973,8 +1923,8 @@
             </div>
           </div>
 
-          <!-- Right Column: Stealth Black Glass Execution Console -->
-          <div class="hero-stage" data-parallax="0.06">
+          <!-- Right Column: Interactive Live Pipeline Console (Signature Moment) -->
+          <div class="hero-stage">
             <div class="pipeline-console" id="pipelineConsole">
               <div class="pipeline-header">
                 <div class="pipeline-title-group">
@@ -2718,82 +2668,72 @@
       }
     }
 
-    // ─── 2. Multi-Layer GPU Scroll Parallax + Navbar Glass Depth ───
-    (function initParallaxAndScroll() {
+    // ─── 2. Navbar Glass Depth on Scroll ───
+    (function initScrollNav() {
       const nav = document.getElementById('main-nav');
-      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const parallaxNodes = reducedMotion ? [] : Array.from(document.querySelectorAll('[data-parallax]'));
-      let latestScrollY = window.scrollY;
+      if (!nav) return;
       let ticking = false;
-
-      function updateOnScroll() {
-        if (nav) {
-          nav.classList.toggle('scrolled', latestScrollY > 32);
-        }
-
-        if (!reducedMotion && parallaxNodes.length) {
-          for (let i = 0; i < parallaxNodes.length; i++) {
-            const el = parallaxNodes[i];
-            const speed = parseFloat(el.dataset.parallax) || 0;
-            const offset = latestScrollY * speed;
-            if (el.classList.contains('hero-watermark')) {
-              el.style.transform = `translate3d(-50%, calc(-50% + ${offset.toFixed(1)}px), 0)`;
-            } else {
-              el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-            }
-          }
-        }
+      function updateNav() {
+        nav.classList.toggle('scrolled', window.scrollY > 32);
         ticking = false;
       }
-
       window.addEventListener('scroll', () => {
-        latestScrollY = window.scrollY;
         if (!ticking) {
-          requestAnimationFrame(updateOnScroll);
+          requestAnimationFrame(updateNav);
           ticking = true;
         }
       }, { passive: true });
-      updateOnScroll();
+      updateNav();
     })();
 
-    // ─── 3. Ambient Cursor Glow ───
-    (function initPointerEffects() {
-      const glow = document.getElementById('ambient-glow');
+    // ─── 3. Interactive Hero Pipeline Console (Signature Moment) ───
+    (function initPipelineConsole() {
+      const consoleEl = document.getElementById('pipelineConsole');
+      const steps = Array.from(document.querySelectorAll('#pipelineSteps .pipeline-step'));
+      if (!consoleEl || !steps.length) return;
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canHover = matchMedia('(hover: hover)').matches;
-      if (reducedMotion || !canHover) return;
+      let idx = 0;
+      let paused = false;
 
-      if (glow) {
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-        let currentX = mouseX;
-        let currentY = mouseY;
-        let hasMoved = false;
+      function setActive(nextIdx) {
+        idx = nextIdx;
+        steps.forEach((s, i) => s.classList.toggle('active-pass', i === idx));
+      }
 
-        window.addEventListener('pointermove', (e) => {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          if (!hasMoved) {
-            glow.style.opacity = '1';
-            hasMoved = true;
+      steps.forEach((step, i) => {
+        step.setAttribute('role', 'button');
+        step.setAttribute('tabindex', '0');
+        step.style.cursor = 'pointer';
+        step.addEventListener('click', () => { paused = true; setActive(i); });
+        step.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            paused = true;
+            setActive(i);
           }
-        }, { passive: true });
+        });
+      });
 
-        function renderGlow() {
-          currentX += (mouseX - currentX) * 0.12;
-          currentY += (mouseY - currentY) * 0.12;
-          glow.style.transform = `translate3d(${currentX - 220}px, ${currentY - 220}px, 0)`;
-          requestAnimationFrame(renderGlow);
-        }
-        renderGlow();
+      consoleEl.addEventListener('mouseenter', () => { paused = true; });
+      consoleEl.addEventListener('mouseleave', () => { paused = false; });
+
+      if (!reducedMotion) {
+        setInterval(() => {
+          if (!paused && !document.hidden) {
+            setActive((idx + 1) % steps.length);
+          }
+        }, 2800);
       }
     })();
 
-    // ─── 4. Scroll Reveal Animations (Charles Polish) ───
+    // ─── 4. Single Below-Fold Scroll Reveal System ───
     (function initScrollReveal() {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
       const elements = document.querySelectorAll('.reveal-on-scroll');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        elements.forEach(el => el.classList.add('revealed'));
+        return;
+      }
+
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
@@ -2801,7 +2741,7 @@
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.1 });
 
       elements.forEach(el => observer.observe(el));
     })();
