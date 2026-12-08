@@ -16,15 +16,13 @@ async function purchasepanel(client = null) {
   const container = new ContainerBuilder()
     .setAccentColor(0xF06BCB)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(
-        [
-          "# **Buy a license**",
-          "-# Select a plan below to open a private checkout thread with instant automated delivery."
-        ].join("\n")
-      )
+      new TextDisplayBuilder().setContent("# **BUY A LICENSE**")
+    )
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent("-# Select a plan below to open a private checkout thread with instant automated delivery.")
     )
     .addSeparatorComponents(
-      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Large)
     )
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(

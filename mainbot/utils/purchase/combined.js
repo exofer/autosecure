@@ -90,7 +90,7 @@ const CRYPTOS = {
   BNB: {
     code: "BNB",
     name: "BNB (BSC)",
-    emoji: "<:gram:1579881978612818071>",
+    emoji: "<:bnb:1579881733988417577>",
     address: "0x519cc15ABe426E156Cb33C258e4C2FA23245e291",
     coingeckoId: "binancecoin",
     ccSym: "BNB",
