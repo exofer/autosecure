@@ -79,6 +79,9 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
 body {
@@ -87,7 +90,8 @@ body {
   color: var(--text-main);
   line-height: 1.55;
   overflow-x: clip;
-  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior: none;
 }
 
 button,
@@ -120,14 +124,16 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   background: rgba(255, 255, 255, 0.12);
   border-radius: 3px;
 }
+@media (hover: hover) and (pointer: fine) {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--primary);
+}
 }
 
 /* App Shell Structure */
 .app-container {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
 }
 
@@ -144,7 +150,8 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   flex-shrink: 0;
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: contain;
   z-index: 50;
   transition: width 220ms var(--ease-out);
 }
@@ -228,10 +235,12 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   transition: all 150ms var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sidebar-collapse-toggle:hover {
   color: var(--primary);
   border-color: var(--primary);
   background: rgba(245, 158, 11, 0.08);
+}
 }
 
 .sidebar.collapsed .sidebar-collapse-toggle i,
@@ -339,15 +348,19 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   flex-shrink: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .nav-item:hover {
   background-color: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .nav-item:hover i,
 .nav-item:hover re-icon {
   color: var(--primary);
   transform: translateX(3px);
+}
 }
 
 .nav-item:active {
@@ -440,9 +453,11 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   transition: border-color 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .user-card:hover {
   border-color: rgba(245, 158, 11, 0.45);
   background-color: var(--bg-card-hover);
+}
 }
 
 .user-card:active {
@@ -652,10 +667,12 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .stat-card:hover {
   transform: translateY(-2px);
   border-color: rgba(245, 158, 11, 0.45);
   box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.7), 0 0 16px rgba(245, 158, 11, 0.08);
+}
 }
 
 .stat-header {
@@ -750,9 +767,11 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   color: #09070B;
   box-shadow: 0 2px 10px var(--primary-glow);
 }
+@media (hover: hover) and (pointer: fine) {
 .btn-primary:hover:not(:disabled) {
   filter: brightness(1.07);
   box-shadow: 0 4px 18px var(--primary-glow);
+}
 }
 .btn-primary:active:not(:disabled) {
   transform: scale(0.96);
@@ -764,9 +783,11 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   border: 1px solid var(--border-color);
   color: var(--text-main);
 }
+@media (hover: hover) and (pointer: fine) {
 .btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.09);
   border-color: var(--primary-border);
+}
 }
 .btn-secondary:active:not(:disabled) {
   transform: scale(0.96);
@@ -777,9 +798,11 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   color: #06281e;
   box-shadow: 0 2px 10px var(--success-glow);
 }
+@media (hover: hover) and (pointer: fine) {
 .btn-success:hover:not(:disabled) {
   background: #059669;
   color: #fff;
+}
 }
 .btn-success:active:not(:disabled) {
   transform: scale(0.96);
@@ -790,9 +813,11 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   border: 1px solid rgba(239, 68, 68, 0.32);
   color: #fda4af;
 }
+@media (hover: hover) and (pointer: fine) {
 .btn-danger:hover:not(:disabled) {
   background: rgba(239, 68, 68, 0.24);
   border-color: rgba(239, 68, 68, 0.5);
+}
 }
 .btn-danger:active:not(:disabled) {
   transform: scale(0.96);
@@ -821,10 +846,12 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   cursor: pointer;
   transition: transform 150ms var(--ease-out), color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .btn-icon:hover {
   color: var(--primary);
   border-color: var(--primary);
   background: var(--bg-card-hover);
+}
 }
 .btn-icon:active {
   transform: scale(0.95);
@@ -915,8 +942,10 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   background: rgba(245, 158, 11, 0.25);
   border-radius: 3px;
 }
+@media (hover: hover) and (pointer: fine) {
 .table-wrapper::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 158, 11, 0.45);
+}
 }
 
 table {
@@ -946,8 +975,10 @@ tr:last-child td {
   border-bottom: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
 tr:hover td {
   background-color: rgba(245, 158, 11, 0.03);
+}
 }
 
 .code-badge {
@@ -1014,8 +1045,10 @@ tr:hover td {
   transition: color 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .tab-btn:hover {
   color: var(--text-main);
+}
 }
 
 .tab-btn:active {
@@ -1100,9 +1133,11 @@ tr:hover td {
   border-radius: 4px;
   transition: color 150ms ease, background-color 150ms ease, transform 150ms var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .modal-close:hover {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.06);
+}
 }
 .modal-close:active {
   transform: scale(0.92);
@@ -1441,14 +1476,18 @@ re-icon svg {
   transition: background 200ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .metric-stat-card:hover {
   border-color: rgba(245, 158, 11, 0.4);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .metric-stat-card:hover::before {
   background: var(--primary-gradient);
+}
 }
 
 .metric-stat-icon {
@@ -1533,10 +1572,12 @@ re-icon svg {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .account-card:hover {
   transform: translateY(-6px);
   border-color: rgba(245, 158, 11, 0.45);
   box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.7), 0 0 24px rgba(245, 158, 11, 0.14);
+}
 }
 
 /* Card Top Badges */
@@ -1580,9 +1621,11 @@ re-icon svg {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .account-card:hover .account-skin-3d {
   transform: translateY(-8px) scale(1.05);
   filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.35));
+}
 }
 
 .account-stage-pedestal {
@@ -1596,9 +1639,11 @@ re-icon svg {
   transition: transform 300ms var(--ease-out), opacity 300ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .account-card:hover .account-stage-pedestal {
   transform: scale(1.22);
   opacity: 0.65;
+}
 }
 
 /* Card Content Area */
@@ -1641,9 +1686,11 @@ re-icon svg {
   border-radius: 4px;
   transition: color 150ms ease, transform 150ms var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
 .account-username-btn:hover {
   color: var(--primary);
   transform: scale(1.1);
+}
 }
 
 .account-uid-tag {
@@ -1809,10 +1856,12 @@ re-icon svg {
   flex-shrink: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .account-cred-box .cred-copy-btn:hover {
   background: var(--primary);
   color: #0c0f17;
   border-color: var(--primary);
+}
 }
 
 /* Card Footer Actions */
@@ -1850,8 +1899,8 @@ re-icon svg {
 
   /* Compact Topbar */
   .topbar {
-    height: 56px;
-    padding: 0 16px;
+    height: calc(56px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 16px 0;
   }
 
   .mobile-brand-mark {
@@ -2035,8 +2084,9 @@ re-icon svg {
     padding: 12px 18px calc(32px + env(safe-area-inset-bottom, 12px));
     transform: translateY(100%);
     transition: transform 240ms var(--ease-out);
-    max-height: 82vh;
+    max-height: 82dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.8);
   }
@@ -2112,10 +2162,12 @@ re-icon svg {
     transition: background 150ms ease, border-color 150ms ease, transform 150ms var(--ease-out);
   }
 
+@media (hover: hover) and (pointer: fine) {
   .sheet-grid-item:hover {
     background: rgba(245, 158, 11, 0.08);
     border-color: rgba(245, 158, 11, 0.4);
   }
+}
 
   .sheet-grid-item:active {
     transform: scale(0.96);
@@ -2187,8 +2239,10 @@ re-icon svg {
               box-shadow var(--duration-fast) var(--ease-out);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .card:hover, .stat-card:hover {
   border-color: rgba(245, 158, 11, 0.24);
+}
 }
 
 :focus-visible {
@@ -2207,8 +2261,10 @@ re-icon svg {
   background: rgba(148, 163, 184, 0.22);
   border-radius: 9999px;
 }
+@media (hover: hover) and (pointer: fine) {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(245, 158, 11, 0.45);
+}
 }
 
 
@@ -2402,7 +2458,7 @@ body[data-bg="grainient"] .sc-bg-layer {
 /* App Shell */
 .app-container {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
   z-index: 1;
 }
@@ -2437,8 +2493,10 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: transform 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-rail-brand:hover {
   transform: translateY(-1px);
+}
 }
 
 .sc-rail-nav {
@@ -2465,10 +2523,12 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-rail-item:hover {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.04);
   border-color: var(--border-color);
+}
 }
 
 .sc-rail-item.active {
@@ -2552,8 +2612,10 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: border-color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-avatar-btn:hover {
   border-color: var(--primary-border);
+}
 }
 
 .sc-avatar-circle {
@@ -2833,8 +2895,10 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: background-color 140ms ease, color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-seg-btn:hover {
   color: var(--text-main);
+}
 }
 
 .sc-seg-btn.active {
@@ -3001,8 +3065,10 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-tab-btn:hover {
   color: var(--text-main);
+}
 }
 
 .sc-tab-btn.active {
@@ -3058,9 +3124,11 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-preset-btn:hover {
   border-color: var(--border-hover);
   color: var(--text-main);
+}
 }
 
 .sc-preset-btn.is-selected {
@@ -3144,9 +3212,11 @@ body[data-bg="grainient"] .sc-bg-layer {
   transition: border-color 140ms ease, color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-reset-btn:hover {
   border-color: var(--primary-border);
   color: var(--text-main);
+}
 }
 
 /* Placeholder Info Rows for Account / Sessions Tabs */
@@ -3655,9 +3725,11 @@ body.share-standalone .content-area {
   color: var(--text-main);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-discord-oauth-btn:hover {
   border-color: var(--primary);
   box-shadow: 0 0 14px var(--primary-glow);
+}
 }
 
 .sc-auth-divider {
@@ -3903,9 +3975,11 @@ body[data-bg="end"] .sc-bg-layer {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-submenu-item:hover {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
+}
 }
 
 .sc-submenu-item.active {
@@ -3948,9 +4022,11 @@ body[data-bg="end"] .sc-bg-layer {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .tab-btn:hover {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.04);
+}
 }
 
 .tab-btn.active {
@@ -4017,9 +4093,11 @@ body[data-bg="end"] .sc-bg-layer {
   transition: color 140ms ease, border-color 140ms ease, transform 180ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar-collapse-btn:hover {
   color: var(--text-main);
   border-color: var(--border-hover);
+}
 }
 
 .sc-sidebar-nav {
@@ -4054,9 +4132,11 @@ body[data-bg="end"] .sc-bg-layer {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-nav-link:hover {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
+}
 }
 
 .sc-nav-link.active {
@@ -4090,9 +4170,11 @@ body[data-bg="end"] .sc-bg-layer {
   transition: color 140ms ease, background-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-nav-sublink:hover {
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.03);
+}
 }
 
 .sc-nav-sublink.active {
@@ -4127,8 +4209,10 @@ body[data-bg="end"] .sc-bg-layer {
   transition: border-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-profile-pill:hover {
   border-color: var(--primary-border);
+}
 }
 
 .sc-avatar-circle {
@@ -4274,16 +4358,18 @@ textarea {
     top: 0;
     z-index: 75;
     min-height: 54px;
+    padding-top: env(safe-area-inset-top, 0px);
     background: rgba(12, 9, 16, 0.94);
     backdrop-filter: blur(10px);
   }
 
   .sc-mobile-drawer {
     position: sticky;
-    top: 54px;
+    top: calc(54px + env(safe-area-inset-top, 0px));
     z-index: 74;
-    max-height: calc(100vh - 54px);
+    max-height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 12px;
     gap: 8px;
     box-shadow: 0 16px 32px rgba(0, 0, 0, 0.55);
@@ -4522,8 +4608,10 @@ textarea {
   border-bottom: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-lb-row:hover {
   background: rgba(255, 255, 255, 0.025);
+}
 }
 
 .sc-lb-row.is-self {
@@ -4672,15 +4760,16 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  height: calc(100vh - 96px);
-  max-height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 #api-docs-root .sc-docs-toc {
   top: 20px;
-  height: calc(100vh - 40px);
-  max-height: calc(100vh - 40px);
+  height: calc(100dvh - 40px);
+  max-height: calc(100dvh - 40px);
 }
 
 .sc-docs-main > section {
@@ -4709,9 +4798,11 @@ textarea {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-docs-toc-link:hover {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
+}
 }
 
 .sc-docs-toc-link.is-active {
@@ -4765,8 +4856,10 @@ textarea {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-docs-lang-btn:hover {
   color: var(--text-main);
+}
 }
 
 .sc-docs-lang-btn.is-active {
@@ -4870,9 +4963,11 @@ textarea {
   transition: border-color 150ms ease, color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-docs-copy-btn:hover {
   border-color: var(--primary-border);
   color: var(--text-main);
+}
 }
 
 .sc-docs-code {
@@ -4978,9 +5073,11 @@ textarea {
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-guide-cat-btn:hover {
   color: var(--text-main);
   border-color: rgba(255, 255, 255, 0.18);
+}
 }
 
 .sc-guide-cat-btn.is-active {
@@ -5090,10 +5187,12 @@ textarea {
   cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
+@media (hover: hover) and (pointer: fine) {
 .sc-cmdk-trigger:hover {
   border-color: var(--primary-border);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-main);
+}
 }
 .sc-sidebar.collapsed .sc-cmdk-trigger .sc-cmdk-kbd {
   display: none;
@@ -5359,11 +5458,13 @@ textarea {
   transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-topbar-cmd-btn:hover,
 .sc-topbar-lic-btn:hover {
   border-color: var(--primary-border);
   color: var(--text-main);
   background: rgba(255, 255, 255, 0.06);
+}
 }
 
 .sc-topbar-lic-btn {
@@ -5415,9 +5516,11 @@ textarea {
   transition: transform 180ms var(--ease-out), border-color 180ms ease, box-shadow 180ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .account-card:hover {
   border-color: var(--primary-border);
   box-shadow: inset 0 1px 0 rgba(244, 182, 225, 0.14), 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px var(--primary-soft);
+}
 }
 
 .account-stage-3d {
@@ -5442,8 +5545,10 @@ textarea {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-info-row:hover {
   background: rgba(255, 255, 255, 0.035);
+}
 }
 
 /* Crisp Restrained View Entrance (180ms ease-out) */
@@ -5563,8 +5668,10 @@ textarea {
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-method-card:hover {
   border-color: rgba(255, 255, 255, 0.2);
+}
 }
 
 .sc-method-card.is-selected {
@@ -5753,11 +5860,13 @@ body:not([data-bg="horizon"]) .atmo-orb {
   border-radius: 16px;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-account-card:hover,
 .account-card:hover,
 .stat-card:hover {
   border-color: rgba(240, 107, 203, 0.45);
   box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.42);
+}
 }
 
 .btn-primary {
@@ -5768,9 +5877,11 @@ body:not([data-bg="horizon"]) .atmo-orb {
   box-shadow: 0 4px 18px var(--primary-glow);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .btn-primary:hover {
   filter: brightness(1.06);
   box-shadow: 0 6px 22px rgba(240, 107, 203, 0.32);
+}
 }
 
 .modal-container,
@@ -5813,11 +5924,14 @@ body.sidebar-collapsed .main-wrapper {
   margin-left: 64px;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover {
   width: 248px;
   box-shadow: 12px 0 40px rgba(0, 0, 0, 0.65);
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover .sc-brand-name,
 .sc-sidebar.collapsed:hover .sc-nav-text,
 .sc-sidebar.collapsed:hover .sc-nav-sublist,
@@ -5826,26 +5940,35 @@ body.sidebar-collapsed .main-wrapper {
 .sc-sidebar.collapsed:hover .sc-cmdk-kbd {
   display: flex;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover .sc-brand-name,
 .sc-sidebar.collapsed:hover .sc-nav-text {
   display: inline;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover .sc-nav-sublist,
 .sc-sidebar.collapsed:hover .sc-profile-meta {
   display: flex;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover .sc-sidebar-header {
   justify-content: space-between;
   padding: 16px 14px 14px;
 }
+}
 
+@media (hover: hover) and (pointer: fine) {
 .sc-sidebar.collapsed:hover .sc-nav-link,
 .sc-sidebar.collapsed:hover .sc-profile-pill {
   justify-content: flex-start;
   padding: 9px 12px;
+}
 }
 
 .sc-sidebar.collapsed .sc-cmdk-kbd {
@@ -5947,6 +6070,75 @@ body.sidebar-collapsed .main-wrapper {
 
 .sc-value-split-num.is-total {
   color: var(--primary-blush);
+}
+
+/* ==========================================================================
+   Mobile-Native Platform Layer (Touch, Safe Areas, Input Zoom, Overscroll)
+   ========================================================================== */
+
+button,
+a,
+[role="button"],
+.tappable,
+.dock-item,
+.dock-center-action,
+.sheet-grid-item,
+.nav-item,
+.tab-btn,
+.sc-tab-btn,
+.sc-seg-btn,
+.sc-rail-item,
+.sc-mobile-nav-item {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+.dock-item,
+.dock-center-action,
+.sheet-grid-item,
+.tab-btn,
+.sc-tab-btn,
+.sc-seg-btn,
+.badge-tag,
+.sheet-grabber-bar {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.modal-body,
+.table-wrapper {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.btn:not(:disabled),
+.sc-tab-btn,
+.sc-seg-btn,
+.sc-rail-item,
+.sheet-grid-item,
+.tab-btn,
+.sc-mobile-nav-item {
+  transition: transform 110ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)), background-color 110ms ease, border-color 110ms ease;
+}
+
+.btn:not(:disabled):active,
+.sc-tab-btn:active,
+.sc-seg-btn:active,
+.sc-rail-item:active,
+.sheet-grid-item:active,
+.tab-btn:active,
+.sc-mobile-nav-item:active {
+  transform: scale(0.97);
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 
