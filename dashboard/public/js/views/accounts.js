@@ -460,6 +460,9 @@ const AccountsView = {
             <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="AccountsView.inspectAccount('${acc.uid}')">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Open
             </button>
+            <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" onclick="event.stopPropagation(); AccountsView.refreshDonut('${acc.uid}', this)">
+              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
+            </button>
             <button class="btn btn-secondary btn-sm" title="Share Account" onclick="event.stopPropagation(); App.navigate('account', { uid: '${acc.uid}' }).then(() => AccountDetailView.openShareModal())">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
             </button>
@@ -547,6 +550,9 @@ const AccountsView = {
                         <div class="btn-group" style="justify-content:flex-end;">
                           <button class="btn btn-secondary btn-sm" title="Inspect" onclick="AccountsView.inspectAccount('${acc.uid}')">
                             <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
+                          </button>
+                          <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" onclick="AccountsView.refreshDonut('${acc.uid}', this)">
+                            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
                           </button>
                           <button class="btn btn-secondary btn-sm" title="Copy Combo" onclick="AccountsView.copyFormatted('${acc.uid}', '${acc.username}', '${acc.ownsmc}', '${(acc.capesList || []).join(', ')}', '${acc.recoverycode}', '${acc.email}', '${acc.secemail}', '${acc.secretkey}', '${acc.password}')">
                             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#feed"/></svg>
@@ -681,6 +687,7 @@ const AccountsView = {
           <button class="tab-btn active" id="modal-tab-btn-creds" onclick="AccountsView.switchModalTab('creds')">Credentials</button>
           <button class="tab-btn" id="modal-tab-btn-extra" onclick="AccountsView.switchModalTab('extra')">Extra Information</button>
           <button class="tab-btn" id="modal-tab-btn-stats" onclick="AccountsView.switchModalTab('stats')">Hypixel Stats</button>
+          <button class="tab-btn" id="modal-tab-btn-donut" onclick="AccountsView.switchModalTab('donut')">DonutSMP</button>
         </div>
 
         <!-- Tab 1: Credentials -->
@@ -807,6 +814,11 @@ const AccountsView = {
             </div>
           `}
         </div>
+
+        <!-- Tab 4: DonutSMP Stats -->
+        <div id="modal-tab-content-donut" style="display:none;">
+          ${this.renderModalDonutTab(acc)}
+        </div>
       `;
 
       Modal.open({
@@ -822,8 +834,94 @@ const AccountsView = {
     }
   },
 
+  renderModalDonutTab(acc) {
+    const donut = acc?.stats?.donut || null;
+    const uid = acc?.uid || '';
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <span style="font-size:0.78rem;color:var(--text-muted);">Live data from <code>donutapi.xyz</code></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="modal-btn-refresh-donut" onclick="AccountsView.refreshModalDonutStats('${uid}')">
+          Fetch / Refresh DonutSMP
+        </button>
+      </div>
+      ${donut ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:12px;">
+          <div class="stat-card" style="padding:14px;">
+            <div class="stat-label">Balance</div>
+            <div class="stat-value" style="font-size:1.25rem;color:var(--primary);">${OverviewView.formatCoins(donut.money || 0)}</div>
+            <div class="stat-sub">${donut.moneyMillions || 0}M coins</div>
+          </div>
+          <div class="stat-card" style="padding:14px;">
+            <div class="stat-label">Playtime</div>
+            <div class="stat-value" style="font-size:1.25rem;">${donut.playtimeDays || 0}d</div>
+            <div class="stat-sub">${donut.playtimeHours || 0}h total</div>
+          </div>
+          <div class="stat-card" style="padding:14px;">
+            <div class="stat-label">Shards</div>
+            <div class="stat-value" style="font-size:1.25rem;">${Number(donut.shards || 0).toLocaleString()}</div>
+            <div class="stat-sub">Mobs: ${Number(donut.mobsKilled || 0).toLocaleString()}</div>
+          </div>
+          <div class="stat-card" style="padding:14px;">
+            <div class="stat-label">Kills / Deaths</div>
+            <div class="stat-value" style="font-size:1.25rem;">${donut.kills || 0} / ${donut.deaths || 0}</div>
+            <div class="stat-sub">Broken: ${Number(donut.brokenBlocks || 0).toLocaleString()}</div>
+          </div>
+        </div>
+      ` : `
+        <div style="text-align:center;padding:30px;color:var(--text-dim);">
+          No DonutSMP stats fetched yet. Click <b>Fetch / Refresh DonutSMP</b> above.
+        </div>
+      `}
+    `;
+  },
+
+  async refreshDonut(uid, btn) {
+    if (!uid) return;
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span style="font-size:0.75rem;">...</span>';
+    }
+    try {
+      await API.post(`/api/accounts/${encodeURIComponent(uid)}/refresh-donut`, {});
+      Toasts.success('DonutSMP stats updated');
+      this.loadAccounts();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to fetch DonutSMP stats');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+  },
+
+  async refreshModalDonutStats(uid) {
+    if (!uid) return;
+    const btn = document.getElementById('modal-btn-refresh-donut');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Fetching...';
+    }
+    try {
+      const res = await API.post(`/api/accounts/${encodeURIComponent(uid)}/refresh-donut`, {});
+      const container = document.getElementById('modal-tab-content-donut');
+      if (container && res?.data) {
+        container.innerHTML = this.renderModalDonutTab(res.data);
+      }
+      Toasts.success('DonutSMP stats updated');
+      this.loadAccounts();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to fetch DonutSMP stats');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Fetch / Refresh DonutSMP';
+      }
+    }
+  },
+
   switchModalTab(tabId) {
-    ['creds', 'extra', 'stats'].forEach(t => {
+    ['creds', 'extra', 'stats', 'donut'].forEach(t => {
       const btn = document.getElementById(`modal-tab-btn-${t}`);
       const content = document.getElementById(`modal-tab-content-${t}`);
       if (btn && content) {
