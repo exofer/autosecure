@@ -493,44 +493,53 @@ const BotsView = {
   },
 
   openAddBotModal() {
-    Modal.open('Register New Bot Instance', `
-      <div class="form-group">
-        <label class="form-label">Discord Bot Token</label>
-        <input type="password" id="bot-add-token" class="form-input" style="font-family:var(--font-mono);" placeholder="MTAxOTk..." required />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    Modal.open({
+      title: 'Register New Bot Instance',
+      bodyHtml: `
         <div class="form-group">
-          <label class="form-label">Command Prefix</label>
-          <input type="text" id="bot-add-prefix" class="form-input" value="cat" />
+          <label class="form-label" for="bot-add-token">Discord Bot Token</label>
+          <input type="password" id="bot-add-token" class="form-input" style="font-family:var(--font-mono);" placeholder="MTAxOTk…" autocomplete="off" required />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="bot-add-prefix">Command Prefix</label>
+            <input type="text" id="bot-add-prefix" class="form-input" value="cat" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bot-add-domain">Domain</label>
+            <input type="text" id="bot-add-domain" class="form-input" value="${this.defaultDomain || ''}" placeholder="${this.defaultDomain || 'example.com'}" />
+          </div>
         </div>
         <div class="form-group">
-          <label class="form-label">Domain</label>
-          <input type="text" id="bot-add-domain" class="form-input" value="${this.defaultDomain}" placeholder="${this.defaultDomain}" />
+          <label class="form-label" for="bot-add-server">Primary Server ID (Optional)</label>
+          <input type="text" id="bot-add-server" class="form-input" style="font-family:var(--font-mono);" placeholder="Guild ID" />
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Primary Server ID (Optional)</label>
-        <input type="text" id="bot-add-server" class="form-input" style="font-family:var(--font-mono);" placeholder="Guild ID" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Presence Activity Status</label>
-        <input type="text" id="bot-add-activity" class="form-input" value="Playing /verify" />
-      </div>
-    `, `
-      <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
-      <button class="btn btn-primary" onclick="BotsView.submitAddBot()">Register Bot</button>
-    `);
+        <div class="form-group">
+          <label class="form-label" for="bot-add-activity">Presence Activity Status</label>
+          <input type="text" id="bot-add-activity" class="form-input" value="Playing /verify" />
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" id="bot-add-submit-btn" class="btn btn-primary" onclick="BotsView.submitAddBot()">Register Bot</button>
+      `
+    });
   },
 
   async submitAddBot() {
-    const token = document.getElementById('bot-add-token').value.trim();
-    const prefix = document.getElementById('bot-add-prefix').value.trim() || 'cat';
-    const domain = document.getElementById('bot-add-domain').value.trim() || this.defaultDomain;
-    const server_id = document.getElementById('bot-add-server').value.trim();
-    const activity = document.getElementById('bot-add-activity').value.trim();
+    const token = document.getElementById('bot-add-token')?.value.trim() || '';
+    const prefix = document.getElementById('bot-add-prefix')?.value.trim() || 'cat';
+    const domain = document.getElementById('bot-add-domain')?.value.trim() || this.defaultDomain || '';
+    const server_id = document.getElementById('bot-add-server')?.value.trim() || '';
+    const activity = document.getElementById('bot-add-activity')?.value.trim() || '';
 
     if (!token) return Toasts.warning('Bot token is required');
 
+    const btn = document.getElementById('bot-add-submit-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Registering…';
+    }
     try {
       const res = await API.post('/api/bots', { token, prefix, domain, server_id, activity });
       Modal.close();
@@ -538,6 +547,10 @@ const BotsView = {
       this.loadBots();
     } catch (err) {
       Toasts.error(err.message);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Register Bot';
+      }
     }
   },
 
@@ -554,12 +567,16 @@ const BotsView = {
     try {
       const res = await API.get(`/api/bots/${botId}/config`);
       const jsonStr = JSON.stringify(res.config, null, 2);
-      Modal.open(`Bot Configuration #${botId}`, `
-        <pre style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:0.75rem;color:#34d399;max-height:400px;overflow:auto;">${jsonStr}</pre>
-      `, `
-        <button class="btn btn-secondary" onclick="API.copyText(\`${jsonStr.replace(/`/g, '\\`')}\`, 'Config JSON')">Copy JSON</button>
-        <button class="btn btn-primary" onclick="Modal.close()">Done</button>
-      `);
+      Modal.open({
+        title: `Bot Configuration #${botId}`,
+        bodyHtml: `
+          <pre style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:0.75rem;color:#34d399;max-height:400px;overflow:auto;">${jsonStr}</pre>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-secondary" onclick="API.copyText(\`${jsonStr.replace(/`/g, '\\`')}\`, 'Config JSON')">Copy JSON</button>
+          <button type="button" class="btn btn-primary" onclick="Modal.close()">Done</button>
+        `
+      });
     } catch (err) {
       Toasts.error(err.message);
     }
