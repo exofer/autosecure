@@ -3,25 +3,25 @@ const SettingsView = {
   activeTab: 'appearance',
 
   accents: [
-    { id: 'vermilion', name: 'Signal Vermilion', swatch: '#c93122', desc: 'Swiss Timetable primary signal ink' },
-    { id: 'teal', name: 'Deep Teal', swatch: '#0f766e', desc: 'Verified ledger teal' },
-    { id: 'cobalt', name: 'Cobalt', swatch: '#1d4ed8', desc: 'Technical specification blue' },
-    { id: 'ochre', name: 'Ochre', swatch: '#b45309', desc: 'Archival amber ink' },
-    { id: 'ink', name: 'Monochrome Ink', swatch: '#111315', desc: 'High-contrast neutral black' }
+    { id: 'rose', name: 'Rose Pink', swatch: '#F06BCB', desc: 'Signature secured.cat Rose Pink' },
+    { id: 'mauve', name: 'Ultraviolet', swatch: '#a855f7', desc: 'Deep plum violet luminescence' },
+    { id: 'ember', name: 'Ember', swatch: '#fb923c', desc: 'Warm molten amber' },
+    { id: 'emerald', name: 'Emerald', swatch: '#34d399', desc: 'Verified mint emerald' },
+    { id: 'cobalt', name: 'Cyan', swatch: '#38bdf8', desc: 'Electric cyan highlight' }
   ],
 
   backgrounds: [
-    { id: 'paper', name: 'Warm Paper', icon: 'overview', animated: false },
-    { id: 'stone', name: 'Warm Stone', icon: 'layers-grid', animated: false },
-    { id: 'slate', name: 'Night Slate', icon: 'moon-calm', animated: false }
+    { id: 'horizon', name: 'Horizon Glow', icon: 'horizon-sun', animated: true },
+    { id: 'nebula', name: 'Plum Nebula', icon: 'sparkles', animated: true },
+    { id: 'stealth', name: 'Pure Stealth', icon: 'moon-calm', animated: false }
   ],
 
   getAccent() {
-    return localStorage.getItem('sc_accent') || 'vermilion';
+    return localStorage.getItem('sc_accent') || 'rose';
   },
 
   getBackground() {
-    return localStorage.getItem('sc_background') || 'paper';
+    return localStorage.getItem('sc_background') || 'horizon';
   },
 
   applyTheme(accent = this.getAccent(), background = this.getBackground()) {
@@ -42,12 +42,12 @@ const SettingsView = {
   },
 
   resetDefaults() {
-    localStorage.setItem('sc_accent', 'vermilion');
-    localStorage.setItem('sc_background', 'paper');
-    this.applyTheme('vermilion', 'paper');
+    localStorage.setItem('sc_accent', 'rose');
+    localStorage.setItem('sc_background', 'horizon');
+    this.applyTheme('rose', 'horizon');
     this.render();
     if (typeof Toasts !== 'undefined') {
-      Toasts.success('Appearance reset to Signal Vermilion and Warm Paper.');
+      Toasts.success('Appearance reset to Rose Pink and Horizon Glow.');
     }
   },
 
@@ -122,8 +122,8 @@ const SettingsView = {
         <!-- Background Card -->
         <section class="sc-card sc-settings-card" aria-labelledby="sc-background-heading">
           <div class="sc-settings-card-head">
-            <h2 id="sc-background-heading" class="sc-settings-title">Surface Ground</h2>
-            <p class="sc-settings-desc">Choose between Warm Paper, Warm Stone, or Night Slate for the workspace canvas.</p>
+            <h2 id="sc-background-heading" class="sc-settings-title">Atmospheric Backdrop</h2>
+            <p class="sc-settings-desc">Choose between Horizon Glow, Plum Nebula, or Pure Stealth for the workspace backdrop.</p>
           </div>
 
           <div class="sc-preset-grid sc-bg-grid" role="radiogroup" aria-label="Background presets">
@@ -146,7 +146,7 @@ const SettingsView = {
           </div>
 
           <div class="sc-settings-footer">
-            <p class="sc-helper-note">All three surface grounds keep the deep-ink navigation rail and 1px hairline rules.</p>
+            <p class="sc-helper-note">Horizon Glow and Plum Nebula respond smoothly to pointer parallax and scroll depth.</p>
             <button type="button" class="sc-reset-btn" onclick="SettingsView.resetDefaults()">Reset to Default</button>
           </div>
         </section>
