@@ -17,7 +17,9 @@ module.exports = {
         await interaction.deferReply({ ephemeral: true });
         
         try {
-            let mcname = interaction.customId.split("|")[1];
+            const parts = interaction.customId.split("|");
+            let mcname = parts[1];
+            const isCensored = parts[2] === "1" || interaction.channel?.name?.toLowerCase().includes("censor");
             let uuid = await getUUID(mcname);
             if (!uuid) {
                 await sendNone(interaction);
@@ -84,8 +86,8 @@ const uniqueMinions = `${craftedMinions}/686`;
                     if (member.uuid !== uuid) { // Skip the profile owner
                         const joinDate = member.joined ? new Date(member.joined) : null;
                         const timeAgo = joinDate ? formatDistanceToNow(joinDate, { addSuffix: true }) : "Unknown";
-                        const memberName = member.name || "Unknown";
-                        const kickStatus = member.kickable ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>";
+                        const memberName = isCensored ? `Member #${memberIndex}` : (member.name || "Unknown");
+                        const kickStatus = member.kickable ? "✅" : "❌";
                         
                         membersDescription += `${memberIndex}│ \`${memberName}\` - ${timeAgo} - Kick: ${kickStatus}\n`;
                         memberIndex++;
@@ -100,32 +102,32 @@ const uniqueMinions = `${craftedMinions}/686`;
                 .setColor('#F06BCB')
                 .addFields(
                     {
-                        name: '<:sc_wallet:1578646760153153677> Networth',
+                        name: '💰 Networth',
                         value: `**${networth}**\nUnsoulbound: ${unsoulbound}\nSoulbound: ${soulbound}\nLiquid: ${liquid}`,
                         inline: true
                     },
                     {
-                        name: '<:sc_lock:1578646713399509042> Dungeons',
+                        name: '⚔️ Dungeons',
                         value: `Cata: ${cataLevel}\nHealer: ${skyblockProfile.catacombs?.healer || "None"}\nMage: ${skyblockProfile.catacombs?.mage || "None"}\nBerserk: ${skyblockProfile.catacombs?.berserk || "None"}\nArcher: ${skyblockProfile.catacombs?.archer || "None"}\nTank: ${skyblockProfile.catacombs?.tank || "None"}`,
                         inline: true
                     },
                     {
-                        name: '<:sc_island:1578646703555477597> Mining',
+                        name: '⛏️ Mining',
                         value: `HOTM: ${hotmLevel}\nMithril: ${mithril}\nGemstone: ${gemstone}\nGlacite: ${glacitepowder}`,
                         inline: true
                     },
                     {
-                        name: '<:sc_user:1578646756575543397> Minions',
+                        name: '👥 Minions',
                         value: `Slots: ${minionSlots}\nUnique: ${uniqueMinions}`,
                         inline: true
                     },
                     {
-                        name: '<:sc_sword:1578646742801318000> Slayers',
+                        name: '🗡️ Slayers',
                         value: slayers,
                         inline: true
                     },
                     {
-                        name: '<:sc_trophy:1578646753346060422> Skyblock Level',
+                        name: '🏆 Skyblock Level',
                         value: `Level: ${sbLevel}`,
                         inline: true
                     },

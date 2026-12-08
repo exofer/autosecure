@@ -11,7 +11,9 @@ module.exports = {
         try {
             await interaction.deferReply({ ephemeral: true });
 
-            let mcname = interaction.customId.split("|")[1];
+            const parts = interaction.customId.split("|");
+            let mcname = parts[1];
+            const isCensored = parts[2] === "1" || interaction.channel?.name?.toLowerCase().includes("censor");
             if (!mcname) {
                 const noneEmbed = new EmbedBuilder()
                     .setTitle('Bedwars stats')
@@ -42,13 +44,18 @@ module.exports = {
                 `\`•\`FKDR: \`${bedwars.fkdr || 0}\` (Final Kills: \`${bedwars.finalKills || 0}\`, Final Deaths: \`${bedwars.finalDeaths || 0}\`)\n` +
                 `\`•\`BBLR: \`${bedwars.bblr || 0}\` (Beds Broken: \`${bedwars.bedsBroken || 0}\`, Beds Lost: \`${bedwars.bedsLost || 0}\`)`;
 
-            console.log(`[BEDWARS_STATS] Generating stats embed for ${mcname}`);
-            const skinAttachment = await getSkinAttachment(mcname);
+            console.log(`[BEDWARS_STATS] Generating stats embed`);
+            const skinAttachment = isCensored ? null : await getSkinAttachment(mcname);
             
             const embed = new EmbedBuilder()
-                .setAuthor({ name: `${mcname} | Bedwars Stats` })
                 .setDescription(output)
                 .setColor('#F06BCB');
+
+            if (isCensored) {
+                embed.setTitle('Bedwars Stats');
+            } else {
+                embed.setAuthor({ name: `${mcname} | Bedwars Stats` });
+            }
 
             // Only add thumbnail and files if skinAttachment is valid
             if (skinAttachment && skinAttachment.name) {

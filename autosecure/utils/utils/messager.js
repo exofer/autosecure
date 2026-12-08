@@ -148,28 +148,29 @@ const createActionRows = (interaction, mcname = null, uid = null, id = null, d =
         banButton, kickButton, unbanButton, blacklistButton, unblacklistButton
     );
 
+    const cSuffix = d ? "|1" : "";
     const bedwarsButton = new ButtonBuilder()
-        .setCustomId(`bedwars2|${mcname}`)
+        .setCustomId(`bedwars2|${mcname}${cSuffix}`)
         .setLabel("Bedwars")
         .setEmoji("🛏️")
         .setStyle(ButtonStyle.Secondary);
     const duelsButton = new ButtonBuilder()
-        .setCustomId(`duels2|${mcname}`)
+        .setCustomId(`duels2|${mcname}${cSuffix}`)
         .setLabel("Duels")
         .setEmoji("⚔️")
         .setStyle(ButtonStyle.Secondary);
     const skyblockButton = new ButtonBuilder()
-        .setCustomId(`skyblock2|${mcname}`)
+        .setCustomId(`skyblock2|${mcname}${cSuffix}`)
         .setLabel("Skyblock")
         .setEmoji("💰")
         .setStyle(ButtonStyle.Secondary);
     const donutButton = new ButtonBuilder()
-        .setCustomId(`donut2|${mcname}`)
+        .setCustomId(`donut2|${mcname}${cSuffix}`)
         .setLabel("Donut")
         .setEmoji("🍩")
         .setStyle(ButtonStyle.Secondary);
     const valueButton = new ButtonBuilder()
-        .setCustomId(`value2|${mcname}`)
+        .setCustomId(`value2|${mcname}${cSuffix}`)
         .setLabel("Value")
         .setEmoji("💎")
         .setStyle(ButtonStyle.Secondary);
