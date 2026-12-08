@@ -4,6 +4,8 @@ const bip39 = require("bip39");
 const litecore = require("litecore-lib");
 const {
   ContainerBuilder,
+  SectionBuilder,
+  ThumbnailBuilder,
   TextDisplayBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
@@ -202,6 +204,18 @@ function formatCoinAmount(amount, decimals = 8) {
   return Number(amount || 0).toFixed(decimals).replace(/\.?0+$/, (m) => (m.includes(".") ? "" : m));
 }
 
+function getPaymentQrUrl(invoice, coin, amountStr) {
+  let uri = invoice.address;
+  if (coin.code === "LTC") uri = `litecoin:${invoice.address}?amount=${amountStr}`;
+  else if (coin.code === "BTC") uri = `bitcoin:${invoice.address}?amount=${amountStr}`;
+  else if (coin.code === "SOL") uri = `solana:${invoice.address}?amount=${amountStr}`;
+  else if (coin.code === "GRAM") {
+    const nano = Math.round(Number(invoice.price || 0) * 1e9);
+    uri = `ton://transfer/${invoice.address}?amount=${nano}`;
+  }
+  return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(uri)}`;
+}
+
 function buildInvoiceMessagePayload(invoice, client = null) {
   const coin = CRYPTOS[invoice.coin] || CRYPTOS.LTC;
   const prod = PRODUCTS[invoice.product_type] || PRODUCTS.license;
@@ -209,15 +223,9 @@ function buildInvoiceMessagePayload(invoice, client = null) {
   const amountStr = Number(invoice.price || 0).toFixed(coin.decimals);
   const usdStr = `$${Number(invoice.usdPrice || 0).toFixed(2)}`;
   const isFinal = invoice.status === INVOICE_STATUS.PAID || invoice.status === INVOICE_STATUS.CLOSED;
+  const qrUrl = getPaymentQrUrl(invoice, coin, amountStr);
 
-  const container = new ContainerBuilder()
-    .setAccentColor(invoice.status === INVOICE_STATUS.PAID ? 0x34d399 : invoice.status === INVOICE_STATUS.CLOSED ? 0xef4444 : 0xF06BCB)
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`# ${coin.emoji} ${prod.orderLabel} INVOICE`)
-    )
-    .addSeparatorComponents(
-      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
-    )
+  const infoSection = new SectionBuilder()
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
         [
@@ -231,6 +239,21 @@ function buildInvoiceMessagePayload(invoice, client = null) {
         ].join("\n")
       )
     )
+    .setThumbnailAccessory(
+      new ThumbnailBuilder()
+        .setURL(qrUrl)
+        .setDescription(`${coin.code} Payment QR Code`)
+    );
+
+  const container = new ContainerBuilder()
+    .setAccentColor(invoice.status === INVOICE_STATUS.PAID ? 0x34d399 : invoice.status === INVOICE_STATUS.CLOSED ? 0xef4444 : 0xF06BCB)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`# ${coin.emoji} ${prod.orderLabel} INVOICE`)
+    )
+    .addSeparatorComponents(
+      new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
+    )
+    .addSectionComponents(infoSection)
     .addSeparatorComponents(
       new SeparatorBuilder().setDivider(true).setSpacing(SeparatorSpacingSize.Small)
     );
