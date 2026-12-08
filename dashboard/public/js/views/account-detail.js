@@ -63,9 +63,20 @@ const AccountDetailView = {
     }
   },
 
+  _hasValidTotp(secretRaw) {
+    if (!secretRaw) return false;
+    const raw = String(secretRaw).trim();
+    const low = raw.toLowerCase();
+    if (!raw || ['disabled', 'none', 'n/a', 'na', 'null', 'undefined', 'false', '0', '-'].includes(low)) {
+      return false;
+    }
+    const clean = raw.toUpperCase().replace(/[^A-Z2-7]/g, '');
+    return clean.length >= 8;
+  },
+
   _startTotpTicker() {
     if (this._totpTimer) clearInterval(this._totpTimer);
-    if (!this.currentAccount?.secretkey || this.currentAccount.secretkey === 'Disabled') {
+    if (!this._hasValidTotp(this.currentAccount?.secretkey)) {
       return;
     }
     const update = async () => {
@@ -80,7 +91,7 @@ const AccountDetailView = {
         ring.style.strokeDasharray = `${circ}`;
         ring.style.strokeDashoffset = `${circ * (1 - rem / 30)}`;
       }
-      if (codeEl && this.currentAccount?.secretkey && this.currentAccount.secretkey !== 'Disabled') {
+      if (codeEl && this._hasValidTotp(this.currentAccount?.secretkey)) {
         const code = await this._computeTotp(this.currentAccount.secretkey);
         if (code) codeEl.textContent = code;
       }
@@ -92,43 +103,34 @@ const AccountDetailView = {
   _getCapeImageUrl(name) {
     const low = String(name || '').toLowerCase().replace(/[’`]/g, "'");
     const fileMap = [
-      ['minecon 2016', 'MINECON_2016_Cape.png'],
-      ['minecon 2015', 'MINECON_2015_Cape.png'],
-      ['minecon 2013', 'MINECON_2013_Cape.png'],
-      ['minecon 2012', 'MINECON_2012_Cape.png'],
-      ['minecon 2011', 'MINECON_2011_Cape.png'],
-      ['minecon 2019', 'MINECON_2019_Cape.png'],
-      ['mojang classic', 'Mojang_Classic_Cape.png'],
-      ['mojang studios', 'Mojang_Studios_Cape.png'],
-      ['mojang', 'Mojang_Cape.png'],
-      ['mojira', 'Moderator_Cape.png'],
-      ['migrator', 'Migrator_Cape.png'],
-      ['vanilla', 'Vanilla_Cape.png'],
-      ['pan', 'The_Pan_Cape.png'],
-      ["founder's", "Founder's_Cape.png"],
-      ['founders', "Founder's_Cape.png"],
-      ['common', 'Common_Cape_BE.png'],
-      ['cherry', 'Cherry_Blossom_Cape_JE.png'],
-      ['purple heart', 'Purple_Heart_Cape_JE.png'],
-      ["follower's", "Follower's_Cape_JE.png"],
-      ['followers', "Follower's_Cape_JE.png"],
-      ['mcc', 'MCC_15th_Year_Cape_JE.png'],
-      ['15th anniversary', '15th_Anniversary_Cape_JE.png'],
-      ['creeper', '15th_Anniversary_Cape_JE.png'],
-      ['copper', 'Copper_Cape.png'],
-      ['cobalt', 'Cobalt_Cape_render.png'],
-      ['crafter', 'Crafter_Cape_JE.png'],
-      ['experience', 'Minecraft_Experience_Cape_JE.png'],
-      ['moonlight', 'Moonlight_Trail_Cape_JE.png'],
-      ['realms', 'Realms_MapMaker_Cape.png'],
-      ['mapmaker', 'Realms_MapMaker_Cape.png'],
-      ['scrolls', 'Scrolls_Champion_Cape.png'],
-      ['translator', 'Translator_Cape.png'],
-      ['home', 'Home_Cape_JE.png'],
-      ['menace', 'Menace_Cape_JE.png'],
-      ['oxeye', 'OxeyeCape.png'],
-      ['progress pride', 'Progress_Pride_Cape_rv3.png'],
-      ['pride', 'Progress_Pride_Cape_rv3.png']
+      ['minecon 2016', 'MINECON_2016_Cape_(texture).png'],
+      ['minecon 2015', 'MINECON_2015_Cape_(texture).png'],
+      ['minecon 2013', 'MINECON_2013_Cape_(texture).png'],
+      ['minecon 2012', 'MINECON_2012_Cape_(texture).png'],
+      ['minecon 2011', 'MINECON_2011_Cape_(texture).png'],
+      ['minecon 2019', 'MINECON_2019_Cape_(texture).png'],
+      ['mojang classic', 'Mojang_Classic_Cape_(texture).png'],
+      ['mojang', 'Mojang_Cape_(texture).png'],
+      ['mojira', 'Moderator_Cape_(texture).png'],
+      ['migrator', 'Migrator_Cape_(texture).png'],
+      ['pan', 'The_Pan_Cape_(texture).png'],
+      ["founder's", "Founder's_Cape_(texture).png"],
+      ['founders', "Founder's_Cape_(texture).png"],
+      ['common', 'Common_Cape_(texture).png'],
+      ['cherry', 'Cherry_Blossom_Cape_(texture).png'],
+      ['purple heart', 'Purple_Heart_Cape_(texture).png'],
+      ["follower's", "Follower's_Cape_(texture).png"],
+      ['followers', "Follower's_Cape_(texture).png"],
+      ['cobalt', 'Cobalt_Cape_(texture).png'],
+      ['crafter', 'Crafter_Cape_(texture).png'],
+      ['experience', 'Minecraft_Experience_Cape_(texture).png'],
+      ['moonlight', 'Moonlight_Trail_Cape_(texture).png'],
+      ['scrolls', 'Scrolls_Champion_Cape_(texture).png'],
+      ['translator', 'Translator_Cape_(texture).png'],
+      ['home', 'Home_Cape_(texture).png'],
+      ['menace', 'Menace_Cape_(texture).png'],
+      ['progress pride', 'Progress_Pride_Cape_(texture).png'],
+      ['pride', 'Progress_Pride_Cape_(texture).png']
     ];
     for (const [key, filename] of fileMap) {
       if (low.includes(key)) {
@@ -142,9 +144,8 @@ const AccountDetailView = {
     const url = this._getCapeImageUrl(name);
     if (url) {
       return `
-        <img src="${url}" alt="${this.escapeHtml(name)}" width="26" height="40" loading="lazy"
-             style="width:26px;height:40px;object-fit:contain;image-rendering:pixelated;border-radius:3px;flex-shrink:0;"
-             onerror="this.style.display='none'" />
+        <span role="img" aria-label="${this.escapeHtml(name)} cape"
+              style="display:inline-block;width:25px;height:40px;border-radius:3px;flex-shrink:0;background-image:url('${url}');background-size:160px 80px;background-position:-2.5px -2.5px;background-repeat:no-repeat;image-rendering:pixelated;border:1px solid rgba(255,255,255,0.08);"></span>
       `;
     }
     return `<svg class="sc-ic" width="20" height="20" style="flex-shrink:0;color:var(--primary-blush);" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>`;
@@ -417,26 +418,12 @@ const AccountDetailView = {
                   $${Number(acc.estimatedValue ?? 4.75).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
-              <div id="detail-val-items" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+              <div id="detail-val-items" style="display:flex;flex-wrap:wrap;gap:6px;">
                 ${(acc.valueItems && acc.valueItems.length ? acc.valueItems : [{ label: 'Starting Price', amount: 4.75 }]).map((item) => `
                   <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.72rem;">
                     ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 `).join('')}
-              </div>
-              <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
-                <div>
-                  <label class="form-label" style="font-size:0.72rem;">Donut SMP Days ($0.50/d)</label>
-                  <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="${Number(stats?.donut?.playtimeDays ?? acc.valueBreakdown?.donutDays ?? 0)}" oninput="AccountDetailView.recalculateDetailValue()" />
-                </div>
-                <div>
-                  <label class="form-label" style="font-size:0.72rem;">Donut SMP Coins M ($0.04/M)</label>
-                  <input type="number" min="0" step="1" id="detail-donut-coins" class="form-input" value="${Number(stats?.donut?.moneyMillions ?? acc.valueBreakdown?.donutCoinsMillions ?? 0)}" oninput="AccountDetailView.recalculateDetailValue()" />
-                </div>
-                <label class="form-checkbox-label" style="padding:4px 0;">
-                  <input type="checkbox" id="detail-donut-plus" onchange="AccountDetailView.recalculateDetailValue()" />
-                  <span>Donut SMP+ (+$5.00)</span>
-                </label>
               </div>
             </section>
 
@@ -493,7 +480,7 @@ const AccountDetailView = {
                   <div class="sc-cred-row">
                     <div class="sc-cred-info">
                       <span class="sc-micro-label">2FA TOTP Code &amp; Secret</span>
-                      ${acc.secretkey && acc.secretkey !== 'Disabled' ? `
+                      ${this._hasValidTotp(acc.secretkey) ? `
                         <div style="display:flex;align-items:center;gap:10px;margin-top:2px;">
                           <code id="totp-live-code" class="sc-cred-val is-accent" style="font-size:1.05rem;font-weight:700;">••••••</code>
                           <code class="sc-cred-val" style="font-size:0.75rem;color:var(--text-dim);">${this.escapeHtml(acc.secretkey)}</code>
@@ -502,7 +489,7 @@ const AccountDetailView = {
                         <code class="sc-cred-val" style="color:var(--text-dim);">Disabled</code>
                       `}
                     </div>
-                    ${acc.secretkey && acc.secretkey !== 'Disabled' ? `
+                    ${this._hasValidTotp(acc.secretkey) ? `
                       <div style="display:flex;align-items:center;gap:8px;">
                         <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;" title="TOTP Refresh Timer">
                           <svg class="sc-totp-ring" viewBox="0 0 36 36">
@@ -935,41 +922,5 @@ const AccountDetailView = {
     } finally {
       App.buttonReset(btn);
     }
-  },
-
-  async recalculateDetailValue() {
-    const acc = this.currentAccount;
-    if (!acc) return;
-    const donutDays = Number(document.getElementById('detail-donut-days')?.value || 0);
-    const donutCoinsMillions = Number(document.getElementById('detail-donut-coins')?.value || 0);
-    const donutPlus = Boolean(document.getElementById('detail-donut-plus')?.checked);
-
-    const b = acc.valueBreakdown || {};
-    try {
-      const res = await API.post('/api/tools/value', {
-        username: acc.username || '',
-        rank: b.rank || acc.stats?.rank || 'None',
-        gifted: b.giftedCount ?? acc.stats?.giftedranks ?? acc.stats?.gifted ?? 0,
-        skyblockNetworth: b.skyblockNetworthCoins ?? 0,
-        capes: (b.matchedCapes || []).map((c) => c.name),
-        donutDays,
-        donutCoinsMillions,
-        donutPlus
-      });
-      if (res.success && res.data) {
-        const totalEl = document.getElementById('detail-val-total');
-        const itemsEl = document.getElementById('detail-val-items');
-        if (totalEl) {
-          totalEl.textContent = `$${Number(res.data.totalUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-        }
-        if (itemsEl) {
-          itemsEl.innerHTML = res.data.items.map((item) => `
-            <span class="badge-tag info" style="font-family:var(--font-mono);font-size:0.78rem;">
-              ${this.escapeHtml(item.label)}: $${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          `).join('');
-        }
-      }
-    } catch (_) {}
   }
 };
