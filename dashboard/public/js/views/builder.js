@@ -446,7 +446,7 @@ const BuilderView = {
           <div id="builder-tab-content-embeds">
 
             <!-- EMBED TYPE SELECTOR BAR -->
-            <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+            <div style="background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:8px;padding:16px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
               <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:300px;">
                 <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
                   <label class="form-label" style="margin-bottom:0;font-weight:600;display:flex;align-items:center;gap:8px;">
@@ -477,7 +477,7 @@ const BuilderView = {
               <span style="font-size:0.75rem;color:var(--text-dim);white-space:nowrap;">Replaced automatically at runtime</span>
             </div>
 
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:rgba(255,255,255,0.02);">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);">
               <div style="display:flex;align-items:center;gap:10px;">
                 <span class="form-label" style="margin:0;">Format Mode</span>
                 <select id="emb-mode" class="form-select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="BuilderView.updateLivePreview()">
@@ -581,7 +581,7 @@ const BuilderView = {
                   <span>Live Discord Message Preview</span>
                   <span id="preview-type-name" style="color:var(--primary);font-size:0.75rem;font-weight:600;"></span>
                 </div>
-                <div style="background:#313338;padding:20px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);min-height:220px;">
+                <div style="background:#313338;padding:20px;border-radius:8px;border:1px solid var(--border-color);min-height:220px;">
                   <div id="discord-preview-box" class="discord-embed-preview"></div>
                 </div>
               </div>
@@ -1041,7 +1041,7 @@ const BuilderView = {
 
     if (this.embedData.componentsV2) {
       const sepHtml = this.embedData.separator
-        ? `<div style="height:1px;background:rgba(255,255,255,0.1);margin:10px 0;"></div>`
+        ? `<div style="height:1px;background:var(--border-color);margin:10px 0;"></div>`
         : '';
       preview.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">

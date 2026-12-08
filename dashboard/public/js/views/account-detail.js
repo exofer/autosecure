@@ -423,7 +423,7 @@ const AccountDetailView = {
                   </span>
                 `).join('')}
               </div>
-              <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);">
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
                 <div>
                   <label class="form-label" style="font-size:0.72rem;">Donut SMP Days ($0.50/d)</label>
                   <input type="number" min="0" step="0.5" id="detail-donut-days" class="form-input" value="${Number(stats?.donut?.playtimeDays ?? acc.valueBreakdown?.donutDays ?? 0)}" oninput="AccountDetailView.recalculateDetailValue()" />
@@ -448,7 +448,7 @@ const AccountDetailView = {
               ${rawCapesList.length ? `
                 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
                   ${rawCapesList.map(c => `
-                    <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+                    <div style="display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);">
                       ${this._renderCapeSvg(c)}
                       <span style="font-size:0.74rem;font-weight:600;line-height:1.2;word-break:break-word;">${this.escapeHtml(c)}</span>
                     </div>
@@ -505,7 +505,7 @@ const AccountDetailView = {
                       <div style="display:flex;align-items:center;gap:8px;">
                         <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;" title="TOTP Refresh Timer">
                           <svg class="sc-totp-ring" viewBox="0 0 36 36">
-                            <circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+                            <circle cx="18" cy="18" r="14" fill="none" stroke="var(--border-color)" stroke-width="3"/>
                             <circle id="totp-ring-progress" cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 18 18)"/>
                           </svg>
                           <span id="totp-sec-text" class="sc-timer" style="position:absolute;font-size:0.62rem;font-family:var(--font-mono);color:var(--text-main);">30s</span>

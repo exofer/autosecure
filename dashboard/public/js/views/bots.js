@@ -46,7 +46,7 @@ const BotsView = {
       this.defaultDomain = defaultDomain || '';
 
       statsRow.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div>
             <span style="color:var(--text-dim);font-size:0.8rem;">Allocated Bot Slots:</span>
             <span style="font-weight:700;font-size:1.1rem;margin-left:8px;color:${usedSlots >= maxSlots ? '#fbbf24' : '#34d399'};">
@@ -242,7 +242,7 @@ const BotsView = {
             <h4 style="margin-bottom:12px;">Securing Modules (Ported from /bots → Autosecure)</h4>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:22px;">
               ${moduleToggles.map(([col, label, desc]) => `
-                <label class="form-checkbox-label" style="padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:rgba(255,255,255,0.02);align-items:flex-start;">
+                <label class="form-checkbox-label" style="padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);align-items:flex-start;">
                   <input type="checkbox" class="bot-mod-toggle" data-col="${col}" ${b[col] ? 'checked' : ''} style="margin-top:3px;" />
                   <span>
                     <strong style="display:block;font-size:0.84rem;">${label}</strong>
@@ -354,7 +354,7 @@ const BotsView = {
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
-              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:rgba(255,255,255,0.02);">
+              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-subtle);">
                 <h4 style="margin-bottom:10px;">Blacklisted Users (${data.blacklistedUsers.length})</h4>
                 <div style="display:flex;gap:8px;margin-bottom:12px;">
                   <input type="text" id="bl-user-input" class="form-input" placeholder="Discord User ID" style="font-family:var(--font-mono);" />
@@ -362,7 +362,7 @@ const BotsView = {
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">
                   ${data.blacklistedUsers.length ? data.blacklistedUsers.map(u => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);">
                       <code style="font-size:0.8rem;">${esc(u.user_id)}</code>
                       <button class="btn btn-danger btn-sm" onclick="BotsView.removeBlacklistedUser(${b.id}, '${esc(u.user_id)}')">Remove</button>
                     </div>
@@ -370,7 +370,7 @@ const BotsView = {
                 </div>
               </div>
 
-              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:rgba(255,255,255,0.02);">
+              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-subtle);">
                 <h4 style="margin-bottom:10px;">Blacklisted Emails (${data.blacklistedEmails.length})</h4>
                 <div style="display:flex;gap:8px;margin-bottom:12px;">
                   <input type="email" id="bl-email-input" class="form-input" placeholder="email@example.com" />
@@ -378,7 +378,7 @@ const BotsView = {
                 </div>
                 <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">
                   ${data.blacklistedEmails.length ? data.blacklistedEmails.map(e => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,0.03);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);">
                       <code style="font-size:0.8rem;">${esc(e.email)}</code>
                       <button class="btn btn-danger btn-sm" onclick="BotsView.removeBlacklistedEmail(${b.id}, '${esc(e.email)}')">Remove</button>
                     </div>

@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T03:10:49Z",
+  "title": "Design System: secured.cat Dashboard",
+  "extensions": {
+    "colorMeta": {
+      "signal-vermilion": {
+        "role": "primary",
+        "displayName": "Signal Vermilion",
+        "canonical": "#c93122",
+        "tonalRamp": ["#2d0906", "#53120b", "#7c1b12", "#a52619", "#c93122", "#e05a4d", "#ef9a91", "#fbe9e7"]
+      },
+      "deep-teal": {
+        "role": "secondary",
+        "displayName": "Deep Teal",
+        "canonical": "#0f766e",
+        "tonalRamp": ["#041f1d", "#073834", "#0a524d", "#0d6962", "#0f766e", "#2b968e", "#76c4be", "#e0f2f1"]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f4f3ef",
+        "tonalRamp": ["#242320", "#42403a", "#636058", "#878379", "#aba79c", "#ccc9bf", "#e5e3dc", "#f4f3ef"]
+      },
+      "crisp-panel": {
+        "role": "neutral",
+        "displayName": "Crisp Panel",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262626", "#454545", "#666666", "#8a8a8a", "#adadad", "#cfcfcf", "#ebebeb", "#ffffff"]
+      },
+      "deep-ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#111315",
+        "tonalRamp": ["#111315", "#24272b", "#3b4046", "#565c64", "#747b85", "#969ca5", "#bfc4ca", "#eaeced"]
+      },
+      "hairline-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#dedbd3",
+        "tonalRamp": ["#242320", "#413f3a", "#605d56", "#837f76", "#a6a298", "#c5c1b7", "#dedbd3", "#f4f3ef"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display / KPI", "purpose": "KPI strip numerals and primary stat callouts." },
+      "headline": { "displayName": "Headline", "purpose": "View-level page titles." },
+      "title": { "displayName": "Panel Title", "purpose": "Card headers and split-panel headings." },
+      "body": { "displayName": "Body", "purpose": "Operational descriptions, tables, and form controls." },
+      "label": { "displayName": "Micro Label", "purpose": "Uppercase KPI captions and table column headers." },
+      "mono": { "displayName": "Monospace", "purpose": "Credentials, OTP codes, UUIDs, and stamped status tags." }
+    },
+    "shadows": [
+      { "name": "shadow-sm", "value": "0 1px 2px rgba(17, 19, 21, 0.05)", "purpose": "Resting operational cards and active segmented tabs." },
+      { "name": "shadow-md", "value": "0 6px 20px rgba(17, 19, 21, 0.12)", "purpose": "Sticky bulk-action bars and toast notifications." },
+      { "name": "shadow-lg", "value": "0 16px 40px rgba(17, 19, 21, 0.18)", "purpose": "Modals and command palette overlays." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Sidebar collapse and panel transitions." },
+      { "name": "duration-fast", "value": "140ms", "purpose": "Button, input border, and nav hover transitions." },
+      { "name": "duration-normal", "value": "200ms", "purpose": "Sidebar width and layout state transitions." }
+    ],
+    "breakpoints": [
+      { "name": "tablet-lg", "value": "1120px" },
+      { "name": "mobile", "value": "820px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action trigger in Signal Vermilion.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Secure Account</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--primary, #c93122); background: var(--primary, #c93122); color: #ffffff; font-family: var(--font-sans, sans-serif); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; } .ds-btn-primary:hover { background: var(--primary-hover, #ab2619); border-color: var(--primary-hover, #ab2619); } .ds-btn-primary:focus-visible { outline: 2px solid var(--primary, #c93122); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral panel button with 1px hairline border.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Quick Jump (⌘K)</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--border-color, #dedbd3); background: var(--bg-card, #ffffff); color: var(--text-main, #111315); font-family: var(--font-sans, sans-serif); font-size: 0.84rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; } .ds-btn-secondary:hover { background: var(--bg-subtle, #edeae2); border-color: var(--border-strong, #c5c0b4); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--primary, #c93122); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stamped Status Tag",
+      "kind": "chip",
+      "refersTo": "badge-tag",
+      "description": "Monospace departure-board status stamp.",
+      "html": "<div style=\"display:flex;gap:8px;\"><span class=\"ds-badge ds-badge-success\">SECURED</span><span class=\"ds-badge ds-badge-primary\">OTP READY</span></div>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: var(--radius-xs, 3px); font-family: var(--font-mono, monospace); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; border: 1px solid var(--border-color, #dedbd3); background: var(--bg-subtle, #edeae2); color: var(--text-muted, #4b5058); } .ds-badge-success { background: var(--success-subtle, rgba(15, 118, 110, 0.1)); border-color: rgba(15, 118, 110, 0.3); color: var(--success, #0f766e); } .ds-badge-primary { background: var(--primary-subtle, rgba(201, 49, 34, 0.09)); border-color: var(--primary-border, rgba(201, 49, 34, 0.35)); color: var(--primary, #c93122); }"
+    },
+    {
+      "name": "Text Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Single-line operational input with vermilion focus ring.",
+      "html": "<div class=\"ds-form-group\"><label class=\"ds-form-label\" for=\"ds-otp-in\">OTP Code</label><input id=\"ds-otp-in\" class=\"ds-form-input\" type=\"text\" placeholder=\"Enter 6-digit code\" /></div>",
+      "css": ".ds-form-group { display: flex; flex-direction: column; gap: 5px; } .ds-form-label { font-family: var(--font-sans, sans-serif); font-size: 0.78rem; font-weight: 600; color: var(--text-muted, #4b5058); } .ds-form-input { width: 100%; padding: 8px 11px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--border-color, #dedbd3); background: var(--bg-input, #ffffff); color: var(--text-main, #111315); font-family: var(--font-sans, sans-serif); font-size: 0.86rem; transition: border-color 140ms ease, box-shadow 140ms ease; } .ds-form-input:focus { outline: none; border-color: var(--primary, #c93122); box-shadow: 0 0 0 2px var(--primary-subtle, rgba(201, 49, 34, 0.09)); }"
+    },
+    {
+      "name": "Ruled KPI Strip",
+      "kind": "card",
+      "refersTo": "card-panel",
+      "description": "Horizontal multi-cell KPI ledger divided by 1px hairline rules.",
+      "html": "<section class=\"ds-kpi-strip\"><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value is-accent\">142</div><div class=\"ds-kpi-label\">ACCOUNTS SECURED</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">4.82B</div><div class=\"ds-kpi-label\">SKYBLOCK NET WORTH</div></div><div class=\"ds-kpi-cell\"><div class=\"ds-kpi-value\">3 / 4</div><div class=\"ds-kpi-label\">BOTS ONLINE</div></div></section>",
+      "css": ".ds-kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--bg-card, #ffffff); border: 1px solid var(--border-color, #dedbd3); border-radius: var(--radius-md, 6px); box-shadow: 0 1px 2px rgba(17, 19, 21, 0.05); overflow: hidden; } .ds-kpi-cell { padding: 16px 18px; border-right: 1px solid var(--border-color, #dedbd3); display: flex; flex-direction: column; gap: 4px; } .ds-kpi-cell:last-child { border-right: none; } .ds-kpi-value { font-family: var(--font-sans, sans-serif); font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main, #111315); line-height: 1.15; font-variant-numeric: tabular-nums; } .ds-kpi-value.is-accent { color: var(--primary, #c93122); } .ds-kpi-label { font-family: var(--font-sans, sans-serif); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim, #6b7280); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Rail Navigation Item",
+      "kind": "nav",
+      "refersTo": "nav-link-active",
+      "description": "Deep-ink left rail navigation link with active vermilion state.",
+      "html": "<div class=\"ds-rail-sample\"><button type=\"button\" class=\"ds-nav-link active\">Overview</button><button type=\"button\" class=\"ds-nav-link\">Accounts</button></div>",
+      "css": ".ds-rail-sample { background: var(--bg-rail, #111315); padding: 10px; border-radius: 6px; display: flex; flex-direction: column; gap: 4px; width: 204px; } .ds-nav-link { display: flex; align-items: center; width: 100%; padding: 8px 10px; border-radius: var(--radius-sm, 4px); border: none; background: transparent; color: var(--text-rail-muted, #9ca3af); font-family: var(--font-sans, sans-serif); font-size: 0.86rem; font-weight: 500; text-align: left; cursor: pointer; transition: background 140ms ease, color 140ms ease; } .ds-nav-link:hover { background: var(--bg-rail-hover, #1b1e22); color: var(--text-on-ink, #f4f3ef); } .ds-nav-link.active { background: var(--primary, #c93122); color: #ffffff; font-weight: 600; }"
+    },
+    {
+      "name": "Credential Copy Row",
+      "kind": "custom",
+      "refersTo": "badge-tag",
+      "description": "Monospace credential/OTP container with inline copy action.",
+      "html": "<div class=\"ds-cred-row\"><span class=\"ds-cred-val\">operator@secured.cat</span><button type=\"button\" class=\"ds-cred-copy\">Copy</button></div>",
+      "css": ".ds-cred-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: var(--radius-sm, 4px); border: 1px solid var(--border-color, #dedbd3); background: var(--bg-subtle, #edeae2); } .ds-cred-val { font-family: var(--font-mono, monospace); font-size: 0.78rem; color: var(--text-main, #111315); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-cred-copy { padding: 3px 7px; border-radius: var(--radius-xs, 3px); border: 1px solid var(--border-color, #dedbd3); background: var(--bg-card, #ffffff); color: var(--text-muted, #4b5058); font-family: var(--font-sans, sans-serif); font-size: 0.72rem; font-weight: 600; cursor: pointer; } .ds-cred-copy:hover { border-color: var(--primary, #c93122); color: var(--primary, #c93122); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Swiss Timetable Dispatch",
+    "overview": "The secured.cat dashboard is built as a high-clarity operational ledger rather than a decorative dark-glass console. An uncoated warm-paper workspace frames crisp white operational panels divided by 1px hairline rules, anchored by a high-contrast deep-ink left navigation rail. Every account hit, live webmail OTP, and Discord bot status is structured to read in a single horizontal scan.\n\nDensity is purposeful and calm: metrics sit in ruled horizontal strips, credentials and SSIDs are isolated in monospace rows with immediate copy affordances, and status is stamped cleanly with restrained signal color. Decorative glows, ambient orbs, gradient chrome, and greeting banners are explicitly rejected in favor of honest, immediate system feedback.",
+    "keyCharacteristics": [
+      "Uncoated warm-paper workspace (#f4f3ef) paired with a sticky deep-ink navigation rail (#111315).",
+      "Crisp white panels (#ffffff) separated by 1px hairline rules (#dedbd3) instead of heavy drop shadows.",
+      "Restrained signal vermilion (#c93122) reserved for primary actions, active rail state, and critical indicators.",
+      "Strict tabular numerals (tabular-nums) across all KPI strips, tables, timers, and credential columns.",
+      "Dual-font pairing of Public Sans for interface hierarchy and JetBrains Mono for credentials, OTPs, and stamped tags."
+    ],
+    "rules": [
+      {
+        "name": "The Signal Scarcity Rule",
+        "body": "Reserve Signal Vermilion exclusively for primary actions, active navigation/tab indicators, and critical emphasis so every red element on the page signals immediate actionability.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper-and-Rule Rule",
+        "body": "Structural separation comes from warm-paper ground contrast (#f4f3ef) against crisp white panels (#ffffff) and 1px hairline rules (#dedbd3), never from colored gradients or neon borders.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Every numeric readout—KPI cells, tables, timers, leaderboard positions, code blocks, and micro-labels—must enforce font-variant-numeric: tabular-nums so columns align vertically on scan.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Credential Rule",
+        "body": "Use JetBrains Mono exclusively for credentials, OTP codes, UUIDs, API endpoints, keyboard hints, and uppercase stamped status tags; keep prose and navigation in Public Sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Operational cards never use large ambient drop shadows or glowing halos; depth is communicated by 1px #dedbd3 rules and surface contrast.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use warm paper (#f4f3ef) for the workspace ground and crisp white (#ffffff) with 1px solid #dedbd3 rules for operational panels.",
+      "Do apply font-variant-numeric: tabular-nums to every metric, table column, timer, and monospace value.",
+      "Do reserve Signal Vermilion (#c93122) for primary CTAs, active navigation state, and critical emphasis.",
+      "Do keep corners crisp (3px stamps, 4px controls, 6px panels) and use Public Sans for UI copy with JetBrains Mono for credentials and codes.",
+      "Do respect prefers-reduced-motion: reduce by collapsing transition durations."
+    ],
+    "donts": [
+      "Don't add ambient glow orbs, gradient backgrounds, glassmorphism (backdrop-filter), or greeting hero banners.",
+      "Don't replace 1px hairline dividers with heavy drop shadows on resting cards.",
+      "Don't use non-tabular proportional numerals in KPI strips, tables, or live counters.",
+      "Don't mix legacy dark-purple or pink icon/surface tokens into the warm-paper timetable system."
+    ]
+  }
+}

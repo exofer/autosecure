@@ -3,29 +3,25 @@ const SettingsView = {
   activeTab: 'appearance',
 
   accents: [
-    { id: 'rose', name: 'Rose', swatch: '#F06BCB', desc: 'secured.cat Rose Pink' },
-    { id: 'mauve', name: 'Mauve', swatch: '#a855f7', desc: 'Soft violet-mauve' },
-    { id: 'ember', name: 'Ember', swatch: '#f97316', desc: 'Warm ember' },
-    { id: 'green', name: 'Green', swatch: '#10b981', desc: 'Emerald green' },
-    { id: 'lime', name: 'Lime', swatch: '#84cc16', desc: 'Electric lime' }
+    { id: 'vermilion', name: 'Signal Vermilion', swatch: '#c93122', desc: 'Swiss Timetable primary signal ink' },
+    { id: 'teal', name: 'Deep Teal', swatch: '#0f766e', desc: 'Verified ledger teal' },
+    { id: 'cobalt', name: 'Cobalt', swatch: '#1d4ed8', desc: 'Technical specification blue' },
+    { id: 'ochre', name: 'Ochre', swatch: '#b45309', desc: 'Archival amber ink' },
+    { id: 'ink', name: 'Monochrome Ink', swatch: '#111315', desc: 'High-contrast neutral black' }
   ],
 
   backgrounds: [
-    { id: 'horizon', name: 'Horizon', icon: 'horizon-sun', animated: true },
-    { id: 'calm', name: 'Calm', icon: 'moon-calm', animated: false },
-    { id: 'iridescence', name: 'Iridescence', icon: 'sparkles', animated: true },
-    { id: 'dot-grid', name: 'Dot Grid', icon: 'overview', animated: true },
-    { id: 'grainient', name: 'Grainient', icon: 'layers-grid', animated: true },
-    { id: 'overworld', name: 'Overworld', icon: 'horizon-sun', animated: true },
-    { id: 'end', name: 'End', icon: 'sparkles', animated: true }
+    { id: 'paper', name: 'Warm Paper', icon: 'overview', animated: false },
+    { id: 'stone', name: 'Warm Stone', icon: 'layers-grid', animated: false },
+    { id: 'slate', name: 'Night Slate', icon: 'moon-calm', animated: false }
   ],
 
   getAccent() {
-    return localStorage.getItem('sc_accent') || 'rose';
+    return localStorage.getItem('sc_accent') || 'vermilion';
   },
 
   getBackground() {
-    return localStorage.getItem('sc_background') || 'horizon';
+    return localStorage.getItem('sc_background') || 'paper';
   },
 
   applyTheme(accent = this.getAccent(), background = this.getBackground()) {
@@ -46,12 +42,12 @@ const SettingsView = {
   },
 
   resetDefaults() {
-    localStorage.setItem('sc_accent', 'rose');
-    localStorage.setItem('sc_background', 'horizon');
-    this.applyTheme('rose', 'horizon');
+    localStorage.setItem('sc_accent', 'vermilion');
+    localStorage.setItem('sc_background', 'paper');
+    this.applyTheme('vermilion', 'paper');
     this.render();
     if (typeof Toasts !== 'undefined') {
-      Toasts.success('Appearance reset to Rose and Horizon.');
+      Toasts.success('Appearance reset to Signal Vermilion and Warm Paper.');
     }
   },
 
@@ -100,7 +96,7 @@ const SettingsView = {
         <!-- Accent Color Card -->
         <section class="sc-card sc-settings-card" aria-labelledby="sc-appearance-heading">
           <div class="sc-settings-card-head">
-            <h2 id="sc-appearance-heading" class="sc-micro-label">APPEARANCE</h2>
+            <h2 id="sc-appearance-heading" class="sc-settings-title">Accent Color</h2>
             <p class="sc-settings-desc">Choose an accent color for the interface. Your selection applies across the dashboard and is remembered on this device.</p>
           </div>
 
@@ -126,8 +122,8 @@ const SettingsView = {
         <!-- Background Card -->
         <section class="sc-card sc-settings-card" aria-labelledby="sc-background-heading">
           <div class="sc-settings-card-head">
-            <h2 id="sc-background-heading" class="sc-micro-label">BACKGROUND</h2>
-            <p class="sc-settings-desc">Calm is static; the other background choices are animated and follow your selected accent theme.</p>
+            <h2 id="sc-background-heading" class="sc-settings-title">Surface Ground</h2>
+            <p class="sc-settings-desc">Choose between Warm Paper, Warm Stone, or Night Slate for the workspace canvas.</p>
           </div>
 
           <div class="sc-preset-grid sc-bg-grid" role="radiogroup" aria-label="Background presets">
@@ -150,7 +146,7 @@ const SettingsView = {
           </div>
 
           <div class="sc-settings-footer">
-            <p class="sc-helper-note">Overworld and End use optional 2K image assets and fall back to Calm if those images are unavailable.</p>
+            <p class="sc-helper-note">All three surface grounds keep the deep-ink navigation rail and 1px hairline rules.</p>
             <button type="button" class="sc-reset-btn" onclick="SettingsView.resetDefaults()">Reset to Default</button>
           </div>
         </section>
@@ -168,7 +164,7 @@ const SettingsView = {
         <section class="sc-card sc-settings-card" aria-label="Account summary">
           <div class="sc-panel-head">
             <div class="sc-settings-card-head">
-              <h2 class="sc-micro-label">ACCOUNT</h2>
+              <h2 class="sc-settings-title">Account</h2>
               <p class="sc-settings-desc">Your registered secured.cat dashboard profile.</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" onclick="App.logout()">
@@ -202,7 +198,7 @@ const SettingsView = {
         <section class="sc-card sc-settings-card" aria-label="Discord account linking">
           <div class="sc-panel-head">
             <div class="sc-settings-card-head">
-              <h2 class="sc-micro-label">DISCORD LINKING</h2>
+              <h2 class="sc-settings-title">Discord Linking</h2>
               <p class="sc-settings-desc">Link your Discord ID to sync accounts secured with the Discord bot to your dashboard.</p>
             </div>
             ${hasDiscord ? `
@@ -231,18 +227,18 @@ const SettingsView = {
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
               <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                1. Link via Discord OAuth2
+                Link via Discord OAuth2
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.generateLinkCode()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
-                2. Generate Bot Link Code
+                Generate Bot Link Code
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.refreshUserStatus()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
                 Refresh Status
               </button>
             </div>
-            <div id="sc-link-code-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);margin-bottom:6px;">
+            <div id="sc-link-code-box" style="display:none;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--primary-border);background:var(--primary-subtle);margin-bottom:6px;">
               <div class="sc-micro-label" style="margin-bottom:4px;">BOT VERIFICATION CODE (VALID 15 MINS)</div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <code id="sc-link-code-val" class="sc-cred-val is-accent" style="font-size:1rem;"></code>
@@ -255,10 +251,6 @@ const SettingsView = {
               <input type="text" id="link-discord-username" class="form-input" placeholder="Discord username (optional)" maxlength="64" />
               <button type="submit" id="btn-link-discord" class="btn btn-primary btn-sm">Link Discord</button>
             </form>
-            <div class="sc-settings-footer">
-              <p class="sc-helper-note" id="sc-link-code-note">Or generate a temporary verification code for bot linking.</p>
-              <button type="button" class="sc-reset-btn" onclick="SettingsView.generateLinkCode()">Generate Link Code</button>
-            </div>
           `}
         </section>
       </div>
@@ -327,7 +319,7 @@ const SettingsView = {
     return `
       <section class="sc-card sc-settings-card" aria-label="Active sessions">
         <div class="sc-settings-card-head">
-          <h2 class="sc-micro-label">SESSIONS</h2>
+          <h2 class="sc-settings-title">Active Sessions</h2>
           <p class="sc-settings-desc">Active browser sessions signed into your account.</p>
         </div>
         <div id="sc-sessions-list" class="sc-info-rows">
@@ -382,7 +374,7 @@ const SettingsView = {
         <section class="sc-card sc-settings-card" aria-label="API keys">
           <div class="sc-panel-head">
             <div class="sc-settings-card-head">
-              <h2 class="sc-micro-label">SECURED.CAT PUBLIC API</h2>
+              <h2 class="sc-settings-title">secured.cat Public API</h2>
               <p class="sc-settings-desc">Create and manage <code>sc_live_...</code> Bearer API keys for <code>/api/v1/*</code>.</p>
             </div>
             <a href="/api-docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open API Docs</a>
@@ -400,7 +392,7 @@ const SettingsView = {
             <button type="submit" id="btn-create-apikey" class="btn btn-primary btn-sm">Generate API Key</button>
           </form>
 
-          <div id="sc-created-apikey-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);">
+          <div id="sc-created-apikey-box" style="display:none;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--primary-border);background:var(--primary-subtle);">
             <div class="sc-micro-label" style="margin-bottom:4px;">COPY YOUR API KEY NOW (SHOWN ONCE)</div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <code id="sc-created-apikey-val" class="sc-cred-val is-accent"></code>

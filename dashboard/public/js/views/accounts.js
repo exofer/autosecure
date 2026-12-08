@@ -83,7 +83,7 @@ const AccountsView = {
           <!-- Quick Action Buttons -->
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
             <!-- View Mode Switcher -->
-            <div class="btn-group" style="background:rgba(255,255,255,0.04);padding:3px;border-radius:var(--radius-sm);border:1px solid var(--border-color);">
+            <div class="btn-group" style="background:var(--bg-subtle);padding:3px;border-radius:var(--radius-sm);border:1px solid var(--border-color);">
               <button class="btn btn-sm ${this.state.viewMode === 'grid' ? 'btn-primary' : 'btn-secondary'}" 
                       style="padding:6px 12px;font-size:0.75rem;"
                       onclick="AccountsView.setViewMode('grid')" title="3D Cards Grid View">
@@ -513,7 +513,7 @@ const AccountsView = {
                         <div style="display:flex;align-items:center;gap:10px;">
                           <img src="https://mc-heads.net/avatar/${encodeURIComponent(acc.username || 'Steve')}/48" 
                                onerror="this.src='https://mc-heads.net/avatar/MHF_Steve/48'"
-                               style="width:32px;height:32px;border-radius:6px;flex-shrink:0;border:1px solid rgba(255,255,255,0.1);" />
+                               style="width:32px;height:32px;border-radius:6px;flex-shrink:0;border:1px solid var(--border-color);" />
                           <div>
                             <div style="font-weight:600;display:flex;align-items:center;gap:6px;">
                               ${acc.username || 'Unknown'}
@@ -656,7 +656,7 @@ const AccountsView = {
 
       const bodyHtml = `
         <!-- Account Overview Card -->
-        <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border-radius:var(--radius-lg);border:1px solid var(--border-color);">
+        <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:16px;background:var(--bg-subtle);border-radius:var(--radius-lg);border:1px solid var(--border-color);">
           <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right" 
                onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'"
                style="height:110px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6));" />

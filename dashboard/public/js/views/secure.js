@@ -510,7 +510,7 @@ const SecureView = {
         const secs = String(elapsedSec % 60).padStart(2, '0');
         const badge = j.status === 'completed' ? 'success' : (j.status === 'failed' ? 'danger' : 'warning');
         return `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,0.025);border:1px solid var(--border-color);">
             <div style="display:flex;flex-direction:column;gap:3px;">
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <strong style="font-family:var(--font-mono);font-size:0.86rem;">${this._esc(j.email)}</strong>

@@ -719,7 +719,7 @@ const ToolsView = {
         }
         if (listEl) {
           listEl.innerHTML = res.data.items.map((item) => `
-            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-muted);">${item.label}</span>
               <span style="font-family:var(--font-mono);font-weight:600;">$${Number(item.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>

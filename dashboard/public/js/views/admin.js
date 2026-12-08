@@ -75,7 +75,7 @@ const AdminView = {
           <div id="admin-tab-content-keys">
             <div style="display:grid;grid-template-columns:360px 1fr;gap:24px;">
               <!-- Left: Key Generator Form -->
-              <div style="background:rgba(255,255,255,0.02);padding:18px;border-radius:var(--radius-md);border:1px solid var(--border-color);">
+              <div style="background:var(--bg-subtle);padding:18px;border-radius:var(--radius-md);border:1px solid var(--border-color);">
                 <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;">Generate License Keys</h4>
                 <div class="form-group">
                   <label class="form-label">Duration in Days</label>
@@ -116,7 +116,7 @@ const AdminView = {
           <!-- TAB 3: BLACKLIST -->
           <div id="admin-tab-content-blacklist" style="display:none;">
             <div style="display:grid;grid-template-columns:360px 1fr;gap:24px;">
-              <div style="background:rgba(255,255,255,0.02);padding:18px;border-radius:var(--radius-md);border:1px solid var(--border-color);">
+              <div style="background:var(--bg-subtle);padding:18px;border-radius:var(--radius-md);border:1px solid var(--border-color);">
                 <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:14px;color:#f87171;">Blacklist User</h4>
                 <div class="form-group">
                   <label class="form-label">Discord User ID *</label>
@@ -542,7 +542,7 @@ const AdminView = {
       const dk = dkRes?.data || { configured: false, maskedKey: '', source: 'none' };
 
       container.innerHTML = `
-        <div style="margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+        <div style="margin-bottom:20px;padding:16px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
               <h4 style="font-size:1.05rem;font-weight:700;">Hypixel API Key</h4>
@@ -561,7 +561,7 @@ const AdminView = {
           </div>
         </div>
 
-        <div style="margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+        <div style="margin-bottom:20px;padding:16px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
               <h4 style="font-size:1.05rem;font-weight:700;">DonutAPI Key (donutapi.xyz)</h4>
@@ -580,7 +580,7 @@ const AdminView = {
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding:16px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);">
           <div>
             <h4 style="font-size:1.05rem;font-weight:700;">PM2 Bot Process Engine</h4>
             <p style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">

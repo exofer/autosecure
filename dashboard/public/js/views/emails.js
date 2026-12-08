@@ -89,7 +89,7 @@ const EmailsView = {
       listContainer.innerHTML = emails.map(email => `
         <div class="email-item ${this.state.selectedEmailId === email.id ? 'active' : ''}" 
              onclick="EmailsView.viewEmail(${Number(email.id)})"
-             style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background 0.15s ease;">
+             style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);cursor:pointer;transition:background 0.15s ease;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
             <span style="font-weight:600;font-size:0.82rem;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;">
               ${this._esc(email.sender || 'Unknown Sender')}
