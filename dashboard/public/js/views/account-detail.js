@@ -142,7 +142,7 @@ const AccountDetailView = {
     const url = this._getCapeImageUrl(name);
     if (url) {
       return `
-        <img src="${url}" alt="${this.escapeHtml(name)}" loading="lazy"
+        <img src="${url}" alt="${this.escapeHtml(name)}" width="26" height="40" loading="lazy"
              style="width:26px;height:40px;object-fit:contain;image-rendering:pixelated;border-radius:3px;flex-shrink:0;"
              onerror="this.style.display='none'" />
       `;
@@ -390,6 +390,7 @@ const AccountDetailView = {
             <section class="sc-card sc-detail-section" style="text-align:center;">
               <div class="sc-hero-avatar" style="margin:0 auto 12px;">
                 <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right"
+                     width="110" height="220"
                      onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'"
                      alt="${username} skin" />
               </div>

@@ -1270,8 +1270,35 @@
       font-size: 16px;
       line-height: 1.4;
       font-family: var(--font-sans);
-      outline: none;
+      outline: 2px solid transparent;
       transition: box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 9999;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: #100D14;
+      color: #F7F3F8;
+      border: 1px solid var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+    button.cmd-pill {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
     }
 
     .search-input::placeholder {
@@ -1842,6 +1869,7 @@
   <link rel="stylesheet" href="/assets/icons/icons.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- Atmospheric Stealth Black Backdrop with Parallax Depth Orbs -->
   <div class="atmo" aria-hidden="true">
@@ -1858,7 +1886,7 @@
     <header class="navbar" id="main-nav">
       <a href="/" class="brand">
         <div class="brand-icon" style="overflow:hidden;padding:0;">
-          <img src="/assets/secured-cat-logo.png" alt="secured.cat" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <img src="/assets/secured-cat-logo.png" alt="secured.cat" width="36" height="36" style="width:100%;height:100%;object-fit:cover;display:block;">
         </div>
         <div class="brand-title">
           secured.cat
@@ -1890,7 +1918,7 @@
   </div>
 
   <!-- Main Content -->
-  <main>
+  <main id="main-content">
     <!-- Hero Section — Stealth Black Glass & Amber Orange -->
     <section class="hero reveal-on-scroll">
       <div class="hero-watermark" data-parallax="0.18" aria-hidden="true">SECURED.CAT</div>
@@ -2167,7 +2195,7 @@
 
           <div class="search-box">
             <svg class="sc-ic search-icon" width="16" height="16" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
-            <input type="text" id="feature-search" class="search-input" aria-label="Search features" placeholder="Search features (e.g. 2FA, Zyger, Cape)..." oninput="handleSearch(this.value)">
+            <input type="text" id="feature-search" class="search-input" aria-label="Search features" placeholder="Search features (e.g. 2FA, Zyger, Cape)…" oninput="handleSearch(this.value)">
           </div>
         </div>
 
@@ -2475,61 +2503,61 @@
             
             <!-- Command Selector Column -->
             <div class="command-picker" id="command-picker">
-              <div class="cmd-pill active" onclick="selectCommand(0, this)">
+              <button type="button" class="cmd-pill active" onclick="selectCommand(0, this)">
                 <div>
                   <div class="cmd-pill-name">/secure</div>
                   <div class="cmd-pill-desc">Primary account security execution</div>
                 </div>
                 <span class="tag-pill">Core</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(1, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(1, this)">
                 <div>
                   <div class="cmd-pill-name">/ssidchecker</div>
                   <div class="cmd-pill-desc">Inspect live SSID status, IGN &amp; capes</div>
                 </div>
                 <span class="tag-pill">Utility</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(2, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(2, this)">
                 <div>
                   <div class="cmd-pill-name">/quarantine</div>
                   <div class="cmd-pill-desc">Hypixel login spam protection</div>
                 </div>
                 <span class="tag-pill">Safety</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(3, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(3, this)">
                 <div>
                   <div class="cmd-pill-name">/mail [inbox|register|list]</div>
                   <div class="cmd-pill-desc">Internal disposable email management</div>
                 </div>
                 <span class="tag-pill">Mail</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(4, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(4, this)">
                 <div>
                   <div class="cmd-pill-name">/requestotp</div>
                   <div class="cmd-pill-desc">Live OTP prompt bypass</div>
                 </div>
                 <span class="tag-pill">Bypass</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(5, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(5, this)">
                 <div>
                   <div class="cmd-pill-name">/checkban</div>
                   <div class="cmd-pill-desc">Instant SSID server ban check</div>
                 </div>
                 <span class="tag-pill">Audit</span>
-              </div>
+              </button>
 
-              <div class="cmd-pill" onclick="selectCommand(6, this)">
+              <button type="button" class="cmd-pill" onclick="selectCommand(6, this)">
                 <div>
                   <div class="cmd-pill-name">/appeal</div>
                   <div class="cmd-pill-desc">Automated Hypixel ban appeals</div>
                 </div>
                 <span class="tag-pill">Recovery</span>
-              </div>
+              </button>
             </div>
 
             <!-- Terminal Output View -->
@@ -2964,7 +2992,7 @@
       if (pipelineInterval) clearInterval(pipelineInterval);
       let idx = 0;
 
-      badge.innerText = 'RUNNING...';
+      badge.innerText = 'RUNNING…';
       meta.innerText = 'Executing automated rotation pass';
 
       steps.forEach(s => s.classList.remove('active-pass'));
@@ -3105,8 +3133,8 @@
     })();
   </script>
 
-  <div id="landing-login-modal" onclick="if(event.target===this) closeLandingAuthModal()" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(5,3,8,0.78);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
-    <div style="width:100%;max-width:420px;background:#100D14;border:1px solid rgba(240,107,203,0.38);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;">
+  <div id="landing-login-modal" onclick="if(event.target===this) closeLandingAuthModal()" onkeydown="if(event.key==='Escape') closeLandingAuthModal()" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(5,3,8,0.78);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;">
+    <div role="dialog" aria-modal="true" aria-labelledby="la-title" style="width:100%;max-width:420px;background:#100D14;border:1px solid rgba(240,107,203,0.38);border-radius:16px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,0.75);position:relative;">
       <button type="button" onclick="closeLandingAuthModal()" aria-label="Close login modal" style="position:absolute;top:14px;right:14px;background:transparent;border:1px solid rgba(255,255,255,0.12);color:#A496AE;width:32px;height:32px;border-radius:8px;cursor:pointer;">✕</button>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
         <img src="/assets/secured-cat-logo.png" alt="secured.cat" width="32" height="32" style="border-radius:8px;">

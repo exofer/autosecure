@@ -81,7 +81,6 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
-  overscroll-behavior: none;
 }
 
 body {
@@ -91,7 +90,31 @@ body {
   line-height: 1.55;
   overflow-x: clip;
   min-height: 100dvh;
-  overscroll-behavior: none;
+}
+
+@media (pointer: fine) {
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
 }
 
 button,
@@ -232,7 +255,7 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   justify-content: center;
   cursor: pointer;
   font-size: 0.75rem;
-  transition: all 150ms var(--ease-out);
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -278,7 +301,7 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
 .sidebar-search-box input {
   background: transparent;
   border: none;
-  outline: none;
+  outline: 2px solid transparent;
   color: var(--text-main);
   font-size: 0.8rem;
   width: 100%;
@@ -742,7 +765,6 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   transition: transform 150ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease, color 150ms ease, filter 150ms ease;
   text-decoration: none;
   user-select: none;
-  outline: none;
   white-space: nowrap;
 }
 
@@ -889,8 +911,8 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.form-input:focus, .form-select:focus, .form-textarea:focus {
-  outline: none;
+.form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible {
+  outline: 2px solid transparent;
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px var(--primary-glow-subtle);
 }
@@ -1852,7 +1874,7 @@ re-icon svg {
   padding: 3px 8px;
   border-radius: 4px;
   font-size: 0.75rem;
-  transition: all 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
   flex-shrink: 0;
 }
 
@@ -5242,9 +5264,13 @@ textarea {
   flex: 1;
   background: transparent;
   border: none;
-  outline: none;
+  outline: 2px solid transparent;
   color: var(--text-main);
   font-size: 0.96rem;
+}
+
+.sc-cmdk-header:focus-within {
+  border-bottom-color: var(--primary);
 }
 
 .sc-cmdk-list {

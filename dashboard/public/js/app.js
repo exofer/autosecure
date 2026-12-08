@@ -368,7 +368,7 @@ const App = {
     if (avatarEl) {
       if (user?.discordId && user?.discordAvatar) {
         const avUrl = `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.discordId)}/${encodeURIComponent(user.discordAvatar)}.png?size=64`;
-        avatarEl.innerHTML = `<img src="${avUrl}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
+        avatarEl.innerHTML = `<img src="${avUrl}" alt="" width="34" height="34" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;">`;
       } else {
         const letter = (user?.username || user?.discordUsername || 'U')[0].toUpperCase();
         avatarEl.textContent = letter;

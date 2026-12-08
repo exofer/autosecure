@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/assets/icons/icons.css">
 </head>
 <body data-accent="rose" data-bg="horizon">
+  <a href="#view-content" class="skip-link">Skip to main content</a>
   <!-- Atmospheric Stealth Backdrop matching landing.html -->
   <div id="sc-bg-layer" class="sc-bg-layer atmo" aria-hidden="true">
     <div class="atmo-orb atmo-orb-amber"></div>
@@ -250,8 +251,8 @@
   </div>
 
   <!-- Global Modal Container -->
-  <div class="modal-backdrop" id="global-modal-backdrop" onclick="if(event.target === this) Modal.close()">
-    <div class="modal-container" id="global-modal-container">
+  <div class="modal-backdrop" id="global-modal-backdrop" onclick="if(event.target === this) Modal.close()" onkeydown="if(event.key === 'Escape') Modal.close()">
+    <div class="modal-container" id="global-modal-container" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
       <div class="modal-header">
         <span class="modal-title" id="modal-title-text">Modal Title</span>
         <button class="modal-close" onclick="Modal.close()" aria-label="Close modal">
@@ -264,7 +265,7 @@
   </div>
 
   <!-- Toast Notification Container -->
-  <div class="toast-container" id="toast-container"></div>
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
   <!-- Scripts -->
   <script src="/js/components/toasts.js"></script>

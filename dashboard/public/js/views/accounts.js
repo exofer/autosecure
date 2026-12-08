@@ -70,11 +70,11 @@ const AccountsView = {
                      value="${this.state.search}"
                      onkeydown="if(event.key==='Enter') AccountsView.onSearch()" />
             </div>
-            <button class="btn btn-secondary" onclick="AccountsView.onSearch()" title="Search Accounts">
+            <button class="btn btn-secondary" onclick="AccountsView.onSearch()" title="Search Accounts" aria-label="Search Accounts">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
             </button>
             ${this.state.search ? `
-              <button class="btn btn-secondary btn-sm" onclick="AccountsView.clearSearch()" title="Clear Search">
+              <button class="btn btn-secondary btn-sm" onclick="AccountsView.clearSearch()" title="Clear Search" aria-label="Clear Search">
                 <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg>
               </button>
             ` : ''}
@@ -125,7 +125,7 @@ const AccountsView = {
               </div>
             </div>
 
-            <button class="btn btn-danger btn-sm" onclick="AccountsView.confirmDeleteAll()" title="Delete all user accounts">
+            <button class="btn btn-danger btn-sm" onclick="AccountsView.confirmDeleteAll()" title="Delete all user accounts" aria-label="Delete all user accounts">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
             </button>
           </div>
@@ -380,6 +380,7 @@ const AccountsView = {
           <div class="account-stage-3d" onclick="AccountsView.inspectAccount('${acc.uid}')" title="Click to inspect account details">
             <img class="account-skin-3d" 
                  src="${skinUrl}" 
+                 width="100" height="200"
                  alt="${acc.username || 'Minecraft Skin'}"
                  loading="lazy"
                  onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'" />
@@ -392,7 +393,7 @@ const AccountsView = {
             <div class="account-user-meta">
               <div class="account-username-title" title="${acc.username || 'Unknown'}">
                 <span>${acc.username || 'Unclaimed'}</span>
-                <button class="account-username-btn" title="Copy Username" onclick="event.stopPropagation();API.copyText('${acc.username}', 'Username')">
+                <button class="account-username-btn" title="Copy Username" aria-label="Copy Username" onclick="event.stopPropagation();API.copyText('${acc.username}', 'Username')">
                   <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#copy"/></svg>
                 </button>
               </div>
@@ -460,16 +461,16 @@ const AccountsView = {
             <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="AccountsView.inspectAccount('${acc.uid}')">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Open
             </button>
-            <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" onclick="event.stopPropagation(); AccountsView.refreshDonut('${acc.uid}', this)">
+            <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" aria-label="Refresh DonutSMP Stats" onclick="event.stopPropagation(); AccountsView.refreshDonut('${acc.uid}', this)">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
             </button>
-            <button class="btn btn-secondary btn-sm" title="Share Account" onclick="event.stopPropagation(); App.navigate('account', { uid: '${acc.uid}' }).then(() => AccountDetailView.openShareModal())">
+            <button class="btn btn-secondary btn-sm" title="Share Account" aria-label="Share Account" onclick="event.stopPropagation(); App.navigate('account', { uid: '${acc.uid}' }).then(() => AccountDetailView.openShareModal())">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
             </button>
-            <button class="btn btn-secondary btn-sm" title="Transfer Account" onclick="AccountsView.openMoveModal('${acc.uid}')">
+            <button class="btn btn-secondary btn-sm" title="Transfer Account" aria-label="Transfer Account" onclick="AccountsView.openMoveModal('${acc.uid}')">
               <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
             </button>
-            <button class="btn btn-danger btn-sm" title="Delete Account" onclick="AccountsView.deleteAccount('${acc.uid}')">
+            <button class="btn btn-danger btn-sm" title="Delete Account" aria-label="Delete Account" onclick="AccountsView.deleteAccount('${acc.uid}')">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
             </button>
           </div>
@@ -515,6 +516,8 @@ const AccountsView = {
                       <td>
                         <div style="display:flex;align-items:center;gap:10px;">
                           <img src="https://mc-heads.net/avatar/${encodeURIComponent(acc.username || 'Steve')}/48" 
+                               width="32" height="32"
+                               alt="${acc.username || 'Player'} avatar"
                                onerror="this.src='https://mc-heads.net/avatar/MHF_Steve/48'"
                                style="width:32px;height:32px;border-radius:6px;flex-shrink:0;border:1px solid var(--border-color);" />
                           <div>
@@ -548,19 +551,19 @@ const AccountsView = {
                       </td>
                       <td style="text-align:right;">
                         <div class="btn-group" style="justify-content:flex-end;">
-                          <button class="btn btn-secondary btn-sm" title="Inspect" onclick="AccountsView.inspectAccount('${acc.uid}')">
+                          <button class="btn btn-secondary btn-sm" title="Inspect" aria-label="Inspect Account" onclick="AccountsView.inspectAccount('${acc.uid}')">
                             <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
                           </button>
-                          <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" onclick="AccountsView.refreshDonut('${acc.uid}', this)">
+                          <button class="btn btn-secondary btn-sm" title="Refresh DonutSMP Stats" aria-label="Refresh DonutSMP Stats" onclick="AccountsView.refreshDonut('${acc.uid}', this)">
                             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
                           </button>
-                          <button class="btn btn-secondary btn-sm" title="Copy Combo" onclick="AccountsView.copyFormatted('${acc.uid}', '${acc.username}', '${acc.ownsmc}', '${(acc.capesList || []).join(', ')}', '${acc.recoverycode}', '${acc.email}', '${acc.secemail}', '${acc.secretkey}', '${acc.password}')">
+                          <button class="btn btn-secondary btn-sm" title="Copy Combo" aria-label="Copy Combo" onclick="AccountsView.copyFormatted('${acc.uid}', '${acc.username}', '${acc.ownsmc}', '${(acc.capesList || []).join(', ')}', '${acc.recoverycode}', '${acc.email}', '${acc.secemail}', '${acc.secretkey}', '${acc.password}')">
                             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#feed"/></svg>
                           </button>
-                          <button class="btn btn-secondary btn-sm" title="Transfer" onclick="AccountsView.openMoveModal('${acc.uid}')">
+                          <button class="btn btn-secondary btn-sm" title="Transfer" aria-label="Transfer Account" onclick="AccountsView.openMoveModal('${acc.uid}')">
                             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#arrow-right"/></svg>
                           </button>
-                          <button class="btn btn-danger btn-sm" title="Delete" onclick="AccountsView.deleteAccount('${acc.uid}')">
+                          <button class="btn btn-danger btn-sm" title="Delete" aria-label="Delete Account" onclick="AccountsView.deleteAccount('${acc.uid}')">
                             <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
                           </button>
                         </div>
@@ -664,6 +667,8 @@ const AccountsView = {
         <!-- Account Overview Card -->
         <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:16px;background:var(--bg-subtle);border-radius:var(--radius-lg);border:1px solid var(--border-color);">
           <img src="https://mc-heads.net/body/${encodeURIComponent(acc.username || 'Steve')}/right" 
+               width="55" height="110"
+               alt="${acc.username || 'Player'} skin"
                onerror="this.src='https://mc-heads.net/body/MHF_Steve/right'"
                style="height:110px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6));" />
           <div style="flex:1;">
