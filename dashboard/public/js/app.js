@@ -326,7 +326,7 @@ const App = {
       }
     };
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-reduced-motion') === 'true';
     if (document.startViewTransition && !reduceMotion && content) {
       try {
         const vt = document.startViewTransition(renderView);

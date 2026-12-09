@@ -11,16 +11,10 @@ const SettingsView = {
   ],
 
   backgrounds: [
-    { id: 'neural-void', name: 'Neural Void', icon: 'sparkles', animated: true },
     { id: 'snowfall-void', name: 'Snowfall Void', icon: 'moon-calm', animated: true },
+    { id: 'neural-void', name: 'Neural Void', icon: 'sparkles', animated: true },
     { id: 'cyber-grid', name: 'Cyber Grid', icon: 'overview', animated: true },
-    { id: 'horizon', name: 'Horizon', icon: 'horizon-sun', animated: true },
-    { id: 'calm', name: 'Calm', icon: 'moon-calm', animated: false },
-    { id: 'iridescence', name: 'Iridescence', icon: 'sparkles', animated: true },
-    { id: 'dot-grid', name: 'Dot Grid', icon: 'overview', animated: true },
-    { id: 'grainient', name: 'Grainient', icon: 'layers-grid', animated: true },
-    { id: 'overworld', name: 'Overworld', icon: 'horizon-sun', animated: true },
-    { id: 'end', name: 'End', icon: 'sparkles', animated: true }
+    { id: 'calm', name: 'Calm', icon: 'horizon-sun', animated: false }
   ],
 
   getAccent() {
@@ -28,12 +22,23 @@ const SettingsView = {
   },
 
   getBackground() {
-    return localStorage.getItem('sc_background') || 'neural-void';
+    const saved = localStorage.getItem('sc_background');
+    if (saved && this.backgrounds.some((b) => b.id === saved)) return saved;
+    return 'snowfall-void';
   },
 
-  applyTheme(accent = this.getAccent(), background = this.getBackground()) {
+  getReducedMotion() {
+    return localStorage.getItem('sc_reduced_motion') === '1';
+  },
+
+  applyTheme(accent = this.getAccent(), background = this.getBackground(), reducedMotion = this.getReducedMotion()) {
     document.body.setAttribute('data-accent', accent);
     document.body.setAttribute('data-bg', background);
+    if (reducedMotion) {
+      document.documentElement.setAttribute('data-reduced-motion', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-reduced-motion');
+    }
     if (typeof VoidBg !== 'undefined') {
       VoidBg.sync(background, accent);
     }
@@ -41,23 +46,33 @@ const SettingsView = {
 
   setAccent(id) {
     localStorage.setItem('sc_accent', id);
-    this.applyTheme(id, this.getBackground());
+    this.applyTheme(id, this.getBackground(), this.getReducedMotion());
     this.render();
   },
 
   setBackground(id) {
     localStorage.setItem('sc_background', id);
-    this.applyTheme(this.getAccent(), id);
+    this.applyTheme(this.getAccent(), id, this.getReducedMotion());
     this.render();
+  },
+
+  setReducedMotion(enabled) {
+    localStorage.setItem('sc_reduced_motion', enabled ? '1' : '0');
+    this.applyTheme(this.getAccent(), this.getBackground(), Boolean(enabled));
+    this.render();
+    if (typeof Toasts !== 'undefined') {
+      Toasts.success(enabled ? 'Reduced motion enabled.' : 'Reduced motion disabled.');
+    }
   },
 
   resetDefaults() {
     localStorage.setItem('sc_accent', 'rose');
-    localStorage.setItem('sc_background', 'neural-void');
-    this.applyTheme('rose', 'neural-void');
+    localStorage.setItem('sc_background', 'snowfall-void');
+    localStorage.setItem('sc_reduced_motion', '0');
+    this.applyTheme('rose', 'snowfall-void', false);
     this.render();
     if (typeof Toasts !== 'undefined') {
-      Toasts.success('Appearance reset to Rose and Neural Void.');
+      Toasts.success('Appearance reset to Rose and Snowfall Void.');
     }
   },
 
@@ -156,8 +171,26 @@ const SettingsView = {
           </div>
 
           <div class="sc-settings-footer">
-            <p class="sc-helper-note">Overworld and End use optional 2K image assets and fall back to Calm if those images are unavailable.</p>
+            <p class="sc-helper-note">Snowfall Void renders particles behind and across the foreground HUD.</p>
             <button type="button" class="sc-reset-btn" onclick="SettingsView.resetDefaults()">Reset to default</button>
+          </div>
+        </section>
+
+        <!-- Motion Preferences Card -->
+        <section class="sc-card sc-settings-card" aria-labelledby="sc-motion-heading">
+          <div class="sc-panel-head">
+            <div class="sc-settings-card-head">
+              <h2 id="sc-motion-heading" class="sc-micro-label">MOTION</h2>
+              <p class="sc-settings-desc">Pause canvas animations, 3D card tilt, scramble text, and route transitions.</p>
+            </div>
+            <label class="sc-switch" aria-label="Reduced motion">
+              <input
+                type="checkbox"
+                ${this.getReducedMotion() ? 'checked' : ''}
+                onchange="SettingsView.setReducedMotion(this.checked)"
+              />
+              <span class="sc-switch-track"></span>
+            </label>
           </div>
         </section>
       </div>

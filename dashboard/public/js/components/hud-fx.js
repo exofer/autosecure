@@ -23,8 +23,12 @@ const HudFx = {
     }
   },
 
+  isReduced() {
+    return this._reducedMotion || document.documentElement.getAttribute('data-reduced-motion') === 'true';
+  },
+
   _onPointerMove(e) {
-    if (this._reducedMotion) return;
+    if (this.isReduced()) return;
 
     // 1. Card Spotlight Tracking (--mx / --my)
     const cards = document.querySelectorAll('.sc-card, .sc-kpi-card, .sc-account-card, .account-card, .sc-podium-card, .stat-card');
@@ -92,7 +96,7 @@ const HudFx = {
   },
 
   scramble(el, duration = 260) {
-    if (!el || this._reducedMotion) return;
+    if (!el || this.isReduced()) return;
     const finalText = (el.getAttribute('data-final-text') || el.textContent || '').trim();
     if (!finalText || finalText.length > 48) return;
 
@@ -127,7 +131,7 @@ const HudFx = {
   },
 
   countUp(el, duration = 420) {
-    if (!el || this._reducedMotion) return;
+    if (!el || this.isReduced()) return;
     const raw = (el.textContent || '').trim();
     if (!raw || el.dataset.counted === raw) return;
 

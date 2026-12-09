@@ -2,6 +2,8 @@
 const VoidBg = {
   canvas: null,
   ctx: null,
+  fgCanvas: null,
+  fgCtx: null,
   rafId: null,
   mode: null,
   accentRgb: '223, 111, 192',
@@ -11,6 +13,7 @@ const VoidBg = {
   nodes: [],
   packets: [],
   flakes: [],
+  fgFlakes: [],
   gridDots: [],
   pointer: { x: -9999, y: -9999, active: false },
   reducedMotion: false,
@@ -31,7 +34,7 @@ const VoidBg = {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.stopLoop();
-      } else if (this.isCanvasMode(this.mode) && !this.reducedMotion) {
+      } else if (this.isCanvasMode(this.mode) && !this.isReduced()) {
         this.startLoop();
       }
     });
@@ -48,8 +51,27 @@ const VoidBg = {
     }
   },
 
+  isReduced() {
+    return this.reducedMotion || document.documentElement.getAttribute('data-reduced-motion') === 'true';
+  },
+
   isCanvasMode(bg) {
     return bg === 'neural-void' || bg === 'snowfall-void' || bg === 'cyber-grid';
+  },
+
+  ensureFgCanvas() {
+    if (this.fgCanvas && this.fgCanvas.isConnected) return this.fgCanvas;
+    let fg = document.getElementById('sc-fg-snow-canvas');
+    if (!fg) {
+      fg = document.createElement('canvas');
+      fg.id = 'sc-fg-snow-canvas';
+      fg.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(fg);
+    }
+    this.fgCanvas = fg;
+    this.fgCtx = fg.getContext('2d', { alpha: true });
+    this.resize();
+    return fg;
   },
 
   ensureCanvas() {
@@ -83,18 +105,25 @@ const VoidBg = {
   },
 
   resize() {
-    if (!this.canvas || !this.ctx) return;
+    if (!this.canvas && !this.fgCanvas) return;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.height * this.dpr);
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (this.canvas && this.ctx) {
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+    if (this.fgCanvas && this.fgCtx) {
+      this.fgCanvas.width = Math.floor(this.width * this.dpr);
+      this.fgCanvas.height = Math.floor(this.height * this.dpr);
+      this.fgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
 
     if (this.mode === 'neural-void') this.seedNodes();
     if (this.mode === 'snowfall-void') this.seedFlakes();
     if (this.mode === 'cyber-grid') this.seedGrid();
-    if (this.reducedMotion && this.isCanvasMode(this.mode)) this.drawFrame(0);
+    if (this.isReduced() && this.isCanvasMode(this.mode)) this.drawFrame(0);
   },
 
   seedNodes() {
@@ -119,19 +148,35 @@ const VoidBg = {
 
   seedFlakes() {
     const area = this.width * this.height;
-    const count = Math.max(40, Math.min(88, Math.round(area / 18500)));
+    const count = Math.max(36, Math.min(72, Math.round(area / 22000)));
     this.flakes = Array.from({ length: count }, (_, i) => {
-      const depth = 0.35 + Math.random() * 0.85;
+      const depth = 0.35 + Math.random() * 0.75;
       return {
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vy: 0.24 + depth * 0.55,
-        swayAmp: 0.20 + Math.random() * 0.35,
+        vy: 0.24 + depth * 0.50,
+        swayAmp: 0.18 + Math.random() * 0.32,
         swayFreq: 0.0006 + Math.random() * 0.0009,
         phase: Math.random() * Math.PI * 2,
-        r: 0.75 + depth * 1.4,
-        alpha: 0.16 + depth * 0.36,
+        r: 0.75 + depth * 1.25,
+        alpha: 0.16 + depth * 0.34,
         accent: i % 4 === 0
+      };
+    });
+
+    const fgCount = Math.max(12, Math.min(24, Math.round(area / 72000)));
+    this.fgFlakes = Array.from({ length: fgCount }, (_, i) => {
+      const depth = 0.75 + Math.random() * 0.65;
+      return {
+        x: Math.random() * this.width,
+        y: Math.random() * this.height,
+        vy: 0.45 + depth * 0.65,
+        swayAmp: 0.28 + Math.random() * 0.42,
+        swayFreq: 0.0007 + Math.random() * 0.0008,
+        phase: Math.random() * Math.PI * 2,
+        r: 1.3 + depth * 1.15,
+        alpha: 0.10 + Math.random() * 0.14,
+        accent: i % 3 === 0
       };
     });
   },
@@ -157,10 +202,15 @@ const VoidBg = {
 
   sync(bg, _accent) {
     this.init();
-    this.mode = bg || 'neural-void';
+    this.mode = bg || 'snowfall-void';
     requestAnimationFrame(() => {
       this.accentRgb = this.readAccentRgb();
     });
+
+    if (this.mode !== 'snowfall-void' && this.fgCanvas && this.fgCtx) {
+      this.fgCtx.clearRect(0, 0, this.width, this.height);
+      this.fgCanvas.style.display = 'none';
+    }
 
     if (!this.isCanvasMode(this.mode)) {
       this.stopLoop();
@@ -175,12 +225,17 @@ const VoidBg = {
     if (!canvas) return;
     canvas.style.display = 'block';
 
+    if (this.mode === 'snowfall-void') {
+      const fg = this.ensureFgCanvas();
+      if (fg) fg.style.display = 'block';
+    }
+
     if (this.mode === 'neural-void') this.seedNodes();
     if (this.mode === 'snowfall-void') this.seedFlakes();
     if (this.mode === 'cyber-grid') this.seedGrid();
 
     this.stopLoop();
-    if (this.reducedMotion) {
+    if (this.isReduced()) {
       this.drawFrame(0);
     } else if (!document.hidden) {
       this.startLoop();
@@ -219,7 +274,7 @@ const VoidBg = {
     const pointerDistSq = pointerDist * pointerDist;
     const nodes = this.nodes;
 
-    if (!this.reducedMotion) {
+    if (!this.isReduced()) {
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         n.x += n.vx;
@@ -260,7 +315,7 @@ const VoidBg = {
         ctx.stroke();
       }
 
-      if (this.pointer.active && !this.reducedMotion) {
+      if (this.pointer.active && !this.isReduced()) {
         const pdx = a.x - this.pointer.x;
         const pdy = a.y - this.pointer.y;
         const pdSq = pdx * pdx + pdy * pdy;
@@ -276,7 +331,7 @@ const VoidBg = {
     }
 
     // Traveling data-pulse packets across nearby nodes
-    if (!this.reducedMotion && nodes.length > 1) {
+    if (!this.isReduced() && nodes.length > 1) {
       for (let k = 0; k < this.packets.length; k++) {
         const p = this.packets[k];
         const na = nodes[p.from];
@@ -301,7 +356,7 @@ const VoidBg = {
 
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      const pulse = this.reducedMotion ? 1 : 0.78 + 0.22 * Math.sin(ts * 0.0016 + n.phase);
+      const pulse = this.isReduced() ? 1 : 0.78 + 0.22 * Math.sin(ts * 0.0016 + n.phase);
       if (n.accent) {
         ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.20 * pulse).toFixed(3)})`;
         ctx.beginPath();
@@ -318,31 +373,39 @@ const VoidBg = {
   },
 
   drawSnowfall(ts) {
-    const ctx = this.ctx;
-    const flakes = this.flakes;
-    const windBias = (this.pointer.active && !this.reducedMotion)
+    const reduced = this.isReduced();
+    const windBias = (this.pointer.active && !reduced)
       ? ((this.pointer.x / Math.max(1, this.width)) - 0.5) * 0.45
       : 0;
 
-    for (let i = 0; i < flakes.length; i++) {
-      const f = flakes[i];
-      if (!this.reducedMotion) {
-        f.y += f.vy;
-        f.x += Math.sin(ts * f.swayFreq + f.phase) * f.swayAmp + windBias;
-        if (f.y > this.height + 12) {
-          f.y = -12;
-          f.x = Math.random() * this.width;
+    const renderLayer = (ctx, list, windMul) => {
+      if (!ctx) return;
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        if (!reduced) {
+          f.y += f.vy;
+          f.x += Math.sin(ts * f.swayFreq + f.phase) * f.swayAmp + windBias * windMul;
+          if (f.y > this.height + 12) {
+            f.y = -12;
+            f.x = Math.random() * this.width;
+          }
+          if (f.x < -12) f.x = this.width + 12;
+          if (f.x > this.width + 12) f.x = -12;
         }
-        if (f.x < -12) f.x = this.width + 12;
-        if (f.x > this.width + 12) f.x = -12;
-      }
 
-      ctx.fillStyle = f.accent
-        ? `rgba(${this.accentRgb}, ${(f.alpha * 0.90).toFixed(3)})`
-        : `rgba(244, 240, 250, ${f.alpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = f.accent
+          ? `rgba(${this.accentRgb}, ${(f.alpha * 0.90).toFixed(3)})`
+          : `rgba(244, 240, 250, ${f.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    renderLayer(this.ctx, this.flakes, 1);
+    if (this.fgCtx) {
+      this.fgCtx.clearRect(0, 0, this.width, this.height);
+      renderLayer(this.fgCtx, this.fgFlakes, 1.45);
     }
   },
 
@@ -357,7 +420,7 @@ const VoidBg = {
       const d = dots[i];
       let glow = 0;
 
-      if (!this.reducedMotion) {
+      if (!this.isReduced()) {
         if (this.pointer.active) {
           const dx = d.bx - this.pointer.x;
           const dy = d.by - this.pointer.y;
@@ -379,7 +442,7 @@ const VoidBg = {
         d.y += d.vy;
       }
 
-      const scan = this.reducedMotion ? 0 : Math.max(0, Math.sin(d.by * 0.014 - waveOffset)) * 0.14;
+      const scan = this.isReduced() ? 0 : Math.max(0, Math.sin(d.by * 0.014 - waveOffset)) * 0.14;
       if (glow > 0.05) {
         ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.25 + glow * 0.65).toFixed(3)})`;
         ctx.beginPath();

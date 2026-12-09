@@ -3828,6 +3828,16 @@ body[data-bg="snowfall-void"] .sc-bg-layer {
   pointer-events: none;
 }
 
+#sc-fg-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 55;
+}
+
 body[data-bg="calm"] .sc-bg-layer {
   background: radial-gradient(circle at 50% 0%, rgba(190, 145, 190, 0.08) 0%, transparent 65%);
   opacity: 1;
@@ -6609,5 +6619,29 @@ h1, h2, h3,
   ::view-transition-new(sc-main-view) {
     animation: none !important;
   }
+}
+
+:root[data-reduced-motion="true"] .sc-hud-beam::after {
+  animation: none;
+  opacity: 0.35;
+}
+
+:root[data-reduced-motion="true"] .sc-account-card,
+:root[data-reduced-motion="true"] .account-card,
+:root[data-reduced-motion="true"] .sc-podium-card,
+:root[data-reduced-motion="true"] .btn-primary {
+  transform: none !important;
+}
+
+:root[data-reduced-motion="true"] .view-enter,
+:root[data-reduced-motion="true"] .stagger-in > * {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+:root[data-reduced-motion="true"] ::view-transition-old(sc-main-view),
+:root[data-reduced-motion="true"] ::view-transition-new(sc-main-view) {
+  animation: none !important;
 }
 
