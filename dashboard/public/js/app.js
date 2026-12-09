@@ -261,72 +261,86 @@ const App = {
       titleEl.textContent = parentTitles[viewKey] || this.views[viewKey].title;
     }
 
-    // Trigger Charles UX view entrance animation
     const content = document.getElementById('view-content');
-    if (content) {
-      content.classList.remove('view-enter');
-      void content.offsetWidth; // Reflow to restart animation cleanly
-      content.classList.add('view-enter');
-    }
-
-    // Render corresponding view
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    switch (viewKey) {
-      case 'overview':
-        await OverviewView.render();
-        break;
-      case 'accounts':
-        await AccountsView.render();
-        break;
-      case 'secure':
-        await SecureView.render();
-        break;
-      case 'emails':
-        await EmailsView.render();
-        break;
-      case 'tools':
-        await ToolsView.render(params);
-        break;
-      case 'bots':
-        await BotsView.render();
-        break;
-      case 'builder':
-        await BuilderView.render(params);
-        break;
-      case 'proxies':
-        await ProxiesView.render();
-        break;
-      case 'license':
-        await LicenseView.render();
-        break;
-      case 'admin':
-        await AdminView.render();
-        break;
-      case 'guide':
-        GuideView.render();
-        break;
-      case 'api-docs':
-        ApiDocsView.render();
-        break;
-      case 'leaderboard':
-        this.renderLeaderboardPlaceholder();
-        break;
-      case 'settings':
-        if (params && params.tab) {
-          SettingsView.setTab(params.tab);
-        } else {
-          SettingsView.render();
-        }
-        break;
-      case 'account':
-        await AccountDetailView.render(params.uid);
-        break;
-      case 'share':
-        await AccountDetailView.renderSharedPage(params.token);
-        break;
-      default:
-        OverviewView.render();
+    const renderView = async () => {
+      switch (viewKey) {
+        case 'overview':
+          await OverviewView.render();
+          break;
+        case 'accounts':
+          await AccountsView.render();
+          break;
+        case 'secure':
+          await SecureView.render();
+          break;
+        case 'emails':
+          await EmailsView.render();
+          break;
+        case 'tools':
+          await ToolsView.render(params);
+          break;
+        case 'bots':
+          await BotsView.render();
+          break;
+        case 'builder':
+          await BuilderView.render(params);
+          break;
+        case 'proxies':
+          await ProxiesView.render();
+          break;
+        case 'license':
+          await LicenseView.render();
+          break;
+        case 'admin':
+          await AdminView.render();
+          break;
+        case 'guide':
+          GuideView.render();
+          break;
+        case 'api-docs':
+          ApiDocsView.render();
+          break;
+        case 'leaderboard':
+          await this.renderLeaderboardPlaceholder();
+          break;
+        case 'settings':
+          if (params && params.tab) {
+            SettingsView.setTab(params.tab);
+          } else {
+            SettingsView.render();
+          }
+          break;
+        case 'account':
+          await AccountDetailView.render(params.uid);
+          break;
+        case 'share':
+          await AccountDetailView.renderSharedPage(params.token);
+          break;
+        default:
+          await OverviewView.render();
+      }
+      if (typeof HudFx !== 'undefined') {
+        HudFx.hydrate(content || document);
+      }
+    };
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !reduceMotion && content) {
+      try {
+        const vt = document.startViewTransition(renderView);
+        await vt.updateCallbackDone;
+      } catch (_err) {
+        await renderView();
+      }
+    } else {
+      if (content) {
+        content.classList.remove('view-enter');
+        void content.offsetWidth;
+        content.classList.add('view-enter');
+      }
+      await renderView();
     }
   },
 

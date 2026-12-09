@@ -174,7 +174,7 @@ const OverviewView = {
         </header>
 
         <!-- 5-Cell KPI Strip -->
-        <section class="sc-card sc-kpi-strip" aria-label="Key metrics">
+        <section class="sc-card sc-kpi-strip sc-hud-beam" aria-label="Key metrics">
           <div class="sc-kpi-cell">
             <div class="sc-kpi-value is-accent">${totalAccounts}</div>
             <div class="sc-kpi-label">ACCOUNTS SECURED</div>

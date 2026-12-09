@@ -13,6 +13,7 @@ const SettingsView = {
   backgrounds: [
     { id: 'neural-void', name: 'Neural Void', icon: 'sparkles', animated: true },
     { id: 'snowfall-void', name: 'Snowfall Void', icon: 'moon-calm', animated: true },
+    { id: 'cyber-grid', name: 'Cyber Grid', icon: 'overview', animated: true },
     { id: 'horizon', name: 'Horizon', icon: 'horizon-sun', animated: true },
     { id: 'calm', name: 'Calm', icon: 'moon-calm', animated: false },
     { id: 'iridescence', name: 'Iridescence', icon: 'sparkles', animated: true },

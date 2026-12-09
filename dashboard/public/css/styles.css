@@ -2344,7 +2344,7 @@ body[data-accent="rose"] {
   --text-main: #f4f4f5;
   --text-muted: #a1a1aa;
   --text-dim: #8b8b96;
-  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Chakra Petch', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 body[data-accent="mauve"] {
@@ -6333,6 +6333,281 @@ button,
   }
 }
 
+/* ==========================================================================
+   Cyber-Neon + Data-Dense HUD Revamp (Frontend Atlas)
+   ========================================================================== */
 
+@property --sc-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
 
+@keyframes scBeamSpin {
+  to {
+    --sc-beam-angle: 360deg;
+  }
+}
+
+@keyframes scSseFlash {
+  0% {
+    background: color-mix(in oklab, var(--primary) 26%, transparent);
+    box-shadow: inset 0 0 0 1px var(--primary-border);
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Cyber Grid Background Preset */
+body[data-bg="cyber-grid"] .sc-bg-layer {
+  background:
+    radial-gradient(ellipse 85% 55% at 50% 0%, var(--primary-soft) 0%, transparent 65%),
+    #030206;
+  opacity: 1;
+}
+
+.sc-bg-preview--cyber-grid {
+  background-color: #030206;
+  background-image: radial-gradient(var(--primary) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+/* Tuff HUD Display Typography & Bracketed Labels */
+h1, h2, h3,
+.sc-page-title,
+.sc-panel-title,
+.sc-kpi-value,
+.sc-podium-metric,
+.brand-text h1,
+.brand-name-mobile,
+.page-title {
+  font-family: var(--font-display);
+  letter-spacing: 0.015em;
+}
+
+.sc-page-title,
+.page-title {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sc-micro-label,
+.sc-kpi-label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.11em;
+}
+
+.sc-micro-label::before {
+  content: "// ";
+  color: var(--primary);
+  opacity: 0.85;
+}
+
+.badge-tag {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  border-radius: 0;
+}
+
+/* Chamfered HUD Surfaces + Spotlight Glow + Subtle Scanlines */
+.sc-card,
+.sc-kpi-card,
+.sc-podium-card,
+.sc-account-card,
+.account-card {
+  position: relative;
+  overflow: hidden;
+  --chamfer: 12px;
+  border-radius: 4px;
+  clip-path: polygon(
+    var(--chamfer) 0,
+    100% 0,
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    0 100%,
+    0 var(--chamfer)
+  );
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.sc-card::before,
+.sc-kpi-card::before,
+.sc-podium-card::before,
+.sc-account-card::before,
+.account-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--primary) 18%, transparent),
+    transparent 65%
+  );
+  transition: opacity 180ms var(--ease-out);
+  z-index: 0;
+}
+
+.sc-card.is-spot-near::before,
+.sc-kpi-card.is-spot-near::before,
+.sc-podium-card.is-spot-near::before,
+.sc-account-card.is-spot-near::before,
+.account-card.is-spot-near::before {
+  opacity: 1;
+}
+
+.sc-card > *,
+.sc-kpi-card > *,
+.sc-podium-card > *,
+.sc-account-card > *,
+.account-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle HUD Scanlines on Active Telemetry Panels */
+.sc-kpi-strip::after,
+.sc-panel-cadence::after,
+.sc-podium-card.is-first::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.022) 0 1px,
+    transparent 1px 4px
+  );
+  z-index: 0;
+}
+
+/* Rotating Conic Border Beam on Primary Hero / Live Panels */
+.sc-hud-beam {
+  position: relative;
+}
+
+.sc-hud-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--sc-beam-angle),
+    transparent 0deg,
+    transparent 250deg,
+    var(--primary) 305deg,
+    var(--primary-blush) 332deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.72;
+  animation: scBeamSpin 4.8s linear infinite;
+  z-index: 2;
+}
+
+/* 3D Pointer Tilt & Magnetic Primary CTAs (pointer: fine only) */
+@media (hover: hover) and (pointer: fine) {
+  .sc-account-card,
+  .account-card,
+  .sc-podium-card {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    will-change: transform;
+  }
+
+  .btn-primary {
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.96);
+  }
+}
+
+/* Sliding Active Nav Glow Bar */
+.nav-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+  border-radius: 0 3px 3px 0;
+}
+
+/* Live SSE Row Flash */
+.sc-sse-flash {
+  animation: scSseFlash 650ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Same-Document View Transitions */
+@supports (view-transition-name: none) {
+  #view-content {
+    view-transition-name: sc-main-view;
+  }
+
+  ::view-transition-old(sc-main-view) {
+    animation: scViewOut 140ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+  }
+
+  ::view-transition-new(sc-main-view) {
+    animation: scViewIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+}
+
+@keyframes scViewOut {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+}
+
+@keyframes scViewIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-hud-beam::after {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .sc-account-card,
+  .account-card,
+  .sc-podium-card,
+  .btn-primary {
+    transform: none !important;
+  }
+
+  ::view-transition-old(sc-main-view),
+  ::view-transition-new(sc-main-view) {
+    animation: none !important;
+  }
+}
 

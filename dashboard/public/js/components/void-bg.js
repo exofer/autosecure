@@ -1,15 +1,17 @@
-// Void Ambient Background Engine — Neural Void & Snowfall Void
+// Void Ambient Background Engine — Neural Void, Snowfall Void & Cyber Grid
 const VoidBg = {
   canvas: null,
   ctx: null,
   rafId: null,
   mode: null,
-  accentRgb: '240, 107, 203',
+  accentRgb: '223, 111, 192',
   width: 0,
   height: 0,
   dpr: 1,
   nodes: [],
+  packets: [],
   flakes: [],
+  gridDots: [],
   pointer: { x: -9999, y: -9999, active: false },
   reducedMotion: false,
   initialized: false,
@@ -47,7 +49,7 @@ const VoidBg = {
   },
 
   isCanvasMode(bg) {
-    return bg === 'neural-void' || bg === 'snowfall-void';
+    return bg === 'neural-void' || bg === 'snowfall-void' || bg === 'cyber-grid';
   },
 
   ensureCanvas() {
@@ -70,13 +72,13 @@ const VoidBg = {
 
   readAccentRgb() {
     const raw = getComputedStyle(document.body).getPropertyValue('--primary').trim();
-    if (!raw || !raw.startsWith('#')) return '240, 107, 203';
+    if (!raw || !raw.startsWith('#')) return '223, 111, 192';
     const hex = raw.slice(1);
     const full = hex.length === 3
       ? hex.split('').map((c) => c + c).join('')
       : hex;
     const num = parseInt(full, 16);
-    if (Number.isNaN(num)) return '240, 107, 203';
+    if (Number.isNaN(num)) return '223, 111, 192';
     return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
   },
 
@@ -91,46 +93,71 @@ const VoidBg = {
 
     if (this.mode === 'neural-void') this.seedNodes();
     if (this.mode === 'snowfall-void') this.seedFlakes();
+    if (this.mode === 'cyber-grid') this.seedGrid();
     if (this.reducedMotion && this.isCanvasMode(this.mode)) this.drawFrame(0);
   },
 
   seedNodes() {
     const area = this.width * this.height;
-    const count = Math.max(26, Math.min(58, Math.round(area / 28000)));
+    const count = Math.max(28, Math.min(62, Math.round(area / 26000)));
     this.nodes = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * this.width,
       y: Math.random() * this.height,
-      vx: (Math.random() - 0.5) * 0.28,
-      vy: (Math.random() - 0.5) * 0.28,
-      r: 1.1 + Math.random() * 1.4,
-      accent: i % 4 === 0,
+      vx: (Math.random() - 0.5) * 0.30,
+      vy: (Math.random() - 0.5) * 0.30,
+      r: 1.15 + Math.random() * 1.45,
+      accent: i % 3 === 0,
       phase: Math.random() * Math.PI * 2
+    }));
+    this.packets = Array.from({ length: 8 }, () => ({
+      from: Math.floor(Math.random() * count),
+      to: Math.floor(Math.random() * count),
+      t: Math.random(),
+      speed: 0.008 + Math.random() * 0.012
     }));
   },
 
   seedFlakes() {
     const area = this.width * this.height;
-    const count = Math.max(36, Math.min(84, Math.round(area / 20000)));
+    const count = Math.max(40, Math.min(88, Math.round(area / 18500)));
     this.flakes = Array.from({ length: count }, (_, i) => {
-      const depth = 0.35 + Math.random() * 0.85; // 0.35 far .. 1.2 near
+      const depth = 0.35 + Math.random() * 0.85;
       return {
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vy: 0.22 + depth * 0.52,
-        swayAmp: 0.18 + Math.random() * 0.35,
+        vy: 0.24 + depth * 0.55,
+        swayAmp: 0.20 + Math.random() * 0.35,
         swayFreq: 0.0006 + Math.random() * 0.0009,
         phase: Math.random() * Math.PI * 2,
-        r: 0.75 + depth * 1.35,
-        alpha: 0.14 + depth * 0.34,
-        accent: i % 5 === 0
+        r: 0.75 + depth * 1.4,
+        alpha: 0.16 + depth * 0.36,
+        accent: i % 4 === 0
       };
     });
+  },
+
+  seedGrid() {
+    const spacing = this.width < 640 ? 44 : 38;
+    const cols = Math.ceil(this.width / spacing) + 1;
+    const rows = Math.ceil(this.height / spacing) + 1;
+    this.gridDots = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        this.gridDots.push({
+          bx: c * spacing,
+          by: r * spacing,
+          x: c * spacing,
+          y: r * spacing,
+          vx: 0,
+          vy: 0
+        });
+      }
+    }
   },
 
   sync(bg, _accent) {
     this.init();
     this.mode = bg || 'neural-void';
-    // Defer 1 tick so CSS custom properties for data-accent are applied
     requestAnimationFrame(() => {
       this.accentRgb = this.readAccentRgb();
     });
@@ -150,6 +177,7 @@ const VoidBg = {
 
     if (this.mode === 'neural-void') this.seedNodes();
     if (this.mode === 'snowfall-void') this.seedFlakes();
+    if (this.mode === 'cyber-grid') this.seedGrid();
 
     this.stopLoop();
     if (this.reducedMotion) {
@@ -178,18 +206,16 @@ const VoidBg = {
   drawFrame(ts) {
     if (!this.ctx) return;
     this.ctx.clearRect(0, 0, this.width, this.height);
-    if (this.mode === 'neural-void') {
-      this.drawNeural(ts);
-    } else if (this.mode === 'snowfall-void') {
-      this.drawSnowfall(ts);
-    }
+    if (this.mode === 'neural-void') this.drawNeural(ts);
+    else if (this.mode === 'snowfall-void') this.drawSnowfall(ts);
+    else if (this.mode === 'cyber-grid') this.drawCyberGrid(ts);
   },
 
   drawNeural(ts) {
     const ctx = this.ctx;
-    const maxDist = 140;
+    const maxDist = 148;
     const maxDistSq = maxDist * maxDist;
-    const pointerDist = 165;
+    const pointerDist = 180;
     const pointerDistSq = pointerDist * pointerDist;
     const nodes = this.nodes;
 
@@ -198,6 +224,15 @@ const VoidBg = {
         const n = nodes[i];
         n.x += n.vx;
         n.y += n.vy;
+        if (this.pointer.active) {
+          const dx = n.x - this.pointer.x;
+          const dy = n.y - this.pointer.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > 16 && dSq < 9000) {
+            n.x += dx * 0.008;
+            n.y += dy * 0.008;
+          }
+        }
         if (n.x < -20) n.x = this.width + 20;
         if (n.x > this.width + 20) n.x = -20;
         if (n.y < -20) n.y = this.height + 20;
@@ -215,7 +250,7 @@ const VoidBg = {
         const dSq = dx * dx + dy * dy;
         if (dSq > maxDistSq) continue;
         const ratio = 1 - Math.sqrt(dSq) / maxDist;
-        const alpha = ratio * ratio * (a.accent || b.accent ? 0.22 : 0.11);
+        const alpha = ratio * ratio * (a.accent || b.accent ? 0.26 : 0.12);
         ctx.strokeStyle = (a.accent || b.accent)
           ? `rgba(${this.accentRgb}, ${alpha.toFixed(3)})`
           : `rgba(226, 222, 236, ${alpha.toFixed(3)})`;
@@ -231,7 +266,7 @@ const VoidBg = {
         const pdSq = pdx * pdx + pdy * pdy;
         if (pdSq < pointerDistSq) {
           const ratio = 1 - Math.sqrt(pdSq) / pointerDist;
-          ctx.strokeStyle = `rgba(${this.accentRgb}, ${(ratio * 0.28).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(${this.accentRgb}, ${(ratio * 0.34).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(this.pointer.x, this.pointer.y);
@@ -240,17 +275,41 @@ const VoidBg = {
       }
     }
 
+    // Traveling data-pulse packets across nearby nodes
+    if (!this.reducedMotion && nodes.length > 1) {
+      for (let k = 0; k < this.packets.length; k++) {
+        const p = this.packets[k];
+        const na = nodes[p.from];
+        const nb = nodes[p.to];
+        if (!na || !nb) continue;
+        const dSq = (na.x - nb.x) ** 2 + (na.y - nb.y) ** 2;
+        if (dSq > maxDistSq || p.t >= 1) {
+          p.from = Math.floor(Math.random() * nodes.length);
+          p.to = (p.from + 1 + Math.floor(Math.random() * (nodes.length - 1))) % nodes.length;
+          p.t = 0;
+          continue;
+        }
+        p.t += p.speed;
+        const px = na.x + (nb.x - na.x) * p.t;
+        const py = na.y + (nb.y - na.y) * p.t;
+        ctx.fillStyle = `rgba(${this.accentRgb}, 0.85)`;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      const pulse = this.reducedMotion ? 1 : 0.78 + 0.22 * Math.sin(ts * 0.0014 + n.phase);
+      const pulse = this.reducedMotion ? 1 : 0.78 + 0.22 * Math.sin(ts * 0.0016 + n.phase);
       if (n.accent) {
-        ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.18 * pulse).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.20 * pulse).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r * 3.1, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y, n.r * 3.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.72 * pulse).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.78 * pulse).toFixed(3)})`;
       } else {
-        ctx.fillStyle = `rgba(240, 236, 248, ${(0.38 * pulse).toFixed(3)})`;
+        ctx.fillStyle = `rgba(240, 236, 248, ${(0.40 * pulse).toFixed(3)})`;
       }
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
@@ -261,12 +320,15 @@ const VoidBg = {
   drawSnowfall(ts) {
     const ctx = this.ctx;
     const flakes = this.flakes;
+    const windBias = (this.pointer.active && !this.reducedMotion)
+      ? ((this.pointer.x / Math.max(1, this.width)) - 0.5) * 0.45
+      : 0;
 
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       if (!this.reducedMotion) {
         f.y += f.vy;
-        f.x += Math.sin(ts * f.swayFreq + f.phase) * f.swayAmp;
+        f.x += Math.sin(ts * f.swayFreq + f.phase) * f.swayAmp + windBias;
         if (f.y > this.height + 12) {
           f.y = -12;
           f.x = Math.random() * this.width;
@@ -275,14 +337,63 @@ const VoidBg = {
         if (f.x > this.width + 12) f.x = -12;
       }
 
-      if (f.accent) {
-        ctx.fillStyle = `rgba(${this.accentRgb}, ${(f.alpha * 0.85).toFixed(3)})`;
-      } else {
-        ctx.fillStyle = `rgba(244, 240, 250, ${f.alpha.toFixed(3)})`;
-      }
+      ctx.fillStyle = f.accent
+        ? `rgba(${this.accentRgb}, ${(f.alpha * 0.90).toFixed(3)})`
+        : `rgba(244, 240, 250, ${f.alpha.toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
+    }
+  },
+
+  drawCyberGrid(ts) {
+    const ctx = this.ctx;
+    const dots = this.gridDots;
+    const radius = 150;
+    const radiusSq = radius * radius;
+    const waveOffset = ts * 0.0012;
+
+    for (let i = 0; i < dots.length; i++) {
+      const d = dots[i];
+      let glow = 0;
+
+      if (!this.reducedMotion) {
+        if (this.pointer.active) {
+          const dx = d.bx - this.pointer.x;
+          const dy = d.by - this.pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < radiusSq) {
+            const dist = Math.sqrt(distSq);
+            const force = (1 - dist / radius);
+            glow = force;
+            d.vx += (dx / Math.max(1, dist)) * force * 1.4;
+            d.vy += (dy / Math.max(1, dist)) * force * 1.4;
+          }
+        }
+        // Spring return to base position
+        d.vx += (d.bx - d.x) * 0.08;
+        d.vy += (d.by - d.y) * 0.08;
+        d.vx *= 0.82;
+        d.vy *= 0.82;
+        d.x += d.vx;
+        d.y += d.vy;
+      }
+
+      const scan = this.reducedMotion ? 0 : Math.max(0, Math.sin(d.by * 0.014 - waveOffset)) * 0.14;
+      if (glow > 0.05) {
+        ctx.fillStyle = `rgba(${this.accentRgb}, ${(0.25 + glow * 0.65).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 1.3 + glow * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const a = 0.10 + scan;
+        ctx.fillStyle = scan > 0.08
+          ? `rgba(${this.accentRgb}, ${(a * 1.35).toFixed(3)})`
+          : `rgba(220, 215, 232, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 1.05, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 };
