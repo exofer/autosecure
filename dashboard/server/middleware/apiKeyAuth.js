@@ -5,15 +5,15 @@ const API_TIERS = {
   starter: {
     id: 'starter',
     name: 'API Starter',
-    priceUsd: 15,
-    rateLimitPerMin: 30,
+    priceUsd: 12,
+    rateLimitPerMin: 60,
     dailyQuota: 500,
     monthlyQuota: 10000
   },
   pro: {
     id: 'pro',
     name: 'API Pro',
-    priceUsd: 40,
+    priceUsd: 30,
     rateLimitPerMin: 120,
     dailyQuota: 5000,
     monthlyQuota: 100000
@@ -21,8 +21,8 @@ const API_TIERS = {
   enterprise: {
     id: 'enterprise',
     name: 'API Enterprise',
-    priceUsd: 100,
-    rateLimitPerMin: 600,
+    priceUsd: 75,
+    rateLimitPerMin: 300,
     dailyQuota: 50000,
     monthlyQuota: 1000000
   }

@@ -495,9 +495,9 @@ const SettingsView = {
               <div>
                 <label class="form-label" for="apikey-tier-select">Rate tier</label>
                 <select id="apikey-tier-select" class="form-input sc-share-expiry-select">
-                  <option value="starter">Starter (30/min)</option>
+                  <option value="starter">Starter (60/min)</option>
                   <option value="pro">Pro (120/min)</option>
-                  <option value="enterprise">Enterprise (600/min)</option>
+                  <option value="enterprise">Enterprise (300/min)</option>
                 </select>
               </div>
             ` : ''}

@@ -271,26 +271,36 @@ const API_PLANS = [
     id: 'api_starter',
     name: 'API Starter',
     durationDays: 30,
-    priceUsd: 15,
-    badge: '30 / min',
-    features: ['30 requests / minute', '500 requests / day', '10,000 requests / month', 'Full v1 verify, secure & tools']
+    priceUsd: 12,
+    rateLimitPerMin: 60,
+    badge: '60 / min',
+    features: ['60 requests / minute', '500 requests / day', '10,000 requests / month', 'Full v1 verify, secure & tools']
   },
   {
     id: 'api_pro',
     name: 'API Pro',
     durationDays: 30,
-    priceUsd: 40,
-    badge: 'Popular',
+    priceUsd: 30,
+    rateLimitPerMin: 120,
+    badge: '120 / min',
     features: ['120 requests / minute', '5,000 requests / day', '100,000 requests / month', 'Async bulk jobs & webmail API']
   },
   {
     id: 'api_enterprise',
     name: 'API Enterprise',
     durationDays: 30,
-    priceUsd: 100,
-    badge: 'High Volume',
-    features: ['600 requests / minute', '50,000 requests / day', '1,000,000 requests / month', 'Dedicated queue priority']
+    priceUsd: 75,
+    rateLimitPerMin: 300,
+    badge: '300 / min',
+    features: ['300 requests / minute', '50,000 requests / day', '1,000,000 requests / month', 'Dedicated queue priority']
   }
+];
+
+const BOT_SLOT_DURATIONS = [
+  { id: 'slot_30d', name: '30 Days', durationDays: 30, pricePerSlotUsd: 5, badge: 'Monthly' },
+  { id: 'slot_90d', name: '90 Days', durationDays: 90, pricePerSlotUsd: 12, badge: 'Save 20%' },
+  { id: 'slot_365d', name: '365 Days', durationDays: 365, pricePerSlotUsd: 40, badge: 'Save 33%' },
+  { id: 'slot_lifetime', name: 'Lifetime', durationDays: 36500, pricePerSlotUsd: 60, badge: 'Permanent' }
 ];
 
 router.get('/plans', (req, res) => {
@@ -301,6 +311,7 @@ router.get('/plans', (req, res) => {
     data: {
       plans: PURCHASE_PLANS,
       apiPlans: API_PLANS,
+      slotDurations: BOT_SLOT_DURATIONS,
       discordServer: discordUrl,
       shopLink: cfg.shoplink || null
     }
@@ -321,17 +332,37 @@ router.get('/orders', (req, res) => {
 
 router.post('/order', (req, res) => {
   try {
-    const { planId } = req.body || {};
-    const plan = PURCHASE_PLANS.find(p => p.id === planId) || API_PLANS.find(p => p.id === planId);
-    if (!plan) {
+    const { planId, durationMonths = 1, slotCount = 1 } = req.body || {};
+    const autosecurePlan = PURCHASE_PLANS.find(p => p.id === planId);
+    const apiPlan = API_PLANS.find(p => p.id === planId);
+    const slotPlan = BOT_SLOT_DURATIONS.find(p => p.id === planId);
+
+    if (!autosecurePlan && !apiPlan && !slotPlan) {
       return res.status(400).json({ success: false, error: 'Invalid plan selected' });
+    }
+
+    let orderPlanName = '';
+    let amountUsd = 0;
+
+    if (autosecurePlan) {
+      orderPlanName = `Autosecure · ${autosecurePlan.name}`;
+      amountUsd = autosecurePlan.priceUsd;
+    } else if (apiPlan) {
+      const allowedMonths = [1, 3, 6, 12];
+      const months = allowedMonths.includes(Number(durationMonths)) ? Number(durationMonths) : 1;
+      orderPlanName = `${apiPlan.name} (${months}mo)`;
+      amountUsd = apiPlan.priceUsd * months;
+    } else if (slotPlan) {
+      const qty = Math.max(1, Math.min(25, parseInt(slotCount, 10) || 1));
+      orderPlanName = `${qty} Bot Slot${qty > 1 ? 's' : ''} · ${slotPlan.name}`;
+      amountUsd = slotPlan.pricePerSlotUsd * qty;
     }
 
     const orderRef = `SC-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     const now = Date.now();
     run(
       'INSERT INTO purchase_orders (order_ref, user_id, web_user_id, plan_id, plan_name, amount_usd, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      [orderRef, req.user.id, req.user.webUserId || null, plan.id, plan.name, plan.priceUsd, 'pending', now]
+      [orderRef, req.user.id, req.user.webUserId || null, planId, orderPlanName, amountUsd, 'pending', now]
     );
 
     const cfg = getConfig();
@@ -340,9 +371,9 @@ router.post('/order', (req, res) => {
       success: true,
       data: {
         order_ref: orderRef,
-        plan_id: plan.id,
-        plan_name: plan.name,
-        amount_usd: plan.priceUsd,
+        plan_id: planId,
+        plan_name: orderPlanName,
+        amount_usd: amountUsd,
         status: 'pending',
         created_at: now,
         discordServer: redirectUrl
