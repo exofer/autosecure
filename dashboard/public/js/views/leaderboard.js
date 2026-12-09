@@ -1,13 +1,13 @@
 // Leaderboard View Module — secured.cat
 const LeaderboardView = {
-  metric: 'valued',
+  metric: 'total_value',
   period: 'all',
 
   metrics: [
-    { id: 'valued', label: 'Most Valued' },
-    { id: 'secured', label: 'Most Secured' },
-    { id: 'mc', label: 'Most Minecrafts' },
-    { id: 'skyblock', label: 'Most Networth (Skyblock)' }
+    { id: 'total_value', label: 'Total Value ($)' },
+    { id: 'secured', label: 'Total Accounts Secured' },
+    { id: 'skyblock', label: 'Total SB Networth' },
+    { id: 'mc', label: 'Most Minecrafts' }
   ],
 
   periods: [
@@ -18,6 +18,7 @@ const LeaderboardView = {
   ],
 
   formatPrimaryMetric(entry) {
+    if (this.metric === 'total_value') return `$${Number(entry.totalValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     if (this.metric === 'secured') return `${entry.amount} secured`;
     if (this.metric === 'mc') return `${entry.mcCount} MC`;
     if (this.metric === 'skyblock') return OverviewView.formatCoins(entry.skyblockNetworth ?? entry.networth ?? 0);
@@ -25,11 +26,13 @@ const LeaderboardView = {
   },
 
   formatSecondaryMetric(entry) {
-    if (this.metric === 'valued' || this.metric === 'skyblock') return `${entry.amount} accounts · ${entry.mcCount} MC`;
-    return `${OverviewView.formatCoins(entry.networth || 0)} networth · ${entry.mcCount} MC`;
+    if (this.metric === 'total_value') return `${entry.amount} accounts · ${OverviewView.formatCoins(entry.skyblockNetworth ?? entry.networth ?? 0)} SB`;
+    if (this.metric === 'valued' || this.metric === 'skyblock') return `${entry.amount} accounts · $${Number(entry.totalValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return `$${Number(entry.totalValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} · ${OverviewView.formatCoins(entry.networth || 0)} SB`;
   },
 
   getRawMetricValue(entry) {
+    if (this.metric === 'total_value') return entry.totalValue || 0;
     if (this.metric === 'secured') return entry.amount || 0;
     if (this.metric === 'mc') return entry.mcCount || 0;
     if (this.metric === 'skyblock') return entry.skyblockNetworth ?? entry.networth ?? 0;

@@ -186,7 +186,7 @@ router.post('/recover', (req, res) => {
       return res.status(400).json({ success: false, error: 'Old account license key is required to verify ownership' });
     }
 
-    const licRow = get('SELECT user_id, license FROM usedLicenses WHERE license = ?', [cleanKey]);
+    const licRow = get('SELECT user_id, license, expiry FROM usedLicenses WHERE license = ?', [cleanKey]);
     if (!licRow || !licRow.user_id) {
       return res.status(404).json({ success: false, error: 'License key not found or not linked to any account' });
     }
@@ -205,9 +205,12 @@ router.post('/recover', (req, res) => {
       return res.status(403).json({ success: false, error: 'Cannot transfer an owner account' });
     }
 
-    // Transfer all data & license records atomically from verifiedOldUser to toUser
+    const newLicenseKey = generateKey(cfg.footer1 ? `${cfg.footer1}-` : 'secured-');
+
+    // Transfer all data & rotate license key atomically from verifiedOldUser to toUser
     run('UPDATE accounts SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
     run('UPDATE accountsbyuser SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
+    run('UPDATE usedLicenses SET user_id = ?, license = ? WHERE license = ?', [toUser, newLicenseKey, cleanKey]);
     run('UPDATE usedLicenses SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
     run('UPDATE slots SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
     run('UPDATE leaderboard SET user_id = ? WHERE user_id = ?', [toUser, verifiedOldUser]);
@@ -217,7 +220,11 @@ router.post('/recover', (req, res) => {
 
     res.json({
       success: true,
-      message: `Verified license and transferred all data from ${verifiedOldUser} to ${toUser}!`
+      message: `Verified license and transferred all data from ${verifiedOldUser} to ${toUser}!`,
+      data: {
+        newLicenseKey,
+        expiresAt: licRow.expiry ? Number(licRow.expiry) : null
+      }
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

@@ -276,6 +276,23 @@ const LicenseView = {
       const res = await API.post('/api/license/recover', { licenseKey, oldUserId });
       Modal.close();
       Toasts.success(res.message || 'Data transferred successfully!');
+      if (res.data?.newLicenseKey) {
+        const expText = res.data.expiresAt ? new Date(Number(res.data.expiresAt)).toLocaleString() : 'N/A';
+        Modal.open({
+          title: 'Key Recovered — Save Your New License Key',
+          bodyHtml: `
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+              Your old key has been rotated and all accounts, bot slots, and settings were transferred. Save this new key — you will need it for any future recovery.
+            </p>
+            <div style="display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border-color);margin-bottom:10px;">
+              <code id="recovered-new-key" style="flex:1;font-family:var(--font-mono);color:var(--primary-blush);font-size:0.9rem;">${AccountDetailView.escapeHtml(res.data.newLicenseKey)}</code>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText(document.getElementById('recovered-new-key').textContent, 'New License Key')">Copy</button>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-dim);">Expires: <b>${expText}</b></div>
+          `,
+          footerHtml: `<button type="button" class="btn btn-primary" onclick="Modal.close()">Done</button>`
+        });
+      }
       this.render();
     } catch (err) {
       Toasts.error(err.message);

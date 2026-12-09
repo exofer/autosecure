@@ -47,6 +47,9 @@ const ToolsView = {
           <button class="tab-btn ${this.activeTool === 'donut' ? 'active' : ''}" onclick="ToolsView.switchTool('donut')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#coins"/></svg> DonutSMP Stats
           </button>
+          <button class="tab-btn ${this.activeTool === 'appeal' ? 'active' : ''}" onclick="ToolsView.switchTool('appeal')">
+            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Ban Appeal
+          </button>
         </div>
 
         <div class="card-body">
@@ -292,6 +295,20 @@ const ToolsView = {
                 <button class="btn btn-primary" onclick="ToolsView.runDonutStats()">Lookup DonutSMP</button>
               </div>
               <div id="tool-donut-result" style="display:none;"></div>
+            </div>
+          </div>
+
+          <!-- TOOL 12: HYPIXEL BAN APPEAL (/appeal) -->
+          <div id="tool-view-appeal" style="${this.activeTool === 'appeal' ? 'display:block' : 'display:none'}">
+            <div style="max-width:620px;">
+              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
+                Automatically check and submit a Hypixel <strong>Security Ban</strong> appeal using an active Minecraft SSID token (<code>/appeal</code>).
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+                <input type="text" id="tool-appeal-ssid" class="form-input" placeholder="Paste Minecraft SSID token…" style="flex:1;min-width:240px;font-family:var(--font-mono);" autocomplete="off" />
+                <button type="button" id="btn-run-appeal" class="btn btn-primary" onclick="ToolsView.runAppeal()">Run Security Appeal</button>
+              </div>
+              <div id="tool-appeal-result" style="display:none;"></div>
             </div>
           </div>
         </div>
@@ -749,6 +766,41 @@ const ToolsView = {
       `;
     } catch (err) {
       out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;">${AccountDetailView.escapeHtml(err.message)}</div>`;
+    }
+  },
+
+  async runAppeal() {
+    const ssid = document.getElementById('tool-appeal-ssid')?.value.trim();
+    if (!ssid) return Toasts.warning('Please enter an SSID token');
+    const out = document.getElementById('tool-appeal-result');
+    const btn = document.getElementById('btn-run-appeal');
+    out.style.display = 'block';
+    out.innerHTML = App.waveDots('Checking Hypixel ban & submitting appeal…', 'sm');
+    if (btn) btn.disabled = true;
+
+    try {
+      const res = await API.post('/api/tools/appeal', { ssid });
+      const d = res.data || {};
+      out.innerHTML = `
+        <div style="padding:16px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-color);">
+          <div style="font-weight:700;color:var(--primary-blush);margin-bottom:6px;">${AccountDetailView.escapeHtml(d.title || 'Appeal Status')}</div>
+          <p style="font-size:0.86rem;color:var(--text-main);margin-bottom:8px;">${AccountDetailView.escapeHtml(d.description || '')}</p>
+          ${Array.isArray(d.fields) && d.fields.length ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:10px;">
+              ${d.fields.map(f => `
+                <div style="padding:8px 10px;border-radius:8px;background:var(--bg-input);border:1px solid var(--border-subtle);">
+                  <div style="font-size:0.72rem;color:var(--text-dim);">${AccountDetailView.escapeHtml(f.name || '')}</div>
+                  <div style="font-size:0.82rem;font-family:var(--font-mono);color:var(--text-main);">${AccountDetailView.escapeHtml(f.value || '')}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    } catch (err) {
+      out.innerHTML = `<div style="padding:14px;border-radius:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171;">${AccountDetailView.escapeHtml(err.message)}</div>`;
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 };

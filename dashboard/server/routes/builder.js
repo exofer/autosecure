@@ -1,6 +1,47 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run, queueBotSync } = require('../db');
+const { query, get, run, queueBotSync, getConfig } = require('../db');
+
+const discordUserCache = new Map();
+
+async function resolveDiscordUserProfile(userId, botToken = null) {
+  const cleanId = String(userId || '').trim();
+  if (!cleanId) return { username: 'Unknown', displayName: 'Unknown', avatarUrl: null };
+
+  const cached = discordUserCache.get(cleanId);
+  if (cached && Date.now() - cached.fetchedAt < 10 * 60 * 1000) {
+    return cached.profile;
+  }
+
+  const cfg = getConfig() || {};
+  const token = botToken || (Array.isArray(cfg.tokens) && cfg.tokens[0]) || null;
+  if (!token) {
+    return { username: cleanId, displayName: `User ${cleanId.slice(-4)}`, avatarUrl: null };
+  }
+
+  try {
+    const res = await fetch(`https://discord.com/api/v10/users/${encodeURIComponent(cleanId)}`, {
+      headers: { Authorization: `Bot ${token}` }
+    });
+    if (res.ok) {
+      const u = await res.json();
+      const avUrl = u.avatar
+        ? `https://cdn.discordapp.com/avatars/${cleanId}/${u.avatar}.png?size=128`
+        : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(cleanId) >> 22n) % 6}.png`;
+      const profile = {
+        username: u.username || cleanId,
+        displayName: u.global_name || u.username || cleanId,
+        avatarUrl: avUrl
+      };
+      discordUserCache.set(cleanId, { profile, fetchedAt: Date.now() });
+      return profile;
+    }
+  } catch (_) {}
+
+  const fallback = { username: cleanId, displayName: `User ${cleanId.slice(-4)}`, avatarUrl: null };
+  discordUserCache.set(cleanId, { profile: fallback, fetchedAt: Date.now() });
+  return fallback;
+}
 
 // --- EMBEDS ---
 router.get('/embeds', (req, res) => {
@@ -265,10 +306,23 @@ router.delete('/presets/:id', (req, res) => {
 });
 
 // --- SUB-USERS / TEAM PERMISSIONS ---
-router.get('/subusers', (req, res) => {
+router.get('/subusers', async (req, res) => {
   try {
     const userId = req.user.id;
-    const subusers = query('SELECT * FROM users WHERE user_id = ? ORDER BY id DESC', [userId]);
+    const rawSubusers = query('SELECT * FROM users WHERE user_id = ? ORDER BY id DESC', [userId]);
+    const botRow = get('SELECT token FROM autosecure WHERE user_id = ? AND token IS NOT NULL LIMIT 1', [userId]);
+    const botToken = botRow?.token || null;
+
+    const subusers = await Promise.all(rawSubusers.map(async (u) => {
+      const prof = await resolveDiscordUserProfile(u.child, botToken);
+      return {
+        ...u,
+        username: prof.username,
+        displayName: prof.displayName,
+        avatarUrl: prof.avatarUrl
+      };
+    }));
+
     res.json({ success: true, subusers });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -293,24 +347,30 @@ router.post('/subusers', (req, res) => {
       editblacklist = 0,
       usestatsbutton = 0,
       sendembeds = 0,
-      split = 50
+      split = 1,
+      rest = 0
     } = req.body;
 
-    if (!child) return res.status(400).json({ success: false, error: 'Sub-user Discord ID required' });
+    const cleanChild = String(child || '').trim();
+    if (!cleanChild) return res.status(400).json({ success: false, error: 'Sub-user Discord ID required' });
 
-    const existing = get('SELECT id FROM users WHERE user_id = ? AND child = ?', [userId, child.trim()]);
+    const cleanSplit = Math.max(1, Math.min(100, parseInt(split, 10) || 1));
+    const cleanRest = rest ? 1 : 0;
+    const toBit = (v) => (Number(v) === 1 || v === true ? 1 : 0);
+
+    const existing = get('SELECT id FROM users WHERE user_id = ? AND child = ?', [userId, cleanChild]);
 
     if (existing) {
       run(
         `UPDATE users SET 
           claiming=?, usedmbuttons=?, editclaiming=?, editbuttons=?, editbot=?, 
           editmodals=?, editembeds=?, editautosecure=?, editphisher=?, editpresets=?, 
-          editblacklist=?, usestatsbutton=?, sendembeds=?, split=?
+          editblacklist=?, usestatsbutton=?, sendembeds=?, split=?, rest=?
         WHERE id = ?`,
         [
-          claiming, usedmbuttons, editclaiming, editbuttons, editbot,
-          editmodals, editembeds, editautosecure, editphisher, editpresets,
-          editblacklist, usestatsbutton, sendembeds, split, existing.id
+          toBit(claiming), toBit(usedmbuttons), toBit(editclaiming), toBit(editbuttons), toBit(editbot),
+          toBit(editmodals), toBit(editembeds), toBit(editautosecure), toBit(editphisher), toBit(editpresets),
+          toBit(editblacklist), toBit(usestatsbutton), toBit(sendembeds), cleanSplit, cleanRest, existing.id
         ]
       );
     } else {
@@ -318,12 +378,12 @@ router.post('/subusers', (req, res) => {
         `INSERT INTO users (
           user_id, child, claiming, usedmbuttons, editclaiming, editbuttons, editbot, 
           editmodals, editembeds, editautosecure, editphisher, editpresets, 
-          editblacklist, usestatsbutton, sendembeds, split
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          editblacklist, usestatsbutton, sendembeds, split, rest, addedby, addedtime
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-          userId, child.trim(), claiming, usedmbuttons, editclaiming, editbuttons, editbot,
-          editmodals, editembeds, editautosecure, editphisher, editpresets,
-          editblacklist, usestatsbutton, sendembeds, split
+          userId, cleanChild, toBit(claiming), toBit(usedmbuttons), toBit(editclaiming), toBit(editbuttons), toBit(editbot),
+          toBit(editmodals), toBit(editembeds), toBit(editautosecure), toBit(editphisher), toBit(editpresets),
+          toBit(editblacklist), toBit(usestatsbutton), toBit(sendembeds), cleanSplit, cleanRest, userId, String(Date.now())
         ]
       );
     }

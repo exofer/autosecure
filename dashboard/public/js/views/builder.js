@@ -1397,13 +1397,39 @@ const BuilderView = {
     }
   },
 
+  subusersList: [],
+
+  SUBUSER_PERMS: [
+    { key: 'claiming', label: 'Claim Hits', desc: 'Allow claiming hits via /claim' },
+    { key: 'usedmbuttons', label: 'DM Buttons', desc: 'Send & interact with DM presets' },
+    { key: 'usestatsbutton', label: 'Stats Buttons', desc: 'Use Bedwars/Skyblock/Donut buttons' },
+    { key: 'sendembeds', label: 'Send Embeds', desc: 'Send embeds to channels' },
+    { key: 'editclaiming', label: 'Edit Claiming', desc: 'Modify claiming settings' },
+    { key: 'editbuttons', label: 'Edit Buttons', desc: 'Customize bot buttons' },
+    { key: 'editmodals', label: 'Edit Modals', desc: 'Customize verification modals' },
+    { key: 'editembeds', label: 'Edit Embeds', desc: 'Customize verification embeds' },
+    { key: 'editautosecure', label: 'Edit Autosecure', desc: 'Modify securing settings' },
+    { key: 'editphisher', label: 'Edit Phisher', desc: 'Modify phisher configuration' },
+    { key: 'editpresets', label: 'Edit Presets', desc: 'Create & edit DM presets' },
+    { key: 'editblacklist', label: 'Edit Blacklist', desc: 'Manage blacklisted users & emails' },
+    { key: 'editbot', label: 'Edit Bot', desc: 'Change bot status/prefix settings' }
+  ],
+
+  formatSplitLabel(splitVal, restVal) {
+    const s = Number(splitVal) || 1;
+    const base = s <= 1 ? 'Full (1/1)' : `1/${s} Split`;
+    return restVal ? `${base} + Rest` : base;
+  },
+
   async loadSubusers() {
     const container = document.getElementById('subusers-container');
     if (!container) return;
+    container.innerHTML = App.waveDots('Loading team members…', 'sm');
 
     try {
       const res = await API.get('/api/builder/subusers');
       const list = res.subusers || [];
+      this.subusersList = list;
 
       if (!list.length) {
         container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-dim);">No team members or sub-users configured.</div>`;
@@ -1411,92 +1437,165 @@ const BuilderView = {
       }
 
       container.innerHTML = `
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Member Discord ID</th>
-                <th>Profit Split</th>
-                <th>Claiming</th>
-                <th>Bot Access</th>
-                <th>Embed Edit</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${list.map(u => `
-                <tr>
-                  <td><b>${this.escapeHtml(u.child)}</b></td>
-                  <td><span class="badge-tag warning">${u.split || 50}%</span></td>
-                  <td>${u.claiming ? '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg>' : '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg>'}</td>
-                  <td>${u.editbot ? '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg>' : '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg>'}</td>
-                  <td>${u.editembeds ? '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#check"/></svg>' : '<svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg>'}</td>
-                  <td>
-                    <button class="btn btn-danger btn-sm" onclick="BuilderView.deleteSubuser('${this.escapeHtml(u.child)}')">Remove</button>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;">
+          ${list.map(u => {
+            const avatar = u.avatarUrl
+              ? `<img src="${this.escapeHtml(u.avatarUrl)}" alt="${this.escapeHtml(u.displayName || u.username)}" width="40" height="40" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--border-color);" />`
+              : `<div style="width:40px;height:40px;border-radius:50%;background:var(--primary-soft);color:var(--primary-blush);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;">${this.escapeHtml((u.displayName || u.username || 'U')[0].toUpperCase())}</div>`;
+            const enabledCount = this.SUBUSER_PERMS.filter(p => Number(u[p.key]) === 1).length;
+            return `
+              <button type="button" class="sc-subuser-card" onclick="BuilderView.openSubuserSettingsModal('${this.escapeHtml(u.child)}')">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  ${avatar}
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:0.92rem;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      ${this.escapeHtml(u.displayName || u.username || u.child)}
+                    </div>
+                    <div style="font-size:0.76rem;color:var(--text-muted);font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      @${this.escapeHtml(u.username || u.child)} · ${this.escapeHtml(u.child)}
+                    </div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+                  <span class="badge-tag warning">${this.formatSplitLabel(u.split, u.rest)}</span>
+                  <span style="font-size:0.7rem;color:var(--text-dim);">${enabledCount} perms</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
         </div>
       `;
     } catch (err) {
-      container.innerHTML = `<div style="color:var(--danger);">${err.message}</div>`;
+      container.innerHTML = `<div style="color:var(--danger);">${this.escapeHtml(err.message)}</div>`;
+    }
+  },
+
+  _renderSubuserSettingsBody(u = {}, isNew = false) {
+    const splitNum = Math.max(1, Number(u.split) || 1);
+    const presetVals = [1, 2, 3, 4, 5, 10];
+    const isCustom = !presetVals.includes(splitNum);
+    const avatar = u.avatarUrl
+      ? `<img src="${this.escapeHtml(u.avatarUrl)}" alt="${this.escapeHtml(u.displayName || u.username)}" width="44" height="44" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--primary-border);" />`
+      : '';
+
+    return `
+      ${!isNew ? `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-color);margin-bottom:16px;">
+          ${avatar}
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:1rem;color:var(--text-main);">${this.escapeHtml(u.displayName || u.username || u.child)}</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">@${this.escapeHtml(u.username || u.child)} · ${this.escapeHtml(u.child)}</div>
+          </div>
+        </div>
+      ` : `
+        <div class="form-group">
+          <label class="form-label" for="sub-child-id">Discord User ID *</label>
+          <input type="text" id="sub-child-id" class="form-input" style="font-family:var(--font-mono);" placeholder="e.g. 123456789012345678" required />
+        </div>
+      `}
+
+      <div style="padding:14px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border-color);margin-bottom:16px;">
+        <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Claim Split</div>
+        <div style="display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:end;margin-bottom:10px;">
+          <div>
+            <label class="form-label" for="sub-split-preset" style="font-size:0.74rem;">Choose Split Ratio</label>
+            <select id="sub-split-preset" class="form-select" onchange="BuilderView.onSplitPresetChange()">
+              <option value="1" ${splitNum === 1 ? 'selected' : ''}>Full Claim (No Split — 1/1)</option>
+              <option value="2" ${splitNum === 2 ? 'selected' : ''}>1/2 Split (50% / 50%)</option>
+              <option value="3" ${splitNum === 3 ? 'selected' : ''}>1/3 Split (33%)</option>
+              <option value="4" ${splitNum === 4 ? 'selected' : ''}>1/4 Split (25%)</option>
+              <option value="5" ${splitNum === 5 ? 'selected' : ''}>1/5 Split (20%)</option>
+              <option value="10" ${splitNum === 10 ? 'selected' : ''}>1/10 Split (10%)</option>
+              <option value="custom" ${isCustom ? 'selected' : ''}>Custom Divisor…</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" for="sub-split-custom" style="font-size:0.74rem;">Divisor (1/N)</label>
+            <input type="number" id="sub-split-custom" class="form-input" min="1" max="100" value="${splitNum}" />
+          </div>
+        </div>
+        <label class="sc-switch-row">
+          <div>
+            <div style="font-size:0.82rem;font-weight:600;">Give Remaining / Rest Split</div>
+            <div style="font-size:0.72rem;color:var(--text-dim);">Route remaining accounts from split claims to this user</div>
+          </div>
+          <span class="sc-switch">
+            <input type="checkbox" id="sub-rest" ${Number(u.rest) === 1 ? 'checked' : ''} />
+            <span class="sc-switch-track"></span>
+          </span>
+        </label>
+      </div>
+
+      <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Permissions</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;max-height:300px;overflow-y:auto;padding-right:4px;">
+        ${this.SUBUSER_PERMS.map(p => `
+          <label class="sc-switch-row">
+            <div style="min-width:0;">
+              <div style="font-size:0.8rem;font-weight:600;">${p.label}</div>
+              <div style="font-size:0.7rem;color:var(--text-dim);">${p.desc}</div>
+            </div>
+            <span class="sc-switch">
+              <input type="checkbox" id="sub-perm-${p.key}" ${Number(u[p.key]) === 1 ? 'checked' : ''} />
+              <span class="sc-switch-track"></span>
+            </span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+  },
+
+  onSplitPresetChange() {
+    const sel = document.getElementById('sub-split-preset');
+    const custom = document.getElementById('sub-split-custom');
+    if (sel && custom && sel.value !== 'custom') {
+      custom.value = sel.value;
     }
   },
 
   openAddSubuserModal() {
-    const bodyHtml = `
-      <div class="form-group">
-        <label class="form-label">Team Member Discord User ID *</label>
-        <input type="text" id="sub-child-id" class="form-input" placeholder="e.g. 123456789012345678" required />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Percentage Split (%)</label>
-        <input type="number" id="sub-split" class="form-input" value="50" min="0" max="100" />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <label class="form-checkbox-label">
-          <input type="checkbox" id="sub-claiming" checked /> <span>Can Claim Hits</span>
-        </label>
-        <label class="form-checkbox-label">
-          <input type="checkbox" id="sub-editbot" /> <span>Edit Bot Fleet</span>
-        </label>
-        <label class="form-checkbox-label">
-          <input type="checkbox" id="sub-editembeds" /> <span>Edit Embeds</span>
-        </label>
-        <label class="form-checkbox-label">
-          <input type="checkbox" id="sub-editautosecure" /> <span>Edit Autosecure</span>
-        </label>
-      </div>
-    `;
-
     Modal.open({
       title: 'Add Team Member / Sub-User',
-      bodyHtml,
+      bodyHtml: this._renderSubuserSettingsBody({ claiming: 1, split: 1, rest: 0 }, true),
       footerHtml: `
-        <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
-        <button class="btn btn-primary" onclick="BuilderView.submitAddSubuser()">Save Permissions</button>
-      `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="BuilderView.submitSubuser(null)">Add Sub-User</button>
+      `,
+      maxWidth: '640px'
     });
   },
 
-  async submitAddSubuser() {
-    const child = document.getElementById('sub-child-id').value.trim();
-    const split = parseInt(document.getElementById('sub-split').value, 10) || 50;
-    const claiming = document.getElementById('sub-claiming').checked ? 1 : 0;
-    const editbot = document.getElementById('sub-editbot').checked ? 1 : 0;
-    const editembeds = document.getElementById('sub-editembeds').checked ? 1 : 0;
-    const editautosecure = document.getElementById('sub-editautosecure').checked ? 1 : 0;
+  openSubuserSettingsModal(child) {
+    const u = (this.subusersList || []).find(item => String(item.child) === String(child));
+    if (!u) return Toasts.error('Sub-user not found');
 
-    if (!child) return Toasts.warning('Discord ID required');
+    Modal.open({
+      title: `Sub-User Settings — ${u.displayName || u.username || u.child}`,
+      bodyHtml: this._renderSubuserSettingsBody(u, false),
+      footerHtml: `
+        <button type="button" class="btn btn-danger" style="margin-right:auto;" onclick="BuilderView.deleteSubuser('${this.escapeHtml(u.child)}')">Remove User</button>
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="BuilderView.submitSubuser('${this.escapeHtml(u.child)}')">Save Changes</button>
+      `,
+      maxWidth: '640px'
+    });
+  },
+
+  async submitSubuser(existingChild = null) {
+    const child = existingChild || document.getElementById('sub-child-id')?.value.trim();
+    if (!child) return Toasts.warning('Discord User ID is required');
+
+    const splitVal = Math.max(1, Math.min(100, parseInt(document.getElementById('sub-split-custom')?.value, 10) || 1));
+    const rest = document.getElementById('sub-rest')?.checked ? 1 : 0;
+
+    const payload = { child, split: splitVal, rest };
+    for (const p of this.SUBUSER_PERMS) {
+      payload[p.key] = document.getElementById(`sub-perm-${p.key}`)?.checked ? 1 : 0;
+    }
 
     try {
-      await API.post('/api/builder/subusers', {
-        child, split, claiming, editbot, editembeds, editautosecure
-      });
+      await API.post('/api/builder/subusers', payload);
       Modal.close();
-      Toasts.success('Sub-user saved');
+      Toasts.success(existingChild ? 'Sub-user settings updated' : 'Sub-user added');
       this.loadSubusers();
     } catch (err) {
       Toasts.error(err.message);
@@ -1506,7 +1605,8 @@ const BuilderView = {
   async deleteSubuser(child) {
     if (!confirm(`Remove sub-user ${child}?`)) return;
     try {
-      await API.delete(`/api/builder/subusers/${child}`);
+      await API.delete(`/api/builder/subusers/${encodeURIComponent(child)}`);
+      Modal.close();
       Toasts.success('Sub-user removed');
       this.loadSubusers();
     } catch (err) {

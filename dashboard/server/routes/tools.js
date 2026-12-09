@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { query, get, run, getConfig } = require('../db');
+const { bancheck } = require('../../../autosecure/utils/bancheckappeal/bancheck');
+const { appealmsg } = require('../../../autosecure/utils/bancheckappeal/appealmsg');
 const { getDonutStats } = require('../../../autosecure/utils/donutapi/getDonutStats');
 const {
   checkSSID,
@@ -271,6 +273,59 @@ router.post('/donut/stats', async (req, res) => {
       return res.status(result.needsKey ? 400 : 404).json({ success: false, error: result.error, needsKey: Boolean(result.needsKey) });
     }
     res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Hypixel Security Ban Appeal (/appeal)
+router.post('/appeal', async (req, res) => {
+  try {
+    const ssid = String(req.body?.ssid || '').trim();
+    if (!ssid) return res.status(400).json({ success: false, error: 'SSID token is required' });
+
+    const banData = await bancheck(ssid);
+    if (banData.banReason === 'invalid_token') {
+      return res.status(400).json({ success: false, error: 'Invalid or expired SSID token' });
+    }
+    if (!banData.username) {
+      return res.status(400).json({ success: false, error: 'Could not retrieve Minecraft profile data for this SSID' });
+    }
+    if (banData.ban === "Couldn't check ban:") {
+      return res.status(400).json({ success: false, error: `Could not check ban: ${banData.banReason || 'unknown'}` });
+    }
+    if (!banData.ban) {
+      return res.json({
+        success: true,
+        data: {
+          appealed: false,
+          username: banData.username,
+          status: 'not_banned',
+          title: 'Account Not Banned',
+          description: `${banData.username} is not currently banned on Hypixel — no appeal needed.`
+        }
+      });
+    }
+    if (banData.banReason !== 'security') {
+      return res.status(400).json({
+        success: false,
+        error: `Only security bans can be auto-appealed. ${banData.username} is banned for: ${banData.banReason || 'unknown'} (Ban ID: ${banData.banId || 'N/A'})`
+      });
+    }
+
+    const msg = await appealmsg(req.user.id, ssid);
+    const firstEmbed = msg?.embeds?.[0]?.toJSON ? msg.embeds[0].toJSON() : (msg?.embeds?.[0] || {});
+    res.json({
+      success: true,
+      data: {
+        appealed: true,
+        username: banData.username,
+        status: 'submitted',
+        title: firstEmbed.title || 'Security Ban Appeal Processed',
+        description: firstEmbed.description || msg?.content || `Appeal request processed for ${banData.username}.`,
+        fields: firstEmbed.fields || []
+      }
+    });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

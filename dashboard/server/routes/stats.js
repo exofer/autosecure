@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const os = require('os');
 const { query, get, run, getConfig } = require('../db');
+const { calculateAccountValueFromRecord } = require('../../../autosecure/utils/accounts/valueCalculator');
 
 router.get('/overview', async (req, res) => {
   try {
@@ -258,7 +259,7 @@ async function resolveDiscordProfile(userId) {
 // Dedicated Leaderboard endpoint (supports metric + time period + privacy redaction)
 router.get('/leaderboard', async (req, res) => {
   try {
-    const metric = ['valued', 'secured', 'mc', 'skyblock'].includes(req.query.metric) ? req.query.metric : 'valued';
+    const metric = ['valued', 'total_value', 'secured', 'mc', 'skyblock'].includes(req.query.metric) ? req.query.metric : 'total_value';
     const period = ['all', 'month', 'week', 'today'].includes(req.query.period) ? req.query.period : 'all';
 
     const nowSec = Math.floor(Date.now() / 1000);
@@ -274,7 +275,7 @@ router.get('/leaderboard', async (req, res) => {
     const agg = new Map();
     const ensure = (uid) => {
       if (!agg.has(uid)) {
-        agg.set(uid, { user_id: uid, networth: 0, skyblockNetworth: 0, amount: 0, mcCount: 0 });
+        agg.set(uid, { user_id: uid, networth: 0, skyblockNetworth: 0, totalValue: 0, amount: 0, mcCount: 0 });
       }
       return agg.get(uid);
     };
@@ -293,7 +294,7 @@ router.get('/leaderboard', async (req, res) => {
 
     try {
       const accRows = query(
-        `SELECT a.uid, a.user_id, a.ownsmc, a.capes, a.stats_id, a.time
+        `SELECT a.uid, a.user_id, a.username, a.ownsmc, a.capes, a.stats_id, a.time
          FROM accounts a
          WHERE a.user_id IS NOT NULL AND a.user_id != ''`
       );
@@ -319,6 +320,8 @@ router.get('/leaderboard', async (req, res) => {
         const profile = parsedStats?.skyblock?.find(p => p.current) || parsedStats?.skyblock?.[0];
         const nw = Number(profile?.networth) || 0;
         entry.skyblockNetworth += nw;
+        const val = calculateAccountValueFromRecord(a, parsedStats);
+        entry.totalValue += Number(val.totalUsd || 0);
         if (period !== 'all') {
           entry.networth += nw;
         } else {
@@ -342,10 +345,12 @@ router.get('/leaderboard', async (req, res) => {
       hiddenMap.set(String(s.user_id), s.showleaderboard === 0 || s.showleaderboard === '0');
     }
 
-    const sortKey = metric === 'secured' ? 'amount' : (metric === 'mc' ? 'mcCount' : (metric === 'skyblock' ? 'skyblockNetworth' : 'networth'));
+    const sortKey = metric === 'secured'
+      ? 'amount'
+      : (metric === 'mc' ? 'mcCount' : (metric === 'skyblock' ? 'skyblockNetworth' : (metric === 'total_value' ? 'totalValue' : 'networth')));
     const sorted = Array.from(agg.values())
-      .filter(e => (e[sortKey] || 0) > 0 || e.amount > 0 || e.networth > 0)
-      .sort((a, b) => (b[sortKey] - a[sortKey]) || (b.networth - a.networth) || (b.amount - a.amount));
+      .filter(e => (e[sortKey] || 0) > 0 || e.amount > 0 || e.networth > 0 || e.totalValue > 0)
+      .sort((a, b) => (b[sortKey] - a[sortKey]) || (b.totalValue - a.totalValue) || (b.networth - a.networth) || (b.amount - a.amount));
 
     const topSlice = sorted.slice(0, 25);
     const enriched = await Promise.all(topSlice.map(async (r, idx) => {
@@ -369,6 +374,7 @@ router.get('/leaderboard', async (req, res) => {
         avatarUrl,
         networth: r.networth,
         skyblockNetworth: r.skyblockNetworth,
+        totalValue: Math.round((r.totalValue || 0) * 100) / 100,
         amount: r.amount,
         mcCount: r.mcCount
       };
