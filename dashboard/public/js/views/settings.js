@@ -11,6 +11,8 @@ const SettingsView = {
   ],
 
   backgrounds: [
+    { id: 'neural-void', name: 'Neural Void', icon: 'sparkles', animated: true },
+    { id: 'snowfall-void', name: 'Snowfall Void', icon: 'moon-calm', animated: true },
     { id: 'horizon', name: 'Horizon', icon: 'horizon-sun', animated: true },
     { id: 'calm', name: 'Calm', icon: 'moon-calm', animated: false },
     { id: 'iridescence', name: 'Iridescence', icon: 'sparkles', animated: true },
@@ -25,12 +27,15 @@ const SettingsView = {
   },
 
   getBackground() {
-    return localStorage.getItem('sc_background') || 'horizon';
+    return localStorage.getItem('sc_background') || 'neural-void';
   },
 
   applyTheme(accent = this.getAccent(), background = this.getBackground()) {
     document.body.setAttribute('data-accent', accent);
     document.body.setAttribute('data-bg', background);
+    if (typeof VoidBg !== 'undefined') {
+      VoidBg.sync(background, accent);
+    }
   },
 
   setAccent(id) {
@@ -47,11 +52,11 @@ const SettingsView = {
 
   resetDefaults() {
     localStorage.setItem('sc_accent', 'rose');
-    localStorage.setItem('sc_background', 'horizon');
-    this.applyTheme('rose', 'horizon');
+    localStorage.setItem('sc_background', 'neural-void');
+    this.applyTheme('rose', 'neural-void');
     this.render();
     if (typeof Toasts !== 'undefined') {
-      Toasts.success('Appearance reset to Rose and Horizon.');
+      Toasts.success('Appearance reset to Rose and Neural Void.');
     }
   },
 

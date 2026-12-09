@@ -224,17 +224,15 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  background: linear-gradient(to right, #ffffff, #fef3c7);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f8f6fa;
 }
 
 .brand-text .badge {
   font-size: 0.65rem;
   padding: 2px 6px;
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: var(--primary-soft);
+  color: var(--primary-blush);
+  border: 1px solid var(--primary-border);
   border-radius: 4px;
   font-weight: 600;
   display: inline-block;
@@ -574,9 +572,7 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
 .brand-name-mobile {
   font-size: 1rem;
   font-weight: 700;
-  background: linear-gradient(to right, #ffffff, #fef3c7);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f8f6fa;
 }
 
 .page-title {
@@ -610,8 +606,7 @@ h1, h2, h3, h4, .sc-page-title, .sc-panel-title {
   height: 7px;
   border-radius: 50%;
   background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
-  animation: pulseDot 2.2s ease-in-out infinite;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
 }
 
 @keyframes pulseDot {
@@ -2297,18 +2292,18 @@ re-icon svg {
 
 :root,
 body[data-accent="rose"] {
-  --bg-main: #09090b;
-  --bg-stealth: #101014;
-  --bg-stealth-elevated: #17171d;
-  --bg-sidebar: rgba(16, 16, 21, 0.78);
-  --bg-card: rgba(16, 16, 21, 0.72);
-  --bg-card-hover: rgba(23, 23, 30, 0.88);
-  --bg-input: #0d0d11;
-  --border-color: rgba(255, 255, 255, 0.09);
-  --border-subtle: rgba(255, 255, 255, 0.05);
+  --bg-main: #030206;
+  --bg-stealth: #07050b;
+  --bg-stealth-elevated: #0d0914;
+  --bg-sidebar: rgba(7, 5, 11, 0.82);
+  --bg-card: rgba(8, 6, 12, 0.80);
+  --bg-card-hover: rgba(14, 10, 21, 0.86);
+  --bg-input: rgba(6, 4, 10, 0.88);
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.045);
   --border-hover: rgba(240, 107, 203, 0.45);
-  --glass-ring: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-ring: 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --glass-ring-hover: 0 0 0 1px rgba(240, 107, 203, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 0 24px -8px var(--primary-glow);
 
   --primary: #F06BCB;
   --primary-blush: #F4B6E1;
@@ -2371,7 +2366,7 @@ body[data-accent="lime"] {
 
 /* Global Background & Subtle Bottom Pink-Violet Glow */
 body {
-  background-color: #09070B;
+  background-color: #030206;
   color: var(--text-main);
   position: relative;
 }
@@ -3185,6 +3180,19 @@ body[data-bg="grainient"] .sc-bg-layer {
   background: #09070B;
 }
 
+.sc-bg-preview--neural-void {
+  background:
+    radial-gradient(circle at 28% 35%, var(--primary) 0%, transparent 18%),
+    radial-gradient(circle at 72% 65%, rgba(248, 246, 250, 0.75) 0%, transparent 16%),
+    #030206;
+}
+.sc-bg-preview--snowfall-void {
+  background:
+    radial-gradient(circle at 24% 28%, rgba(248, 246, 250, 0.85) 0%, transparent 14%),
+    radial-gradient(circle at 65% 58%, var(--primary) 0%, transparent 15%),
+    radial-gradient(circle at 80% 24%, rgba(248, 246, 250, 0.6) 0%, transparent 12%),
+    #030206;
+}
 .sc-bg-preview--horizon {
   background: linear-gradient(180deg, #09070B 35%, var(--primary-soft) 100%);
 }
@@ -3777,6 +3785,23 @@ body.share-standalone .content-area {
 /* ==========================================================================
    Presets Visibility Fixes, Cadence Bars & Purchase Plans
    ========================================================================== */
+body[data-bg="neural-void"] .sc-bg-layer,
+body[data-bg="snowfall-void"] .sc-bg-layer {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, var(--primary-soft) 0%, transparent 62%),
+    #030206;
+  opacity: 1;
+}
+
+#sc-void-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
 body[data-bg="calm"] .sc-bg-layer {
   background: radial-gradient(circle at 50% 0%, rgba(190, 145, 190, 0.08) 0%, transparent 65%);
   opacity: 1;
@@ -5845,7 +5870,8 @@ body[data-bg="horizon"] .atmo::after {
   pointer-events: none;
 }
 
-.atmo-orb-amber {
+.atmo-orb-amber,
+.atmo-orb-rose {
   top: -12%;
   right: 4%;
   width: clamp(420px, 48vw, 760px);
@@ -5873,7 +5899,7 @@ body:not([data-bg="horizon"]) .atmo-orb {
   display: none;
 }
 
-/* Frosted Carbon Surfaces & Hairline Ring */
+/* Smoked Void Glass Surfaces & Hairline Rim Glow */
 .card,
 .sc-card,
 .stat-card,
@@ -5881,10 +5907,14 @@ body:not([data-bg="horizon"]) .atmo-orb {
 .sc-account-card,
 .account-card {
   background: var(--bg-card);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 12px 28px -6px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 32px -10px rgba(0, 0, 0, 0.72),
+    0 0 28px -14px var(--primary-glow);
   border-radius: 16px;
 }
 
@@ -5892,52 +5922,64 @@ body:not([data-bg="horizon"]) .atmo-orb {
 .sc-account-card:hover,
 .account-card:hover,
 .stat-card:hover {
-  border-color: rgba(240, 107, 203, 0.45);
-  box-shadow: 0 0 0 1px rgba(240, 107, 203, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 32px -8px rgba(0, 0, 0, 0.42);
+  border-color: var(--primary-border);
+  box-shadow:
+    0 0 0 1px var(--primary-border),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 16px 36px -10px rgba(0, 0, 0, 0.8),
+    0 0 26px -8px var(--primary-glow);
 }
 }
 
 .btn-primary {
   background: var(--primary-gradient);
-  color: #09090b;
+  color: #030206;
   font-weight: 600;
   border: none;
-  box-shadow: 0 4px 18px var(--primary-glow);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 20px -4px var(--primary-glow);
 }
 
 @media (hover: hover) and (pointer: fine) {
 .btn-primary:hover {
   filter: brightness(1.06);
-  box-shadow: 0 6px 22px rgba(240, 107, 203, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 0 26px -2px var(--primary-glow);
 }
 }
 
 .modal-container,
 .modal-box,
 .sc-cmdk-modal {
-  background: rgba(16, 16, 21, 0.92) !important;
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 64px rgba(0, 0, 0, 0.65);
+  background: rgba(8, 6, 12, 0.90) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px rgba(0, 0, 0, 0.82),
+    0 0 36px -16px var(--primary-glow);
 }
 
-/* Sticky 56px Frosted Carbon Topbar */
+/* Sticky 56px Smoked Void Topbar */
 .sc-desktop-topbar {
   position: sticky;
   top: 0;
   z-index: 45;
   height: 56px;
   min-height: 56px;
-  background: rgba(16, 16, 21, 0.72);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(6, 4, 10, 0.80);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 /* Auto-Minimizing Left Rail (64px collapsed -> 248px on hover or pin) */
 .sc-sidebar {
-  background: rgba(16, 16, 21, 0.78);
+  background: rgba(7, 5, 11, 0.82);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
