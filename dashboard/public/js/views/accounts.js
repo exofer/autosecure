@@ -156,15 +156,15 @@ const AccountsView = {
 
             <div style="display:flex;align-items:center;gap:6px;">
               <span style="font-size:0.75rem;color:var(--text-dim);font-weight:600;text-transform:uppercase;">Sort:</span>
-              <select class="form-select" style="width:auto;padding:6px 12px;font-size:0.78rem;" onchange="AccountsView.setSort(this.value)">
-                <option value="time_desc" ${this.state.sort === 'time_desc' ? 'selected' : ''}>Newest First</option>
-                <option value="value" ${this.state.sort === 'value' ? 'selected' : ''}>Highest Value ($USD)</option>
-                <option value="networth" ${this.state.sort === 'networth' ? 'selected' : ''}>Highest Networth</option>
-                <option value="rank" ${this.state.sort === 'rank' ? 'selected' : ''}>Hypixel Rank</option>
-                <option value="bedwars_level" ${this.state.sort === 'bedwars_level' ? 'selected' : ''}>Bedwars Stars</option>
-                <option value="skyblocklvl" ${this.state.sort === 'skyblocklvl' ? 'selected' : ''}>Skyblock Level</option>
-                <option value="capes" ${this.state.sort === 'capes' ? 'selected' : ''}>Most Capes</option>
-                <option value="time_asc" ${this.state.sort === 'time_asc' ? 'selected' : ''}>Oldest First</option>
+              <select class="form-select" style="width:auto;" onchange="AccountsView.setSort(this.value)">
+                <option value="time_desc" ${this.state.sort === 'time_desc' ? 'selected' : ''}>Newest first</option>
+                <option value="value" ${this.state.sort === 'value' ? 'selected' : ''}>Highest value ($USD)</option>
+                <option value="networth" ${this.state.sort === 'networth' ? 'selected' : ''}>Highest networth</option>
+                <option value="rank" ${this.state.sort === 'rank' ? 'selected' : ''}>Hypixel rank</option>
+                <option value="bedwars_level" ${this.state.sort === 'bedwars_level' ? 'selected' : ''}>Bedwars stars</option>
+                <option value="skyblocklvl" ${this.state.sort === 'skyblocklvl' ? 'selected' : ''}>Skyblock level</option>
+                <option value="capes" ${this.state.sort === 'capes' ? 'selected' : ''}>Most capes</option>
+                <option value="time_asc" ${this.state.sort === 'time_asc' ? 'selected' : ''}>Oldest first</option>
                 <option value="username_asc" ${this.state.sort === 'username_asc' ? 'selected' : ''}>Username A-Z</option>
                 <option value="username_desc" ${this.state.sort === 'username_desc' ? 'selected' : ''}>Username Z-A</option>
               </select>
@@ -177,15 +177,15 @@ const AccountsView = {
       <div id="accounts-bulk-bar" class="sc-card sc-bulk-bar" style="display:none;">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <span class="badge-tag primary" id="accounts-bulk-count">0 selected</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.selectAllPage()">Select Page</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.selectAllPage()">Select page</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.clearSelection()">Clear</button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-secondary btn-sm" onclick="AccountsView.bulkExportSelected()">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export Selected
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export selected
           </button>
           <button type="button" class="btn btn-danger btn-sm" onclick="AccountsView.bulkDeleteSelected()">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg> Delete Selected
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg> Delete selected
           </button>
         </div>
       </div>
@@ -240,15 +240,15 @@ const AccountsView = {
         container.innerHTML = `
           <div class="card" style="text-align:center;padding:60px 20px;">
             <svg class="sc-ic" width="36" height="36" aria-hidden="true"><use href="/assets/icons/sprite.svg#user"/></svg>
-            <h3 style="color:#fff;font-size:1.15rem;font-weight:600;">No accounts found</h3>
+            <h3 style="color:var(--text-main);font-size:1.15rem;font-weight:600;">No accounts found</h3>
             <p style="font-size:0.85rem;color:var(--text-dim);margin-top:6px;max-width:400px;margin-left:auto;margin-right:auto;">
               ${this.state.search ? `No accounts matched "${this.state.search}". Try clearing your search query.` : 'There are no secured accounts in this category yet.'}
             </p>
-            ${this.state.search ? `
-              <div style="margin-top:16px;">
-                <button class="btn btn-secondary btn-sm" onclick="AccountsView.clearSearch()">Clear Search</button>
-              </div>
-            ` : ''}
+            <div style="margin-top:16px;">
+              ${this.state.search
+                ? `<button class="btn btn-secondary btn-sm" onclick="AccountsView.clearSearch()">Clear search</button>`
+                : `<button class="btn btn-primary btn-sm" onclick="AccountsView.openAddAccountModal()">Add account</button>`}
+            </div>
           </div>
         `;
         return;
@@ -496,10 +496,10 @@ const AccountsView = {
               <thead>
                 <tr>
                   <th>Player (3D)</th>
-                  <th>Worth</th>
+                  <th class="num-col">Worth</th>
                   <th>Rank</th>
                   <th>Capes</th>
-                  <th>Recovery Code</th>
+                  <th>Recovery code</th>
                   <th>Email</th>
                   <th style="text-align:right;">Actions</th>
                 </tr>
@@ -529,7 +529,7 @@ const AccountsView = {
                           </div>
                         </div>
                       </td>
-                      <td style="font-family:var(--font-mono);color:#fbbf24;font-weight:600;">
+                      <td class="num-col" style="font-family:var(--font-mono);color:#fbbf24;font-weight:600;">
                         ${worth}
                       </td>
                       <td>
@@ -988,7 +988,7 @@ const AccountsView = {
       bodyHtml,
       footerHtml: `
         <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
-        <button class="btn btn-primary" onclick="AccountsView.submitAddAccount()">Save Account</button>
+        <button class="btn btn-primary" onclick="AccountsView.submitAddAccount()">Save account</button>
       `
     });
   },

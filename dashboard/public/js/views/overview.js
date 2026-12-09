@@ -234,12 +234,14 @@ const OverviewView = {
                 </div>
                 <p class="sc-empty-title">${AccountDetailView.escapeHtml(latestAcc.username || latestAcc.uid)}</p>
                 <p class="sc-empty-sub">${AccountDetailView.escapeHtml(latestAcc.ownsmc || 'Secured')}</p>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('account', { uid: '${AccountDetailView.escapeHtml(latestAcc.uid)}' })">Open Account</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('account', { uid: '${AccountDetailView.escapeHtml(latestAcc.uid)}' })">Open account</button>
               ` : `
                 <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
                   <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
                 </div>
-                <p class="sc-empty-title">No secured accounts yet.</p>
+                <p class="sc-empty-title">No secured accounts yet</p>
+                <p class="sc-empty-sub">Secured Minecraft accounts will appear here once processed.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('secure')">Secure account</button>
               `}
             </div>
           </div>
@@ -251,7 +253,7 @@ const OverviewView = {
             <div class="sc-panel-head">
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="sc-status-dot" aria-hidden="true"></span>
-                <h2 class="sc-panel-title">Live Activity Feed</h2>
+                <h2 class="sc-panel-title">Live activity feed</h2>
               </div>
               <span class="sc-micro-label">REAL-TIME SSE</span>
             </div>
@@ -326,6 +328,7 @@ const OverviewView = {
               </div>
               <p class="sc-empty-title">No bots yet</p>
               <p class="sc-empty-sub">Bot slots will appear here when connected.</p>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">Add bot</button>
             </div>
           `}
         </section>

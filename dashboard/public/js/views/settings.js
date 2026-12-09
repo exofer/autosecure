@@ -156,7 +156,7 @@ const SettingsView = {
 
           <div class="sc-settings-footer">
             <p class="sc-helper-note">Overworld and End use optional 2K image assets and fall back to Calm if those images are unavailable.</p>
-            <button type="button" class="sc-reset-btn" onclick="SettingsView.resetDefaults()">Reset to Default</button>
+            <button type="button" class="sc-reset-btn" onclick="SettingsView.resetDefaults()">Reset to default</button>
           </div>
         </section>
       </div>
@@ -390,19 +390,25 @@ const SettingsView = {
               <h2 class="sc-micro-label">SECURED.CAT PUBLIC API</h2>
               <p class="sc-settings-desc">Create and manage <code>sc_live_...</code> Bearer API keys for <code>/api/v1/*</code>.</p>
             </div>
-            <a href="/api-docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open API Docs</a>
+            <a href="/api-docs" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open API docs</a>
           </div>
 
-          <form class="sc-inline-share-form" onsubmit="SettingsView.createApiKey(); return false;">
-            <input type="text" id="apikey-name-input" class="form-input" placeholder="Key label (e.g. Verification Bot)" maxlength="48" required />
+          <form class="sc-inline-share-form" onsubmit="SettingsView.createApiKey(); return false;" style="align-items:flex-end;">
+            <div style="flex:1;min-width:180px;">
+              <label class="form-label" for="apikey-name-input">Key label</label>
+              <input type="text" id="apikey-name-input" class="form-input" placeholder="e.g. Verification Bot" maxlength="48" required />
+            </div>
             ${isAdmin ? `
-              <select id="apikey-tier-select" class="form-input sc-share-expiry-select">
-                <option value="starter">Starter (30/min)</option>
-                <option value="pro">Pro (120/min)</option>
-                <option value="enterprise">Enterprise (600/min)</option>
-              </select>
+              <div>
+                <label class="form-label" for="apikey-tier-select">Rate tier</label>
+                <select id="apikey-tier-select" class="form-input sc-share-expiry-select">
+                  <option value="starter">Starter (30/min)</option>
+                  <option value="pro">Pro (120/min)</option>
+                  <option value="enterprise">Enterprise (600/min)</option>
+                </select>
+              </div>
             ` : ''}
-            <button type="submit" id="btn-create-apikey" class="btn btn-primary btn-sm">Generate API Key</button>
+            <button type="submit" id="btn-create-apikey" class="btn btn-primary btn-sm">Generate API key</button>
           </form>
 
           <div id="sc-created-apikey-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);">
