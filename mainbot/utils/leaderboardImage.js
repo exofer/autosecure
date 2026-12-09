@@ -7,29 +7,29 @@ const shorten = require('../../autosecure/utils/utils/shorten');
 const LOGO_PATH = path.join(__dirname, '../../dashboard/public/assets/secured-cat-logo.png');
 let _cachedLogoImg = null;
 
-const WIDTH = 1360;
-const HEIGHT = 880;
+const WIDTH = 1560;
 
 const PALETTE = {
-  bgMain: '#09090b',
-  bgMid: '#0d0d11',
-  cardBg: 'rgba(16, 16, 21, 0.86)',
-  rowBg: 'rgba(255, 255, 255, 0.032)',
-  rowTopBg: 'rgba(240, 107, 203, 0.085)',
-  border: 'rgba(255, 255, 255, 0.09)',
-  borderPink: 'rgba(240, 107, 203, 0.42)',
+  bgMain: '#08070B',
+  bgMid: '#100D14',
+  cardBg: '#100D14',
+  rowBg: 'rgba(247, 243, 248, 0.032)',
+  rowTopBg: 'rgba(240, 107, 203, 0.095)',
+  border: 'rgba(190, 145, 190, 0.16)',
+  borderPink: 'rgba(240, 107, 203, 0.48)',
   rose: '#F06BCB',
   roseDark: '#D94BA8',
   roseLight: '#F4B6E1',
   emerald: '#34d399',
   emeraldBg: 'rgba(52, 211, 153, 0.12)',
   roseBg: 'rgba(240, 107, 203, 0.14)',
-  textMain: '#f4f4f5',
-  textMuted: '#a1a1aa',
-  textDim: '#8b8b96',
   gold: '#fbbf24',
+  goldBg: 'rgba(251, 191, 36, 0.12)',
   silver: '#e4e4e7',
-  bronze: '#f59e0b'
+  bronze: '#f59e0b',
+  textMain: '#F7F3F8',
+  textMuted: '#A496AE',
+  textDim: '#7B6D86'
 };
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -113,221 +113,13 @@ function drawCatShieldLogo(ctx, x, y, size) {
   ctx.restore();
 }
 
-function drawBackdrop(ctx) {
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  bgGrad.addColorStop(0, PALETTE.bgMain);
-  bgGrad.addColorStop(0.5, PALETTE.bgMid);
-  bgGrad.addColorStop(1, PALETTE.bgMain);
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  // Subtle 28px dot matrix matching landing.html & dashboard
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.065)';
-  for (let gx = 14; gx < WIDTH; gx += 28) {
-    for (let gy = 14; gy < HEIGHT; gy += 28) {
-      ctx.beginPath();
-      ctx.arc(gx, gy, 0.9, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  // Top-right Rose Pink orb
-  const orb1 = ctx.createRadialGradient(WIDTH * 0.82, HEIGHT * 0.08, 10, WIDTH * 0.82, HEIGHT * 0.08, 460);
-  orb1.addColorStop(0, 'rgba(240, 107, 203, 0.18)');
-  orb1.addColorStop(0.5, 'rgba(244, 182, 225, 0.05)');
-  orb1.addColorStop(1, 'transparent');
-  ctx.fillStyle = orb1;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  // Bottom-left Rose/Violet orb
-  const orb2 = ctx.createRadialGradient(WIDTH * 0.18, HEIGHT * 0.92, 10, WIDTH * 0.18, HEIGHT * 0.92, 420);
-  orb2.addColorStop(0, 'rgba(240, 107, 203, 0.11)');
-  orb2.addColorStop(1, 'transparent');
-  ctx.fillStyle = orb2;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-}
-
-function drawPanel(ctx, x, y, w, h, title, subtitle, accentColor, rows, formatMetric) {
-  // Frosted carbon card
-  roundRect(ctx, x, y, w, h, 18);
-  ctx.fillStyle = PALETTE.cardBg;
-  ctx.fill();
-  ctx.lineWidth = 1.2;
-  ctx.strokeStyle = PALETTE.border;
-  ctx.stroke();
-
-  // Top hairline highlight
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x + 18, y + 1);
-  ctx.lineTo(x + w - 18, y + 1);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  ctx.restore();
-
-  // Panel Header
-  ctx.fillStyle = accentColor;
-  roundRect(ctx, x + 22, y + 22, 6, 26, 3);
-  ctx.fill();
-
-  ctx.font = '700 20px sans-serif';
-  ctx.fillStyle = PALETTE.textMain;
-  ctx.fillText(title, x + 38, y + 41);
-
-  ctx.font = '600 12px monospace';
-  ctx.fillStyle = PALETTE.textDim;
-  const subW = ctx.measureText(subtitle).width;
-  ctx.fillText(subtitle, x + w - 24 - subW, y + 39);
-
-  // Divider
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-  ctx.fillRect(x + 22, y + 60, w - 44, 1);
-
-  if (!rows.length) {
-    ctx.font = '500 15px sans-serif';
-    ctx.fillStyle = PALETTE.textMuted;
-    ctx.fillText('No leaderboard data recorded yet.', x + 28, y + 110);
-    return;
-  }
-
-  const startY = y + 74;
-  const rowH = 58;
-  const rowGap = 7;
-
-  rows.slice(0, 10).forEach((entry, idx) => {
-    const ry = startY + idx * (rowH + rowGap);
-    const rx = x + 18;
-    const rw = w - 36;
-    const isTop1 = idx === 0;
-
-    roundRect(ctx, rx, ry, rw, rowH, 12);
-    ctx.fillStyle = isTop1 ? PALETTE.rowTopBg : PALETTE.rowBg;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = isTop1 ? PALETTE.borderPink : 'rgba(255, 255, 255, 0.055)';
-    ctx.stroke();
-
-    // Rank Badge
-    const rankColor = idx === 0 ? PALETTE.gold : idx === 1 ? PALETTE.silver : idx === 2 ? PALETTE.bronze : PALETTE.textDim;
-    ctx.font = '700 16px monospace';
-    ctx.fillStyle = rankColor;
-    const rankLabel = `#${idx + 1}`;
-    ctx.fillText(rankLabel, rx + 14, ry + 35);
-
-    // Avatar Circle
-    const avX = rx + 56;
-    const avY = ry + 11;
-    const avSize = 36;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-
-    if (!entry.hidden && entry.avatarImg) {
-      ctx.drawImage(entry.avatarImg, avX, avY, avSize, avSize);
-    } else {
-      ctx.fillStyle = entry.hidden ? 'rgba(255, 255, 255, 0.08)' : 'rgba(240, 107, 203, 0.2)';
-      ctx.fillRect(avX, avY, avSize, avSize);
-      ctx.font = '700 15px sans-serif';
-      ctx.fillStyle = entry.hidden ? PALETTE.textDim : PALETTE.roseLight;
-      const initial = entry.hidden ? '?' : (entry.displayName?.[0] || 'U').toUpperCase();
-      const iw = ctx.measureText(initial).width;
-      ctx.fillText(initial, avX + (avSize - iw) / 2, avY + 23);
-    }
-    ctx.restore();
-
-    // Avatar ring
-    ctx.beginPath();
-    ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = isTop1 ? PALETTE.rose : 'rgba(255, 255, 255, 0.14)';
-    ctx.stroke();
-
-    // Name & Subtitle
-    const nameX = avX + avSize + 14;
-    const metricText = formatMetric(entry);
-    ctx.font = '700 14px monospace';
-    const pillPadX = 12;
-    const pillW = Math.max(76, ctx.measureText(metricText).width + pillPadX * 2);
-    const maxNameW = rw - (nameX - rx) - pillW - 26;
-
-    ctx.font = entry.hidden ? '500 15px sans-serif' : '600 15px sans-serif';
-    ctx.fillStyle = entry.hidden ? PALETTE.textDim : PALETTE.textMain;
-    const displayLabel = entry.hidden ? 'Hidden User' : truncateText(ctx, entry.displayName, maxNameW);
-    ctx.fillText(displayLabel, nameX, ry + 27);
-
-    ctx.font = '500 11px monospace';
-    ctx.fillStyle = PALETTE.textDim;
-    ctx.fillText(entry.hidden ? 'Privacy enabled' : `@${truncateText(ctx, entry.username || 'user', maxNameW)}`, nameX, ry + 44);
-
-    // Metric Pill
-    const px = rx + rw - pillW - 12;
-    const py = ry + 14;
-    const ph = 30;
-    roundRect(ctx, px, py, pillW, ph, 8);
-    ctx.fillStyle = accentColor === PALETTE.emerald ? PALETTE.emeraldBg : PALETTE.roseBg;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = accentColor === PALETTE.emerald ? 'rgba(52, 211, 153, 0.35)' : 'rgba(240, 107, 203, 0.35)';
-    ctx.stroke();
-
-    ctx.font = '700 14px monospace';
-    ctx.fillStyle = accentColor === PALETTE.emerald ? PALETTE.emerald : PALETTE.roseLight;
-    const mw = ctx.measureText(metricText).width;
-    ctx.fillText(metricText, px + (pillW - mw) / 2, py + 20);
-  });
-}
-
-async function resolveLeaderboardEntries(client, rows, checkHiddenFn) {
-  const userCache = new Map();
-  const resolved = [];
-
-  for (const row of rows || []) {
-    const hidden = await checkHiddenFn(row.user_id);
-    let displayName = `User ${String(row.user_id).slice(-4)}`;
-    let username = String(row.user_id);
-    let avatarImg = null;
-
-    if (!hidden && client?.users) {
-      let cached = userCache.get(row.user_id);
-      if (!cached) {
-        try {
-          const u = await client.users.fetch(row.user_id);
-          const avUrl = u.displayAvatarURL({ extension: 'png', size: 128 });
-          const img = await fetchAvatarImage(avUrl);
-          cached = {
-            displayName: u.globalName || u.username || displayName,
-            username: u.username || username,
-            avatarImg: img
-          };
-        } catch {
-          cached = { displayName, username, avatarImg: null };
-        }
-        userCache.set(row.user_id, cached);
-      }
-      displayName = cached.displayName;
-      username = cached.username;
-      avatarImg = cached.avatarImg;
-    }
-
-    resolved.push({
-      ...row,
-      hidden,
-      displayName,
-      username,
-      avatarImg
-    });
-  }
-  return resolved;
-}
-
 async function drawBrandLogo(ctx, x, y, size) {
   if (!_cachedLogoImg && fs.existsSync(LOGO_PATH)) {
     try {
       _cachedLogoImg = await loadImage(LOGO_PATH);
-    } catch {}
+    } catch {
+      _cachedLogoImg = null;
+    }
   }
   if (_cachedLogoImg) {
     ctx.save();
@@ -346,27 +138,230 @@ async function drawBrandLogo(ctx, x, y, size) {
   drawCatShieldLogo(ctx, x, y, size);
 }
 
-async function generateLeaderboardImage(client, { countRows = [], networthRows = [], checkHiddenFn }) {
-  const canvas = createCanvas(WIDTH, HEIGHT);
+function drawBackdrop(ctx, height) {
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+  bgGrad.addColorStop(0, PALETTE.bgMain);
+  bgGrad.addColorStop(0.5, PALETTE.bgMid);
+  bgGrad.addColorStop(1, PALETTE.bgMain);
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, WIDTH, height);
+
+  // Subtle top rose radial accent
+  const glow = ctx.createRadialGradient(WIDTH / 2, 0, 10, WIDTH / 2, 0, 620);
+  glow.addColorStop(0, 'rgba(240, 107, 203, 0.11)');
+  glow.addColorStop(1, 'rgba(8, 7, 11, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, WIDTH, height);
+
+  // Subtle dot matrix
+  ctx.fillStyle = 'rgba(247, 243, 248, 0.035)';
+  for (let gx = 24; gx < WIDTH; gx += 32) {
+    for (let gy = 24; gy < height; gy += 32) {
+      ctx.fillRect(gx, gy, 1.5, 1.5);
+    }
+  }
+}
+
+function drawPanel(ctx, x, y, w, h, title, subtitle, accentColor, pillBg, pillBorder, pillTextColor, rows, formatMetric) {
+  ctx.save();
+  roundRect(ctx, x, y, w, h, 16);
+  ctx.fillStyle = PALETTE.cardBg;
+  ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = PALETTE.border;
+  ctx.stroke();
+  ctx.restore();
+
+  // Top hairline highlight
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x + 16, y + 1);
+  ctx.lineTo(x + w - 16, y + 1);
+  ctx.strokeStyle = 'rgba(247, 243, 248, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // Panel Header
+  ctx.fillStyle = accentColor;
+  roundRect(ctx, x + 18, y + 20, 5, 24, 2.5);
+  ctx.fill();
+
+  ctx.font = '700 17px sans-serif';
+  ctx.fillStyle = PALETTE.textMain;
+  ctx.fillText(title, x + 32, y + 38);
+
+  ctx.font = '600 11px monospace';
+  ctx.fillStyle = PALETTE.textDim;
+  const subW = ctx.measureText(subtitle).width;
+  ctx.fillText(subtitle, x + w - 18 - subW, y + 36);
+
+  // Divider
+  ctx.fillStyle = 'rgba(190, 145, 190, 0.14)';
+  ctx.fillRect(x + 18, y + 56, w - 36, 1);
+
+  if (!rows.length) {
+    ctx.font = '500 14px sans-serif';
+    ctx.fillStyle = PALETTE.textMuted;
+    ctx.fillText('No eligible users yet.', x + 22, y + 96);
+    return;
+  }
+
+  const startY = y + 70;
+  const rowH = 56;
+  const rowGap = 7;
+
+  rows.slice(0, 10).forEach((entry, idx) => {
+    const ry = startY + idx * (rowH + rowGap);
+    const rx = x + 14;
+    const rw = w - 28;
+    const isTop1 = idx === 0;
+
+    roundRect(ctx, rx, ry, rw, rowH, 11);
+    ctx.fillStyle = isTop1 ? PALETTE.rowTopBg : PALETTE.rowBg;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = isTop1 ? PALETTE.borderPink : 'rgba(190, 145, 190, 0.08)';
+    ctx.stroke();
+
+    // Rank position
+    const rankColor = idx === 0 ? PALETTE.gold : idx === 1 ? PALETTE.silver : idx === 2 ? PALETTE.bronze : PALETTE.textDim;
+    ctx.font = '700 14px monospace';
+    ctx.fillStyle = rankColor;
+    ctx.fillText(`#${idx + 1}`, rx + 12, ry + 33);
+
+    // Avatar Circle
+    const avX = rx + 46;
+    const avY = ry + 11;
+    const avSize = 34;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+
+    if (entry.avatarImg) {
+      ctx.drawImage(entry.avatarImg, avX, avY, avSize, avSize);
+    } else {
+      ctx.fillStyle = 'rgba(240, 107, 203, 0.2)';
+      ctx.fillRect(avX, avY, avSize, avSize);
+      ctx.font = '700 14px sans-serif';
+      ctx.fillStyle = PALETTE.roseLight;
+      const initial = (entry.username?.[0] || 'U').toUpperCase();
+      const iw = ctx.measureText(initial).width;
+      ctx.fillText(initial, avX + (avSize - iw) / 2, avY + 22);
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = isTop1 ? accentColor : 'rgba(247, 243, 248, 0.14)';
+    ctx.stroke();
+
+    // Metric Pill
+    const metricText = formatMetric(entry);
+    ctx.font = '700 13px monospace';
+    const pillPadX = 10;
+    const pillW = Math.max(66, ctx.measureText(metricText).width + pillPadX * 2);
+    const px = rx + rw - pillW - 10;
+    const py = ry + 14;
+    const ph = 28;
+
+    roundRect(ctx, px, py, pillW, ph, 8);
+    ctx.fillStyle = pillBg;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = pillBorder;
+    ctx.stroke();
+
+    ctx.fillStyle = pillTextColor;
+    const mw = ctx.measureText(metricText).width;
+    ctx.fillText(metricText, px + (pillW - mw) / 2, py + 19);
+
+    // Discord Username
+    const nameX = avX + avSize + 12;
+    const maxNameW = Math.max(60, px - nameX - 10);
+    ctx.font = '600 14px sans-serif';
+    ctx.fillStyle = PALETTE.textMain;
+    ctx.fillText(truncateText(ctx, entry.username || `User ${String(entry.user_id).slice(-4)}`, maxNameW), nameX, ry + 33);
+  });
+}
+
+async function resolveLeaderboardEntries(client, rows, checkHiddenFn, sharedUserCache) {
+  const resolved = [];
+
+  for (const row of rows || []) {
+    if (resolved.length >= 10) break;
+    const hidden = await checkHiddenFn(row.user_id);
+    if (hidden) continue;
+
+    let username = `User ${String(row.user_id).slice(-4)}`;
+    let avatarImg = null;
+
+    if (client?.users) {
+      let cached = sharedUserCache.get(row.user_id);
+      if (!cached) {
+        try {
+          const u = await client.users.fetch(row.user_id);
+          const avUrl = u.displayAvatarURL({ extension: 'png', size: 128 });
+          const img = await fetchAvatarImage(avUrl);
+          cached = {
+            username: u.username || u.globalName || username,
+            avatarImg: img
+          };
+        } catch {
+          cached = { username, avatarImg: null };
+        }
+        sharedUserCache.set(row.user_id, cached);
+      }
+      username = cached.username;
+      avatarImg = cached.avatarImg;
+    }
+
+    resolved.push({
+      ...row,
+      username,
+      avatarImg
+    });
+  }
+
+  return resolved;
+}
+
+async function generateLeaderboardImage(client, { countRows = [], valueRows = [], networthRows = [], checkHiddenFn, generatedAt = new Date() }) {
+  const sharedUserCache = new Map();
+  const [resolvedCount, resolvedValue, resolvedNw] = await Promise.all([
+    resolveLeaderboardEntries(client, countRows, checkHiddenFn, sharedUserCache),
+    resolveLeaderboardEntries(client, valueRows, checkHiddenFn, sharedUserCache),
+    resolveLeaderboardEntries(client, networthRows, checkHiddenFn, sharedUserCache)
+  ]);
+
+  const maxEntries = Math.max(resolvedCount.length, resolvedValue.length, resolvedNw.length, 1);
+  const panelY = 92;
+  const panelH = 70 + maxEntries * (56 + 7) + 12;
+  const height = panelY + panelH + 44;
+
+  const canvas = createCanvas(WIDTH, height);
   const ctx = canvas.getContext('2d');
 
-  drawBackdrop(ctx);
+  drawBackdrop(ctx, height);
 
   // Header
-  await drawBrandLogo(ctx, 38, 28, 42);
+  await drawBrandLogo(ctx, 38, 24, 42);
 
-  ctx.font = '800 28px sans-serif';
+  ctx.font = '800 26px sans-serif';
   ctx.fillStyle = PALETTE.textMain;
-  ctx.fillText('secured.cat', 94, 51);
+  ctx.fillText('secured.cat', 92, 46);
 
   ctx.font = '500 13px sans-serif';
   ctx.fillStyle = PALETTE.textMuted;
-  ctx.fillText('Live Operations Leaderboard  •  Accounts Secured & SkyBlock Networth', 94, 71);
+  ctx.fillText('Live Leaderboard  •  Accounts Secured, Total Value & SkyBlock Networth', 92, 66);
 
   // Live Badge top-right
   const badgeW = 148;
   const badgeX = WIDTH - 38 - badgeW;
-  roundRect(ctx, badgeX, 32, badgeW, 34, 17);
+  roundRect(ctx, badgeX, 28, badgeW, 32, 16);
   ctx.fillStyle = PALETTE.roseBg;
   ctx.fill();
   ctx.lineWidth = 1;
@@ -374,44 +369,61 @@ async function generateLeaderboardImage(client, { countRows = [], networthRows =
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.arc(badgeX + 20, 49, 4.5, 0, Math.PI * 2);
+  ctx.arc(badgeX + 20, 44, 4.5, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.emerald;
   ctx.fill();
 
   ctx.font = '700 12px monospace';
   ctx.fillStyle = PALETTE.roseLight;
-  ctx.fillText('LIVE RANKINGS', badgeX + 32, 53);
+  ctx.fillText('LIVE RANKINGS', badgeX + 32, 48);
 
-  const [resolvedCount, resolvedNw] = await Promise.all([
-    resolveLeaderboardEntries(client, countRows, checkHiddenFn),
-    resolveLeaderboardEntries(client, networthRows, checkHiddenFn)
-  ]);
-
-  const panelW = 630;
-  const panelH = 736;
-  const panelY = 98;
+  const padX = 38;
+  const gap = 24;
+  const panelW = Math.floor((WIDTH - padX * 2 - gap * 2) / 3);
 
   drawPanel(
     ctx,
-    38,
+    padX,
     panelY,
     panelW,
     panelH,
-    'Accounts Secured',
-    'TOP 10 SECURERS',
+    'Total Accounts Secured',
+    'TOP 10',
     PALETTE.rose,
+    PALETTE.roseBg,
+    'rgba(240, 107, 203, 0.35)',
+    PALETTE.roseLight,
     resolvedCount,
-    (e) => `${(Number(e.amount) || 0).toLocaleString()} hits`
+    (e) => `${(Number(e.amount) || 0).toLocaleString()}`
   );
 
   drawPanel(
     ctx,
-    38 + panelW + 24,
+    padX + panelW + gap,
     panelY,
     panelW,
     panelH,
-    'SkyBlock Networth',
-    'TOP 10 COINS',
+    'Total Value Secured',
+    'TOP 10',
+    PALETTE.gold,
+    PALETTE.goldBg,
+    'rgba(251, 191, 36, 0.35)',
+    PALETTE.gold,
+    resolvedValue,
+    (e) => `$${Number(e.totalValue || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  );
+
+  drawPanel(
+    ctx,
+    padX + (panelW + gap) * 2,
+    panelY,
+    panelW,
+    panelH,
+    'Total SB Networth Secured',
+    'TOP 10',
+    PALETTE.emerald,
+    PALETTE.emeraldBg,
+    'rgba(52, 211, 153, 0.35)',
     PALETTE.emerald,
     resolvedNw,
     (e) => `${shorten(Number(e.networth) || 0)}`
@@ -420,12 +432,12 @@ async function generateLeaderboardImage(client, { countRows = [], networthRows =
   // Footer
   ctx.font = '500 12px monospace';
   ctx.fillStyle = PALETTE.textDim;
-  const timeStr = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-  ctx.fillText(`secured.cat  •  Synced ${timeStr}`, 40, HEIGHT - 18);
+  ctx.fillText('secured.cat live leaderboard', 38, height - 16);
 
-  const rightFoot = 'Click "Hide me from leaderboard" below to toggle privacy';
+  const timeStr = generatedAt.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const rightFoot = `last updated ${timeStr}`;
   const rfw = ctx.measureText(rightFoot).width;
-  ctx.fillText(rightFoot, WIDTH - 40 - rfw, HEIGHT - 18);
+  ctx.fillText(rightFoot, WIDTH - 38 - rfw, height - 16);
 
   return canvas.toBuffer('image/png');
 }

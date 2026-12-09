@@ -615,7 +615,7 @@ case "leaderboard":
   }
 
   try {
-    const leaderboardEmbed = await generateLeaderboardEmbeds();
+    const leaderboardEmbed = await generateLeaderboardEmbeds(interaction.client);
     const channel = await client.channels.fetch(currentChannelId);
     const sentMessage = await channel.send(leaderboardEmbed);
     await updatemessageid(sentMessage.id, currentChannelId);
