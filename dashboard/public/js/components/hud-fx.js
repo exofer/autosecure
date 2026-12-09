@@ -174,7 +174,7 @@ const HudFx = {
     for (let i = 0; i < titles.length; i++) {
       this.scramble(titles[i], 240);
     }
-    const kpis = root.querySelectorAll('.sc-kpi-value, .stat-value');
+    const kpis = root.querySelectorAll('.sc-kpi-value, .stat-value, .sc-podium-metric');
     for (let i = 0; i < kpis.length; i++) {
       this.countUp(kpis[i], 420);
     }

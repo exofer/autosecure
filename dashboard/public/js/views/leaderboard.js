@@ -136,26 +136,46 @@ const LeaderboardView = {
               </div>
             </section>
           ` : `
-            <!-- Top 3 Architectural Podium -->
+            <!-- Top 3 Architectural Stairs Podium -->
             <section class="sc-lb-podium" aria-label="Top 3 leaders">
               ${podiumOrder.map(entry => {
                 const isFirst = entry.rank === 1;
+                const rankLabel = entry.rank === 1 ? '1ST' : (entry.rank === 2 ? '2ND' : '3RD');
                 return `
-                  <article class="sc-card sc-podium-card is-rank-${entry.rank} ${isFirst ? 'is-first' : ''}">
-                    <div class="sc-podium-top">
-                      <span class="sc-podium-rank">#${entry.rank}</span>
-                      ${isFirst ? `<svg class="sc-ic" width="16" height="16" data-icon-state="active" aria-hidden="true"><use href="/assets/icons/sprite.svg#crown"/></svg>` : ''}
-                    </div>
-                    <div class="sc-podium-identity">
-                      ${this.renderAvatar(entry, isFirst ? 60 : 48)}
-                      <div class="sc-podium-name-row">
-                        <span class="sc-podium-name">${AccountDetailView.escapeHtml(entry.username)}</span>
-                        ${entry.isSelf ? `<span class="sc-self-pill">You</span>` : ''}
+                  <div class="sc-podium-slot is-slot-${entry.rank} ${isFirst ? 'is-first' : ''}">
+                    ${isFirst ? `
+                      <div class="sc-podium-spotlight" aria-hidden="true">
+                        <span class="sc-spotlight-emitter"></span>
+                        <span class="sc-spotlight-cone"></span>
+                        <span class="sc-spotlight-core"></span>
                       </div>
+                    ` : ''}
+                    <article class="sc-card sc-podium-card is-rank-${entry.rank} ${isFirst ? 'is-first sc-hud-beam' : ''}">
+                      <div class="sc-podium-top">
+                        <span class="sc-podium-rank">#${entry.rank} // ${rankLabel}</span>
+                        ${isFirst ? `
+                          <span class="sc-podium-crown" aria-hidden="true">
+                            <svg class="sc-ic" width="17" height="17" data-icon-state="active"><use href="/assets/icons/sprite.svg#crown"/></svg>
+                          </span>
+                        ` : ''}
+                      </div>
+                      <div class="sc-podium-identity">
+                        <div class="sc-podium-avatar-wrap">
+                          ${this.renderAvatar(entry, isFirst ? 64 : 48)}
+                        </div>
+                        <div class="sc-podium-name-row">
+                          <span class="sc-podium-name">${AccountDetailView.escapeHtml(entry.username)}</span>
+                          ${entry.isSelf ? `<span class="sc-self-pill">You</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="sc-podium-metric">${this.formatPrimaryMetric(entry)}</div>
+                      <div class="sc-podium-sub">${this.formatSecondaryMetric(entry)}</div>
+                    </article>
+                    <div class="sc-podium-step" aria-hidden="true">
+                      <span class="sc-step-num">0${entry.rank}</span>
+                      <span class="sc-step-tag">${rankLabel}</span>
                     </div>
-                    <div class="sc-podium-metric">${this.formatPrimaryMetric(entry)}</div>
-                    <div class="sc-podium-sub">${this.formatSecondaryMetric(entry)}</div>
-                  </article>
+                  </div>
                 `;
               }).join('')}
             </section>
