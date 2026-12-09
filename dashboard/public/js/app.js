@@ -178,6 +178,7 @@ const App = {
   },
 
   async navigate(viewKey, params = {}, updateHash = true) {
+    this.closeMobileSidebar();
     if (!this.views[viewKey]) viewKey = 'overview';
     this.currentView = viewKey;
     document.body.classList.toggle('share-standalone', viewKey === 'share');
@@ -502,11 +503,19 @@ const App = {
 
   // Desktop Collapsible Sidebar
   toggleSidebarCollapse() {
+    if (window.innerWidth <= 767) {
+      document.body.classList.toggle('mobile-sidebar-open');
+      return;
+    }
     const sidebar = document.getElementById('main-sidebar');
     if (!sidebar) return;
     const isCollapsed = sidebar.classList.toggle('collapsed');
     document.body.classList.toggle('sidebar-collapsed', isCollapsed);
     localStorage.setItem('sidebar_collapsed', isCollapsed ? 'true' : 'false');
+  },
+
+  closeMobileSidebar() {
+    document.body.classList.remove('mobile-sidebar-open');
   },
 
   // Dynamic Sidebar Nav Filter
