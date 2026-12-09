@@ -137,6 +137,42 @@ function extractSkyblockNetworthCoins(input) {
   return Number(input.networth) || 0;
 }
 
+function isValidMinecraftAccount(ownsmc, username) {
+  if (ownsmc !== undefined && ownsmc !== null && ownsmc !== '') {
+    const o = String(ownsmc).trim().toLowerCase();
+    if (
+      o === 'false' ||
+      o === '0' ||
+      o === 'no' ||
+      o === 'no mc' ||
+      o === 'no minecraft' ||
+      o === 'no minecraft!' ||
+      o === 'none' ||
+      o === 'unknown' ||
+      o === 'n/a' ||
+      o.includes('failed')
+    ) {
+      return false;
+    }
+  }
+
+  const u = String(username || '').trim().toLowerCase();
+  if (
+    u === 'no minecraft!' ||
+    u === 'no minecraft' ||
+    u === 'no mc' ||
+    u === 'unknown' ||
+    u === 'none' ||
+    u === 'n/a' ||
+    u === 'null' ||
+    u === 'undefined'
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Calculate account USD value from account/stats attributes.
  * @param {Object} params
@@ -145,6 +181,8 @@ function extractSkyblockNetworthCoins(input) {
 function calculateAccountValue(params = {}) {
   const {
     username = '',
+    ownsmc,
+    hasMinecraft,
     rank = 'None',
     gifted = 0,
     skyblockNetworth = 0,
@@ -156,11 +194,43 @@ function calculateAccountValue(params = {}) {
     donutPlus = false,
   } = params;
 
+  const cleanUser = String(username || '').trim();
+  const validMc =
+    hasMinecraft !== false &&
+    isValidMinecraftAccount(ownsmc, cleanUser) &&
+    !(hasMinecraft === undefined && ownsmc !== undefined && !ownsmc) &&
+    !(ownsmc !== undefined && !cleanUser);
+
+  if (!validMc || (ownsmc !== undefined && !cleanUser)) {
+    return {
+      totalUsd: 0,
+      breakdown: {
+        startingPrice: 0,
+        threeLetterBonus: 0,
+        rank: 'None',
+        rankValue: 0,
+        giftedCount: 0,
+        giftedValue: 0,
+        skyblockNetworthCoins: 0,
+        skyblockNetworthValue: 0,
+        skyblockSkillsValue: 0,
+        skyblockCatacombsValue: 0,
+        donutDays: 0,
+        donutCoinsMillions: 0,
+        donutPlus: false,
+        donutTotalValue: 0,
+        matchedCapes: [],
+        capesValue: 0,
+        noMinecraft: true,
+      },
+      items: [{ label: 'No Minecraft Account', amount: 0 }],
+    };
+  }
+
   const items = [];
   const baseValue = STARTING_PRICE;
   items.push({ label: 'Starting Price', amount: baseValue });
 
-  const cleanUser = String(username || '').trim();
   const isThreeLetter = cleanUser.length === 3 && /^[a-zA-Z0-9_]{3}$/.test(cleanUser);
   const threeLetterValue = isThreeLetter ? THREE_LETTER_BONUS : 0;
   if (threeLetterValue > 0) {
@@ -287,8 +357,13 @@ function calculateAccountValueFromRecord(account = {}, stats = null, extra = nul
 
   const donut = parsedStats?.donut || null;
 
+  const resolvedUsername = account.username || account.newName || parsedStats?.name || '';
+  const hasMinecraft = Boolean(resolvedUsername) && isValidMinecraftAccount(account.ownsmc, resolvedUsername);
+
   return calculateAccountValue({
-    username: account.username || account.newName || parsedStats?.name || '',
+    username: resolvedUsername,
+    ownsmc: account.ownsmc,
+    hasMinecraft,
     rank,
     gifted,
     skyblockNetworth: parsedStats?.skyblock || account.networth || 0,
