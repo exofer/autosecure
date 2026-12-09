@@ -220,7 +220,10 @@ const LicenseView = {
                         <span class="sc-choice-name">${esc(p.name)}</span>
                         <span class="badge-tag ${isSel ? 'primary' : ''}">${esc(p.badge)}</span>
                       </div>
-                      <div class="sc-choice-price">$${Number(p.priceUsd)}</div>
+                      <div class="sc-choice-price">$${Number(p.priceUsd)}<span class="sc-choice-unit">USD</span></div>
+                      <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);">
+                        ${p.durationDays >= 36500 ? 'One-time payment' : `$${(Number(p.priceUsd) / Math.max(1, Number(p.durationDays || 30))).toFixed(2)}/day`}
+                      </div>
                     </button>
                   `;
                 }).join('')}
@@ -241,9 +244,9 @@ const LicenseView = {
                   </li>
                 `).join('')}
               </ul>
-              <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.createOrder('${esc(selected.id)}')">
-                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                Purchase in Discord
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.openCheckoutModal('${esc(selected.id)}', '${esc(selected.name)}', ${Number(selected.priceUsd)}, {})">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg>
+                Continue to checkout
               </button>
             </aside>
           ` : ''}
@@ -314,9 +317,9 @@ const LicenseView = {
                 `).join('')}
               </ul>
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.createOrder('${esc(selectedPlan.id)}', { durationMonths: ${this.selectedApiMonths} })">
-                  <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                  Purchase in Discord
+                <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.openCheckoutModal('${esc(selectedPlan.id)}', '${esc(selectedPlan.name)} · ${this.selectedApiMonths}mo', ${totalUsd}, { durationMonths: ${this.selectedApiMonths} })">
+                  <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg>
+                  Continue to checkout
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm" style="width:100%;" onclick="App.navigate('api-docs')">
                   <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#code-file"/></svg>
@@ -392,9 +395,9 @@ const LicenseView = {
                   <span>Instant provisioning on Discord approval</span>
                 </li>
               </ul>
-              <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.createOrder('${esc(selectedDur.id)}', { slotCount: ${this.selectedSlotCount} })">
-                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                Purchase in Discord
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="LicenseView.openCheckoutModal('${esc(selectedDur.id)}', '+${this.selectedSlotCount} Bot Slot${this.selectedSlotCount > 1 ? 's' : ''} · ${esc(selectedDur.name)}', ${totalUsd}, { slotCount: ${this.selectedSlotCount} })">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg>
+                Continue to checkout
               </button>
             </aside>
           ` : ''}
@@ -405,6 +408,76 @@ const LicenseView = {
     stage.innerHTML = `${tabsHtml}${bodyHtml}`;
   },
 
+  _checkoutCoin: 'LTC',
+  _checkoutFormat: 'SegWit',
+
+  openCheckoutModal(planId, label, priceUsd, opts = {}) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const coins = ['LTC', 'BTC', 'ETH', 'SOL', 'BNB', 'USDT'];
+
+    Modal.open({
+      title: 'Checkout',
+      bodyHtml: `
+        <div class="sc-checkout-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:600;color:var(--text-main);">${esc(label)}</div>
+              <div style="font-size:0.76rem;color:var(--text-dim);">Instant dashboard &amp; bot provisioning</div>
+            </div>
+            <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--primary);">$${Number(priceUsd).toFixed(2)}</div>
+          </div>
+        </div>
+
+        <div class="sc-checkout-box">
+          <div class="form-label" style="margin-bottom:8px;">Payment method</div>
+          <div class="sc-pill-group" id="sc-checkout-coins">
+            ${coins.map(c => `
+              <button type="button" class="sc-pill-opt ${this._checkoutCoin === c ? 'is-selected' : ''}" onclick="LicenseView._selectCheckoutCoin('${c}')">${c}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="sc-checkout-box" id="sc-checkout-format-box" style="${this._checkoutCoin === 'LTC' || this._checkoutCoin === 'BTC' ? '' : 'display:none;'}">
+          <div class="form-label" style="margin-bottom:8px;">Address format</div>
+          <div class="sc-choice-grid">
+            <button type="button" class="sc-choice-btn ${this._checkoutFormat === 'SegWit' ? 'is-selected' : ''}" id="sc-fmt-segwit" onclick="LicenseView._selectCheckoutFormat('SegWit')">
+              <div class="sc-choice-name">SegWit</div>
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);">ltc1... / bc1...</div>
+            </button>
+            <button type="button" class="sc-choice-btn ${this._checkoutFormat === 'Legacy' ? 'is-selected' : ''}" id="sc-fmt-legacy" onclick="LicenseView._selectCheckoutFormat('Legacy')">
+              <div class="sc-choice-name">Legacy</div>
+              <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);">L... / M... / 1...</div>
+            </button>
+          </div>
+        </div>
+
+        <p class="sc-helper-note">Your order reference is created immediately. Complete payment via our Discord ticket or invoice bot.</p>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick='LicenseView.createOrder(${JSON.stringify(planId)}, ${JSON.stringify(opts)})'>Create invoice</button>
+      `
+    });
+  },
+
+  _selectCheckoutCoin(coin) {
+    this._checkoutCoin = coin;
+    const wrap = document.getElementById('sc-checkout-coins');
+    if (wrap) {
+      wrap.querySelectorAll('.sc-pill-opt').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.textContent.trim() === coin);
+      });
+    }
+    const fmtBox = document.getElementById('sc-checkout-format-box');
+    if (fmtBox) fmtBox.style.display = (coin === 'LTC' || coin === 'BTC') ? '' : 'none';
+  },
+
+  _selectCheckoutFormat(fmt) {
+    this._checkoutFormat = fmt;
+    document.getElementById('sc-fmt-segwit')?.classList.toggle('is-selected', fmt === 'SegWit');
+    document.getElementById('sc-fmt-legacy')?.classList.toggle('is-selected', fmt === 'Legacy');
+  },
+
   async createOrder(planId, opts = {}) {
     try {
       const res = await API.post('/api/license/order', {
@@ -413,10 +486,28 @@ const LicenseView = {
         slotCount: opts.slotCount
       });
       const o = res.data;
-      Toasts.success(`Order ${o.order_ref} created ($${Number(o.amount_usd)}). Redirecting to Discord...`);
-      if (o.discordServer) {
-        window.open(o.discordServer, '_blank', 'noopener');
-      }
+      Modal.open({
+        title: 'Complete Payment',
+        bodyHtml: `
+          <div style="text-align:center;margin-bottom:12px;">
+            <span class="badge-tag warning">Payment pending · ${AccountDetailView.escapeHtml(this._checkoutCoin)}</span>
+            <div style="font-family:var(--font-display);font-size:1.9rem;font-weight:700;color:var(--primary);margin-top:10px;">$${Number(o.amount_usd).toFixed(2)} USD</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">${AccountDetailView.escapeHtml(o.plan_name)}</div>
+          </div>
+          <div class="sc-checkout-box">
+            <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:4px;">Order reference</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <code style="font-family:var(--font-mono);color:var(--primary-blush);font-size:0.95rem;">${AccountDetailView.escapeHtml(o.order_ref)}</code>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('${AccountDetailView.escapeHtml(o.order_ref)}', 'Order Reference')">Copy</button>
+            </div>
+          </div>
+          <p class="sc-helper-note">Paste this order reference into our Discord ticket channel to receive your instant crypto invoice or automatic credit.</p>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-secondary" onclick="Modal.close()">Close</button>
+          ${o.discordServer ? `<a href="${AccountDetailView.escapeHtml(o.discordServer)}" target="_blank" rel="noopener" class="btn btn-primary">Open Discord Server</a>` : ''}
+        `
+      });
     } catch (err) {
       Toasts.error(err.message || 'Failed to create order');
     }

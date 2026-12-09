@@ -1,9 +1,19 @@
-// Bot Fleet & Settings Control Center View Module (synced with Discord /bots)
+// Bot Fleet & Control Deck View Module (Screenshot-Matched Redesign)
 const BotsView = {
   defaultDomain: '',
   selectedBotId: null,
-  activeSettingsTab: 'general',
+  activeSettingsTab: 'bot',
   botSettingsData: null,
+  _openAccordions: new Set(['presence', 'webhook', 'owner', 'security', 'profile', 'minecraft', 'aliases', 'verify_flow', 'verify_channels', 'claims_cfg', 'roles_cfg', 'blacklist', 'modal_user', 'modal_email', 'embed_panel', 'embed_fields']),
+  _templateId: 'bare_logs',
+  _templateGame: 'bedwars',
+  _blacklistTab: 'emails',
+  _interactionsTab: 'buttons',
+  _selectedEmbedType: 'main',
+  _embedsCache: {},
+  _buttonsCache: {},
+  _modalsCache: {},
+  _subusersCache: [],
 
   async render() {
     const container = document.getElementById('view-content');
@@ -15,14 +25,13 @@ const BotsView = {
     container.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot Fleet Manager</span>
+          <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot fleet</span>
           <div style="display:flex;gap:8px;">
             <button class="btn btn-primary btn-sm" onclick="BotsView.openAddBotModal()">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add New Bot
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add bot
             </button>
           </div>
         </div>
-
         <div class="card-body">
           <div id="bots-stats-row" style="margin-bottom:20px;"></div>
           <div id="bots-table-container">
@@ -46,23 +55,26 @@ const BotsView = {
       this.defaultDomain = defaultDomain || '';
 
       statsRow.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;background:rgba(14,10,22,0.72);border:1px solid var(--border-color);border-radius:12px;">
           <div>
-            <span style="color:var(--text-dim);font-size:0.8rem;">Allocated Bot Slots:</span>
-            <span style="font-weight:700;font-size:1.1rem;margin-left:8px;color:${usedSlots >= maxSlots ? '#fbbf24' : '#34d399'};">
-              ${usedSlots} / ${maxSlots} Slots Used
+            <span style="color:var(--text-dim);font-size:0.8rem;">Allocated bot slots:</span>
+            <span style="font-weight:700;font-size:1.1rem;margin-left:8px;color:${usedSlots >= maxSlots ? 'var(--warning)' : '#34d399'};">
+              ${usedSlots} / ${maxSlots} slots used
             </span>
           </div>
-          <span class="badge-tag info">Click any bot row to open full settings</span>
+          <span class="badge-tag">Click any bot to open Control Deck</span>
         </div>
       `;
 
       if (!bots.length) {
         tableContainer.innerHTML = `
-          <div style="text-align:center;padding:40px;color:var(--text-dim);">
-            <svg class="sc-ic" width="48" height="48" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
-            <h4>No bots currently registered</h4>
-            <p style="font-size:0.85rem;margin-top:6px;">Add a Discord bot token to dispatch phishing or securing commands.</p>
+          <div style="text-align:center;padding:48px 20px;color:var(--text-dim);">
+            <svg class="sc-ic" width="44" height="44" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
+            <h4 style="color:var(--text-main);margin-top:10px;">No bots registered</h4>
+            <p style="font-size:0.85rem;margin-top:6px;">Add a Discord bot token to launch your securing and verification bot.</p>
+            <div style="margin-top:16px;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.openAddBotModal()">Add bot</button>
+            </div>
           </div>
         `;
         return;
@@ -77,7 +89,7 @@ const BotsView = {
                 <th>Prefix</th>
                 <th>Domain</th>
                 <th>Server ID</th>
-                <th>Status / Activity</th>
+                <th>Activity</th>
                 <th style="text-align:right;">Actions</th>
               </tr>
             </thead>
@@ -86,25 +98,21 @@ const BotsView = {
                 <tr style="cursor:pointer;" onclick="BotsView.openBotSettings(${b.id})">
                   <td>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <span class="badge-tag primary" style="font-size:0.8rem;">Bot #${b.botnumber || b.id}</span>
+                      <span class="badge-tag primary">Bot #${b.botnumber || b.id}</span>
                       <span style="font-weight:600;color:var(--text-main);">${AccountDetailView.escapeHtml(b.lastsavedname || 'Unnamed Bot')}</span>
                     </div>
                   </td>
                   <td><code>${AccountDetailView.escapeHtml(b.prefix || 'cat')}</code></td>
                   <td>${AccountDetailView.escapeHtml(b.domain || this.defaultDomain || '—')}</td>
                   <td style="font-family:var(--font-mono);font-size:0.75rem;">${AccountDetailView.escapeHtml(b.server_id || 'Global')}</td>
-                  <td>
-                    <span style="font-size:0.8rem;color:var(--text-muted);">${AccountDetailView.escapeHtml(b.activity || 'Playing /help')}</span>
-                  </td>
+                  <td><span style="font-size:0.8rem;color:var(--text-muted);">${AccountDetailView.escapeHtml(b.activity || 'Playing /verify')}</span></td>
                   <td style="text-align:right;" onclick="event.stopPropagation();">
                     <div class="btn-group" style="justify-content:flex-end;">
-                      <button class="btn btn-primary btn-sm" onclick="BotsView.openBotSettings(${b.id})" title="Open Bot Settings">
-                        Settings
-                      </button>
-                      <button class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})" title="Restart Bot" aria-label="Restart Bot">
+                      <button class="btn btn-primary btn-sm" onclick="BotsView.openBotSettings(${b.id})">Control deck</button>
+                      <button class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})" title="Restart bot" aria-label="Restart bot">
                         <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
                       </button>
-                      <button class="btn btn-danger btn-sm" onclick="BotsView.deleteBot(${b.id})" title="Delete Bot" aria-label="Delete Bot">
+                      <button class="btn btn-danger btn-sm" onclick="BotsView.deleteBot(${b.id})" title="Delete bot" aria-label="Delete bot">
                         <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
                       </button>
                     </div>
@@ -120,7 +128,7 @@ const BotsView = {
     }
   },
 
-  async openBotSettings(botId, tab = 'general') {
+  async openBotSettings(botId, tab = 'bot') {
     this.selectedBotId = botId;
     this.activeSettingsTab = tab;
     await this.renderBotSettings(botId);
@@ -137,354 +145,835 @@ const BotsView = {
     this.paintBotSettings();
   },
 
+  toggleAccordion(key) {
+    if (this._openAccordions.has(key)) this._openAccordions.delete(key);
+    else this._openAccordions.add(key);
+    const card = document.querySelector(`[data-acc-key="${key}"]`);
+    if (card) card.classList.toggle('is-open', this._openAccordions.has(key));
+  },
+
   async renderBotSettings(botId) {
     const container = document.getElementById('view-content');
-    container.innerHTML = App.waveDots('Loading bot settings...', 'lg');
+    container.innerHTML = App.waveDots(`Loading Bot #${botId} control deck...`, 'lg');
+
     try {
-      const res = await API.get(`/api/bots/${botId}/settings`);
-      this.botSettingsData = res.data;
+      const [settingsRes, embedsRes, buttonsRes, modalsRes, subusersRes] = await Promise.all([
+        API.get(`/api/bots/${botId}/settings`),
+        API.get('/api/builder/embeds').catch(() => ({ data: {} })),
+        API.get('/api/builder/buttons').catch(() => ({ data: {} })),
+        API.get('/api/builder/modals').catch(() => ({ data: {} })),
+        API.get('/api/builder/subusers').catch(() => ({ data: [] }))
+      ]);
+
+      this.botSettingsData = settingsRes.data;
+      this._embedsCache = embedsRes.data || {};
+      this._buttonsCache = buttonsRes.data || {};
+      this._modalsCache = modalsRes.data || {};
+      this._subusersCache = Array.isArray(subusersRes.data) ? subusersRes.data : [];
+
       this.paintBotSettings();
     } catch (err) {
-      container.innerHTML = `
-        <div class="card"><div class="card-body">
-          <button class="btn btn-secondary btn-sm" onclick="BotsView.backToFleet()">← Back to Bot Fleet</button>
-          <div style="color:var(--danger);margin-top:16px;">${AccountDetailView.escapeHtml(err.message)}</div>
-        </div></div>
-      `;
+      container.innerHTML = `<div class="card"><div class="card-body" style="color:var(--danger);">Failed to load bot settings: ${AccountDetailView.escapeHtml(err.message)}</div></div>`;
     }
+  },
+
+  _acc(key, title, summary, innerHtml) {
+    const isOpen = this._openAccordions.has(key);
+    return `
+      <div class="sc-acc-card ${isOpen ? 'is-open' : ''}" data-acc-key="${key}">
+        <button type="button" class="sc-acc-head" onclick="BotsView.toggleAccordion('${key}')">
+          <div>
+            <div class="sc-acc-title">${title}</div>
+            <div class="sc-acc-sub">${summary}</div>
+          </div>
+          <span class="sc-acc-chevron" aria-hidden="true">
+            <svg class="sc-ic" width="14" height="14"><use href="/assets/icons/sprite.svg#chevron-left"/></svg>
+          </span>
+        </button>
+        <div class="sc-acc-body">${innerHtml}</div>
+      </div>
+    `;
+  },
+
+  _toggleRow(id, label, desc, checked) {
+    return `
+      <div class="sc-setting-row">
+        <div class="sc-setting-info">
+          <div class="sc-setting-label">${label}</div>
+          <div class="sc-setting-desc">${desc}</div>
+        </div>
+        <label class="sc-switch" aria-label="${label}">
+          <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} />
+          <span class="sc-switch-track"></span>
+        </label>
+      </div>
+    `;
+  },
+
+  _inputRow(id, label, desc, value, placeholder = '', type = 'text') {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    return `
+      <div class="sc-setting-row sc-setting-row--col">
+        <div class="sc-setting-info">
+          <div class="sc-setting-label">${label}</div>
+          <div class="sc-setting-desc">${desc}</div>
+        </div>
+        <input type="${type}" id="${id}" class="form-input" value="${esc(value)}" placeholder="${esc(placeholder)}" />
+      </div>
+    `;
   },
 
   paintBotSettings() {
     const container = document.getElementById('view-content');
-    const data = this.botSettingsData;
-    if (!container || !data) return;
-    const b = data.bot;
-    const domains = data.availableDomains || [];
-    const tab = this.activeSettingsTab;
-    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    if (!container || !this.botSettingsData) return;
 
-    const moduleToggles = [
-      ['auto_secure', 'Auto Secure', 'Automatically run securing pipeline on hit'],
-      ['changeprimary', 'Change Primary Alias', 'Swap Microsoft primary email alias'],
-      ['change_ign', 'Change MC IGN', 'Automatically rename Minecraft username'],
-      ['multiplayer', 'Enable Multiplayer', 'Ensure Xbox multiplayer privacy is allowed'],
-      ['oauthapps', 'Remove OAuth Apps', 'Revoke third-party Microsoft OAuth apps'],
-      ['removedevices', 'Remove Devices', 'Remove trusted Microsoft devices'],
-      ['changegamertag', 'Change Gamertag', 'Randomize or update Xbox gamertag'],
-      ['signout', 'Sign Out All', 'Invalidate all active Microsoft sessions'],
-      ['autoquarantine', 'Auto Quarantine', 'Automatically quarantine secured MC accounts'],
-      ['checkban', 'Check Hypixel Ban', 'Check Hypixel ban status during secure'],
-      ['claiming', 'Allow Claiming', 'Allow sub-users to claim secured hits'],
-      ['changedob', 'Change DOB', 'Update Microsoft account date of birth'],
-      ['changename', 'Change MS Name', 'Update Microsoft account display name'],
-      ['changepfp', 'Change MS PFP', 'Update Microsoft account profile picture'],
-      ['changelanguage', 'Change Language', 'Set Microsoft account language'],
-      ['secureifnomc', 'Secure Non-MC', 'Continue securing accounts without Minecraft'],
-      ['addzyger', 'Add 2FA (Zyger)', 'Enroll TOTP authenticator secret key'],
-      ['subscribemail', 'Subscribe Mail', 'Forward incoming emails to webmail center'],
-      ['validateusername', 'Validate Username', 'Verify Minecraft IGN before phishing'],
-      ['exploit', 'Exploit Removal', 'Clear Microsoft recovery exploits'],
-      ['blacklistemails', 'Blacklist Emails', 'Auto-blacklist secured account emails']
+    const { bot, blacklistedUsers = [], blacklistedEmails = [], availableDomains = [] } = this.botSettingsData;
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const botId = bot.id;
+    const bName = esc(bot.lastsavedname || `Bot #${bot.botnumber || botId}`);
+
+    const tabs = [
+      { id: 'bot', label: 'Bot', icon: 'bot-slot' },
+      { id: 'server', label: 'Server', icon: 'server' },
+      { id: 'templates', label: 'Templates', icon: 'layers-grid' },
+      { id: 'autosecure', label: 'AutoSecure', icon: 'shield-check' },
+      { id: 'verification', label: 'Verification', icon: 'check' },
+      { id: 'roles', label: 'Roles & Blacklist', icon: 'lock' },
+      { id: 'modals', label: 'Modals', icon: 'code' },
+      { id: 'users', label: 'Users', icon: 'accounts' },
+      { id: 'interactions', label: 'Interactions', icon: 'sparkles' },
+      { id: 'embeds', label: 'Embeds', icon: 'maximize' }
     ];
 
     container.innerHTML = `
-      <div class="card">
-        <div class="card-header" style="flex-wrap:wrap;gap:12px;">
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="BotsView.backToFleet()">← Bot Fleet</button>
-            <span class="card-title">Bot #${b.botnumber || b.id} — ${esc(b.lastsavedname || 'Control Center')}</span>
-            <span class="badge-tag info">Synced with /bots</span>
+      <div class="sc-bot-header">
+        <button type="button" class="sc-bot-back" onclick="BotsView.backToFleet()">
+          <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#chevron-left"/></svg>
+          Back to bots
+        </button>
+
+        <div class="sc-bot-identity">
+          <div class="sc-bot-avatar">
+            <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})">Restart Bot</button>
-            <button class="btn btn-secondary btn-sm" onclick="BotsView.exportConfig(${b.id})">Export Config</button>
-            <button class="btn btn-danger btn-sm" onclick="BotsView.deleteBot(${b.id}, true)">Delete Bot</button>
+          <div>
+            <div class="sc-bot-title">${bName}</div>
+            <div class="sc-bot-badges">
+              <span class="sc-status-pill-inline">Bot #${bot.botnumber || botId} active</span>
+              <span class="badge-tag">${esc(bot.domain || this.defaultDomain || 'Default domain')}</span>
+              <span class="badge-tag">Prefix: ${esc(bot.prefix || 'cat')}</span>
+            </div>
           </div>
         </div>
 
-        <div class="tabs-header" style="margin-top:14px;flex-wrap:wrap;">
-          <button class="tab-btn ${tab === 'general' ? 'active' : ''}" onclick="BotsView.switchSettingsTab('general')">Bot Identity</button>
-          <button class="tab-btn ${tab === 'autosecure' ? 'active' : ''}" onclick="BotsView.switchSettingsTab('autosecure')">Autosecure &amp; Modules</button>
-          <button class="tab-btn ${tab === 'phisher' ? 'active' : ''}" onclick="BotsView.switchSettingsTab('phisher')">Phisher &amp; Channels</button>
-          <button class="tab-btn ${tab === 'blacklists' ? 'active' : ''}" onclick="BotsView.switchSettingsTab('blacklists')">Blacklists &amp; Claim</button>
+        <!-- Action Toolbar Pill Rail -->
+        <div class="sc-pill-rail">
+          <button type="button" class="sc-rail-btn" onclick="BotsView.restartBot(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg> Restart
+          </button>
+          <button type="button" class="sc-rail-btn is-primary" onclick="BotsView.copyInviteLink()">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg> Invite to server
+          </button>
+          <button type="button" class="sc-rail-btn" onclick="BotsView.openChangeTokenModal(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Change token
+          </button>
+          <button type="button" class="sc-rail-btn" onclick="BotsView.exportConfig(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export config
+          </button>
+          <button type="button" class="sc-rail-btn is-danger" onclick="BotsView.deleteBot(${botId}, true)">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg> Delete
+          </button>
         </div>
 
-        <div class="card-body">
-          <!-- TAB 1: BOT IDENTITY -->
-          <div style="display:${tab === 'general' ? 'block' : 'none'};max-width:780px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
-              <div class="form-group">
-                <label class="form-label">Command Prefix</label>
-                <input type="text" id="bot-set-prefix" class="form-input" value="${esc(b.prefix || 'cat')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Status / Activity</label>
-                <input type="text" id="bot-set-activity" class="form-input" value="${esc(b.activity || '')}" placeholder="Playing /verify" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Primary Server ID</label>
-                <input type="text" id="bot-set-server" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.server_id || '')}" placeholder="Guild ID" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Post-Secure Server ID</label>
-                <input type="text" id="bot-set-postserver" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.postserver || '')}" placeholder="Optional Guild ID" />
-              </div>
+        <!-- 10 Sub-Tab Pill Strip -->
+        <div class="sc-subtab-rail" role="tablist" aria-label="Bot control sections">
+          ${tabs.map(t => `
+            <button type="button" class="sc-subtab-btn ${this.activeSettingsTab === t.id ? 'active' : ''}" role="tab" aria-selected="${this.activeSettingsTab === t.id}" onclick="BotsView.switchSettingsTab('${t.id}')">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#${t.icon}"/></svg>
+              <span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div id="bot-tab-stage">
+        ${this.renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains)}
+      </div>
+    `;
+  },
+
+  renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const botId = bot.id;
+
+    switch (this.activeSettingsTab) {
+      case 'bot':
+        return `
+          <div class="sc-acc-stack">
+            ${this._acc('presence', 'Bot presence & identity', esc(bot.activity || 'Playing /verify'), `
+              ${this._inputRow('bot-cfg-activity', 'Activity status', 'Displayed in the bot Discord profile (e.g. Playing /verify, Watching secured.cat)', bot.activity || '', 'Playing /verify')}
+              ${this._inputRow('bot-cfg-prefix', 'Command prefix', 'Legacy text prefix for commands', bot.prefix || 'cat', 'cat')}
+            `)}
+            ${this._acc('webhook', 'Webhook', bot.webhook ? 'Webhook configured' : 'Not sending anywhere', `
+              ${this._inputRow('bot-cfg-webhook', 'Webhook URL', 'POST request dispatched after each completed secure', bot.webhook || '', 'https://your-webhook-url.com/endpoint')}
+            `)}
+            ${this._acc('owner', 'Ownership & token', bot.hasToken ? `Token ${esc(bot.token)}` : 'No token set', `
+              ${this._inputRow('bot-cfg-token', 'Rotate bot token (optional)', 'Leave blank to keep the active token. Changing restarts the bot.', '', 'MTAxOTk…', 'password')}
+            `)}
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'bot')">Save bot settings</button>
             </div>
-            <div class="form-group">
-              <label class="form-label">Replace Bot Token <span style="color:var(--text-dim);font-weight:400;">(Current: ${esc(b.token || 'None')} — leave blank to keep)</span></label>
-              <input type="password" id="bot-set-token" class="form-input" style="font-family:var(--font-mono);" placeholder="Paste new Discord bot token only if replacing..." autocomplete="off" />
-            </div>
-            <button class="btn btn-primary" onclick="BotsView.saveGeneralSettings(${b.id})">Save &amp; Sync Bot Identity</button>
           </div>
+        `;
 
-          <!-- TAB 2: AUTOSECURE & MODULES -->
-          <div style="display:${tab === 'autosecure' ? 'block' : 'none'};">
-            <h4 style="margin-bottom:12px;">Securing Modules (Ported from /bots → Autosecure)</h4>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:22px;">
-              ${moduleToggles.map(([col, label, desc]) => `
-                <label class="form-checkbox-label" style="padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-subtle);align-items:flex-start;">
-                  <input type="checkbox" class="bot-mod-toggle" data-col="${col}" ${b[col] ? 'checked' : ''} style="margin-top:3px;" />
-                  <span>
-                    <strong style="display:block;font-size:0.84rem;">${label}</strong>
-                    <span style="font-size:0.74rem;color:var(--text-dim);">${desc}</span>
-                  </span>
-                </label>
-              `).join('')}
+      case 'server':
+        return `
+          <div class="sc-acc-stack">
+            ${this._acc('presence', 'Primary server & OAuth', bot.server_id ? `Guild ${esc(bot.server_id)}` : 'Global scope', `
+              ${this._inputRow('bot-cfg-server', 'Primary Server ID', 'Discord Guild ID where slash commands and auto-setup operate', bot.server_id || '', 'Guild ID')}
+              ${this._inputRow('bot-cfg-oauth', 'OAuth invite / fallback link', 'Custom Discord invite or OAuth2 link', bot.oauth_link || '', 'https://discord.com/oauth2/...')}
+              <div class="sc-setting-row">
+                <div class="sc-setting-info">
+                  <div class="sc-setting-label">Invite bot to server</div>
+                  <div class="sc-setting-desc">Copy or open the Discord OAuth2 invite link for this bot.</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.copyInviteLink()">Copy invite URL</button>
+              </div>
+            `)}
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'server')">Save server settings</button>
             </div>
+          </div>
+        `;
 
-            <h4 style="margin-bottom:12px;">Profile &amp; Post-Secure Configuration</h4>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px;">
-              <div class="form-group">
-                <label class="form-label">Email Domain</label>
-                <select id="bot-set-domain" class="form-select">
-                  ${[...new Set([b.domain, ...domains].filter(Boolean))].map(d => `<option value="${esc(d)}" ${b.domain === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+      case 'templates':
+        return this.renderTemplatesTab(bot);
+
+      case 'autosecure':
+        return `
+          <div class="sc-acc-stack">
+            ${this._toggleRow('bot-cfg-autosecure', 'AutoSecure', 'Automatically secure accounts after verification. When disabled, account info is fetched without modifications.', bot.auto_secure !== 0)}
+
+            ${this._acc('security', 'Security', `${bot.addzyger ? '2FA on' : '2FA off'} · ${bot.signout ? 'signs out' : 'keeps sessions'}`, `
+              ${this._toggleRow('bot-cfg-addzyger', 'Enable 2FA', 'Set up two-factor authentication (TOTP) on secured account', bot.addzyger === 1)}
+              ${this._toggleRow('bot-cfg-signout', 'Sign out sessions', 'Sign out all existing Microsoft sessions', bot.signout === 1)}
+              ${this._toggleRow('bot-cfg-exploit', 'Remove Windows exploit keys', 'Revoke Windows Hello / exploit keys', bot.exploit === 1)}
+              ${this._toggleRow('bot-cfg-oauthapps', 'Remove OAuth apps', 'Revoke connected third-party OAuth applications', bot.oauthapps === 1)}
+              ${this._toggleRow('bot-cfg-devices', 'Remove devices', 'Remove registered Microsoft devices', bot.removedevices === 1)}
+              ${this._toggleRow('bot-cfg-quarantine', 'Auto-quarantine', 'Quarantine accounts automatically after securing', bot.autoquarantine === 1)}
+              ${this._toggleRow('bot-cfg-subscribemail', 'Subscribe mail', 'Read inbox and register notifications during secure', bot.subscribemail === 1)}
+            `)}
+
+            ${this._acc('profile', 'Profile', `${bot.changename ? 'Name on' : 'Name off'} · ${bot.changelanguage ? 'language on' : 'language off'}`, `
+              ${this._toggleRow('bot-cfg-changename', 'Change name', 'Randomize or update account display name', bot.changename === 1)}
+              ${this._toggleRow('bot-cfg-changedob', 'Change date of birth', 'Update account date of birth', bot.changedob === 1)}
+              ${this._toggleRow('bot-cfg-changepfp', 'Change profile picture', 'Update Microsoft avatar image', bot.changepfp === 1)}
+              ${this._toggleRow('bot-cfg-changelanguage', 'Change language', 'Update account language preference', bot.changelanguage === 1)}
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding-top:4px;">
+                ${this._inputRow('bot-cfg-name', 'Custom name', 'Blank uses random', bot.name || '', 'Random')}
+                ${this._inputRow('bot-cfg-dob', 'Custom DOB', 'YYYY-MM-DD or blank for random', bot.dob || '', '1999-05-14')}
+                ${this._inputRow('bot-cfg-language', 'Language / Region', 'e.g. en-US', bot.language || '', 'en-US')}
+                ${this._inputRow('bot-cfg-pfp', 'Custom avatar URL', 'Direct image URL', bot.pfp || '', 'https://example.com/avatar.png')}
+              </div>
+            `)}
+
+            ${this._acc('minecraft', 'Minecraft & Xbox', `${bot.change_ign ? 'IGN change on' : 'IGN unchanged'} · ${bot.changegamertag ? 'Gamertag on' : 'Gamertag off'}`, `
+              ${this._toggleRow('bot-cfg-changeign', 'Change IGN', 'Change Minecraft username after securing', bot.change_ign === 1)}
+              ${this._toggleRow('bot-cfg-secureifnomc', 'Secure without Minecraft', 'Secure accounts even if Minecraft is not owned', bot.secureifnomc === 1)}
+              ${this._toggleRow('bot-cfg-checkban', 'Hypixel ban check', 'Check Hypixel ban status after securing', bot.checkban === 1)}
+              ${this._toggleRow('bot-cfg-gamertag', 'Change Xbox Gamertag', 'Randomize or update Xbox Gamertag', bot.changegamertag === 1)}
+              ${this._toggleRow('bot-cfg-multiplayer', 'Disable Xbox multiplayer', 'Disable multiplayer permissions on Xbox', bot.multiplayer === 1)}
+            `)}
+
+            ${this._acc('aliases', 'Email & Aliases', `Domain: ${esc(bot.domain || this.defaultDomain || 'default')}`, `
+              ${this._toggleRow('bot-cfg-changeprimary', 'Swap primary alias', 'Add and switch primary security email alias', bot.changeprimary !== 0)}
+              <div class="sc-setting-row sc-setting-row--col">
+                <div class="sc-setting-info">
+                  <div class="sc-setting-label">Security email domain</div>
+                  <div class="sc-setting-desc">Domain used when generating security email aliases</div>
+                </div>
+                <select id="bot-cfg-domain" class="form-select">
+                  ${(availableDomains.length ? availableDomains : [this.defaultDomain || '']).filter(Boolean).map(d => `
+                    <option value="${esc(d)}" ${(bot.domain || this.defaultDomain) === d ? 'selected' : ''}>${esc(d)}</option>
+                  `).join('')}
                 </select>
               </div>
-              <div class="form-group">
-                <label class="form-label">After Secure Action</label>
-                <input type="text" id="bot-set-aftersecure" class="form-input" value="${esc(b.aftersecure || 'nothing')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Hit Ping</label>
-                <input type="text" id="bot-set-ping" class="form-input" value="${esc(b.ping || '@everyone')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Language</label>
-                <input type="text" id="bot-set-language" class="form-input" value="${esc(b.language || '')}" placeholder="en-US" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Custom Name</label>
-                <input type="text" id="bot-set-name" class="form-input" value="${esc(b.name || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Custom DOB</label>
-                <input type="text" id="bot-set-dob" class="form-input" value="${esc(b.dob || '')}" placeholder="YYYY-MM-DD" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Custom PFP URL</label>
-                <input type="text" id="bot-set-pfp" class="form-input" value="${esc(b.pfp || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Webhook URL</label>
-                <input type="text" id="bot-set-webhook" class="form-input" value="${esc(b.webhook || '')}" />
-              </div>
-            </div>
-            <button class="btn btn-primary" onclick="BotsView.saveAutosecureSettings(${b.id})">Save &amp; Sync Autosecure Modules</button>
-          </div>
+              ${this._inputRow('bot-cfg-aftersecure', 'Post-secure action', 'Optional script or note executed after secure', bot.aftersecure || '', 'Optional')}
+            `)}
 
-          <!-- TAB 3: PHISHER & CHANNELS -->
-          <div style="display:${tab === 'phisher' ? 'block' : 'none'};max-width:820px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
-              <div class="form-group">
-                <label class="form-label">Verification Mode</label>
-                <select id="bot-set-vertype" class="form-select">
-                  <option value="0" ${Number(b.verification_type) === 0 ? 'selected' : ''}>0 — Standard (Email / OTP)</option>
-                  <option value="1" ${Number(b.verification_type) === 1 ? 'selected' : ''}>1 — OAuth Link</option>
-                  <option value="2" ${Number(b.verification_type) === 2 ? 'selected' : ''}>2 — Split Verification</option>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'autosecure')">Save AutoSecure settings</button>
+            </div>
+          </div>
+        `;
+
+      case 'verification':
+        return `
+          <div class="sc-acc-stack">
+            ${this._acc('verify_flow', 'Verification flow', 'Mode & claiming access', `
+              ${this._toggleRow('bot-cfg-claiming', 'Claims enabled', 'Allow authorized users to claim verified accounts', bot.claiming !== 0)}
+              ${this._toggleRow('bot-cfg-validateuser', 'Validate username', 'Require valid Minecraft username during verification', bot.validateusername !== 0)}
+              <div class="sc-setting-row sc-setting-row--col">
+                <div class="sc-setting-info">
+                  <div class="sc-setting-label">Verification mode</div>
+                  <div class="sc-setting-desc">Choose between sequential Username -> Email -> OTP or Email-only</div>
+                </div>
+                <select id="bot-cfg-vtype" class="form-select">
+                  <option value="0" ${Number(bot.verification_type) === 0 ? 'selected' : ''}>0 — Username + Email + OTP</option>
+                  <option value="1" ${Number(bot.verification_type) === 1 ? 'selected' : ''}>1 — Email + OTP Only</option>
                 </select>
               </div>
-              <div class="form-group">
-                <label class="form-label">OAuth Link</label>
-                <input type="text" id="bot-set-oauth" class="form-input" value="${esc(b.oauth_link || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Logs Channel ID</label>
-                <input type="text" id="bot-set-logs-ch" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.logs_channel || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Notification Channel ID</label>
-                <input type="text" id="bot-set-notif-ch" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.notification_channel || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Hits Channel ID</label>
-                <input type="text" id="bot-set-hits-ch" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.hits_channel || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Users Channel ID</label>
-                <input type="text" id="bot-set-users-ch" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.users_channel || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">High Value Channel ID</label>
-                <input type="text" id="bot-set-hv-ch" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.high_value_channel || '')}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">High Value Threshold (Coins)</label>
-                <input type="number" id="bot-set-hv-thresh" class="form-input" value="${Number(b.high_value_threshold ?? 500000000)}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Claim Role ID</label>
-                <input type="text" id="bot-set-claim-role" class="form-input" style="font-family:var(--font-mono);" value="${esc(b.claim_role || '')}" placeholder="Discord Role ID for /claim" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Verify Message</label>
-              <textarea id="bot-set-verifymsg" class="form-textarea" style="height:80px;">${esc(b.verifymsg || '')}</textarea>
-            </div>
-            <button class="btn btn-primary" onclick="BotsView.savePhisherSettings(${b.id})">Save &amp; Sync Phisher Config</button>
-          </div>
+              ${this._inputRow('bot-cfg-verifymsg', 'Verification embed message', 'Optional override body for the verification message', bot.verifymsg || '', 'Click Verify below to link your Minecraft account')}
+            `)}
 
-          <!-- TAB 4: BLACKLISTS, CLAIM & DESIGNER LINKS -->
-          <div style="display:${tab === 'blacklists' ? 'block' : 'none'};">
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('builder',{tab:'embeds'})">Edit Embeds</button>
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('builder',{tab:'buttons'})">Edit Buttons</button>
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('builder',{tab:'modals'})">Edit Modals</button>
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('builder',{tab:'presets'})">Edit Presets</button>
-              <button class="btn btn-secondary btn-sm" onclick="App.navigate('builder',{tab:'subusers'})">Manage Claim / Sub-Users (${data.claimUsers.length})</button>
-            </div>
+            ${this._acc('verify_channels', 'Channels (Verification, Logging & Claims)', 'Channel IDs for live bot routing', `
+              ${this._inputRow('bot-cfg-notifch', 'Verify / Notification channel ID', 'Where verification embeds and hit images are routed', bot.notification_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-logsch', 'Logs channel ID', 'Full verification logs', bot.logs_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-hitsch', 'Hits channel ID', 'Successful secured account hits', bot.hits_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-usersch', 'Users / Claims channel ID', 'Claimable verified accounts', bot.users_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-hvch', 'High-value channel ID', 'Accounts above threshold are posted here', bot.high_value_channel || '', 'Channel ID')}
+            `)}
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
-              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-subtle);">
-                <h4 style="margin-bottom:10px;">Blacklisted Users (${data.blacklistedUsers.length})</h4>
-                <div style="display:flex;gap:8px;margin-bottom:12px;">
-                  <input type="text" id="bl-user-input" class="form-input" placeholder="Discord User ID" style="font-family:var(--font-mono);" />
-                  <button class="btn btn-primary btn-sm" onclick="BotsView.addBlacklistedUser(${b.id})">Add</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">
-                  ${data.blacklistedUsers.length ? data.blacklistedUsers.map(u => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);">
-                      <code style="font-size:0.8rem;">${esc(u.user_id)}</code>
-                      <button class="btn btn-danger btn-sm" onclick="BotsView.removeBlacklistedUser(${b.id}, '${esc(u.user_id)}')">Remove</button>
-                    </div>
-                  `).join('') : '<span style="font-size:0.8rem;color:var(--text-dim);">No blacklisted users.</span>'}
-                </div>
-              </div>
-
-              <div style="padding:16px;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-subtle);">
-                <h4 style="margin-bottom:10px;">Blacklisted Emails (${data.blacklistedEmails.length})</h4>
-                <div style="display:flex;gap:8px;margin-bottom:12px;">
-                  <input type="email" id="bl-email-input" class="form-input" placeholder="email@example.com" />
-                  <button class="btn btn-primary btn-sm" onclick="BotsView.addBlacklistedEmail(${b.id})">Add</button>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;">
-                  ${data.blacklistedEmails.length ? data.blacklistedEmails.map(e => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:var(--bg-subtle);">
-                      <code style="font-size:0.8rem;">${esc(e.email)}</code>
-                      <button class="btn btn-danger btn-sm" onclick="BotsView.removeBlacklistedEmail(${b.id}, '${esc(e.email)}')">Remove</button>
-                    </div>
-                  `).join('') : '<span style="font-size:0.8rem;color:var(--text-dim);">No blacklisted emails.</span>'}
-                </div>
-              </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'verification')">Save verification settings</button>
             </div>
           </div>
+        `;
+
+      case 'roles':
+        return `
+          <div class="sc-acc-stack">
+            ${this._acc('roles_cfg', 'Verification & claim roles', bot.claim_role ? `Claim role ${esc(bot.claim_role)}` : 'Default permissions', `
+              ${this._inputRow('bot-cfg-claimrole', 'Claim role ID', 'Discord Role ID required to claim secured accounts', bot.claim_role || '', 'Role ID')}
+              ${this._inputRow('bot-cfg-ping', 'Claim ping', 'Mention string sent when a claimable hit arrives (e.g. @everyone or <@&roleId>)', bot.ping || '', '@everyone')}
+              ${this._inputRow('bot-cfg-hvthresh', 'High-value threshold ($USD)', 'Accounts valued at or above this amount route to the high-value channel', bot.high_value_threshold ?? 0, '50', 'number')}
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveSettings(${botId}, 'roles')">Save role settings</button>
+              </div>
+            `)}
+
+            ${this._acc('blacklist', 'Blacklist', `${blacklistedEmails.length} emails · ${blacklistedUsers.length} users`, `
+              <div class="sc-toggle-row" style="margin-bottom:8px;">
+                <button type="button" class="sc-pill-opt ${this._blacklistTab === 'emails' ? 'is-selected' : ''}" onclick="BotsView._blacklistTab='emails';BotsView.paintBotSettings()">Emails (${blacklistedEmails.length})</button>
+                <button type="button" class="sc-pill-opt ${this._blacklistTab === 'users' ? 'is-selected' : ''}" onclick="BotsView._blacklistTab='users';BotsView.paintBotSettings()">Users (${blacklistedUsers.length})</button>
+              </div>
+              ${this._blacklistTab === 'emails' ? `
+                ${this._toggleRow('bot-cfg-bl-emails', 'Enable email blacklisting', 'Block verification attempts from blacklisted email addresses', bot.blacklistemails === 1)}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="email" id="bot-bl-email-input" class="form-input" style="flex:1;min-width:200px;" placeholder="email@example.com" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.addBlacklistEmail(${botId})">Add</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${blacklistedEmails.length ? blacklistedEmails.map(e => `
+                    <span class="badge-tag danger" style="display:inline-flex;align-items:center;gap:6px;">
+                      ${esc(e.email)}
+                      <button type="button" style="background:none;border:none;color:inherit;cursor:pointer;" onclick="BotsView.removeBlacklistEmail(${botId}, '${esc(e.email)}')">&times;</button>
+                    </span>
+                  `).join('') : '<span style="font-size:0.78rem;color:var(--text-dim);">No blacklisted emails</span>'}
+                </div>
+              ` : `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="bot-bl-user-input" class="form-input" style="flex:1;min-width:200px;" placeholder="Discord User ID" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.addBlacklistUser(${botId})">Add</button>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${blacklistedUsers.length ? blacklistedUsers.map(u => `
+                    <span class="badge-tag danger" style="display:inline-flex;align-items:center;gap:6px;">
+                      ${esc(u.user_id)}
+                      <button type="button" style="background:none;border:none;color:inherit;cursor:pointer;" onclick="BotsView.removeBlacklistUser(${botId}, '${esc(u.user_id)}')">&times;</button>
+                    </span>
+                  `).join('') : '<span style="font-size:0.78rem;color:var(--text-dim);">No blacklisted users</span>'}
+                </div>
+              `}
+            `)}
+          </div>
+        `;
+
+      case 'modals':
+        return this.renderModalsTab();
+
+      case 'users':
+        return this.renderUsersTab();
+
+      case 'interactions':
+        return this.renderInteractionsTab();
+
+      case 'embeds':
+        return this.renderEmbedsTab();
+
+      default:
+        return '';
+    }
+  },
+
+  renderTemplatesTab(bot) {
+    const templates = [
+      {
+        id: 'bare_logs',
+        name: 'Bare Logs',
+        desc: 'Private logs, hits, and claims only. No verify message. Use when community lives on another server.',
+        roles: ['Admin', 'Staff', 'Claimer (hidden)'],
+        channels: ['logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'high-value']
+      },
+      {
+        id: 'bare_server',
+        name: 'Bare Server',
+        desc: 'Community chat, voice, rules, giveaways, and a verify embed. No private log channels.',
+        roles: ['Admin', 'Staff', 'Verified'],
+        channels: ['verify', 'rules', 'announcements', 'general', 'party-up', 'giveaways']
+      },
+      {
+        id: 'logs_server',
+        name: 'Logs + Server',
+        desc: 'Full community channels plus private logs. @everyone only sees verify until verified.',
+        roles: ['Admin', 'Staff', 'Verified', 'Claimer (hidden)'],
+        channels: ['verify', 'rules', 'general', 'logs', 'logs-censored', 'hits', 'claims']
+      },
+      {
+        id: 'verify_desk',
+        name: 'Verify Desk',
+        desc: 'Verify embed plus private logs, hits, and claims. No community chat.',
+        roles: ['Admin', 'Staff', 'Claimer (hidden)'],
+        channels: ['verify', 'logs', 'logs-censored', 'hits', 'claims']
+      }
+    ];
+    const activeTpl = templates.find(t => t.id === this._templateId) || templates[0];
+    const games = [
+      { id: 'bedwars', label: 'Bedwars' },
+      { id: 'skyblock', label: 'Skyblock' },
+      { id: 'donutsmp', label: 'DonutSMP' }
+    ];
+
+    return `
+      <div class="sc-acc-stack">
+        <div class="sc-choice-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+          ${templates.map(t => `
+            <button type="button" class="sc-choice-btn ${this._templateId === t.id ? 'is-selected' : ''}" onclick="BotsView._templateId='${t.id}';BotsView.paintBotSettings()">
+              <div class="sc-choice-name">${t.name}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.45;">${t.desc}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="sc-pill-group">
+          ${games.map(g => `
+            <button type="button" class="sc-pill-opt ${this._templateGame === g.id ? 'is-selected' : ''}" onclick="BotsView._templateGame='${g.id}';BotsView.paintBotSettings()">${g.label}</button>
+          `).join('')}
+        </div>
+
+        <div class="sc-card sc-detail-section">
+          <span class="sc-micro-label">TEMPLATE PREVIEW // ${activeTpl.name.toUpperCase()} · ${this._templateGame.toUpperCase()}</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px;">
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Roles to provision</div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;">
+                ${activeTpl.roles.map(r => `<li>&bull; ${r}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Channels to wire</div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-family:var(--font-mono);">
+                ${activeTpl.channels.map(c => `<li># ${c}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <p class="sc-helper-note" style="margin-top:12px;">
+            Run <code>/autosetup</code> inside your Discord server (ID: <code>${AccountDetailView.escapeHtml(bot.server_id || 'not set')}</code>) to create these channels and roles automatically.
+          </p>
         </div>
       </div>
     `;
   },
 
-  async saveGeneralSettings(botId) {
-    try {
-      const payload = {
-        prefix: document.getElementById('bot-set-prefix')?.value.trim() || 'cat',
-        activity: document.getElementById('bot-set-activity')?.value.trim() || '',
-        server_id: document.getElementById('bot-set-server')?.value.trim() || '',
-        postserver: document.getElementById('bot-set-postserver')?.value.trim() || ''
-      };
-      const newToken = document.getElementById('bot-set-token')?.value.trim();
-      if (newToken) payload.token = newToken;
+  renderModalsTab() {
+    const modalDefs = [
+      { key: 'modal_user', type: 'username', title: 'Username modal', defTitle: 'Enter Minecraft Username', defLabel: 'Username', defPlaceholder: 'Enter your username...' },
+      { key: 'modal_email', type: 'email', title: 'Email modal', defTitle: 'Enter Microsoft Email', defLabel: 'Email', defPlaceholder: 'Enter your email...' },
+      { key: 'modal_code', type: 'code', title: 'Code modal', defTitle: 'Enter Verification Code', defLabel: 'Verification Code', defPlaceholder: 'Enter the 6-7 digit code...' },
+      { key: 'modal_phone', type: 'phone', title: 'Phone last 4 modal', defTitle: 'Phone Verification', defLabel: 'Last 4 digits (ending in %KNOWN_DIGITS%)', defPlaceholder: 'XX%KNOWN_DIGITS%' }
+    ];
 
+    return `
+      <div class="sc-acc-stack">
+        ${modalDefs.map(m => {
+          const cur = this._modalsCache[m.type] || {};
+          return this._acc(m.key, m.title, cur.title || m.defTitle, `
+            ${this._inputRow(`modal-title-${m.type}`, 'Modal title', 'Discord popup header', cur.title || m.defTitle, m.defTitle)}
+            ${this._inputRow(`modal-label-${m.type}`, 'Field label', 'Input label inside modal', cur.label || m.defLabel, m.defLabel)}
+            ${this._inputRow(`modal-ph-${m.type}`, 'Field placeholder', 'Placeholder text shown before typing', cur.placeholder || m.defPlaceholder, m.defPlaceholder)}
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveModal('${m.type}')">Save ${m.title.toLowerCase()}</button>
+            </div>
+          `);
+        }).join('')}
+      </div>
+    `;
+  },
+
+  async saveModal(type) {
+    const title = document.getElementById(`modal-title-${type}`)?.value || '';
+    const label = document.getElementById(`modal-label-${type}`)?.value || '';
+    const placeholder = document.getElementById(`modal-ph-${type}`)?.value || '';
+    try {
+      await API.post('/api/builder/modals', { type, modal: { title, label, placeholder } });
+      this._modalsCache[type] = { title, label, placeholder };
+      Toasts.success(`Saved ${type} modal`);
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save modal');
+    }
+  },
+
+  renderUsersTab() {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    return `
+      <div class="sc-acc-stack">
+        ${this._acc('presence', 'Bot sub-users & claimers', `${this._subusersCache.length} added`, `
+          <form onsubmit="BotsView.addSubuser(); return false;" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="bot-subuser-id" class="form-input" style="flex:1;min-width:200px;" placeholder="Discord User ID to grant access" required />
+            <button type="submit" class="btn btn-primary btn-sm">Add user</button>
+          </form>
+          ${this._subusersCache.length ? `
+            <div class="sc-info-rows" style="margin-top:8px;">
+              ${this._subusersCache.map(u => `
+                <div class="sc-info-row">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    ${u.avatarUrl ? `<img src="${esc(u.avatarUrl)}" width="28" height="28" style="border-radius:50%;" alt="" />` : ''}
+                    <div>
+                      <div class="sc-info-val">${esc(u.displayName || u.username || u.child)}</div>
+                      <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-dim);">${esc(u.child)} · Split: ${Number(u.split || 0)}%</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.removeSubuser('${esc(u.child)}')">Remove</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p style="font-size:0.82rem;color:var(--text-dim);padding:12px 0;">No sub-users added yet.</p>'}
+        `)}
+      </div>
+    `;
+  },
+
+  async addSubuser() {
+    const child = document.getElementById('bot-subuser-id')?.value.trim() || '';
+    if (!child) return;
+    try {
+      await API.post('/api/builder/subusers', { child });
+      Toasts.success('Sub-user added');
+      const res = await API.get('/api/builder/subusers');
+      this._subusersCache = Array.isArray(res.data) ? res.data : [];
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to add user');
+    }
+  },
+
+  async removeSubuser(child) {
+    try {
+      await API.delete(`/api/builder/subusers/${encodeURIComponent(child)}`);
+      Toasts.success('Sub-user removed');
+      this._subusersCache = this._subusersCache.filter(u => u.child !== child);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to remove user');
+    }
+  },
+
+  renderInteractionsTab() {
+    const buttonDefs = [
+      { type: 'tfa', name: '2FA', defLabel: '2FA', defEmoji: '🔑', defStyle: 2 },
+      { type: 'extra_info', name: 'Extra Info', defLabel: 'Extra Info', defEmoji: 'ℹ️', defStyle: 1 },
+      { type: 'mc_info', name: 'MC Info', defLabel: 'MC Info', defEmoji: '🎮', defStyle: 1 },
+      { type: 'copy', name: 'Copy', defLabel: 'Copy', defEmoji: '✅', defStyle: 3 },
+      { type: 'mail', name: 'Mail', defLabel: 'Mail', defEmoji: '📧', defStyle: 1 },
+      { type: 'logs', name: 'Logs', defLabel: 'Logs', defEmoji: '📄', defStyle: 2 }
+    ];
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+
+    return `
+      <div class="sc-acc-stack">
+        ${buttonDefs.map(b => {
+          const cur = this._buttonsCache[b.type] || {};
+          const styleVal = cur.style ?? b.defStyle;
+          return `
+            <div class="sc-card sc-detail-section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <span class="badge-tag primary">${b.name}</span>
+                <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">ID: ${b.type}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+                <div>
+                  <label class="form-label" for="btn-lbl-${b.type}">Label</label>
+                  <input type="text" id="btn-lbl-${b.type}" class="form-input" value="${esc(cur.label || b.defLabel)}" />
+                </div>
+                <div>
+                  <label class="form-label" for="btn-emj-${b.type}">Emoji</label>
+                  <input type="text" id="btn-emj-${b.type}" class="form-input" value="${esc(cur.emoji || b.defEmoji)}" />
+                </div>
+                <div>
+                  <label class="form-label" for="btn-sty-${b.type}">Style</label>
+                  <select id="btn-sty-${b.type}" class="form-select">
+                    <option value="1" ${Number(styleVal) === 1 ? 'selected' : ''}>Primary (Blurple)</option>
+                    <option value="2" ${Number(styleVal) === 2 ? 'selected' : ''}>Secondary (Grey)</option>
+                    <option value="3" ${Number(styleVal) === 3 ? 'selected' : ''}>Success (Green)</option>
+                    <option value="4" ${Number(styleVal) === 4 ? 'selected' : ''}>Danger (Red)</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveButton('${b.type}')">Save button</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  async saveButton(type) {
+    const label = document.getElementById(`btn-lbl-${type}`)?.value || '';
+    const emoji = document.getElementById(`btn-emj-${type}`)?.value || '';
+    const style = parseInt(document.getElementById(`btn-sty-${type}`)?.value || '1', 10);
+    try {
+      await API.post('/api/builder/buttons', { type, button: { label, emoji, style } });
+      this._buttonsCache[type] = { label, emoji, style };
+      Toasts.success(`Saved ${type} button`);
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save button');
+    }
+  },
+
+  renderEmbedsTab() {
+    const groups = [
+      { title: 'Success', items: [{ id: 'main', label: 'Secure Success' }, { id: 'verified', label: 'Verification Success' }, { id: 'claims', label: 'Claims Embed' }] },
+      { title: 'Verification', items: [{ id: 'verify', label: 'Verification' }, { id: 'otp', label: 'Verification OTP' }, { id: 'auth', label: 'Auth App' }, { id: 'last4', label: 'Phone Last 4' }] },
+      { title: 'Status', items: [{ id: 'processing', label: 'Processing' }, { id: 'welcome', label: 'Welcome' }] },
+      { title: 'Errors', items: [{ id: 'error', label: 'General Error' }, { id: 'invalid_otp', label: 'Invalid OTP' }, { id: 'no_mc', label: 'No Minecraft' }] }
+    ];
+    const placeholders = ['%USERNAME%', '%EMAIL%', '%SECURITY_EMAIL%', '%SECRET_KEY%', '%PASSWORD%', '%RECOVERY_CODE%', '%METHOD%', '%CAPES%', '%HYPIXEL_RANK%', '%HYPIXEL_LEVEL%', '%HYPIXEL_NETWORTH%', '%VALUE%', '%BOT_NAME%', '%TIME_TAKEN%'];
+    const cur = this._embedsCache[this._selectedEmbedType] || {};
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const colorHex = cur.color ? `#${String(cur.color).replace(/^#/, '')}` : '#df6fc0';
+
+    return `
+      <div class="sc-embed-studio">
+        <aside class="sc-embed-nav" aria-label="Embed templates">
+          ${groups.map(g => `
+            <div class="sc-embed-nav-group">${g.title}</div>
+            ${g.items.map(it => `
+              <button type="button" class="sc-embed-nav-item ${this._selectedEmbedType === it.id ? 'active' : ''}" onclick="BotsView._selectedEmbedType='${it.id}';BotsView.paintBotSettings()">${it.label}</button>
+            `).join('')}
+          `).join('')}
+        </aside>
+
+        <div class="sc-acc-stack">
+          ${this._acc('embed_panel', 'Panel content', `Editing ${this._selectedEmbedType}`, `
+            <div class="sc-setting-row">
+              <div class="sc-setting-info">
+                <div class="sc-setting-label">Embed color</div>
+                <div class="sc-setting-desc">Accent stripe on the Discord embed</div>
+              </div>
+              <input type="color" id="emb-color" value="${esc(colorHex)}" oninput="BotsView.updateEmbedPreview()" style="width:44px;height:34px;border:none;background:none;cursor:pointer;" />
+            </div>
+            ${this._inputRow('emb-title', 'Title', 'Supports placeholders like %TIME_TAKEN%', cur.title || 'Secured · %TIME_TAKEN%s', 'Embed title')}
+            <div class="sc-setting-row sc-setting-row--col">
+              <div class="sc-setting-info">
+                <div class="sc-setting-label">Description</div>
+                <div class="sc-setting-desc">Supports Discord markdown and placeholders</div>
+              </div>
+              <textarea id="emb-desc" class="form-textarea" rows="4" oninput="BotsView.updateEmbedPreview()">${esc(cur.description || '')}</textarea>
+            </div>
+            ${this._inputRow('emb-footer', 'Footer text', 'Shown at the bottom of the embed', cur.footer?.text || '%BOT_NAME%', '%BOT_NAME%')}
+          `)}
+
+          ${this._acc('embed_fields', 'Available placeholders', 'Click any chip to copy', `
+            <div class="sc-placeholder-chips">
+              ${placeholders.map(ph => `
+                <button type="button" class="sc-ph-chip" onclick="API.copyText('${ph}', 'Placeholder')">${ph}</button>
+              `).join('')}
+            </div>
+          `)}
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-primary" onclick="BotsView.saveEmbed()">Save template</button>
+          </div>
+        </div>
+
+        <aside class="sc-discord-preview" aria-label="Live Discord preview">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span class="sc-micro-label">LIVE PREVIEW</span>
+          </div>
+          <div class="sc-discord-embed" id="sc-live-embed-box" style="border-left-color:${esc(colorHex)};">
+            <div id="sc-prev-title" style="font-weight:700;color:#ffffff;">${esc(cur.title || 'Secured · 12.4s')}</div>
+            <div id="sc-prev-desc" style="color:#dbdee1;white-space:pre-wrap;">${esc(cur.description || 'Account secured for %USERNAME%')}</div>
+            <div id="sc-prev-footer" style="font-size:0.72rem;color:#949ba4;margin-top:4px;">${esc(cur.footer?.text || 'secured.cat')}</div>
+          </div>
+        </aside>
+      </div>
+    `;
+  },
+
+  updateEmbedPreview() {
+    const color = document.getElementById('emb-color')?.value || '#df6fc0';
+    const title = document.getElementById('emb-title')?.value || '';
+    const desc = document.getElementById('emb-desc')?.value || '';
+    const footer = document.getElementById('emb-footer')?.value || '';
+    const box = document.getElementById('sc-live-embed-box');
+    if (box) box.style.borderLeftColor = color;
+    const tEl = document.getElementById('sc-prev-title');
+    if (tEl) tEl.textContent = title || 'Untitled';
+    const dEl = document.getElementById('sc-prev-desc');
+    if (dEl) dEl.textContent = desc || '';
+    const fEl = document.getElementById('sc-prev-footer');
+    if (fEl) fEl.textContent = footer || '';
+  },
+
+  async saveEmbed() {
+    const type = this._selectedEmbedType;
+    const color = (document.getElementById('emb-color')?.value || '#df6fc0').replace(/^#/, '');
+    const title = document.getElementById('emb-title')?.value || '';
+    const description = document.getElementById('emb-desc')?.value || '';
+    const footerText = document.getElementById('emb-footer')?.value || '';
+    const existing = this._embedsCache[type] || {};
+    const payload = { ...existing, color, title, description, footer: { ...(existing.footer || {}), text: footerText } };
+
+    try {
+      await API.post('/api/builder/embeds', { type, embed: payload });
+      this._embedsCache[type] = payload;
+      Toasts.success(`Saved ${type} embed template`);
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save embed');
+    }
+  },
+
+  copyInviteLink() {
+    const bot = this.botSettingsData?.bot;
+    if (bot?.oauth_link) {
+      API.copyText(bot.oauth_link, 'Invite URL');
+      return;
+    }
+    Toasts.info('Set an OAuth invite link in the Server tab or copy your bot Client ID from Discord Developer Portal.');
+  },
+
+  openChangeTokenModal(botId) {
+    Modal.open({
+      title: `Update Token · Bot #${botId}`,
+      bodyHtml: `
+        <div class="form-group">
+          <label class="form-label" for="modal-new-bot-token">New Discord Bot Token</label>
+          <input type="password" id="modal-new-bot-token" class="form-input" placeholder="Paste new bot token" autocomplete="off" required />
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="BotsView.submitNewToken(${botId})">Update &amp; Restart</button>
+      `
+    });
+  },
+
+  async submitNewToken(botId) {
+    const token = document.getElementById('modal-new-bot-token')?.value.trim() || '';
+    if (!token) return Toasts.warning('Token is required');
+    try {
+      const res = await API.put(`/api/bots/${botId}/settings`, { token });
+      Modal.close();
+      Toasts.success(res.message || 'Token updated');
+      this.renderBotSettings(botId);
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async saveSettings(botId, section) {
+    const val = (id) => document.getElementById(id)?.value?.trim();
+    const chk = (id) => Boolean(document.getElementById(id)?.checked);
+    const payload = {};
+
+    if (section === 'bot') {
+      payload.activity = val('bot-cfg-activity') || '';
+      payload.prefix = val('bot-cfg-prefix') || 'cat';
+      payload.webhook = val('bot-cfg-webhook') || '';
+      const tok = val('bot-cfg-token');
+      if (tok) payload.token = tok;
+    } else if (section === 'server') {
+      payload.server_id = val('bot-cfg-server') || '';
+      payload.oauth_link = val('bot-cfg-oauth') || '';
+    } else if (section === 'autosecure') {
+      payload.auto_secure = chk('bot-cfg-autosecure');
+      payload.addzyger = chk('bot-cfg-addzyger');
+      payload.signout = chk('bot-cfg-signout');
+      payload.exploit = chk('bot-cfg-exploit');
+      payload.oauthapps = chk('bot-cfg-oauthapps');
+      payload.removedevices = chk('bot-cfg-devices');
+      payload.autoquarantine = chk('bot-cfg-quarantine');
+      payload.subscribemail = chk('bot-cfg-subscribemail');
+      payload.changename = chk('bot-cfg-changename');
+      payload.changedob = chk('bot-cfg-changedob');
+      payload.changepfp = chk('bot-cfg-changepfp');
+      payload.changelanguage = chk('bot-cfg-changelanguage');
+      payload.name = val('bot-cfg-name') || '';
+      payload.dob = val('bot-cfg-dob') || '';
+      payload.language = val('bot-cfg-language') || '';
+      payload.pfp = val('bot-cfg-pfp') || '';
+      payload.change_ign = chk('bot-cfg-changeign');
+      payload.secureifnomc = chk('bot-cfg-secureifnomc');
+      payload.checkban = chk('bot-cfg-checkban');
+      payload.changegamertag = chk('bot-cfg-gamertag');
+      payload.multiplayer = chk('bot-cfg-multiplayer');
+      payload.changeprimary = chk('bot-cfg-changeprimary');
+      payload.domain = val('bot-cfg-domain') || '';
+      payload.aftersecure = val('bot-cfg-aftersecure') || '';
+    } else if (section === 'verification') {
+      payload.claiming = chk('bot-cfg-claiming');
+      payload.validateusername = chk('bot-cfg-validateuser');
+      payload.verification_type = parseInt(val('bot-cfg-vtype') || '0', 10);
+      payload.verifymsg = val('bot-cfg-verifymsg') || '';
+      payload.notification_channel = val('bot-cfg-notifch') || '';
+      payload.logs_channel = val('bot-cfg-logsch') || '';
+      payload.hits_channel = val('bot-cfg-hitsch') || '';
+      payload.users_channel = val('bot-cfg-usersch') || '';
+      payload.high_value_channel = val('bot-cfg-hvch') || '';
+    } else if (section === 'roles') {
+      payload.claim_role = val('bot-cfg-claimrole') || '';
+      payload.ping = val('bot-cfg-ping') || '';
+      payload.high_value_threshold = parseInt(val('bot-cfg-hvthresh') || '0', 10) || 0;
+    }
+
+    try {
       const res = await API.put(`/api/bots/${botId}/settings`, payload);
-      Toasts.success(res.message || 'Bot identity saved & synced');
+      Toasts.success(res.message || 'Settings saved and synced to live bot!');
       await this.renderBotSettings(botId);
     } catch (err) {
       Toasts.error(err.message);
     }
   },
 
-  async saveAutosecureSettings(botId) {
-    try {
-      const payload = {
-        domain: document.getElementById('bot-set-domain')?.value || '',
-        aftersecure: document.getElementById('bot-set-aftersecure')?.value.trim() || 'nothing',
-        ping: document.getElementById('bot-set-ping')?.value.trim() || '@everyone',
-        language: document.getElementById('bot-set-language')?.value.trim() || '',
-        name: document.getElementById('bot-set-name')?.value.trim() || '',
-        dob: document.getElementById('bot-set-dob')?.value.trim() || '',
-        pfp: document.getElementById('bot-set-pfp')?.value.trim() || '',
-        webhook: document.getElementById('bot-set-webhook')?.value.trim() || ''
-      };
-      document.querySelectorAll('.bot-mod-toggle').forEach(cb => {
-        payload[cb.getAttribute('data-col')] = cb.checked ? 1 : 0;
-      });
-      const res = await API.put(`/api/bots/${botId}/settings`, payload);
-      Toasts.success(res.message || 'Autosecure modules saved & synced');
-      await this.renderBotSettings(botId);
-    } catch (err) {
-      Toasts.error(err.message);
-    }
-  },
-
-  async savePhisherSettings(botId) {
-    try {
-      const payload = {
-        verification_type: Number(document.getElementById('bot-set-vertype')?.value || 0),
-        oauth_link: document.getElementById('bot-set-oauth')?.value.trim() || '',
-        logs_channel: document.getElementById('bot-set-logs-ch')?.value.trim() || '',
-        notification_channel: document.getElementById('bot-set-notif-ch')?.value.trim() || '',
-        hits_channel: document.getElementById('bot-set-hits-ch')?.value.trim() || '',
-        users_channel: document.getElementById('bot-set-users-ch')?.value.trim() || '',
-        high_value_channel: document.getElementById('bot-set-hv-ch')?.value.trim() || '',
-        high_value_threshold: Number(document.getElementById('bot-set-hv-thresh')?.value || 500000000),
-        claim_role: document.getElementById('bot-set-claim-role')?.value.trim() || '',
-        verifymsg: document.getElementById('bot-set-verifymsg')?.value || ''
-      };
-      const res = await API.put(`/api/bots/${botId}/settings`, payload);
-      Toasts.success(res.message || 'Phisher & channels saved & synced');
-      await this.renderBotSettings(botId);
-    } catch (err) {
-      Toasts.error(err.message);
-    }
-  },
-
-  async addBlacklistedUser(botId) {
-    const userId = document.getElementById('bl-user-input')?.value.trim();
-    if (!userId) return Toasts.warning('Enter a Discord User ID');
+  async addBlacklistUser(botId) {
+    const userId = document.getElementById('bot-bl-user-input')?.value.trim() || '';
+    if (!userId) return Toasts.warning('Enter a Discord user ID');
     try {
       await API.post(`/api/bots/${botId}/blacklist/users`, { userId });
-      Toasts.success('User blacklisted');
+      Toasts.success(`Blacklisted user ${userId}`);
       await this.renderBotSettings(botId);
     } catch (err) { Toasts.error(err.message); }
   },
 
-  async removeBlacklistedUser(botId, userId) {
+  async removeBlacklistUser(botId, targetId) {
     try {
-      await API.delete(`/api/bots/${botId}/blacklist/users/${encodeURIComponent(userId)}`);
+      await API.delete(`/api/bots/${botId}/blacklist/users/${encodeURIComponent(targetId)}`);
       Toasts.success('User removed from blacklist');
       await this.renderBotSettings(botId);
     } catch (err) { Toasts.error(err.message); }
   },
 
-  async addBlacklistedEmail(botId) {
-    const email = document.getElementById('bl-email-input')?.value.trim();
+  async addBlacklistEmail(botId) {
+    const email = document.getElementById('bot-bl-email-input')?.value.trim() || '';
     if (!email) return Toasts.warning('Enter an email address');
     try {
       await API.post(`/api/bots/${botId}/blacklist/emails`, { email });
-      Toasts.success('Email blacklisted');
+      Toasts.success(`Blacklisted email ${email}`);
       await this.renderBotSettings(botId);
     } catch (err) { Toasts.error(err.message); }
   },
 
-  async removeBlacklistedEmail(botId, email) {
+  async removeBlacklistEmail(botId, email) {
     try {
       await API.delete(`/api/bots/${botId}/blacklist/emails?email=${encodeURIComponent(email)}`);
       Toasts.success('Email removed from blacklist');
@@ -570,7 +1059,7 @@ const BotsView = {
       Modal.open({
         title: `Bot Configuration #${botId}`,
         bodyHtml: `
-          <pre style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:0.75rem;color:#34d399;max-height:400px;overflow:auto;">${jsonStr}</pre>
+          <pre style="background:var(--bg-input);padding:14px;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:0.75rem;color:#34d399;max-height:400px;overflow:auto;">${AccountDetailView.escapeHtml(jsonStr)}</pre>
         `,
         footerHtml: `
           <button type="button" class="btn btn-secondary" onclick="API.copyText(\`${jsonStr.replace(/`/g, '\\`')}\`, 'Config JSON')">Copy JSON</button>

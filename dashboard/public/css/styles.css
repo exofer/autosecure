@@ -7100,3 +7100,469 @@ h1, h2, h3,
   }
 }
 
+/* ==========================================================================
+   Bot Control Deck, Accordion Settings & Embed Studio (Screenshot Redesign)
+   ========================================================================== */
+.sc-bot-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sc-bot-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.sc-bot-back:hover {
+  color: var(--primary);
+}
+
+.sc-bot-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sc-bot-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.sc-bot-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.sc-bot-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.sc-status-pill-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.30);
+  color: #34d399;
+}
+
+.sc-status-pill-inline::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* Action Toolbar Pill Rail */
+.sc-pill-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  background: rgba(8, 6, 14, 0.86);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+}
+
+.sc-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.sc-rail-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary-border);
+}
+
+.sc-rail-btn:active {
+  transform: scale(0.97);
+}
+
+.sc-rail-btn.is-primary {
+  background: var(--primary);
+  color: #030206;
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+.sc-rail-btn.is-danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.32);
+  color: #fca5a5;
+}
+
+.sc-rail-btn.is-active {
+  background: var(--primary);
+  color: #030206;
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Sub-Tab Scrollable Pill Strip */
+.sc-subtab-rail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 6px 8px;
+  background: rgba(8, 6, 14, 0.86);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  scrollbar-width: none;
+}
+
+.sc-subtab-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.sc-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.79rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.sc-subtab-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sc-subtab-btn.active {
+  background: var(--primary);
+  color: #030206;
+  font-weight: 600;
+  box-shadow: 0 0 16px -4px var(--primary-glow);
+}
+
+/* Collapsible Accordion Section Cards */
+.sc-acc-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-acc-card {
+  background: rgba(8, 6, 14, 0.82);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+
+.sc-acc-card.is-open {
+  border-color: rgba(223, 111, 192, 0.28);
+}
+
+.sc-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, rgba(223, 111, 192, 0.08) 0%, rgba(12, 9, 18, 0.4) 100%);
+  border: none;
+  border-bottom: 1px solid transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+}
+
+.sc-acc-card.is-open .sc-acc-head {
+  border-bottom-color: var(--border-color);
+}
+
+.sc-acc-title {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.sc-acc-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sc-acc-chevron {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: transform 180ms ease;
+  flex-shrink: 0;
+}
+
+.sc-acc-card:not(.is-open) .sc-acc-chevron {
+  transform: rotate(180deg);
+}
+
+.sc-acc-card:not(.is-open) .sc-acc-body {
+  display: none;
+}
+
+.sc-acc-body {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Individual Setting Rows inside Accordions */
+.sc-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  background: rgba(14, 10, 22, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+}
+
+.sc-setting-row--col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.sc-setting-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.sc-setting-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.sc-setting-desc {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* Pill Option Selector (e.g. Sequential / Combined) */
+.sc-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.sc-pill-opt {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.sc-pill-opt:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sc-pill-opt.is-selected {
+  background: var(--primary);
+  color: #030206;
+  font-weight: 600;
+}
+
+/* Embed Studio Split-Pane */
+.sc-embed-studio {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) minmax(300px, 380px);
+  gap: 14px;
+  align-items: start;
+}
+
+.sc-embed-nav {
+  background: rgba(8, 6, 14, 0.82);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.sc-embed-nav-group {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary-blush);
+  padding: 8px 8px 4px;
+}
+
+.sc-embed-nav-item {
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.sc-embed-nav-item:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.sc-embed-nav-item.active {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.sc-discord-preview {
+  background: #1e1f22;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 14px;
+  position: sticky;
+  top: 72px;
+}
+
+.sc-discord-embed {
+  background: #2b2d31;
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.83rem;
+}
+
+.sc-placeholder-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.sc-ph-chip {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--primary-blush);
+  cursor: pointer;
+}
+
+.sc-ph-chip:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Crypto Checkout & Invoice Modal */
+.sc-checkout-box {
+  background: rgba(14, 10, 22, 0.78);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.sc-qr-frame {
+  background: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  width: fit-content;
+  margin: 10px auto;
+}
+
+@media (max-width: 1120px) {
+  .sc-embed-studio {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .sc-discord-preview {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .sc-embed-studio {
+    grid-template-columns: 1fr;
+  }
+  .sc-setting-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
