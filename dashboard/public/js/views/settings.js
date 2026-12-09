@@ -300,8 +300,67 @@ const SettingsView = {
             </div>
           `}
         </section>
+
+        <section class="sc-card sc-settings-card" aria-label="Change password">
+          <div class="sc-settings-card-head">
+            <h2 class="sc-micro-label">PASSWORD</h2>
+            <p class="sc-settings-desc">Update your dashboard login password (6–128 characters).</p>
+          </div>
+          <form onsubmit="SettingsView.changePassword(); return false;" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="form-label" for="account-current-password">Current password</label>
+              <input type="password" id="account-current-password" class="form-input" autocomplete="current-password" placeholder="Enter current password" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label class="form-label" for="account-new-password">New password</label>
+                <input type="password" id="account-new-password" class="form-input" autocomplete="new-password" minlength="6" maxlength="128" placeholder="At least 6 characters" required />
+              </div>
+              <div>
+                <label class="form-label" for="account-confirm-password">Confirm new password</label>
+                <input type="password" id="account-confirm-password" class="form-input" autocomplete="new-password" minlength="6" maxlength="128" placeholder="Re-enter new password" required />
+              </div>
+            </div>
+            <div>
+              <button type="submit" id="btn-change-password" class="btn btn-primary btn-sm">Update password</button>
+            </div>
+          </form>
+        </section>
       </div>
     `;
+  },
+
+  async changePassword() {
+    const curEl = document.getElementById('account-current-password');
+    const newEl = document.getElementById('account-new-password');
+    const confEl = document.getElementById('account-confirm-password');
+    const btn = document.getElementById('btn-change-password');
+
+    const currentPassword = curEl ? curEl.value : '';
+    const newPassword = newEl ? newEl.value : '';
+    const confirmPassword = confEl ? confEl.value : '';
+
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      Toasts.error('New password must be 6–128 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      Toasts.error('New passwords do not match.');
+      return;
+    }
+
+    App.buttonLoading(btn, 'Updating...');
+    try {
+      await API.post('/api/auth/change-password', { currentPassword, newPassword });
+      if (curEl) curEl.value = '';
+      if (newEl) newEl.value = '';
+      if (confEl) confEl.value = '';
+      Toasts.success('Password updated.');
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to update password');
+    } finally {
+      App.buttonReset(btn);
+    }
   },
 
   async linkDiscord() {

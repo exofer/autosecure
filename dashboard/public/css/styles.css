@@ -4379,13 +4379,18 @@ body.auth-locked .sc-sidebar {
   display: none !important;
 }
 
+.sc-mobile-sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .sc-mobile-bar,
   .sc-mobile-drawer {
     display: none !important;
   }
 
-  .sc-sidebar {
+  .sc-sidebar,
+  .sc-sidebar.collapsed {
     display: flex !important;
     width: 58px;
     z-index: 85;
@@ -4427,7 +4432,8 @@ body.auth-locked .sc-sidebar {
     padding: 10px 6px;
   }
 
-  body.mobile-sidebar-open .sc-sidebar {
+  body.mobile-sidebar-open .sc-sidebar,
+  body.mobile-sidebar-open .sc-sidebar.collapsed {
     width: 248px;
     box-shadow: 12px 0 36px rgba(0, 0, 0, 0.72);
   }
@@ -4462,10 +4468,6 @@ body.auth-locked .sc-sidebar {
   body.mobile-sidebar-open .sc-mobile-sidebar-backdrop {
     display: block;
   }
-}
-
-.sc-mobile-sidebar-backdrop {
-  display: none;
 }
 
 .sc-nav-subgroup {

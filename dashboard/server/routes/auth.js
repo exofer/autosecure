@@ -129,6 +129,37 @@ router.get('/me', authMiddleware, (req, res) => {
   res.json({ success: true, user: req.user });
 });
 
+// Change account password
+router.post('/change-password', authRateLimit, authMiddleware, (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    const newPass = String(newPassword || '');
+
+    if (newPass.length < 6 || newPass.length > 128) {
+      return res.status(400).json({ success: false, error: 'New password must be 6–128 characters.' });
+    }
+
+    const userRow = get('SELECT * FROM dashboard_users WHERE id = ?', [req.user.id]);
+    if (!userRow) {
+      return res.status(404).json({ success: false, error: 'Account not found.' });
+    }
+
+    if (userRow.password_hash) {
+      const curPass = String(currentPassword || '');
+      if (!curPass || !verifyPasscode(curPass, userRow.password_hash)) {
+        return res.status(401).json({ success: false, error: 'Current password is incorrect.' });
+      }
+    }
+
+    const nextHash = hashPasscode(newPass);
+    run('UPDATE dashboard_users SET password_hash = ? WHERE id = ?', [nextHash, userRow.id]);
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Elevate current session to Admin using master password from config.json
 router.post('/admin-unlock', masterRateLimit, authMiddleware, (req, res) => {
   try {

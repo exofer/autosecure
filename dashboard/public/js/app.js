@@ -263,7 +263,8 @@ const App = {
     }
 
     const content = document.getElementById('view-content');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const isMobile = window.innerWidth <= 767;
+    window.scrollTo({ top: 0, behavior: isMobile ? 'auto' : 'smooth' });
 
     const renderView = async () => {
       switch (viewKey) {
@@ -328,7 +329,7 @@ const App = {
     };
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-reduced-motion') === 'true';
-    if (document.startViewTransition && !reduceMotion && content) {
+    if (document.startViewTransition && !reduceMotion && !isMobile && content) {
       try {
         const vt = document.startViewTransition(renderView);
         await vt.updateCallbackDone;

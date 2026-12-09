@@ -96,7 +96,7 @@ const HudFx = {
   },
 
   scramble(el, duration = 260) {
-    if (!el || this.isReduced()) return;
+    if (!el || this.isReduced() || window.innerWidth <= 767) return;
     const finalText = (el.getAttribute('data-final-text') || el.textContent || '').trim();
     if (!finalText || finalText.length > 48) return;
 
