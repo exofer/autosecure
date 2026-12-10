@@ -80,23 +80,10 @@
           <span class="sc-nav-text">Leaderboard</span>
         </button>
 
-        <div class="sc-nav-section">
-          <button type="button" class="sc-nav-link nav-item" data-view="builder" onclick="App.navigate('builder', { tab: 'embeds' })" data-tooltip="Discord">
-            <svg class="sc-ic" width="17" height="17" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-            <span class="sc-nav-text">Discord</span>
-          </button>
-          <div class="sc-nav-sublist">
-            <div class="sc-nav-subgroup">Designer</div>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-embeds" onclick="App.navigate('builder', { tab: 'embeds' })">Embed Designer</button>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-buttons" onclick="App.navigate('builder', { tab: 'buttons' })">Button Designer</button>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-modals" onclick="App.navigate('builder', { tab: 'modals' })">Modal Designer</button>
-            <div class="sc-nav-subgroup">Phisher</div>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-phisher" onclick="App.navigate('builder', { tab: 'phisher' })">Phisher Config</button>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-presets" onclick="App.navigate('builder', { tab: 'presets' })">Presets</button>
-            <button type="button" class="sc-nav-sublink" data-subview="builder-subusers" onclick="App.navigate('builder', { tab: 'subusers' })">Team / Sub-Users</button>
-            <button type="button" class="sc-nav-sublink" data-subview="bots" onclick="App.navigate('bots')">Bot Fleet</button>
-          </div>
-        </div>
+        <button type="button" class="sc-nav-link nav-item" data-view="bots" onclick="App.navigate('bots')" data-tooltip="Bots">
+          <svg class="sc-ic" width="17" height="17" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
+          <span class="sc-nav-text">Bots</span>
+        </button>
 
         <div class="sc-nav-section">
           <button type="button" class="sc-nav-link nav-item" data-view="license" onclick="App.navigate('license')" data-tooltip="Purchase">
@@ -117,7 +104,6 @@
           <div class="sc-nav-sublist">
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'account' })">Account &amp; Discord</button>
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'sessions' })">Sessions</button>
-            <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'apikeys' })">API Keys</button>
             <button type="button" class="sc-nav-sublink" onclick="App.navigate('settings', { tab: 'appearance' })">Appearance</button>
             <button type="button" class="sc-nav-sublink" id="nav-item-admin" style="display:none;" data-subview="admin" onclick="App.navigate('admin')">Admin Panel</button>
           </div>
@@ -176,26 +162,8 @@
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="leaderboard" onclick="App.navigate('leaderboard')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#leaderboard"/></svg> Leaderboard
         </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-embeds" onclick="App.navigate('builder', { tab: 'embeds' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#maximize"/></svg> Embed Designer
-        </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-buttons" onclick="App.navigate('builder', { tab: 'buttons' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Button Designer
-        </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-modals" onclick="App.navigate('builder', { tab: 'modals' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#code"/></svg> Modal Designer
-        </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-phisher" onclick="App.navigate('builder', { tab: 'phisher' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#incognito"/></svg> Phisher Config
-        </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-presets" onclick="App.navigate('builder', { tab: 'presets' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#bookmark"/></svg> Presets
-        </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-subview="builder-subusers" onclick="App.navigate('builder', { tab: 'subusers' })">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#accounts"/></svg> Team / Sub-Users
-        </button>
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="bots" onclick="App.navigate('bots')">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot Fleet
+          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bots
         </button>
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="license" onclick="App.navigate('license')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#purchase"/></svg> Purchase

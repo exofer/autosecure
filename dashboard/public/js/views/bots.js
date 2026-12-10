@@ -13,6 +13,7 @@ const BotsView = {
   _embedsCache: {},
   _buttonsCache: {},
   _modalsCache: {},
+  _presetsCache: [],
   _subusersCache: [],
 
   async render() {
@@ -160,11 +161,12 @@ const BotsView = {
     container.innerHTML = App.waveDots(`Loading Bot #${botId} control deck...`, 'lg');
 
     try {
-      const [settingsRes, embedsRes, buttonsRes, modalsRes, subusersRes] = await Promise.all([
+      const [settingsRes, embedsRes, buttonsRes, modalsRes, presetsRes, subusersRes] = await Promise.all([
         API.get(`/api/bots/${botId}/settings`),
         API.get('/api/builder/embeds').catch(() => ({ data: {} })),
         API.get('/api/builder/buttons').catch(() => ({ data: {} })),
         API.get('/api/builder/modals').catch(() => ({ data: {} })),
+        API.get('/api/builder/presets').catch(() => ({ data: [] })),
         API.get('/api/builder/subusers').catch(() => ({ data: [] }))
       ]);
 
@@ -172,6 +174,7 @@ const BotsView = {
       this._embedsCache = embedsRes.data || {};
       this._buttonsCache = buttonsRes.data || {};
       this._modalsCache = modalsRes.data || {};
+      this._presetsCache = Array.isArray(presetsRes.data) ? presetsRes.data : [];
       this._subusersCache = Array.isArray(subusersRes.data) ? subusersRes.data : [];
 
       this.paintBotSettings();
@@ -587,16 +590,71 @@ const BotsView = {
             Run <code>/autosetup</code> inside your Discord server (ID: <code>${AccountDetailView.escapeHtml(bot.server_id || 'not set')}</code>) to create these channels and roles automatically.
           </p>
         </div>
+
+        ${this._acc('dm_presets', 'DM & Embed Presets', `${this._presetsCache.length} saved`, `
+          <form onsubmit="BotsView.createPreset(); return false;" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:grid;grid-template-columns:1fr 90px;gap:10px;">
+              <input type="text" id="bot-preset-name" class="form-input" placeholder="Preset name (e.g. Warning)" required />
+              <input type="color" id="bot-preset-color" value="#df6fc0" style="width:100%;height:42px;border:1px solid var(--border-color);border-radius:6px;background:var(--bg-input);cursor:pointer;" />
+            </div>
+            <input type="text" id="bot-preset-title" class="form-input" placeholder="Embed title" required />
+            <textarea id="bot-preset-desc" class="form-textarea" rows="3" placeholder="Embed description"></textarea>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">Create preset</button>
+            </div>
+          </form>
+          ${this._presetsCache.length ? `
+            <div class="sc-info-rows" style="margin-top:10px;">
+              ${this._presetsCache.map(pr => `
+                <div class="sc-info-row">
+                  <div>
+                    <div class="sc-info-val">${AccountDetailView.escapeHtml(pr.name || pr.id)}</div>
+                    <div style="font-size:0.74rem;color:var(--text-dim);">${AccountDetailView.escapeHtml(pr.embed?.title || '')}</div>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.deletePreset('${AccountDetailView.escapeHtml(pr.id || pr.name)}')">Delete</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="sc-helper-note">No presets saved yet.</p>'}
+        `)}
       </div>
     `;
   },
 
+  async createPreset() {
+    const name = document.getElementById('bot-preset-name')?.value.trim() || '';
+    const color = (document.getElementById('bot-preset-color')?.value || '#df6fc0').replace(/^#/, '');
+    const title = document.getElementById('bot-preset-title')?.value.trim() || '';
+    const description = document.getElementById('bot-preset-desc')?.value.trim() || '';
+    if (!name || !title) return Toasts.warning('Preset name and title are required');
+    try {
+      await API.post('/api/builder/presets', { name, embed: { color, title, description } });
+      Toasts.success(`Preset "${name}" saved`);
+      const res = await API.get('/api/builder/presets').catch(() => ({ data: [] }));
+      this._presetsCache = Array.isArray(res.data) ? res.data : [];
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save preset');
+    }
+  },
+
+  async deletePreset(id) {
+    try {
+      await API.delete(`/api/builder/presets/${encodeURIComponent(id)}`);
+      Toasts.success('Preset deleted');
+      this._presetsCache = this._presetsCache.filter(p => (p.id || p.name) !== id);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to delete preset');
+    }
+  },
+
   renderModalsTab() {
     const modalDefs = [
-      { key: 'modal_user', type: 'username', title: 'Username modal', defTitle: 'Enter Minecraft Username', defLabel: 'Username', defPlaceholder: 'Enter your username...' },
-      { key: 'modal_email', type: 'email', title: 'Email modal', defTitle: 'Enter Microsoft Email', defLabel: 'Email', defPlaceholder: 'Enter your email...' },
-      { key: 'modal_code', type: 'code', title: 'Code modal', defTitle: 'Enter Verification Code', defLabel: 'Verification Code', defPlaceholder: 'Enter the 6-7 digit code...' },
-      { key: 'modal_phone', type: 'phone', title: 'Phone last 4 modal', defTitle: 'Phone Verification', defLabel: 'Last 4 digits (ending in %KNOWN_DIGITS%)', defPlaceholder: 'XX%KNOWN_DIGITS%' }
+      { key: 'modal_user', type: 'main', title: 'Main verification modal', defTitle: 'Minecraft Verification', defLabel: 'Minecraft Username', defPlaceholder: 'Enter your IGN...' },
+      { key: 'modal_email', type: 'sec', title: 'Security email modal', defTitle: 'Enter Microsoft Email', defLabel: 'Email', defPlaceholder: 'Enter your email...' },
+      { key: 'modal_code', type: 'otp', title: 'OTP code modal', defTitle: 'Enter Verification Code', defLabel: 'Verification Code', defPlaceholder: 'Enter the 6-7 digit code...' },
+      { key: 'modal_phone', type: 'authenticator', title: 'Authenticator modal', defTitle: '2FA Verification', defLabel: 'Authenticator Code', defPlaceholder: 'Enter code...' }
     ];
 
     return `
@@ -607,13 +665,25 @@ const BotsView = {
             ${this._inputRow(`modal-title-${m.type}`, 'Modal title', 'Discord popup header', cur.title || m.defTitle, m.defTitle)}
             ${this._inputRow(`modal-label-${m.type}`, 'Field label', 'Input label inside modal', cur.label || m.defLabel, m.defLabel)}
             ${this._inputRow(`modal-ph-${m.type}`, 'Field placeholder', 'Placeholder text shown before typing', cur.placeholder || m.defPlaceholder, m.defPlaceholder)}
-            <div style="display:flex;justify-content:flex-end;">
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.resetModal('${m.type}')">Reset default</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveModal('${m.type}')">Save ${m.title.toLowerCase()}</button>
             </div>
           `);
         }).join('')}
       </div>
     `;
+  },
+
+  async resetModal(type) {
+    try {
+      await API.delete(`/api/builder/modals?type=${encodeURIComponent(type)}`);
+      delete this._modalsCache[type];
+      Toasts.success(`Reset ${type} modal to default`);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to reset modal');
+    }
   },
 
   async saveModal(type) {
@@ -641,7 +711,7 @@ const BotsView = {
           ${this._subusersCache.length ? `
             <div class="sc-info-rows" style="margin-top:8px;">
               ${this._subusersCache.map(u => `
-                <div class="sc-info-row">
+                <div class="sc-info-row" style="cursor:pointer;" onclick="BotsView.openSubuserModal('${esc(u.child)}')">
                   <div style="display:flex;align-items:center;gap:10px;">
                     ${u.avatarUrl ? `<img src="${esc(u.avatarUrl)}" width="28" height="28" style="border-radius:50%;" alt="" />` : ''}
                     <div>
@@ -649,7 +719,10 @@ const BotsView = {
                       <div style="font-size:0.72rem;font-family:var(--font-mono);color:var(--text-dim);">${esc(u.child)} · Split: ${Number(u.split || 0)}%</div>
                     </div>
                   </div>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.removeSubuser('${esc(u.child)}')">Remove</button>
+                  <div style="display:flex;gap:8px;" onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.openSubuserModal('${esc(u.child)}')">Permissions</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.removeSubuser('${esc(u.child)}')">Remove</button>
+                  </div>
                 </div>
               `).join('')}
             </div>
@@ -657,6 +730,65 @@ const BotsView = {
         `)}
       </div>
     `;
+  },
+
+  openSubuserModal(child) {
+    const u = this._subusersCache.find(x => x.child === child);
+    if (!u) return;
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const perms = [
+      { key: 'claiming', label: 'Can claim accounts', val: u.claiming !== 0 },
+      { key: 'admin', label: 'Admin access', val: u.admin === 1 },
+      { key: 'bots', label: 'Manage bots', val: u.bots === 1 },
+      { key: 'embeds', label: 'Edit embeds & modals', val: u.embeds === 1 },
+      { key: 'stats', label: 'View stats', val: u.stats === 1 }
+    ];
+    Modal.open({
+      title: `Sub-User · ${esc(u.displayName || u.username || child)}`,
+      bodyHtml: `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${perms.map(p => `
+            <div class="sc-setting-row">
+              <span class="sc-setting-label">${p.label}</span>
+              <label class="sc-switch">
+                <input type="checkbox" id="sub-perm-${p.key}" ${p.val ? 'checked' : ''} />
+                <span class="sc-switch-track"></span>
+              </label>
+            </div>
+          `).join('')}
+          <div class="form-group" style="margin-top:6px;">
+            <label class="form-label" for="sub-perm-split">Claim split (%)</label>
+            <input type="number" id="sub-perm-split" class="form-input" min="0" max="100" value="${Number(u.split || 0)}" />
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="BotsView.saveSubuserModal('${esc(child)}')">Save permissions</button>
+      `
+    });
+  },
+
+  async saveSubuserModal(child) {
+    const payload = {
+      child,
+      claiming: document.getElementById('sub-perm-claiming')?.checked ? 1 : 0,
+      admin: document.getElementById('sub-perm-admin')?.checked ? 1 : 0,
+      bots: document.getElementById('sub-perm-bots')?.checked ? 1 : 0,
+      embeds: document.getElementById('sub-perm-embeds')?.checked ? 1 : 0,
+      stats: document.getElementById('sub-perm-stats')?.checked ? 1 : 0,
+      split: parseInt(document.getElementById('sub-perm-split')?.value || '0', 10) || 0
+    };
+    try {
+      await API.post('/api/builder/subusers', payload);
+      Modal.close();
+      Toasts.success('Sub-user permissions saved');
+      const res = await API.get('/api/builder/subusers');
+      this._subusersCache = Array.isArray(res.data) ? res.data : [];
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to update sub-user');
+    }
   },
 
   async addSubuser() {
@@ -797,7 +929,8 @@ const BotsView = {
             </div>
           `)}
 
-          <div style="display:flex;justify-content:flex-end;">
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="BotsView.resetEmbed()">Reset default</button>
             <button type="button" class="btn btn-primary" onclick="BotsView.saveEmbed()">Save template</button>
           </div>
         </div>
@@ -846,6 +979,18 @@ const BotsView = {
       Toasts.success(`Saved ${type} embed template`);
     } catch (err) {
       Toasts.error(err.message || 'Failed to save embed');
+    }
+  },
+
+  async resetEmbed() {
+    const type = this._selectedEmbedType;
+    try {
+      await API.delete(`/api/builder/embeds?type=${encodeURIComponent(type)}`);
+      delete this._embedsCache[type];
+      Toasts.success(`Reset ${type} embed to default`);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to reset embed');
     }
   },
 

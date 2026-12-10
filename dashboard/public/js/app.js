@@ -254,8 +254,8 @@ const App = {
         guide: 'Tools / Setup Guide',
         license: 'Purchase / Plans & Licences',
         'api-docs': 'Purchase / Public API Docs',
-        bots: 'Discord / Bot Fleet',
-        builder: `Discord / ${params?.tab ? params.tab.charAt(0).toUpperCase() + params.tab.slice(1) : 'Designer'}`,
+        bots: 'Bots',
+        builder: 'Bots',
         settings: `Settings / ${params?.tab ? params.tab.charAt(0).toUpperCase() + params.tab.slice(1) : 'Preferences'}`,
         admin: 'Settings / Admin Panel'
       };
@@ -287,7 +287,7 @@ const App = {
           await BotsView.render();
           break;
         case 'builder':
-          await BuilderView.render(params);
+          await BotsView.render();
           break;
         case 'proxies':
           await ProxiesView.render();
