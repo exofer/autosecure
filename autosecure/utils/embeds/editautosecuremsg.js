@@ -17,6 +17,11 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
     }
 
     settings = settings[0];
+    let ex = {};
+    try { ex = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+
+    const checkIcon = "<:sc_check:1578646668742754443>";
+    const crossIcon = "<:sc_cross:1578646679815585864>";
 
     // Main embed with all the settings
     const embed = new EmbedBuilder()
@@ -24,21 +29,29 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
         .setDescription("Toggle automated securing modules and domain settings using the menu below.")
         .setColor(0xF06BCB)
         .addFields(
-            { name: "Autosecure", value: `${settings.auto_secure ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Change IGN", value: `${settings.change_ign ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Disable Multiplayer", value: `${settings.multiplayer ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Secure non-mc", value: `${settings.secureifnomc ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Bancheck", value: `${settings.checkban ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Autoquarantine", value: `${settings.autoquarantine ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Remove oAuths", value: `${settings.oauthapps ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Remove Exploit", value: `${settings.exploit ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Remove Devices", value: `${settings.removedevices ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Add Zyger 2FA", value: `${settings.addzyger ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Signout", value: `${settings.signout ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Change Gamertag", value: `${settings.changegamertag ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Auto-Notifier", value: `${settings.subscribemail ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "Change Primary", value: `${settings.changeprimary ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>"}`, inline: true },
-            { name: "<:sc_globe:1578646697205170337> Domain", value: `\`${settings.domain || "Not set"}\``, inline: true }
+            { name: "Autosecure", value: `${settings.auto_secure ? checkIcon : crossIcon}`, inline: true },
+            { name: "Change IGN", value: `${settings.change_ign ? checkIcon : crossIcon}`, inline: true },
+            { name: "Disable Multiplayer", value: `${settings.multiplayer ? checkIcon : crossIcon}`, inline: true },
+            { name: "Secure non-mc", value: `${settings.secureifnomc ? checkIcon : crossIcon}`, inline: true },
+            { name: "Bancheck", value: `${settings.checkban ? checkIcon : crossIcon}`, inline: true },
+            { name: "Autoquarantine", value: `${settings.autoquarantine ? checkIcon : crossIcon}`, inline: true },
+            { name: "Remove oAuths", value: `${settings.oauthapps ? checkIcon : crossIcon}`, inline: true },
+            { name: "Remove Exploit", value: `${settings.exploit ? checkIcon : crossIcon}`, inline: true },
+            { name: "Remove Devices", value: `${settings.removedevices ? checkIcon : crossIcon}`, inline: true },
+            { name: "Add Zyger 2FA", value: `${settings.addzyger ? checkIcon : crossIcon}`, inline: true },
+            { name: "Signout", value: `${settings.signout ? checkIcon : crossIcon}`, inline: true },
+            { name: "Change Gamertag", value: `${settings.changegamertag ? checkIcon : crossIcon}`, inline: true },
+            { name: "Auto-Notifier", value: `${settings.subscribemail ? checkIcon : crossIcon}`, inline: true },
+            { name: "Change Primary", value: `${settings.changeprimary ? checkIcon : crossIcon}`, inline: true },
+            { name: "<:sc_globe:1578646697205170337> Domain", value: `\`${settings.domain || "Not set"}\``, inline: true },
+            { name: "Leave Family", value: `${ex.leave_family ? checkIcon : crossIcon}`, inline: true },
+            { name: "Remove Cards", value: `${ex.remove_cards ? checkIcon : crossIcon}`, inline: true },
+            { name: "Cancel Subs", value: `${ex.cancel_subs ? checkIcon : crossIcon}`, inline: true },
+            { name: "Email Mode", value: `\`${ex.email_mode || "mc_username"}\``, inline: true },
+            { name: "Swap Count", value: `\`${ex.swap_count ?? 1}\``, inline: true },
+            { name: "Keep Outlook", value: `${ex.keep_outlook ? checkIcon : crossIcon}`, inline: true },
+            { name: "Proxy Pool", value: `\`${ex.proxy_pool === "custom" ? "custom" : "main"}\``, inline: true },
+            { name: "Change Skin", value: `${ex.change_skin ? checkIcon : crossIcon}`, inline: true }
         )
         .setFooter({ text: "secured.cat • Securing Settings" })
         .setTimestamp();

@@ -14,10 +14,12 @@ async function editbotmsg(client, interaction, botnumber, ownerid) {
 
     try {
         const botData = await queryParams(
-            "SELECT activity FROM autosecure WHERE user_id = ? AND botnumber = ? LIMIT 1",
+            "SELECT activity, extra_settings FROM autosecure WHERE user_id = ? AND botnumber = ? LIMIT 1",
             [ownerid, botnumber],
             "get"
         );
+        let ex = {};
+        try { ex = botData?.extra_settings ? JSON.parse(botData.extra_settings) : {}; } catch (_) {}
 
         let activityData = {};
         if (botData && botData.activity) {
@@ -61,7 +63,10 @@ const embed = new EmbedBuilder()
     .setColor(0xF06BCB)
     .addFields(
         { name: `${emojiText("bell")} Status`, value: `\`\`\`${statusText}\`\`\``, inline: true },
-        { name: `${emojiText("globe")} Visibility`, value: `\`\`\`${visibility}\`\`\``, inline: true }
+        { name: `${emojiText("globe")} Visibility`, value: `\`\`\`${visibility}\`\`\``, inline: true },
+        { name: "Welcomer", value: ex.welcome_enabled ? "Enabled" : "Disabled", inline: true },
+        { name: "Member Count", value: ex.member_count_channel ? `<#${ex.member_count_channel}>` : "Disabled", inline: true },
+        { name: "Command Sync", value: ex.sync_commands === false ? "Disabled" : "Enabled", inline: true }
     )
     .setFooter({ text: "secured.cat • Bot Manager" })
     .setTimestamp();
