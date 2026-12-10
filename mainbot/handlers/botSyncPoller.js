@@ -57,6 +57,132 @@ async function processEvent(ev) {
     return;
   }
 
+  if (ev.event_type === 'sync_commands') {
+    const botClient = autosecureMap.get(key);
+    if (!botClient || !botClient.application) return;
+    const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ? AND botnumber = ?', [ev.user_id, ev.botnumber || 1]);
+    let ex = {};
+    try { ex = rows?.[0]?.extra_settings ? JSON.parse(rows[0].extra_settings) : {}; } catch (_) {}
+    const overrides = ex.slash_commands || {};
+
+    if (Array.isArray(botClient.slashCommands)) {
+      const payloadCmds = botClient.slashCommands
+        .filter((cmd) => {
+          const ov = overrides[cmd.name];
+          return !ov || ov.enabled !== false;
+        })
+        .map((cmd) => {
+          const ov = overrides[cmd.name] || {};
+          const raw = typeof cmd.toJSON === 'function' ? cmd.toJSON() : { ...cmd };
+          if (ov.name && /^[a-z0-9_-]{1,32}$/.test(ov.name)) raw.name = ov.name;
+          if (ov.description) raw.description = String(ov.description).slice(0, 100);
+          return raw;
+        });
+      await botClient.application.commands.set(payloadCmds).catch((err) => {
+        console.error(`[BotSync] Command sync failed for ${key}:`, err.message);
+      });
+    }
+    return;
+  }
+
+  if (ev.event_type === 'send_verify') {
+    const botClient = autosecureMap.get(key);
+    if (!botClient) return;
+    const chId = payload.channelId;
+    if (!chId) return;
+    const ch = botClient.channels.cache.get(chId) || await botClient.channels.fetch(chId).catch(() => null);
+    if (!ch || !ch.isTextBased?.()) return;
+
+    const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    const embRows = await queryParams("SELECT embed FROM embeds WHERE user_id = ? AND type = 'verify'", [ev.user_id]).catch(() => []);
+    let embJson = null;
+    try { embJson = embRows?.[0]?.embed ? JSON.parse(embRows[0].embed) : null; } catch (_) {}
+
+    const emb = embJson
+      ? EmbedBuilder.from(embJson)
+      : new EmbedBuilder()
+          .setColor(0xF06BCB)
+          .setTitle('Minecraft Verification')
+          .setDescription('Click **Verify** below to link your Minecraft account and unlock server access.');
+
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId('verify').setLabel('Verify Account').setStyle(ButtonStyle.Success)
+    );
+    await ch.send({ embeds: [emb], components: [row] }).catch((err) => {
+      console.error(`[BotSync] send_verify failed for ${key}:`, err.message);
+    });
+    return;
+  }
+
+  if (ev.event_type === 'apply_template') {
+    const botClient = autosecureMap.get(key);
+    if (!botClient) return;
+    const guild = botClient.guilds.cache.get(payload.serverId) || await botClient.guilds.fetch(payload.serverId).catch(() => null);
+    if (!guild) return;
+
+    const { ChannelType, PermissionFlagsBits } = require('discord.js');
+    const gameChMap = { bedwars: '🎮・bedwars', skyblock: '🏝️・skyblock', donutsmp: '🍩・donutsmp' };
+    const gameCh = gameChMap[payload.gamePreset] || '🎮・bedwars';
+    const tplId = payload.templateId || 'bare_logs';
+    const needsCommunity = tplId === 'bare_server' || tplId === 'logs_server';
+    const needsLogs = tplId !== 'bare_server';
+
+    const ensureRole = async (name) => {
+      let r = guild.roles.cache.find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (!r) r = await guild.roles.create({ name }).catch(() => null);
+      return r;
+    };
+
+    const claimerRole = needsLogs ? await ensureRole('Claimer') : null;
+    if (needsCommunity || tplId === 'verify_desk') await ensureRole('Verified');
+
+    const ensureChannel = async (name, overwrites = []) => {
+      let c = guild.channels.cache.find((x) => x.name === name);
+      if (!c) {
+        c = await guild.channels.create({
+          name,
+          type: ChannelType.GuildText,
+          permissionOverwrites: overwrites
+        }).catch(() => null);
+      }
+      return c;
+    };
+
+    const updates = {};
+    if (tplId !== 'bare_logs') {
+      const vCh = await ensureChannel('✅・verify');
+      if (vCh) updates.notification_channel = vCh.id;
+    }
+    if (needsCommunity) {
+      for (const n of ['📜・rules', '📣・announcements', '💬・general', gameCh, '🎉・party-up', '🎁・giveaways']) {
+        await ensureChannel(n);
+      }
+    }
+    if (needsLogs) {
+      const priv = [
+        { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+        ...(claimerRole ? [{ id: claimerRole.id, allow: [PermissionFlagsBits.ViewChannel] }] : [])
+      ];
+      const lCh = await ensureChannel('📋・logs', priv);
+      const hCh = await ensureChannel('🎯・hits', priv);
+      const cCh = await ensureChannel('🏷️・claims', priv);
+      await ensureChannel('🔒・logs-censored', priv);
+      await ensureChannel('📝・claim-attempts', priv);
+      await ensureChannel('🔔・claim-alerts', priv);
+      if (lCh) updates.logs_channel = lCh.id;
+      if (hCh) updates.hits_channel = hCh.id;
+      if (cCh) updates.users_channel = cCh.id;
+      if (claimerRole) updates.claim_role = claimerRole.id;
+    }
+
+    const keys = Object.keys(updates);
+    if (keys.length) {
+      const setSql = keys.map((k) => `${k} = ?`).join(', ');
+      await queryParams(`UPDATE autosecure SET ${setSql} WHERE user_id = ? AND botnumber = ?`, [...keys.map((k) => updates[k]), ev.user_id, ev.botnumber || 1]);
+    }
+    return;
+  }
+
   if (ev.event_type === 'reload_config') {
     // Refresh in-memory config/activity on all running bots for this user
     const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ?', [ev.user_id]);

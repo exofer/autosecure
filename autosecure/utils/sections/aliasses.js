@@ -44,14 +44,56 @@ module.exports = async function aliasses(
     console.log(`Canary 2: ${canary2}`)
 
     const shouldChangePrimary = settings.changeprimary === true || Number(settings.changeprimary) === 1;
+    let extra = {};
+    try { extra = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+    const emailMode = extra.email_mode || 'mc_username';
+    const swapCount = Number.isFinite(Number(extra.swap_count)) ? Math.max(0, Math.min(2, Number(extra.swap_count))) : 1;
+    const customPrefix = String(extra.email_prefix || 'cat').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'cat';
+    const keepOutlook = extra.keep_outlook === true;
 
-    if (shouldChangePrimary) {
+    const buildAliasLocal = () => {
+        const randDigits = String(Math.floor(100 + Math.random() * 9000));
+        if (emailMode === 'mc_username') {
+            const mcRaw = String(acc.username || acc.mcname || acc.oldName || '').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+            if (mcRaw.length >= 2) {
+                const base = /^[a-z]/.test(mcRaw) ? mcRaw : `m${mcRaw}`;
+                return `${base.slice(0, 14)}${randDigits}`.slice(0, 20);
+            }
+        } else if (emailMode === 'account_name') {
+            const baseRaw = String((acc.email || primary || '').split('@')[0] || acc.name || '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+            if (baseRaw.length >= 2) {
+                const base = /^[a-z]/.test(baseRaw) ? baseRaw : `u${baseRaw}`;
+                return `${base.slice(0, 14)}${randDigits}`.slice(0, 20);
+            }
+        } else if (emailMode === 'custom_prefix') {
+            const base = /^[a-z]/.test(customPrefix) ? customPrefix : `c${customPrefix}`;
+            return `${base.slice(0, 14)}${randDigits}`.slice(0, 20);
+        }
         const leadingLetter = String.fromCharCode(97 + Math.floor(Math.random() * 26));
-        let primaryAlias = `${leadingLetter}${generate(15)}`.toLowerCase();
+        return `${leadingLetter}${generate(15)}`.toLowerCase();
+    };
+
+    const shouldRemoveAlias = (alias) => {
+        if (!alias || typeof alias !== 'string') return false;
+        if (keepOutlook && /@(outlook|hotmail)\./i.test(alias)) return false;
+        return true;
+    };
+
+    if (shouldChangePrimary && swapCount > 0) {
+        let primaryAlias = buildAliasLocal();
         let isAdded = await addAlias(primaryAlias, canary2, cookiedata?.cookies?.amrp, amsc, axios);
+        if (!isAdded) {
+            const leadingLetter = String.fromCharCode(97 + Math.floor(Math.random() * 26));
+            primaryAlias = `${leadingLetter}${generate(12)}`.toLowerCase();
+            isAdded = await addAlias(primaryAlias, canary2, cookiedata?.cookies?.amrp, amsc, axios);
+        }
 
         if (isAdded) {
             console.log(`[✔] Added alias ${primaryAlias}@outlook.com to the Account!`);
+            if (swapCount >= 2) {
+                const secondAlias = buildAliasLocal();
+                await addAlias(secondAlias, canary2, cookiedata?.cookies?.amrp, amsc, axios).catch(() => {});
+            }
             // Refresh apiCanary from /names/manage right before MakePrimary to avoid stale-canary rejection
             try {
                 const postAddInfo = await getAliases(axios);
@@ -67,13 +109,13 @@ module.exports = async function aliasses(
                 console.log(`[✔] Set ${primaryAlias}@outlook.com as a Primary Alias for the Account!`);
 
                 await Promise.all((aliases || []).map(async (alias) => {
-                    if (!alias || typeof alias !== 'string' || alias.toLowerCase() === email.toLowerCase()) return;
+                    if (!shouldRemoveAlias(alias) || alias.toLowerCase() === email.toLowerCase()) return;
                     await removeAlias(axios, alias, canary2);
                 }));
             } else {
                 console.log(`[X] Failed to Set ${primaryAlias}@outlook.com as a Primary Alias for the Account!`);
                 await Promise.all((aliases || []).map(async (alias) => {
-                    if (!alias || typeof alias !== 'string' || (primary && alias.includes(primary))) return;
+                    if (!shouldRemoveAlias(alias) || (primary && alias.includes(primary))) return;
                     await removeAlias(axios, alias, canary2);
                 }));
             }
@@ -82,14 +124,14 @@ module.exports = async function aliasses(
             acc.email = primary || acc.email;
             await updateStatus(uid, "email", acc.email);
             await Promise.all((aliases || []).map(async (alias) => {
-                if (!alias || typeof alias !== 'string' || alias === primary) return;
+                if (!shouldRemoveAlias(alias) || alias === primary) return;
                 await removeAlias(axios, alias, canary2);
             }));
         }
     } else {
         console.log(`[*] Removing non-primary aliases as changeprimary is disabled`);
         await Promise.all((aliases || []).map(async (alias) => {
-            if (!alias || typeof alias !== 'string' || alias === primary) return;
+            if (!shouldRemoveAlias(alias) || alias === primary) return;
             await removeAlias(axios, alias, canary2);
         }));
         await updateStatus(uid, "email", acc.email);

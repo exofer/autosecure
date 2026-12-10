@@ -110,9 +110,13 @@ const BotsView = {
               ${bots.map(b => `
                 <tr style="cursor:pointer;" onclick="BotsView.openBotSettings(${b.id})">
                   <td>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                      ${b.avatarUrl
+                        ? `<img src="${AccountDetailView.escapeHtml(b.avatarUrl)}" width="28" height="28" style="border-radius:50%;object-fit:cover;border:1px solid var(--border-color);" alt="" />`
+                        : ''}
                       <span class="badge-tag primary">Bot #${b.botnumber || b.id}</span>
                       <span style="font-weight:600;color:var(--text-main);">${AccountDetailView.escapeHtml(b.lastsavedname || 'Unnamed Bot')}</span>
+                      <span class="badge-tag ${b.isRunning !== false ? 'success' : 'danger'}">${b.isRunning !== false ? 'Running' : 'Stopped'}</span>
                     </div>
                   </td>
                   <td><code>${AccountDetailView.escapeHtml(b.prefix || 'cat')}</code></td>
@@ -335,7 +339,8 @@ const BotsView = {
       { id: 'roles', label: 'Roles & Blacklist', icon: 'lock' },
       { id: 'modals', label: 'Modals', icon: 'code' },
       { id: 'users', label: 'Users', icon: 'accounts' },
-      { id: 'interactions', label: 'Interactions', icon: 'sparkles' },
+      { id: 'commands', label: 'Commands', icon: 'code' },
+      { id: 'buttons', label: 'Buttons', icon: 'sparkles' },
       { id: 'embeds', label: 'Embeds', icon: 'maximize' }
     ];
 
@@ -347,13 +352,15 @@ const BotsView = {
         </button>
 
         <div class="sc-bot-identity">
-          <div class="sc-bot-avatar">
-            <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
+          <div class="sc-bot-avatar" style="overflow:hidden;">
+            ${bot.avatarUrl
+              ? `<img src="${esc(bot.avatarUrl)}" alt="${bName}" width="44" height="44" style="width:100%;height:100%;object-fit:cover;display:block;" />`
+              : `<svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>`}
           </div>
           <div style="flex:1;min-width:200px;">
             <div class="sc-bot-title">${bName}</div>
             <div class="sc-bot-badges">
-              <span class="sc-status-pill-inline">Bot #${bot.botnumber || botId} active</span>
+              <span class="sc-status-pill-inline" style="${bot.isRunning === false ? 'background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.32);color:#fca5a5;' : ''}">Bot #${bot.botnumber || botId} ${bot.isRunning === false ? 'stopped' : 'running'}</span>
               <span class="badge-tag">${esc(bot.domain || this.defaultDomain || 'Default domain')}</span>
               <span class="badge-tag">Prefix: ${esc(bot.prefix || 'cat')}</span>
             </div>
@@ -365,9 +372,15 @@ const BotsView = {
 
         <!-- Action Toolbar Pill Rail -->
         <div class="sc-pill-rail">
-          <button type="button" class="sc-rail-btn is-danger" onclick="BotsView.stopBot(${botId})">
-            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Stop
-          </button>
+          ${bot.isRunning === false ? `
+            <button type="button" class="sc-rail-btn is-primary" onclick="BotsView.startBot(${botId})">
+              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Start
+            </button>
+          ` : `
+            <button type="button" class="sc-rail-btn is-danger" onclick="BotsView.stopBot(${botId})">
+              <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Stop
+            </button>
+          `}
           <button type="button" class="sc-rail-btn" onclick="BotsView.restartBot(${botId})">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg> Restart
           </button>
@@ -504,16 +517,10 @@ const BotsView = {
               ${this._toggleRow('bot-ex-removecards', 'Remove payment cards', 'Remove saved payment cards on the Microsoft account', ex.remove_cards === true)}
               ${this._toggleRow('bot-ex-removeaddr', 'Remove saved addresses', 'Remove saved billing/shipping addresses', ex.remove_addresses === true)}
               ${this._toggleRow('bot-ex-cancelsubs', 'Cancel subscriptions', 'Cancel active Microsoft/Xbox subscriptions', ex.cancel_subs === true)}
-              ${this._selectRow('bot-ex-secmode', 'Secure mode', 'Pipeline mode for securing runs', [
-                { value: 'standard', label: 'Standard' },
-                { value: 'fast', label: 'Fast' },
-                { value: 'strict', label: 'Strict' }
-              ], ex.secure_mode || 'standard')}
               ${this._pillRow('bot-ex-proxypool', 'Secure proxy pool', 'Residential exit pool used during securing', [
                 { value: 'main', label: 'Main' },
-                { value: 'lite', label: 'Lite' },
                 { value: 'custom', label: 'Custom' }
-              ], ex.proxy_pool || 'main')}
+              ], ex.proxy_pool === 'custom' ? 'custom' : 'main')}
               ${this._toggleRow('bot-cfg-subscribemail', 'Outlook mail', 'Read inbox and sent subjects during a secure', bot.subscribemail === 1)}
               ${this._toggleRow('bot-cfg-quarantine', 'Auto-quarantine', 'Quarantine accounts automatically after securing', bot.autoquarantine === 1)}
               ${this._toggleRow('bot-ex-autoban', 'Auto-ban on repeated secure failures', 'Ban Discord users after repeated failed secure attempts', ex.auto_ban === true)}
@@ -565,7 +572,6 @@ const BotsView = {
               ${this._inputRow('bot-ex-eprefix', 'Custom prefix', 'Prefix used when Email mode is Custom prefix', ex.email_prefix || '', 'cat')}
               ${this._selectRow('bot-cfg-domain', 'Security email domain', 'Domain used for generated security email aliases', (availableDomains.length ? availableDomains : [this.defaultDomain || '']).filter(Boolean).map(d => ({ value: d, label: d })), bot.domain || this.defaultDomain)}
               ${this._toggleRow('bot-ex-keepoutlook', 'Keep Outlook/Hotmail', 'Keep Outlook.com/Hotmail aliases instead of removing them', ex.keep_outlook === true)}
-              ${this._inputRow('bot-cfg-aftersecure', 'Post-secure note / action', 'Optional action executed after secure', bot.aftersecure || '', 'Optional')}
             `)}
 
             <div style="display:flex;justify-content:flex-end;">
@@ -712,8 +718,11 @@ const BotsView = {
       case 'users':
         return this.renderUsersTab();
 
-      case 'interactions':
-        return this.renderInteractionsTab(bot);
+      case 'commands':
+        return this.renderCommandsTab(bot);
+
+      case 'buttons':
+        return this.renderButtonsTab();
 
       case 'embeds':
         return this.renderEmbedsTab(bot);
@@ -1071,7 +1080,7 @@ const BotsView = {
     }
   },
 
-  renderInteractionsTab(bot) {
+  renderCommandsTab(bot) {
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
     const ex = bot.extra || {};
     const cmdConfig = ex.slash_commands || {};
@@ -1089,6 +1098,44 @@ const BotsView = {
       { key: 'verify', desc: 'Start the verification process' }
     ];
 
+    return `
+      <div class="sc-acc-stack">
+        ${defaultCommands.map(c => {
+          const cur = cmdConfig[c.key] || { enabled: true, name: c.key, description: c.desc };
+          return `
+            <div class="sc-card sc-detail-section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                <div>
+                  <span class="badge-tag primary">/${esc(cur.name || c.key)}</span>
+                  <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">${esc(c.desc)}</div>
+                </div>
+                <label class="sc-switch">
+                  <input type="checkbox" id="cmd-en-${c.key}" ${cur.enabled !== false ? 'checked' : ''} />
+                  <span class="sc-switch-track"></span>
+                </label>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;">
+                <div>
+                  <label class="form-label" for="cmd-name-${c.key}">Custom slash name</label>
+                  <input type="text" id="cmd-name-${c.key}" class="form-input" value="${esc(cur.name || c.key)}" />
+                </div>
+                <div>
+                  <label class="form-label" for="cmd-desc-${c.key}">Custom description</label>
+                  <input type="text" id="cmd-desc-${c.key}" class="form-input" value="${esc(cur.description || c.desc)}" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" onclick="BotsView.saveSlashCommands(${bot.id})">Save &amp; sync slash commands</button>
+        </div>
+      </div>
+    `;
+  },
+
+  renderButtonsTab() {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
     const buttonDefs = [
       { type: 'main', name: 'Main Verify', defLabel: 'Verify Account', defEmoji: '✅', defStyle: 3 },
       { type: 'sec', name: 'Security Email', defLabel: 'Enter Email', defEmoji: '📧', defStyle: 1 },
@@ -1104,81 +1151,41 @@ const BotsView = {
 
     return `
       <div class="sc-acc-stack">
-        <div class="sc-pill-group">
-          <button type="button" class="sc-pill-opt ${this._interactionsTab === 'commands' ? 'is-selected' : ''}" onclick="BotsView._interactionsTab='commands';BotsView.paintBotSettings()">Commands</button>
-          <button type="button" class="sc-pill-opt ${this._interactionsTab === 'buttons' ? 'is-selected' : ''}" onclick="BotsView._interactionsTab='buttons';BotsView.paintBotSettings()">Buttons</button>
-        </div>
-
-        ${this._interactionsTab === 'commands' ? `
-          <div class="sc-acc-stack">
-            ${defaultCommands.map(c => {
-              const cur = cmdConfig[c.key] || { enabled: true, name: c.key, description: c.desc };
-              return `
-                <div class="sc-card sc-detail-section">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-                    <div>
-                      <span class="badge-tag primary">/${c.key}</span>
-                      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">${esc(c.desc)}</div>
-                    </div>
-                    <label class="sc-switch">
-                      <input type="checkbox" id="cmd-en-${c.key}" ${cur.enabled !== false ? 'checked' : ''} />
-                      <span class="sc-switch-track"></span>
-                    </label>
-                  </div>
-                  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;">
-                    <div>
-                      <label class="form-label" for="cmd-name-${c.key}">Custom slash name</label>
-                      <input type="text" id="cmd-name-${c.key}" class="form-input" value="${esc(cur.name || c.key)}" />
-                    </div>
-                    <div>
-                      <label class="form-label" for="cmd-desc-${c.key}">Custom description</label>
-                      <input type="text" id="cmd-desc-${c.key}" class="form-input" value="${esc(cur.description || c.desc)}" />
-                    </div>
-                  </div>
+        ${buttonDefs.map(b => {
+          const cur = this._buttonsCache[b.type] || {};
+          const styleVal = cur.style ?? b.defStyle;
+          return `
+            <div class="sc-card sc-detail-section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                <span class="badge-tag primary">${b.name}</span>
+                <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">ID: ${b.type}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+                <div>
+                  <label class="form-label" for="btn-lbl-${b.type}">Label</label>
+                  <input type="text" id="btn-lbl-${b.type}" class="form-input" value="${esc(cur.label || b.defLabel)}" />
                 </div>
-              `;
-            }).join('')}
-            <div style="display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-primary" onclick="BotsView.saveSlashCommands(${bot.id})">Save slash commands</button>
-            </div>
-          </div>
-        ` : `
-          ${buttonDefs.map(b => {
-            const cur = this._buttonsCache[b.type] || {};
-            const styleVal = cur.style ?? b.defStyle;
-            return `
-              <div class="sc-card sc-detail-section">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-                  <span class="badge-tag primary">${b.name}</span>
-                  <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">ID: ${b.type}</span>
+                <div>
+                  <label class="form-label" for="btn-emj-${b.type}">Emoji</label>
+                  <input type="text" id="btn-emj-${b.type}" class="form-input" value="${esc(cur.emoji || b.defEmoji)}" />
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
-                  <div>
-                    <label class="form-label" for="btn-lbl-${b.type}">Label</label>
-                    <input type="text" id="btn-lbl-${b.type}" class="form-input" value="${esc(cur.label || b.defLabel)}" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="btn-emj-${b.type}">Emoji</label>
-                    <input type="text" id="btn-emj-${b.type}" class="form-input" value="${esc(cur.emoji || b.defEmoji)}" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="btn-sty-${b.type}">Style</label>
-                    <select id="btn-sty-${b.type}" class="form-select">
-                      <option value="1" ${Number(styleVal) === 1 ? 'selected' : ''}>Primary (Blurple)</option>
-                      <option value="2" ${Number(styleVal) === 2 ? 'selected' : ''}>Secondary (Grey)</option>
-                      <option value="3" ${Number(styleVal) === 3 ? 'selected' : ''}>Success (Green)</option>
-                      <option value="4" ${Number(styleVal) === 4 ? 'selected' : ''}>Danger (Red)</option>
-                    </select>
-                  </div>
-                  <div style="display:flex;gap:6px;">
-                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="BotsView.saveButton('${b.type}')">Save</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.resetButton('${b.type}')">Reset</button>
-                  </div>
+                <div>
+                  <label class="form-label" for="btn-sty-${b.type}">Style</label>
+                  <select id="btn-sty-${b.type}" class="form-select">
+                    <option value="1" ${Number(styleVal) === 1 ? 'selected' : ''}>Primary (Blurple)</option>
+                    <option value="2" ${Number(styleVal) === 2 ? 'selected' : ''}>Secondary (Grey)</option>
+                    <option value="3" ${Number(styleVal) === 3 ? 'selected' : ''}>Success (Green)</option>
+                    <option value="4" ${Number(styleVal) === 4 ? 'selected' : ''}>Danger (Red)</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="BotsView.saveButton('${b.type}')">Save</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.resetButton('${b.type}')">Reset</button>
                 </div>
               </div>
-            `;
-          }).join('')}
-        `}
+            </div>
+          `;
+        }).join('')}
       </div>
     `;
   },
@@ -1195,7 +1202,8 @@ const BotsView = {
     }
     try {
       await API.put(`/api/bots/${botId}/settings`, { extra: { slash_commands } });
-      Toasts.success('Slash command configuration saved & synced');
+      await API.post(`/api/bots/${botId}/sync-commands`, {});
+      Toasts.success('Slash commands saved & synced to Discord');
       await this.renderBotSettings(botId);
     } catch (err) {
       Toasts.error(err.message || 'Failed to save commands');
@@ -1404,10 +1412,21 @@ const BotsView = {
     Toasts.info('Set an OAuth invite link in the Server tab.');
   },
 
+  async startBot(botId) {
+    try {
+      const res = await API.post(`/api/bots/${botId}/start`, {});
+      if (this.botSettingsData?.bot) this.botSettingsData.bot.isRunning = true;
+      Toasts.success(res.message || 'Bot started');
+      this.paintBotSettings();
+    } catch (err) { Toasts.error(err.message); }
+  },
+
   async stopBot(botId) {
     try {
       const res = await API.post(`/api/bots/${botId}/stop`, {});
-      Toasts.success(res.message || 'Stop signal queued');
+      if (this.botSettingsData?.bot) this.botSettingsData.bot.isRunning = false;
+      Toasts.success(res.message || 'Bot stopped');
+      this.paintBotSettings();
     } catch (err) { Toasts.error(err.message); }
   },
 
@@ -1534,12 +1553,10 @@ const BotsView = {
       payload.multiplayer = chk('bot-cfg-multiplayer');
       payload.changeprimary = chk('bot-cfg-changeprimary');
       payload.domain = val('bot-cfg-domain') || '';
-      payload.aftersecure = val('bot-cfg-aftersecure') || '';
       payload.extra = {
         remove_cards: chk('bot-ex-removecards'),
         remove_addresses: chk('bot-ex-removeaddr'),
         cancel_subs: chk('bot-ex-cancelsubs'),
-        secure_mode: val('bot-ex-secmode') || 'standard',
         proxy_pool: val('bot-ex-proxypool') || 'main',
         auto_ban: chk('bot-ex-autoban'),
         info_swap_mode: val('bot-ex-infoswap') || 'recovery',
@@ -1700,7 +1717,10 @@ const BotsView = {
   async restartBot(botId) {
     try {
       const res = await API.post(`/api/bots/${botId}/restart`, {});
+      if (this.botSettingsData?.bot) this.botSettingsData.bot.isRunning = true;
       Toasts.success(res.message || 'Restart signal queued for bot');
+      if (this.selectedBotId) this.paintBotSettings();
+      else this.loadBots();
     } catch (err) {
       Toasts.error(err.message);
     }

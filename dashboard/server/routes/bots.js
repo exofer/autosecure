@@ -2,19 +2,67 @@ const express = require('express');
 const router = express.Router();
 const { query, get, run, getDefaultDomain, getConfig, queueBotSync } = require('../db');
 
+const botProfileCache = new Map();
+
+async function fetchBotDiscordProfile(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const cached = botProfileCache.get(token);
+  if (cached && Date.now() - cached.ts < 60000) return cached.profile;
+  try {
+    const resp = await fetch('https://discord.com/api/v10/users/@me', {
+      headers: { Authorization: `Bot ${token.trim()}` }
+    });
+    if (!resp.ok) return null;
+    const u = await resp.json();
+    const avatarUrl = u.avatar
+      ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}?size=128`
+      : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(u.id || '0') >> 22n) % 6}.png`;
+    const profile = { id: u.id, username: u.username || u.global_name || 'Bot', avatarUrl };
+    botProfileCache.set(token, { profile, ts: Date.now() });
+    return profile;
+  } catch {
+    return null;
+  }
+}
+
+function parseExtra(raw) {
+  try { return raw ? JSON.parse(raw) : {}; } catch { return {}; }
+}
+
 // List bots
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const userId = req.user.id;
     const isAdmin = req.user.isAdmin;
     const { scope = 'user' } = req.query;
 
-    const bots = query(
+    const rawBots = query(
       isAdmin && scope === 'all'
-        ? 'SELECT id, botnumber, lastsavedname, server_id, user_id, prefix, domain, activity, verification_type FROM autosecure ORDER BY id ASC'
-        : 'SELECT id, botnumber, lastsavedname, server_id, user_id, prefix, domain, activity, verification_type FROM autosecure WHERE user_id = ? ORDER BY id ASC',
+        ? 'SELECT id, botnumber, lastsavedname, server_id, user_id, prefix, domain, activity, verification_type, token, extra_settings FROM autosecure ORDER BY id ASC'
+        : 'SELECT id, botnumber, lastsavedname, server_id, user_id, prefix, domain, activity, verification_type, token, extra_settings FROM autosecure WHERE user_id = ? ORDER BY id ASC',
       isAdmin && scope === 'all' ? [] : [userId]
     );
+
+    const bots = await Promise.all(rawBots.map(async (b) => {
+      const extra = parseExtra(b.extra_settings);
+      const prof = await fetchBotDiscordProfile(b.token);
+      if (prof?.username && prof.username !== b.lastsavedname) {
+        try { run('UPDATE autosecure SET lastsavedname = ? WHERE id = ?', [prof.username, b.id]); } catch (_) {}
+      }
+      return {
+        id: b.id,
+        botnumber: b.botnumber,
+        lastsavedname: prof?.username || b.lastsavedname,
+        avatarUrl: prof?.avatarUrl || '',
+        isRunning: extra.is_running !== false,
+        server_id: b.server_id,
+        user_id: b.user_id,
+        prefix: b.prefix,
+        domain: b.domain,
+        activity: b.activity,
+        verification_type: b.verification_type
+      };
+    }));
 
     // Slots info
     const slotsRow = get('SELECT slots FROM slots WHERE user_id = ?', [userId]);
@@ -123,8 +171,30 @@ router.post('/:id/stop', (req, res) => {
     if (!req.user.isAdmin && bot.user_id !== req.user.id) {
       return res.status(403).json({ success: false, error: 'Unauthorized' });
     }
+    const extra = parseExtra(bot.extra_settings);
+    extra.is_running = false;
+    run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
     queueBotSync('stop_bot', bot.user_id, bot.botnumber || 1);
-    res.json({ success: true, message: `Stop signal queued for Bot #${bot.botnumber || 1}` });
+    res.json({ success: true, isRunning: false, message: `Bot #${bot.botnumber || 1} stopped` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Start bot on the running bot engine
+router.post('/:id/start', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    const extra = parseExtra(bot.extra_settings);
+    extra.is_running = true;
+    run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
+    queueBotSync('start_bot', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, isRunning: true, message: `Bot #${bot.botnumber || 1} starting` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -259,8 +329,11 @@ router.post('/:id/restart', (req, res) => {
       return res.status(403).json({ success: false, error: 'Unauthorized to restart this bot' });
     }
 
+    const extra = parseExtra(bot.extra_settings);
+    extra.is_running = true;
+    run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
     queueBotSync('restart_bot', bot.user_id, bot.botnumber || 1);
-    res.json({ success: true, message: `Restart signal queued for Bot #${bot.botnumber || 1}` });
+    res.json({ success: true, isRunning: true, message: `Restarting Bot #${bot.botnumber || 1}` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -290,7 +363,7 @@ router.get('/:id/config', (req, res) => {
 });
 
 // Get full Discord-/bots-equivalent settings & blacklists for a specific bot
-router.get('/:id/settings', (req, res) => {
+router.get('/:id/settings', async (req, res) => {
   try {
     const { id } = req.params;
     const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
@@ -322,16 +395,17 @@ router.get('/:id/settings', (req, res) => {
       }
     } catch (_) {}
 
-    let extra = {};
-    try {
-      extra = bot.extra_settings ? JSON.parse(bot.extra_settings) : {};
-    } catch (_) {}
+    const extra = parseExtra(bot.extra_settings);
+    const prof = await fetchBotDiscordProfile(bot.token);
 
     const safeBot = {
       ...bot,
+      lastsavedname: prof?.username || bot.lastsavedname,
+      avatarUrl: prof?.avatarUrl || '',
+      isRunning: extra.is_running !== false,
       token: bot.token ? `${bot.token.slice(0, 8)}...${bot.token.slice(-4)}` : '',
       hasToken: Boolean(bot.token),
-      clientId,
+      clientId: prof?.id || clientId,
       extra
     };
 
