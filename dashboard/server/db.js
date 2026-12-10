@@ -39,6 +39,9 @@ try {
     if (!autoCols.some(c => c.name === 'claim_role')) {
       db.exec('ALTER TABLE autosecure ADD COLUMN claim_role TEXT');
     }
+    if (!autoCols.some(c => c.name === 'extra_settings')) {
+      db.exec('ALTER TABLE autosecure ADD COLUMN extra_settings TEXT');
+    }
   }
   const hasAccounts = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='accounts'").get();
   const hasByUser = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='accountsbyuser'").get();

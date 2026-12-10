@@ -114,6 +114,140 @@ router.delete('/:id', (req, res) => {
   }
 });
 
+// Stop bot on the running bot engine
+router.post('/:id/stop', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    queueBotSync('stop_bot', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, message: `Stop signal queued for Bot #${bot.botnumber || 1}` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Sync slash commands on the running bot
+router.post('/:id/sync-commands', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    queueBotSync('sync_commands', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, message: `Slash command sync queued for Bot #${bot.botnumber || 1}` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Send verification embed to configured channel
+router.post('/:id/send-verify', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    const channelId = String(req.body?.channelId || bot.notification_channel || '').trim();
+    if (!channelId) {
+      return res.status(400).json({ success: false, error: 'Set a Verify / Notification channel ID first.' });
+    }
+    queueBotSync('send_verify', bot.user_id, bot.botnumber || 1, { channelId });
+    res.json({ success: true, message: `Verification embed dispatch queued to #${channelId}` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Apply server template (autosetup)
+router.post('/:id/apply-template', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    const { templateId = 'bare_logs', gamePreset = 'bedwars', keepChannels = '', keepRoles = '', serverId = '' } = req.body || {};
+    const targetGuild = String(serverId || bot.server_id || '').trim();
+    if (!targetGuild) {
+      return res.status(400).json({ success: false, error: 'Primary Server ID is required before applying a template.' });
+    }
+
+    let extra = {};
+    try { extra = bot.extra_settings ? JSON.parse(bot.extra_settings) : {}; } catch (_) {}
+    extra.last_template = { templateId, gamePreset, appliedAt: Date.now() };
+    run('UPDATE autosecure SET extra_settings = ?, server_id = ? WHERE id = ?', [JSON.stringify(extra), targetGuild, id]);
+
+    queueBotSync('apply_template', bot.user_id, bot.botnumber || 1, {
+      serverId: targetGuild,
+      templateId,
+      gamePreset,
+      keepChannels: String(keepChannels || ''),
+      keepRoles: String(keepRoles || '')
+    });
+    res.json({ success: true, message: `Template "${templateId}" (${gamePreset}) queued for server ${targetGuild}` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Import bot config JSON
+router.post('/:id/import-config', (req, res) => {
+  try {
+    const { id } = req.params;
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) {
+      return res.status(403).json({ success: false, error: 'Unauthorized' });
+    }
+    const incoming = req.body?.config || req.body || {};
+    if (!incoming || typeof incoming !== 'object') {
+      return res.status(400).json({ success: false, error: 'Invalid JSON configuration object' });
+    }
+    const allowedBool = [
+      'auto_secure', 'changeprimary', 'change_ign', 'multiplayer', 'oauthapps',
+      'removedevices', 'changegamertag', 'signout', 'autoquarantine', 'checkban',
+      'claiming', 'changedob', 'changename', 'changepfp', 'changelanguage',
+      'secureifnomc', 'addzyger', 'subscribemail', 'validateusername', 'exploit', 'blacklistemails'
+    ];
+    const allowedStr = [
+      'prefix', 'activity', 'server_id', 'domain', 'aftersecure', 'ping', 'dob',
+      'name', 'pfp', 'language', 'webhook', 'verifymsg', 'oauth_link',
+      'logs_channel', 'notification_channel', 'hits_channel', 'users_channel',
+      'high_value_channel', 'claim_role'
+    ];
+    const sets = [];
+    const params = [];
+    for (const c of allowedBool) {
+      if (c in incoming) { sets.push(`${c} = ?`); params.push(incoming[c] ? 1 : 0); }
+    }
+    for (const c of allowedStr) {
+      if (c in incoming) { sets.push(`${c} = ?`); params.push(String(incoming[c] ?? '').trim()); }
+    }
+    if (incoming.extra && typeof incoming.extra === 'object') {
+      sets.push('extra_settings = ?');
+      params.push(JSON.stringify(incoming.extra));
+    }
+    if (!sets.length) {
+      return res.status(400).json({ success: false, error: 'No recognized settings fields in imported JSON' });
+    }
+    params.push(id);
+    run(`UPDATE autosecure SET ${sets.join(', ')} WHERE id = ?`, params);
+    queueBotSync('reload_config', bot.user_id, bot.botnumber || 1);
+    res.json({ success: true, message: 'Configuration imported and synced to bot' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Restart bot on the running bot engine
 router.post('/:id/restart', (req, res) => {
   try {
@@ -180,10 +314,25 @@ router.get('/:id/settings', (req, res) => {
     );
 
     const cfg = getConfig() || {};
+    let clientId = '';
+    try {
+      if (bot.token && bot.token.includes('.')) {
+        const decoded = Buffer.from(bot.token.split('.')[0], 'base64').toString('utf8');
+        if (/^\d{17,20}$/.test(decoded)) clientId = decoded;
+      }
+    } catch (_) {}
+
+    let extra = {};
+    try {
+      extra = bot.extra_settings ? JSON.parse(bot.extra_settings) : {};
+    } catch (_) {}
+
     const safeBot = {
       ...bot,
       token: bot.token ? `${bot.token.slice(0, 8)}...${bot.token.slice(-4)}` : '',
-      hasToken: Boolean(bot.token)
+      hasToken: Boolean(bot.token),
+      clientId,
+      extra
     };
 
     res.json({
@@ -254,6 +403,14 @@ router.put('/:id/settings', (req, res) => {
       sets.push('token = ?');
       params.push(body.token.trim());
       tokenChanged = true;
+    }
+
+    if (body.extra && typeof body.extra === 'object') {
+      let curExtra = {};
+      try { curExtra = bot.extra_settings ? JSON.parse(bot.extra_settings) : {}; } catch (_) {}
+      const mergedExtra = { ...curExtra, ...body.extra };
+      sets.push('extra_settings = ?');
+      params.push(JSON.stringify(mergedExtra));
     }
 
     if (!sets.length) {

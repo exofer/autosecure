@@ -1,10 +1,18 @@
-// Bot Fleet & Control Deck View Module (Screenshot-Matched Redesign)
+// Bot Fleet & Control Deck View Module (Full Screenshot Feature Parity)
 const BotsView = {
   defaultDomain: '',
   selectedBotId: null,
   activeSettingsTab: 'bot',
   botSettingsData: null,
-  _openAccordions: new Set(['presence', 'webhook', 'owner', 'security', 'profile', 'minecraft', 'aliases', 'verify_flow', 'verify_channels', 'claims_cfg', 'roles_cfg', 'blacklist', 'modal_user', 'modal_email', 'embed_panel', 'embed_fields']),
+  _openAccordions: new Set([
+    'presence', 'intents', 'webhook', 'owner',
+    'srv_conn', 'srv_channels',
+    'security', 'profile', 'minecraft', 'aliases',
+    'verify_flow', 'verify_channels',
+    'roles_cfg', 'name_mod', 'claim_limits', 'blacklist',
+    'modal_user', 'modal_email',
+    'embed_panel', 'embed_media', 'embed_fields'
+  ]),
   _templateId: 'bare_logs',
   _templateGame: 'bedwars',
   _blacklistTab: 'emails',
@@ -15,6 +23,7 @@ const BotsView = {
   _modalsCache: {},
   _presetsCache: [],
   _subusersCache: [],
+  _searchQuery: '',
 
   async render() {
     const container = document.getElementById('view-content');
@@ -141,11 +150,13 @@ const BotsView = {
   backToFleet() {
     this.selectedBotId = null;
     this.botSettingsData = null;
+    this._searchQuery = '';
     this.render();
   },
 
   switchSettingsTab(tab) {
     this.activeSettingsTab = tab;
+    this._searchQuery = '';
     this.paintBotSettings();
   },
 
@@ -154,6 +165,20 @@ const BotsView = {
     else this._openAccordions.add(key);
     const card = document.querySelector(`[data-acc-key="${key}"]`);
     if (card) card.classList.toggle('is-open', this._openAccordions.has(key));
+  },
+
+  filterSettings(q) {
+    this._searchQuery = (q || '').toLowerCase().trim();
+    const stage = document.getElementById('bot-tab-stage');
+    if (!stage) return;
+    const rows = stage.querySelectorAll('.sc-setting-row');
+    rows.forEach(r => {
+      const txt = r.textContent.toLowerCase();
+      r.style.display = !this._searchQuery || txt.includes(this._searchQuery) ? '' : 'none';
+    });
+    if (this._searchQuery) {
+      stage.querySelectorAll('.sc-acc-card').forEach(c => c.classList.add('is-open'));
+    }
   },
 
   async renderBotSettings(botId) {
@@ -229,6 +254,49 @@ const BotsView = {
     `;
   },
 
+  _selectRow(id, label, desc, options, currentVal) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    return `
+      <div class="sc-setting-row sc-setting-row--col">
+        <div class="sc-setting-info">
+          <div class="sc-setting-label">${label}</div>
+          <div class="sc-setting-desc">${desc}</div>
+        </div>
+        <select id="${id}" class="form-select">
+          ${options.map(o => `<option value="${esc(o.value)}" ${String(currentVal) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  },
+
+  _pillRow(hiddenId, label, desc, options, currentVal) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    return `
+      <div class="sc-setting-row">
+        <div class="sc-setting-info">
+          <div class="sc-setting-label">${label}</div>
+          <div class="sc-setting-desc">${desc}</div>
+        </div>
+        <input type="hidden" id="${hiddenId}" value="${esc(currentVal)}" />
+        <div class="sc-pill-group">
+          ${options.map(o => `
+            <button type="button" class="sc-pill-opt ${String(currentVal) === String(o.value) ? 'is-selected' : ''}" onclick="BotsView._pickPill('${hiddenId}', '${esc(o.value)}', this)">${esc(o.label)}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  _pickPill(hiddenId, val, btnEl) {
+    const input = document.getElementById(hiddenId);
+    if (input) input.value = val;
+    const group = btnEl?.parentElement;
+    if (group) {
+      group.querySelectorAll('.sc-pill-opt').forEach(b => b.classList.remove('is-selected'));
+      btnEl.classList.add('is-selected');
+    }
+  },
+
   paintBotSettings() {
     const container = document.getElementById('view-content');
     if (!container || !this.botSettingsData) return;
@@ -262,7 +330,7 @@ const BotsView = {
           <div class="sc-bot-avatar">
             <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
           </div>
-          <div>
+          <div style="flex:1;min-width:200px;">
             <div class="sc-bot-title">${bName}</div>
             <div class="sc-bot-badges">
               <span class="sc-status-pill-inline">Bot #${bot.botnumber || botId} active</span>
@@ -270,12 +338,21 @@ const BotsView = {
               <span class="badge-tag">Prefix: ${esc(bot.prefix || 'cat')}</span>
             </div>
           </div>
+          <div style="min-width:210px;">
+            <input type="search" id="bot-settings-search" class="form-input" style="padding:7px 14px;font-size:0.8rem;" placeholder="Search settings…" value="${esc(this._searchQuery)}" oninput="BotsView.filterSettings(this.value)" />
+          </div>
         </div>
 
         <!-- Action Toolbar Pill Rail -->
         <div class="sc-pill-rail">
+          <button type="button" class="sc-rail-btn is-danger" onclick="BotsView.stopBot(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Stop
+          </button>
           <button type="button" class="sc-rail-btn" onclick="BotsView.restartBot(${botId})">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg> Restart
+          </button>
+          <button type="button" class="sc-rail-btn" onclick="BotsView.syncCommands(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#sparkles"/></svg> Sync commands
           </button>
           <button type="button" class="sc-rail-btn is-primary" onclick="BotsView.copyInviteLink()">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg> Invite to server
@@ -284,7 +361,10 @@ const BotsView = {
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg> Change token
           </button>
           <button type="button" class="sc-rail-btn" onclick="BotsView.exportConfig(${botId})">
-            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export config
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export
+          </button>
+          <button type="button" class="sc-rail-btn" onclick="BotsView.openImportConfigModal(${botId})">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Import
           </button>
           <button type="button" class="sc-rail-btn" onclick="App.navigate('guide')">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Setup guide
@@ -314,21 +394,38 @@ const BotsView = {
   renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains) {
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
     const botId = bot.id;
+    const ex = bot.extra || {};
 
     switch (this.activeSettingsTab) {
       case 'bot':
         return `
           <div class="sc-acc-stack">
-            ${this._acc('presence', 'Bot presence & identity', esc(bot.activity || 'Playing /verify'), `
-              ${this._inputRow('bot-cfg-activity', 'Activity status', 'Displayed in the bot Discord profile (e.g. Playing /verify, Watching secured.cat)', bot.activity || '', 'Playing /verify')}
+            ${this._acc('presence', 'Bot presence', `${esc(ex.activity_type || 'Playing')} ${esc(bot.activity || 'Status')}`, `
+              ${this._selectRow('bot-ex-acttype', 'Activity type', 'Type of status shown on the Discord bot profile', [
+                { value: 'Playing', label: 'Playing' },
+                { value: 'Listening', label: 'Listening' },
+                { value: 'Watching', label: 'Watching' },
+                { value: 'Competing', label: 'Competing' }
+              ], ex.activity_type || 'Playing')}
+              ${this._inputRow('bot-cfg-activity', 'Activity text', 'Status text displayed next to the activity type', bot.activity || '', 'Status')}
               ${this._inputRow('bot-cfg-prefix', 'Command prefix', 'Legacy text prefix for commands', bot.prefix || 'cat', 'cat')}
             `)}
+
+            ${this._acc('intents', 'Privileged intents', `${(ex.intent_members || ex.intent_presence || ex.intent_message) ? 'Enabled' : 'All off'}`, `
+              ${this._toggleRow('bot-ex-int-members', 'Server Members Intent', 'Required for member list & name moderation. Enable in Discord Developer Portal -> Bot -> Privileged Gateway Intents.', ex.intent_members === true)}
+              ${this._toggleRow('bot-ex-int-presence', 'Presence Intent', 'Required for online status tracking.', ex.intent_presence === true)}
+              ${this._toggleRow('bot-ex-int-msg', 'Message Content Intent', 'Required for reading text message content.', ex.intent_message === true)}
+            `)}
+
             ${this._acc('webhook', 'Webhook', bot.webhook ? 'Webhook configured' : 'Not sending anywhere', `
               ${this._inputRow('bot-cfg-webhook', 'Webhook URL', 'POST request dispatched after each completed secure', bot.webhook || '', 'https://your-webhook-url.com/endpoint')}
             `)}
-            ${this._acc('owner', 'Ownership & token', bot.hasToken ? `Token ${esc(bot.token)}` : 'No token set', `
-              ${this._inputRow('bot-cfg-token', 'Rotate bot token (optional)', 'Leave blank to keep the active token. Changing restarts the bot.', '', 'MTAxOTk…', 'password')}
+
+            ${this._acc('owner', 'Ownership & token', ex.owner_id ? `Owner ${esc(ex.owner_id)}` : (bot.hasToken ? `Token ${esc(bot.token)}` : 'No token set'), `
+              ${this._inputRow('bot-ex-ownerid', 'Owner Discord ID', 'Discord user ID that owns this bot', ex.owner_id || bot.user_id || '', 'Discord User ID')}
+              ${this._inputRow('bot-cfg-token', 'Rotate bot token (optional)', 'Leave blank to keep active token. Changing restarts the bot.', '', 'MTAxOTk…', 'password')}
             `)}
+
             <div style="display:flex;justify-content:flex-end;">
               <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'bot')">Save bot settings</button>
             </div>
@@ -338,17 +435,26 @@ const BotsView = {
       case 'server':
         return `
           <div class="sc-acc-stack">
-            ${this._acc('presence', 'Primary server & OAuth', bot.server_id ? `Guild ${esc(bot.server_id)}` : 'Global scope', `
+            ${this._acc('srv_conn', 'Server connection & invite', bot.server_id ? `Guild ${esc(bot.server_id)}` : 'No primary guild set', `
               ${this._inputRow('bot-cfg-server', 'Primary Server ID', 'Discord Guild ID where slash commands and auto-setup operate', bot.server_id || '', 'Guild ID')}
-              ${this._inputRow('bot-cfg-oauth', 'OAuth invite / fallback link', 'Custom Discord invite or OAuth2 link', bot.oauth_link || '', 'https://discord.com/oauth2/...')}
+              ${this._inputRow('bot-cfg-oauth', 'OAuth invite / fallback link', 'Optional custom Discord OAuth2 invite URL', bot.oauth_link || '', 'https://discord.com/oauth2/...')}
               <div class="sc-setting-row">
                 <div class="sc-setting-info">
                   <div class="sc-setting-label">Invite bot to server</div>
-                  <div class="sc-setting-desc">Copy or open the Discord OAuth2 invite link for this bot.</div>
+                  <div class="sc-setting-desc">${bot.clientId ? `Client ID ${esc(bot.clientId)} detected` : 'Uses OAuth link or derived bot Client ID'}</div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.copyInviteLink()">Copy invite URL</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.copyInviteLink()">Copy invite</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.sendVerifyEmbed(${botId})">Send verification embed</button>
+                </div>
               </div>
             `)}
+
+            ${this._acc('srv_channels', 'Welcome & member count', ex.welcome_enabled ? 'Welcome on' : 'Off', `
+              ${this._toggleRow('bot-ex-welcome', 'Welcome messages (legacy)', 'Send welcome messages when members join the server', ex.welcome_enabled === true)}
+              ${this._inputRow('bot-ex-memcount', 'Member count voice channel ID', 'Voice channel updated with total server member count', ex.member_count_channel || '', 'Voice Channel ID')}
+            `)}
+
             <div style="display:flex;justify-content:flex-end;">
               <button type="button" class="btn btn-primary" onclick="BotsView.saveSettings(${botId}, 'server')">Save server settings</button>
             </div>
@@ -369,45 +475,71 @@ const BotsView = {
               ${this._toggleRow('bot-cfg-exploit', 'Remove Windows exploit keys', 'Revoke Windows Hello / exploit keys', bot.exploit === 1)}
               ${this._toggleRow('bot-cfg-oauthapps', 'Remove OAuth apps', 'Revoke connected third-party OAuth applications', bot.oauthapps === 1)}
               ${this._toggleRow('bot-cfg-devices', 'Remove devices', 'Remove registered Microsoft devices', bot.removedevices === 1)}
+              ${this._toggleRow('bot-ex-removecards', 'Remove payment cards', 'Remove saved payment cards on the Microsoft account', ex.remove_cards === true)}
+              ${this._toggleRow('bot-ex-removeaddr', 'Remove saved addresses', 'Remove saved billing/shipping addresses', ex.remove_addresses === true)}
+              ${this._toggleRow('bot-ex-cancelsubs', 'Cancel subscriptions', 'Cancel active Microsoft/Xbox subscriptions', ex.cancel_subs === true)}
+              ${this._selectRow('bot-ex-secmode', 'Secure mode', 'Pipeline mode for securing runs', [
+                { value: 'standard', label: 'Standard' },
+                { value: 'fast', label: 'Fast' },
+                { value: 'strict', label: 'Strict' }
+              ], ex.secure_mode || 'standard')}
+              ${this._pillRow('bot-ex-proxypool', 'Secure proxy pool', 'Residential exit pool used during securing', [
+                { value: 'main', label: 'Main' },
+                { value: 'lite', label: 'Lite' },
+                { value: 'custom', label: 'Custom' }
+              ], ex.proxy_pool || 'main')}
+              ${this._toggleRow('bot-cfg-subscribemail', 'Outlook mail', 'Read inbox and sent subjects during a secure', bot.subscribemail === 1)}
               ${this._toggleRow('bot-cfg-quarantine', 'Auto-quarantine', 'Quarantine accounts automatically after securing', bot.autoquarantine === 1)}
-              ${this._toggleRow('bot-cfg-subscribemail', 'Subscribe mail', 'Read inbox and register notifications during secure', bot.subscribemail === 1)}
+              ${this._toggleRow('bot-ex-autoban', 'Auto-ban on repeated secure failures', 'Ban Discord users after repeated failed secure attempts', ex.auto_ban === true)}
+              ${this._pillRow('bot-ex-infoswap', 'Info-swap mode', 'Method used to swap account recovery information', [
+                { value: 'recovery', label: 'Recovery code' },
+                { value: 'add_remove', label: 'Add & remove' }
+              ], ex.info_swap_mode || 'recovery')}
+              ${this._toggleRow('bot-ex-autoregemail', 'Auto-register security email', 'Automatically register generated security email aliases', ex.auto_register_email === true)}
             `)}
 
             ${this._acc('profile', 'Profile', `${bot.changename ? 'Name on' : 'Name off'} · ${bot.changelanguage ? 'language on' : 'language off'}`, `
-              ${this._toggleRow('bot-cfg-changename', 'Change name', 'Randomize or update account display name', bot.changename === 1)}
+              ${this._toggleRow('bot-cfg-changename', 'Change name', 'Update account display name', bot.changename === 1)}
               ${this._toggleRow('bot-cfg-changedob', 'Change date of birth', 'Update account date of birth', bot.changedob === 1)}
               ${this._toggleRow('bot-cfg-changepfp', 'Change profile picture', 'Update Microsoft avatar image', bot.changepfp === 1)}
               ${this._toggleRow('bot-cfg-changelanguage', 'Change language', 'Update account language preference', bot.changelanguage === 1)}
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding-top:4px;">
-                ${this._inputRow('bot-cfg-name', 'Custom name', 'Blank uses random', bot.name || '', 'Random')}
-                ${this._inputRow('bot-cfg-dob', 'Custom DOB', 'YYYY-MM-DD or blank for random', bot.dob || '', '1999-05-14')}
-                ${this._inputRow('bot-cfg-language', 'Language / Region', 'e.g. en-US', bot.language || '', 'en-US')}
-                ${this._inputRow('bot-cfg-pfp', 'Custom avatar URL', 'Direct image URL', bot.pfp || '', 'https://example.com/avatar.png')}
+              ${this._toggleRow('bot-ex-leavefamily', 'Leave family', 'Leave Microsoft Family group if attached', ex.leave_family === true)}
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding-top:4px;">
+                ${this._inputRow('bot-ex-fname', 'First name', 'Blank for random', ex.first_name || bot.name || '', 'Random')}
+                ${this._inputRow('bot-ex-lname', 'Last name', 'Blank for random', ex.last_name || '', 'Random')}
+                ${this._inputRow('bot-cfg-dob', 'DOB (YYYY-MM-DD)', 'Blank for random', bot.dob || '', '1999-05-14')}
+                ${this._inputRow('bot-cfg-language', 'Region / Language', 'Blank keeps current', bot.language || '', 'US')}
               </div>
+              ${this._inputRow('bot-cfg-pfp', 'Custom avatar URL', 'Direct image URL for profile picture', bot.pfp || '', 'https://example.com/image.png')}
             `)}
 
-            ${this._acc('minecraft', 'Minecraft & Xbox', `${bot.change_ign ? 'IGN change on' : 'IGN unchanged'} · ${bot.changegamertag ? 'Gamertag on' : 'Gamertag off'}`, `
+            ${this._acc('minecraft', 'Minecraft & Xbox', `${bot.change_ign ? 'IGN on' : 'IGN off'} · ${bot.changegamertag ? 'Gamertag on' : 'Gamertag off'}`, `
               ${this._toggleRow('bot-cfg-changeign', 'Change IGN', 'Change Minecraft username after securing', bot.change_ign === 1)}
-              ${this._toggleRow('bot-cfg-secureifnomc', 'Secure without Minecraft', 'Secure accounts even if Minecraft is not owned', bot.secureifnomc === 1)}
+              ${this._toggleRow('bot-ex-changeskin', 'Change skin', 'Copy another player Minecraft skin after securing', ex.change_skin === true)}
+              ${this._inputRow('bot-ex-skinuser', 'Skin username', 'Minecraft username to copy skin from', ex.skin_username || '', 'Notch')}
+              ${this._toggleRow('bot-cfg-secureifnomc', 'Secure without Minecraft', 'Secure accounts even when Minecraft is not owned', bot.secureifnomc === 1)}
+              ${this._inputRow('bot-ex-nonmc', 'Non-MC types', 'Comma list (e.g. gamepass, purchased). Blank allows any when enabled.', ex.non_mc_types || '', 'gamepass')}
               ${this._toggleRow('bot-cfg-checkban', 'Hypixel ban check', 'Check Hypixel ban status after securing', bot.checkban === 1)}
-              ${this._toggleRow('bot-cfg-gamertag', 'Change Xbox Gamertag', 'Randomize or update Xbox Gamertag', bot.changegamertag === 1)}
+              ${this._toggleRow('bot-cfg-gamertag', 'Change Xbox Gamertag', 'Update Xbox Gamertag', bot.changegamertag === 1)}
               ${this._toggleRow('bot-cfg-multiplayer', 'Disable Xbox multiplayer', 'Disable multiplayer permissions on Xbox', bot.multiplayer === 1)}
             `)}
 
-            ${this._acc('aliases', 'Email & Aliases', `Domain: ${esc(bot.domain || this.defaultDomain || 'default')}`, `
+            ${this._acc('aliases', 'Email aliases', `Domain: ${esc(bot.domain || this.defaultDomain || 'default')}`, `
               ${this._toggleRow('bot-cfg-changeprimary', 'Swap primary alias', 'Add and switch primary security email alias', bot.changeprimary !== 0)}
-              <div class="sc-setting-row sc-setting-row--col">
-                <div class="sc-setting-info">
-                  <div class="sc-setting-label">Security email domain</div>
-                  <div class="sc-setting-desc">Domain used when generating security email aliases</div>
-                </div>
-                <select id="bot-cfg-domain" class="form-select">
-                  ${(availableDomains.length ? availableDomains : [this.defaultDomain || '']).filter(Boolean).map(d => `
-                    <option value="${esc(d)}" ${(bot.domain || this.defaultDomain) === d ? 'selected' : ''}>${esc(d)}</option>
-                  `).join('')}
-                </select>
-              </div>
-              ${this._inputRow('bot-cfg-aftersecure', 'Post-secure action', 'Optional script or note executed after secure', bot.aftersecure || '', 'Optional')}
+              ${this._pillRow('bot-ex-emailmode', 'Email mode', 'How the security email alias is generated', [
+                { value: 'account_name', label: 'Account name' },
+                { value: 'mc_username', label: 'MC username' },
+                { value: 'custom_prefix', label: 'Custom prefix' }
+              ], ex.email_mode || 'mc_username')}
+              ${this._pillRow('bot-ex-swapcount', 'Swap count', 'Number of email aliases to create', [
+                { value: '0', label: '0' },
+                { value: '1', label: '1' },
+                { value: '2', label: '2' }
+              ], String(ex.swap_count ?? '1'))}
+              ${this._inputRow('bot-ex-eprefix', 'Custom prefix', 'Prefix used when Email mode is Custom prefix', ex.email_prefix || '', 'sten')}
+              ${this._selectRow('bot-cfg-domain', 'Security email domain', 'Domain used for generated security email aliases', (availableDomains.length ? availableDomains : [this.defaultDomain || '']).filter(Boolean).map(d => ({ value: d, label: d })), bot.domain || this.defaultDomain)}
+              ${this._toggleRow('bot-ex-keepoutlook', 'Keep Outlook/Hotmail', 'Keep Outlook.com/Hotmail aliases instead of removing them', ex.keep_outlook === true)}
+              ${this._inputRow('bot-cfg-aftersecure', 'Post-secure note / action', 'Optional action executed after secure', bot.aftersecure || '', 'Optional')}
             `)}
 
             <div style="display:flex;justify-content:flex-end;">
@@ -419,28 +551,49 @@ const BotsView = {
       case 'verification':
         return `
           <div class="sc-acc-stack">
-            ${this._acc('verify_flow', 'Verification flow', 'Mode & claiming access', `
+            ${this._acc('verify_flow', 'Verification mode & flow', ex.flow_mode === 'combined' ? 'Combined' : 'Sequential', `
               ${this._toggleRow('bot-cfg-claiming', 'Claims enabled', 'Allow authorized users to claim verified accounts', bot.claiming !== 0)}
+              ${this._toggleRow('bot-ex-commverify', 'Commercial verify', 'Method picker (MS Auth, OTP, recovery, password+2FA) + bulk paste/JSON', ex.commercial_verify === true)}
+              ${this._pillRow('bot-ex-flowmode', 'Flow mode', 'How verification steps are presented to users', [
+                { value: 'sequential', label: 'Sequential' },
+                { value: 'combined', label: 'Combined' }
+              ], ex.flow_mode || 'sequential')}
+              ${this._pillRow('bot-ex-userfilter', 'Allow usernames', 'Which usernames are accepted during verification', [
+                { value: 'java', label: 'Java' },
+                { value: 'all', label: 'All' }
+              ], ex.username_filter || 'java')}
+              ${this._pillRow('bot-ex-claimmode', 'Claim mode', 'What data claimers receive when claiming accounts', [
+                { value: 'full', label: 'Full account' },
+                { value: 'ssid', label: 'SSID only' }
+              ], ex.claim_mode || 'full')}
               ${this._toggleRow('bot-cfg-validateuser', 'Validate username', 'Require valid Minecraft username during verification', bot.validateusername !== 0)}
-              <div class="sc-setting-row sc-setting-row--col">
-                <div class="sc-setting-info">
-                  <div class="sc-setting-label">Verification mode</div>
-                  <div class="sc-setting-desc">Choose between sequential Username -> Email -> OTP or Email-only</div>
-                </div>
-                <select id="bot-cfg-vtype" class="form-select">
-                  <option value="0" ${Number(bot.verification_type) === 0 ? 'selected' : ''}>0 — Username + Email + OTP</option>
-                  <option value="1" ${Number(bot.verification_type) === 1 ? 'selected' : ''}>1 — Email + OTP Only</option>
-                </select>
-              </div>
+              ${this._selectRow('bot-cfg-vtype', 'Verification type', 'Step format inside Discord modals', [
+                { value: '0', label: '0 — Username + Email + OTP' },
+                { value: '1', label: '1 — Email + OTP Only' }
+              ], String(bot.verification_type ?? 0))}
+              ${this._inputRow('bot-ex-unclaimedch', 'Unclaimed channel ID', 'Posts still-unclaimed usernames here. Blank is off.', ex.unclaimed_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-ex-unclaimedhrs', 'Unclaimed interval (hours)', 'Hours before reposting unclaimed usernames', ex.unclaimed_interval || '24', '24', 'number')}
+              ${this._inputRow('bot-ex-claimlbch', 'Claim leaderboard channels', 'Comma-separated channel IDs for top-10 updates after each claim', ex.claim_leaderboard_channels || '', '123,456')}
+              ${this._toggleRow('bot-ex-autoping', 'Auto ping on verify', 'Ping the member in the channel below after successful verify', ex.auto_ping === true)}
+              ${this._inputRow('bot-ex-autopingch', 'Auto ping channel ID', 'Target channel for auto-ping', ex.auto_ping_channel || '', 'Channel ID')}
               ${this._inputRow('bot-cfg-verifymsg', 'Verification embed message', 'Optional override body for the verification message', bot.verifymsg || '', 'Click Verify below to link your Minecraft account')}
             `)}
 
             ${this._acc('verify_channels', 'Channels (Verification, Logging & Claims)', 'Channel IDs for live bot routing', `
-              ${this._inputRow('bot-cfg-notifch', 'Verify / Notification channel ID', 'Where verification embeds and hit images are routed', bot.notification_channel || '', 'Channel ID')}
-              ${this._inputRow('bot-cfg-logsch', 'Logs channel ID', 'Full verification logs', bot.logs_channel || '', 'Channel ID')}
-              ${this._inputRow('bot-cfg-hitsch', 'Hits channel ID', 'Successful secured account hits', bot.hits_channel || '', 'Channel ID')}
-              ${this._inputRow('bot-cfg-usersch', 'Users / Claims channel ID', 'Claimable verified accounts', bot.users_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-notifch', 'Verify / Notification channel ID', 'Where the verification embed is sent', bot.notification_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-logsch', 'Logs - Full channel ID', 'Full verification logs with emails visible', bot.logs_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-hitsch', 'Hits channel ID', 'Successful verification results', bot.hits_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-cfg-usersch', 'Claims / Users channel ID', 'Where pending claims are posted', bot.users_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-ex-claimattch', 'Claim attempts channel ID', 'Failed or attempted claims log', ex.claim_attempts_channel || '', 'Channel ID')}
+              ${this._inputRow('bot-ex-claimalertch', 'Claim alerts channel ID', 'Claim notification alerts', ex.claim_alerts_channel || '', 'Channel ID')}
               ${this._inputRow('bot-cfg-hvch', 'High-value channel ID', 'Accounts above threshold are posted here', bot.high_value_channel || '', 'Channel ID')}
+              <div class="sc-setting-row">
+                <div class="sc-setting-info">
+                  <div class="sc-setting-label">Send verification embed</div>
+                  <div class="sc-setting-desc">Dispatch the verification embed to the configured Verify channel.</div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.sendVerifyEmbed(${botId})">Send</button>
+              </div>
             `)}
 
             <div style="display:flex;justify-content:flex-end;">
@@ -452,17 +605,46 @@ const BotsView = {
       case 'roles':
         return `
           <div class="sc-acc-stack">
-            ${this._acc('roles_cfg', 'Verification & claim roles', bot.claim_role ? `Claim role ${esc(bot.claim_role)}` : 'Default permissions', `
-              ${this._inputRow('bot-cfg-claimrole', 'Claim role ID', 'Discord Role ID required to claim secured accounts', bot.claim_role || '', 'Role ID')}
-              ${this._inputRow('bot-cfg-ping', 'Claim ping', 'Mention string sent when a claimable hit arrives (e.g. @everyone or <@&roleId>)', bot.ping || '', '@everyone')}
-              ${this._inputRow('bot-cfg-hvthresh', 'High-value threshold ($USD)', 'Accounts valued at or above this amount route to the high-value channel', bot.high_value_threshold ?? 0, '50', 'number')}
+            ${this._acc('roles_cfg', 'Verification & claim roles', bot.claim_role ? `Claim role ${esc(bot.claim_role)}` : 'Default role slots', `
+              ${this._inputRow('bot-ex-adminrole', 'Admin role ID', 'Role with admin verification permissions', ex.admin_role || '', 'Role ID')}
+              ${this._inputRow('bot-ex-verrole', 'Verified user role ID', 'Role granted after successful verification', ex.verified_role || '', 'Role ID')}
+              ${this._inputRow('bot-cfg-claimrole', 'Claim role ID', 'Role required to claim secured accounts', bot.claim_role || '', 'Role ID')}
+              ${this._selectRow('bot-ex-failact', 'Action on verification failure', 'Action taken when verification fails', [
+                { value: 'none', label: 'None' },
+                { value: 'dm', label: 'Send DM notice' },
+                { value: 'kick', label: 'Kick member' }
+              ], ex.fail_action || 'none')}
+              ${this._selectRow('bot-ex-afterjoin', 'After they join', 'Wait, then kick, ban, or timeout members who have not verified', [
+                { value: 'none', label: 'None' },
+                { value: 'kick', label: 'Kick unverified' },
+                { value: 'timeout', label: 'Timeout 1 day' },
+                { value: 'ban', label: 'Ban unverified' }
+              ], ex.after_join_action || 'none')}
+            `)}
+
+            ${this._acc('name_mod', 'Name moderation', ex.name_mod_action && ex.name_mod_action !== 'none' ? 'Active' : 'Off', `
+              ${this._selectRow('bot-ex-namemod', 'Forbidden name action', 'Action when username contains forbidden keywords', [
+                { value: 'none', label: 'None' },
+                { value: 'block', label: 'Block verification' },
+                { value: 'kick', label: 'Kick user' }
+              ], ex.name_mod_action || 'none')}
+              ${this._inputRow('bot-ex-namekw', 'Forbidden keywords', 'Comma-separated keywords forbidden in usernames', ex.name_mod_keywords || '', 'badword1, badword2')}
+            `)}
+
+            ${this._acc('claim_limits', 'Claim restrictions & auto-claim', ex.auto_claim ? 'Auto-claim on' : 'Manual claims', `
+              ${this._inputRow('bot-ex-claimlimit', 'Claim limit', 'Max accounts a user can claim (0 = unlimited)', ex.claim_limit ?? '0', '0', 'number')}
+              ${this._toggleRow('bot-ex-blockminecon', 'Block Minecon capes', 'Exclude accounts with Minecon capes from claiming', ex.block_minecon_capes === true)}
+              ${this._toggleRow('bot-ex-blockhv', 'Block high value', 'Exclude accounts above threshold from normal claiming', ex.block_high_value === true)}
+              ${this._inputRow('bot-cfg-hvthresh', 'High-value threshold ($USD)', 'Threshold for high-value routing / blocking', bot.high_value_threshold ?? 0, '50', 'number')}
+              ${this._inputRow('bot-cfg-ping', 'Claim ping', 'Mention string sent when a new account is claimable', bot.ping || '', '@everyone')}
+              ${this._toggleRow('bot-ex-autoclaim', 'Enable Auto-Claim', 'Automatically claim accounts for the bot owner after a delay', ex.auto_claim === true)}
               <div style="display:flex;justify-content:flex-end;">
-                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveSettings(${botId}, 'roles')">Save role settings</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveSettings(${botId}, 'roles')">Save roles &amp; restrictions</button>
               </div>
             `)}
 
             ${this._acc('blacklist', 'Blacklist', `${blacklistedEmails.length} emails · ${blacklistedUsers.length} users`, `
-              <div class="sc-toggle-row" style="margin-bottom:8px;">
+              <div class="sc-pill-group" style="margin-bottom:8px;">
                 <button type="button" class="sc-pill-opt ${this._blacklistTab === 'emails' ? 'is-selected' : ''}" onclick="BotsView._blacklistTab='emails';BotsView.paintBotSettings()">Emails (${blacklistedEmails.length})</button>
                 <button type="button" class="sc-pill-opt ${this._blacklistTab === 'users' ? 'is-selected' : ''}" onclick="BotsView._blacklistTab='users';BotsView.paintBotSettings()">Users (${blacklistedUsers.length})</button>
               </div>
@@ -505,10 +687,10 @@ const BotsView = {
         return this.renderUsersTab();
 
       case 'interactions':
-        return this.renderInteractionsTab();
+        return this.renderInteractionsTab(bot);
 
       case 'embeds':
-        return this.renderEmbedsTab();
+        return this.renderEmbedsTab(bot);
 
       default:
         return '';
@@ -520,30 +702,30 @@ const BotsView = {
       {
         id: 'bare_logs',
         name: 'Bare Logs',
-        desc: 'Private logs, hits, and claims only. No verify message. Use when community lives on another server.',
-        roles: ['Admin', 'Staff', 'Claimer (hidden)'],
-        channels: ['logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'high-value']
+        desc: 'Private logs, hits, and claims only. No verify message. Use when the community lives on another server.',
+        roles: ['Admin', 'Staff', 'Claimer · hidden'],
+        channels: ['logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
       },
       {
         id: 'bare_server',
         name: 'Bare Server',
-        desc: 'Community chat, voice, rules, giveaways, and a verify embed. No private log channels.',
+        desc: 'Chat, voice, media, rules, giveaways, and a verify embed. No log channels. History stays off for @everyone except verify.',
         roles: ['Admin', 'Staff', 'Verified'],
-        channels: ['verify', 'rules', 'announcements', 'general', 'party-up', 'giveaways']
+        channels: ['verify', 'rules', 'announcements', 'general', this._templateGame, 'party-up', 'giveaways']
       },
       {
         id: 'logs_server',
         name: 'Logs + Server',
-        desc: 'Full community channels plus private logs. @everyone only sees verify until verified.',
-        roles: ['Admin', 'Staff', 'Verified', 'Claimer (hidden)'],
-        channels: ['verify', 'rules', 'general', 'logs', 'logs-censored', 'hits', 'claims']
+        desc: 'Community plus private logs. @everyone only sees verify. The Claimer role is the only way into claims.',
+        roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
+        channels: ['verify', 'rules', 'announcements', 'general', this._templateGame, 'logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
       },
       {
         id: 'verify_desk',
         name: 'Verify Desk',
         desc: 'Verify embed plus private logs, hits, and claims. No community chat.',
-        roles: ['Admin', 'Staff', 'Claimer (hidden)'],
-        channels: ['verify', 'logs', 'logs-censored', 'hits', 'claims']
+        roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
+        channels: ['verify', 'logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
       }
     ];
     const activeTpl = templates.find(t => t.id === this._templateId) || templates[0];
@@ -552,43 +734,64 @@ const BotsView = {
       { id: 'skyblock', label: 'Skyblock' },
       { id: 'donutsmp', label: 'DonutSMP' }
     ];
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
 
     return `
       <div class="sc-acc-stack">
-        <div class="sc-choice-grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">
+        <div class="sc-choice-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
           ${templates.map(t => `
             <button type="button" class="sc-choice-btn ${this._templateId === t.id ? 'is-selected' : ''}" onclick="BotsView._templateId='${t.id}';BotsView.paintBotSettings()">
               <div class="sc-choice-name">${t.name}</div>
-              <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.45;">${t.desc}</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);line-height:1.45;">${t.desc}</div>
             </button>
           `).join('')}
         </div>
 
-        <div class="sc-pill-group">
-          ${games.map(g => `
-            <button type="button" class="sc-pill-opt ${this._templateGame === g.id ? 'is-selected' : ''}" onclick="BotsView._templateGame='${g.id}';BotsView.paintBotSettings()">${g.label}</button>
-          `).join('')}
-        </div>
+        ${this._templateId === 'bare_server' || this._templateId === 'logs_server' ? `
+          <div class="sc-pill-group">
+            ${games.map(g => `
+              <button type="button" class="sc-pill-opt ${this._templateGame === g.id ? 'is-selected' : ''}" onclick="BotsView._templateGame='${g.id}';BotsView.paintBotSettings()">${g.label}</button>
+            `).join('')}
+          </div>
+        ` : ''}
 
         <div class="sc-card sc-detail-section">
-          <span class="sc-micro-label">TEMPLATE PREVIEW // ${activeTpl.name.toUpperCase()} · ${this._templateGame.toUpperCase()}</span>
+          <span class="sc-micro-label">${activeTpl.name.toUpperCase()} · ${this._templateGame.toUpperCase()}</span>
+          <p class="sc-helper-note" style="margin-top:6px;">Claimer is not shown as a separate role in the member list. It is what opens the claims channel.</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:12px;">
             <div>
-              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Roles to provision</div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Roles</div>
               <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;">
                 ${activeTpl.roles.map(r => `<li>&bull; ${r}</li>`).join('')}
               </ul>
             </div>
             <div>
-              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Channels to wire</div>
+              <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Channels</div>
               <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-family:var(--font-mono);">
                 ${activeTpl.channels.map(c => `<li># ${c}</li>`).join('')}
               </ul>
             </div>
           </div>
-          <p class="sc-helper-note" style="margin-top:12px;">
-            Run <code>/autosetup</code> inside your Discord server (ID: <code>${AccountDetailView.escapeHtml(bot.server_id || 'not set')}</code>) to create these channels and roles automatically.
-          </p>
+        </div>
+
+        <div class="sc-card sc-detail-section">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+            <div>
+              <label class="form-label" for="tpl-server-id">Target Server ID</label>
+              <input type="text" id="tpl-server-id" class="form-input" value="${esc(bot.server_id || '')}" placeholder="Guild ID" />
+            </div>
+            <div>
+              <label class="form-label" for="tpl-keep-channels">Keep channels (comma-separated, optional)</label>
+              <input type="text" id="tpl-keep-channels" class="form-input" placeholder="e.g. 2fa, general" />
+            </div>
+            <div>
+              <label class="form-label" for="tpl-keep-roles">Keep roles (comma-separated, optional)</label>
+              <input type="text" id="tpl-keep-roles" class="form-input" placeholder="e.g. Booster, VIP" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+            <button type="button" class="btn btn-primary" onclick="BotsView.applyTemplate(${bot.id})">Apply template to server</button>
+          </div>
         </div>
 
         ${this._acc('dm_presets', 'DM & Embed Presets', `${this._presetsCache.length} saved`, `
@@ -608,10 +811,10 @@ const BotsView = {
               ${this._presetsCache.map(pr => `
                 <div class="sc-info-row">
                   <div>
-                    <div class="sc-info-val">${AccountDetailView.escapeHtml(pr.name || pr.id)}</div>
-                    <div style="font-size:0.74rem;color:var(--text-dim);">${AccountDetailView.escapeHtml(pr.embed?.title || '')}</div>
+                    <div class="sc-info-val">${esc(pr.name || pr.id)}</div>
+                    <div style="font-size:0.74rem;color:var(--text-dim);">${esc(pr.embed?.title || '')}</div>
                   </div>
-                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.deletePreset('${AccountDetailView.escapeHtml(pr.id || pr.name)}')">Delete</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.deletePreset('${esc(pr.id || pr.name)}')">Delete</button>
                 </div>
               `).join('')}
             </div>
@@ -619,6 +822,25 @@ const BotsView = {
         `)}
       </div>
     `;
+  },
+
+  async applyTemplate(botId) {
+    const serverId = document.getElementById('tpl-server-id')?.value.trim() || '';
+    const keepChannels = document.getElementById('tpl-keep-channels')?.value.trim() || '';
+    const keepRoles = document.getElementById('tpl-keep-roles')?.value.trim() || '';
+    if (!serverId) return Toasts.warning('Enter a Target Server ID first');
+    try {
+      const res = await API.post(`/api/bots/${botId}/apply-template`, {
+        templateId: this._templateId,
+        gamePreset: this._templateGame,
+        serverId,
+        keepChannels,
+        keepRoles
+      });
+      Toasts.success(res.message || 'Template queued for server!');
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to apply template');
+    }
   },
 
   async createPreset() {
@@ -675,17 +897,6 @@ const BotsView = {
     `;
   },
 
-  async resetModal(type) {
-    try {
-      await API.delete(`/api/builder/modals?type=${encodeURIComponent(type)}`);
-      delete this._modalsCache[type];
-      Toasts.success(`Reset ${type} modal to default`);
-      this.paintBotSettings();
-    } catch (err) {
-      Toasts.error(err.message || 'Failed to reset modal');
-    }
-  },
-
   async saveModal(type) {
     const title = document.getElementById(`modal-title-${type}`)?.value || '';
     const label = document.getElementById(`modal-label-${type}`)?.value || '';
@@ -696,6 +907,17 @@ const BotsView = {
       Toasts.success(`Saved ${type} modal`);
     } catch (err) {
       Toasts.error(err.message || 'Failed to save modal');
+    }
+  },
+
+  async resetModal(type) {
+    try {
+      await API.delete(`/api/builder/modals?type=${encodeURIComponent(type)}`);
+      delete this._modalsCache[type];
+      Toasts.success(`Reset ${type} modal to default`);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to reset modal');
     }
   },
 
@@ -816,8 +1038,29 @@ const BotsView = {
     }
   },
 
-  renderInteractionsTab() {
+  renderInteractionsTab(bot) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    const ex = bot.extra || {};
+    const cmdConfig = ex.slash_commands || {};
+    const defaultCommands = [
+      { key: 'auth', desc: 'Authentication commands (TOTP code generation)' },
+      { key: 'claim', desc: 'Claim accounts' },
+      { key: 'config', desc: 'Configure secure settings for this bot' },
+      { key: 'mail', desc: 'Email inbox and notifications' },
+      { key: 'presets', desc: 'Manage DM presets' },
+      { key: 'requestotp', desc: 'Request OTP for an email' },
+      { key: 'secure', desc: 'Secure a Microsoft account' },
+      { key: 'send', desc: 'Send a verification embed' },
+      { key: 'stats', desc: 'Look up Hypixel stats for a Minecraft username' },
+      { key: 'status', desc: 'Check account status by UID' },
+      { key: 'verify', desc: 'Start the verification process' }
+    ];
+
     const buttonDefs = [
+      { type: 'main', name: 'Main Verify', defLabel: 'Verify Account', defEmoji: '✅', defStyle: 3 },
+      { type: 'sec', name: 'Security Email', defLabel: 'Enter Email', defEmoji: '📧', defStyle: 1 },
+      { type: 'authenticator', name: 'Authenticator', defLabel: 'Use Auth App', defEmoji: '🔑', defStyle: 2 },
+      { type: 'claimticket', name: 'Claim Ticket', defLabel: 'Claim Account', defEmoji: '🎯', defStyle: 3 },
       { type: 'tfa', name: '2FA', defLabel: '2FA', defEmoji: '🔑', defStyle: 2 },
       { type: 'extra_info', name: 'Extra Info', defLabel: 'Extra Info', defEmoji: 'ℹ️', defStyle: 1 },
       { type: 'mc_info', name: 'MC Info', defLabel: 'MC Info', defEmoji: '🎮', defStyle: 1 },
@@ -825,44 +1068,105 @@ const BotsView = {
       { type: 'mail', name: 'Mail', defLabel: 'Mail', defEmoji: '📧', defStyle: 1 },
       { type: 'logs', name: 'Logs', defLabel: 'Logs', defEmoji: '📄', defStyle: 2 }
     ];
-    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
 
     return `
       <div class="sc-acc-stack">
-        ${buttonDefs.map(b => {
-          const cur = this._buttonsCache[b.type] || {};
-          const styleVal = cur.style ?? b.defStyle;
-          return `
-            <div class="sc-card sc-detail-section">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-                <span class="badge-tag primary">${b.name}</span>
-                <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">ID: ${b.type}</span>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
-                <div>
-                  <label class="form-label" for="btn-lbl-${b.type}">Label</label>
-                  <input type="text" id="btn-lbl-${b.type}" class="form-input" value="${esc(cur.label || b.defLabel)}" />
+        <div class="sc-pill-group">
+          <button type="button" class="sc-pill-opt ${this._interactionsTab === 'commands' ? 'is-selected' : ''}" onclick="BotsView._interactionsTab='commands';BotsView.paintBotSettings()">Commands</button>
+          <button type="button" class="sc-pill-opt ${this._interactionsTab === 'buttons' ? 'is-selected' : ''}" onclick="BotsView._interactionsTab='buttons';BotsView.paintBotSettings()">Buttons</button>
+        </div>
+
+        ${this._interactionsTab === 'commands' ? `
+          <div class="sc-acc-stack">
+            ${defaultCommands.map(c => {
+              const cur = cmdConfig[c.key] || { enabled: true, name: c.key, description: c.desc };
+              return `
+                <div class="sc-card sc-detail-section">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                    <div>
+                      <span class="badge-tag primary">/${c.key}</span>
+                      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">${esc(c.desc)}</div>
+                    </div>
+                    <label class="sc-switch">
+                      <input type="checkbox" id="cmd-en-${c.key}" ${cur.enabled !== false ? 'checked' : ''} />
+                      <span class="sc-switch-track"></span>
+                    </label>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:10px;">
+                    <div>
+                      <label class="form-label" for="cmd-name-${c.key}">Custom slash name</label>
+                      <input type="text" id="cmd-name-${c.key}" class="form-input" value="${esc(cur.name || c.key)}" />
+                    </div>
+                    <div>
+                      <label class="form-label" for="cmd-desc-${c.key}">Custom description</label>
+                      <input type="text" id="cmd-desc-${c.key}" class="form-input" value="${esc(cur.description || c.desc)}" />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label class="form-label" for="btn-emj-${b.type}">Emoji</label>
-                  <input type="text" id="btn-emj-${b.type}" class="form-input" value="${esc(cur.emoji || b.defEmoji)}" />
-                </div>
-                <div>
-                  <label class="form-label" for="btn-sty-${b.type}">Style</label>
-                  <select id="btn-sty-${b.type}" class="form-select">
-                    <option value="1" ${Number(styleVal) === 1 ? 'selected' : ''}>Primary (Blurple)</option>
-                    <option value="2" ${Number(styleVal) === 2 ? 'selected' : ''}>Secondary (Grey)</option>
-                    <option value="3" ${Number(styleVal) === 3 ? 'selected' : ''}>Success (Green)</option>
-                    <option value="4" ${Number(styleVal) === 4 ? 'selected' : ''}>Danger (Red)</option>
-                  </select>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.saveButton('${b.type}')">Save button</button>
-              </div>
+              `;
+            }).join('')}
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" onclick="BotsView.saveSlashCommands(${bot.id})">Save slash commands</button>
             </div>
-          `;
-        }).join('')}
+          </div>
+        ` : `
+          ${buttonDefs.map(b => {
+            const cur = this._buttonsCache[b.type] || {};
+            const styleVal = cur.style ?? b.defStyle;
+            return `
+              <div class="sc-card sc-detail-section">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                  <span class="badge-tag primary">${b.name}</span>
+                  <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-dim);">ID: ${b.type}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;">
+                  <div>
+                    <label class="form-label" for="btn-lbl-${b.type}">Label</label>
+                    <input type="text" id="btn-lbl-${b.type}" class="form-input" value="${esc(cur.label || b.defLabel)}" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="btn-emj-${b.type}">Emoji</label>
+                    <input type="text" id="btn-emj-${b.type}" class="form-input" value="${esc(cur.emoji || b.defEmoji)}" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="btn-sty-${b.type}">Style</label>
+                    <select id="btn-sty-${b.type}" class="form-select">
+                      <option value="1" ${Number(styleVal) === 1 ? 'selected' : ''}>Primary (Blurple)</option>
+                      <option value="2" ${Number(styleVal) === 2 ? 'selected' : ''}>Secondary (Grey)</option>
+                      <option value="3" ${Number(styleVal) === 3 ? 'selected' : ''}>Success (Green)</option>
+                      <option value="4" ${Number(styleVal) === 4 ? 'selected' : ''}>Danger (Red)</option>
+                    </select>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="BotsView.saveButton('${b.type}')">Save</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.resetButton('${b.type}')">Reset</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `}
       </div>
     `;
+  },
+
+  async saveSlashCommands(botId) {
+    const keys = ['auth', 'claim', 'config', 'mail', 'presets', 'requestotp', 'secure', 'send', 'stats', 'status', 'verify'];
+    const slash_commands = {};
+    for (const k of keys) {
+      slash_commands[k] = {
+        enabled: Boolean(document.getElementById(`cmd-en-${k}`)?.checked),
+        name: document.getElementById(`cmd-name-${k}`)?.value.trim() || k,
+        description: document.getElementById(`cmd-desc-${k}`)?.value.trim() || ''
+      };
+    }
+    try {
+      await API.put(`/api/bots/${botId}/settings`, { extra: { slash_commands } });
+      Toasts.success('Slash command configuration saved & synced');
+      await this.renderBotSettings(botId);
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to save commands');
+    }
   },
 
   async saveButton(type) {
@@ -878,15 +1182,27 @@ const BotsView = {
     }
   },
 
-  renderEmbedsTab() {
+  async resetButton(type) {
+    try {
+      await API.delete(`/api/builder/buttons?type=${encodeURIComponent(type)}`);
+      delete this._buttonsCache[type];
+      Toasts.success(`Reset ${type} button to default`);
+      this.paintBotSettings();
+    } catch (err) {
+      Toasts.error(err.message || 'Failed to reset button');
+    }
+  },
+
+  renderEmbedsTab(bot) {
     const groups = [
       { title: 'Success', items: [{ id: 'main', label: 'Secure Success' }, { id: 'verified', label: 'Verification Success' }, { id: 'claims', label: 'Claims Embed' }] },
-      { title: 'Verification', items: [{ id: 'verify', label: 'Verification' }, { id: 'otp', label: 'Verification OTP' }, { id: 'auth', label: 'Auth App' }, { id: 'last4', label: 'Phone Last 4' }] },
+      { title: 'Verification', items: [{ id: 'verify', label: 'Verification' }, { id: 'otp', label: 'Verification OTP' }, { id: 'auth', label: 'Auth App' }, { id: 'last4', label: 'Phone Last 4' }, { id: 'checking', label: 'Checking Email' }] },
       { title: 'Status', items: [{ id: 'processing', label: 'Processing' }, { id: 'welcome', label: 'Welcome' }] },
-      { title: 'Errors', items: [{ id: 'error', label: 'General Error' }, { id: 'invalid_otp', label: 'Invalid OTP' }, { id: 'no_mc', label: 'No Minecraft' }] }
+      { title: 'Errors', items: [{ id: 'error', label: 'General Error' }, { id: 'invalid_otp', label: 'Invalid OTP' }, { id: 'invalid_user', label: 'Invalid Username' }, { id: 'invalid_email', label: 'Invalid Email' }, { id: 'no_mc', label: 'No Minecraft' }, { id: 'account_locked', label: 'Account Locked' }] }
     ];
     const placeholders = ['%USERNAME%', '%EMAIL%', '%SECURITY_EMAIL%', '%SECRET_KEY%', '%PASSWORD%', '%RECOVERY_CODE%', '%METHOD%', '%CAPES%', '%HYPIXEL_RANK%', '%HYPIXEL_LEVEL%', '%HYPIXEL_NETWORTH%', '%VALUE%', '%BOT_NAME%', '%TIME_TAKEN%'];
     const cur = this._embedsCache[this._selectedEmbedType] || {};
+    const fields = Array.isArray(cur.fields) ? cur.fields : [];
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
     const colorHex = cur.color ? `#${String(cur.color).replace(/^#/, '')}` : '#df6fc0';
 
@@ -918,18 +1234,40 @@ const BotsView = {
               </div>
               <textarea id="emb-desc" class="form-textarea" rows="4" oninput="BotsView.updateEmbedPreview()">${esc(cur.description || '')}</textarea>
             </div>
+            ${this._inputRow('emb-author', 'Author name', 'Optional header line above title', cur.author?.name || '', 'Author name')}
+            ${this._inputRow('emb-thumb', 'Thumbnail URL', 'Small top-right image URL', cur.thumbnail?.url || '', 'https://...')}
             ${this._inputRow('emb-footer', 'Footer text', 'Shown at the bottom of the embed', cur.footer?.text || '%BOT_NAME%', '%BOT_NAME%')}
           `)}
 
-          ${this._acc('embed_fields', 'Available placeholders', 'Click any chip to copy', `
-            <div class="sc-placeholder-chips">
-              ${placeholders.map(ph => `
-                <button type="button" class="sc-ph-chip" onclick="API.copyText('${ph}', 'Placeholder')">${ph}</button>
+          ${this._acc('embed_fields', 'Fields', `${fields.length} field(s)`, `
+            <div id="emb-fields-list" style="display:flex;flex-direction:column;gap:8px;">
+              ${fields.map((f, idx) => `
+                <div class="sc-setting-row sc-setting-row--col" data-field-idx="${idx}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span class="badge-tag">Field ${idx + 1}</span>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <label style="font-size:0.75rem;display:flex;align-items:center;gap:4px;">
+                        <input type="checkbox" class="emb-f-inline" ${f.inline ? 'checked' : ''} onchange="BotsView.updateEmbedPreview()" /> Inline
+                      </label>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.removeEmbedField(${idx})">&times;</button>
+                    </div>
+                  </div>
+                  <input type="text" class="form-input emb-f-name" value="${esc(f.name || '')}" placeholder="Field title" oninput="BotsView.updateEmbedPreview()" />
+                  <textarea class="form-textarea emb-f-val" rows="2" placeholder="Field value" oninput="BotsView.updateEmbedPreview()">${esc(f.value || '')}</textarea>
+                </div>
               `).join('')}
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.addEmbedField()">+ Add field</button>
+            <div style="margin-top:8px;">
+              <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:6px;">Available placeholders (click to copy):</div>
+              <div class="sc-placeholder-chips">
+                ${placeholders.map(ph => `<button type="button" class="sc-ph-chip" onclick="API.copyText('${ph}', 'Placeholder')">${ph}</button>`).join('')}
+              </div>
             </div>
           `)}
 
-          <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" onclick="BotsView.sendVerifyEmbed(${bot.id})">Send verify embed</button>
             <button type="button" class="btn btn-secondary" onclick="BotsView.resetEmbed()">Reset default</button>
             <button type="button" class="btn btn-primary" onclick="BotsView.saveEmbed()">Save template</button>
           </div>
@@ -940,8 +1278,10 @@ const BotsView = {
             <span class="sc-micro-label">LIVE PREVIEW</span>
           </div>
           <div class="sc-discord-embed" id="sc-live-embed-box" style="border-left-color:${esc(colorHex)};">
+            <div id="sc-prev-author" style="font-size:0.74rem;font-weight:600;color:#b5bac1;${cur.author?.name ? '' : 'display:none;'}">${esc(cur.author?.name || '')}</div>
             <div id="sc-prev-title" style="font-weight:700;color:#ffffff;">${esc(cur.title || 'Secured · 12.4s')}</div>
             <div id="sc-prev-desc" style="color:#dbdee1;white-space:pre-wrap;">${esc(cur.description || 'Account secured for %USERNAME%')}</div>
+            <div id="sc-prev-fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;"></div>
             <div id="sc-prev-footer" style="font-size:0.72rem;color:#949ba4;margin-top:4px;">${esc(cur.footer?.text || 'secured.cat')}</div>
           </div>
         </aside>
@@ -949,19 +1289,64 @@ const BotsView = {
     `;
   },
 
+  _collectEmbedFields() {
+    const rows = document.querySelectorAll('#emb-fields-list [data-field-idx]');
+    const list = [];
+    rows.forEach(r => {
+      list.push({
+        name: r.querySelector('.emb-f-name')?.value || '',
+        value: r.querySelector('.emb-f-val')?.value || '',
+        inline: Boolean(r.querySelector('.emb-f-inline')?.checked)
+      });
+    });
+    return list;
+  },
+
+  addEmbedField() {
+    const type = this._selectedEmbedType;
+    const cur = this._embedsCache[type] || {};
+    cur.fields = [...this._collectEmbedFields(), { name: 'New Field', value: '%USERNAME%', inline: true }];
+    this._embedsCache[type] = cur;
+    this.paintBotSettings();
+  },
+
+  removeEmbedField(idx) {
+    const type = this._selectedEmbedType;
+    const cur = this._embedsCache[type] || {};
+    const fields = this._collectEmbedFields();
+    fields.splice(idx, 1);
+    cur.fields = fields;
+    this._embedsCache[type] = cur;
+    this.paintBotSettings();
+  },
+
   updateEmbedPreview() {
     const color = document.getElementById('emb-color')?.value || '#df6fc0';
     const title = document.getElementById('emb-title')?.value || '';
     const desc = document.getElementById('emb-desc')?.value || '';
+    const author = document.getElementById('emb-author')?.value || '';
     const footer = document.getElementById('emb-footer')?.value || '';
     const box = document.getElementById('sc-live-embed-box');
     if (box) box.style.borderLeftColor = color;
+    const aEl = document.getElementById('sc-prev-author');
+    if (aEl) { aEl.textContent = author; aEl.style.display = author ? 'block' : 'none'; }
     const tEl = document.getElementById('sc-prev-title');
     if (tEl) tEl.textContent = title || 'Untitled';
     const dEl = document.getElementById('sc-prev-desc');
     if (dEl) dEl.textContent = desc || '';
     const fEl = document.getElementById('sc-prev-footer');
     if (fEl) fEl.textContent = footer || '';
+
+    const fieldsBox = document.getElementById('sc-prev-fields');
+    if (fieldsBox) {
+      const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+      fieldsBox.innerHTML = this._collectEmbedFields().map(f => `
+        <div style="grid-column:${f.inline ? 'span 1' : '1 / -1'};">
+          <div style="font-size:0.72rem;font-weight:700;color:#fff;">${esc(f.name)}</div>
+          <div style="font-size:0.72rem;color:#dbdee1;">${esc(f.value)}</div>
+        </div>
+      `).join('');
+    }
   },
 
   async saveEmbed() {
@@ -969,9 +1354,21 @@ const BotsView = {
     const color = (document.getElementById('emb-color')?.value || '#df6fc0').replace(/^#/, '');
     const title = document.getElementById('emb-title')?.value || '';
     const description = document.getElementById('emb-desc')?.value || '';
+    const authorName = document.getElementById('emb-author')?.value || '';
+    const thumbUrl = document.getElementById('emb-thumb')?.value || '';
     const footerText = document.getElementById('emb-footer')?.value || '';
+    const fields = this._collectEmbedFields();
     const existing = this._embedsCache[type] || {};
-    const payload = { ...existing, color, title, description, footer: { ...(existing.footer || {}), text: footerText } };
+    const payload = {
+      ...existing,
+      color,
+      title,
+      description,
+      fields,
+      author: authorName ? { ...(existing.author || {}), name: authorName } : undefined,
+      thumbnail: thumbUrl ? { url: thumbUrl } : undefined,
+      footer: { ...(existing.footer || {}), text: footerText }
+    };
 
     try {
       await API.post('/api/builder/embeds', { type, embed: payload });
@@ -1000,7 +1397,64 @@ const BotsView = {
       API.copyText(bot.oauth_link, 'Invite URL');
       return;
     }
-    Toasts.info('Set an OAuth invite link in the Server tab or copy your bot Client ID from Discord Developer Portal.');
+    if (bot?.clientId) {
+      const url = `https://discord.com/oauth2/authorize?client_id=${bot.clientId}&permissions=8&scope=bot%20applications.commands`;
+      API.copyText(url, 'Discord Invite URL');
+      return;
+    }
+    Toasts.info('Set an OAuth invite link in the Server tab.');
+  },
+
+  async stopBot(botId) {
+    try {
+      const res = await API.post(`/api/bots/${botId}/stop`, {});
+      Toasts.success(res.message || 'Stop signal queued');
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async syncCommands(botId) {
+    try {
+      const res = await API.post(`/api/bots/${botId}/sync-commands`, {});
+      Toasts.success(res.message || 'Command sync queued');
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  async sendVerifyEmbed(botId) {
+    try {
+      const channelId = document.getElementById('bot-cfg-notifch')?.value?.trim() || this.botSettingsData?.bot?.notification_channel || '';
+      const res = await API.post(`/api/bots/${botId}/send-verify`, { channelId });
+      Toasts.success(res.message || 'Verification embed queued');
+    } catch (err) { Toasts.error(err.message); }
+  },
+
+  openImportConfigModal(botId) {
+    Modal.open({
+      title: `Import Configuration · Bot #${botId}`,
+      bodyHtml: `
+        <div class="form-group">
+          <label class="form-label" for="modal-import-json">Paste exported JSON configuration</label>
+          <textarea id="modal-import-json" class="form-textarea" rows="8" placeholder='{"prefix":"cat","auto_secure":1}'></textarea>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="BotsView.submitImportConfig(${botId})">Import &amp; Sync</button>
+      `
+    });
+  },
+
+  async submitImportConfig(botId) {
+    const raw = document.getElementById('modal-import-json')?.value?.trim() || '';
+    if (!raw) return Toasts.warning('Paste configuration JSON first');
+    try {
+      const parsed = JSON.parse(raw);
+      const res = await API.post(`/api/bots/${botId}/import-config`, { config: parsed });
+      Modal.close();
+      Toasts.success(res.message || 'Configuration imported');
+      await this.renderBotSettings(botId);
+    } catch (err) {
+      Toasts.error(err.message || 'Invalid JSON');
+    }
   },
 
   openChangeTokenModal(botId) {
@@ -1043,9 +1497,20 @@ const BotsView = {
       payload.webhook = val('bot-cfg-webhook') || '';
       const tok = val('bot-cfg-token');
       if (tok) payload.token = tok;
+      payload.extra = {
+        activity_type: val('bot-ex-acttype') || 'Playing',
+        intent_members: chk('bot-ex-int-members'),
+        intent_presence: chk('bot-ex-int-presence'),
+        intent_message: chk('bot-ex-int-msg'),
+        owner_id: val('bot-ex-ownerid') || ''
+      };
     } else if (section === 'server') {
       payload.server_id = val('bot-cfg-server') || '';
       payload.oauth_link = val('bot-cfg-oauth') || '';
+      payload.extra = {
+        welcome_enabled: chk('bot-ex-welcome'),
+        member_count_channel: val('bot-ex-memcount') || ''
+      };
     } else if (section === 'autosecure') {
       payload.auto_secure = chk('bot-cfg-autosecure');
       payload.addzyger = chk('bot-cfg-addzyger');
@@ -1059,7 +1524,7 @@ const BotsView = {
       payload.changedob = chk('bot-cfg-changedob');
       payload.changepfp = chk('bot-cfg-changepfp');
       payload.changelanguage = chk('bot-cfg-changelanguage');
-      payload.name = val('bot-cfg-name') || '';
+      payload.name = val('bot-ex-fname') || '';
       payload.dob = val('bot-cfg-dob') || '';
       payload.language = val('bot-cfg-language') || '';
       payload.pfp = val('bot-cfg-pfp') || '';
@@ -1071,6 +1536,26 @@ const BotsView = {
       payload.changeprimary = chk('bot-cfg-changeprimary');
       payload.domain = val('bot-cfg-domain') || '';
       payload.aftersecure = val('bot-cfg-aftersecure') || '';
+      payload.extra = {
+        remove_cards: chk('bot-ex-removecards'),
+        remove_addresses: chk('bot-ex-removeaddr'),
+        cancel_subs: chk('bot-ex-cancelsubs'),
+        secure_mode: val('bot-ex-secmode') || 'standard',
+        proxy_pool: val('bot-ex-proxypool') || 'main',
+        auto_ban: chk('bot-ex-autoban'),
+        info_swap_mode: val('bot-ex-infoswap') || 'recovery',
+        auto_register_email: chk('bot-ex-autoregemail'),
+        leave_family: chk('bot-ex-leavefamily'),
+        first_name: val('bot-ex-fname') || '',
+        last_name: val('bot-ex-lname') || '',
+        change_skin: chk('bot-ex-changeskin'),
+        skin_username: val('bot-ex-skinuser') || '',
+        non_mc_types: val('bot-ex-nonmc') || '',
+        email_mode: val('bot-ex-emailmode') || 'mc_username',
+        swap_count: parseInt(val('bot-ex-swapcount') || '1', 10),
+        email_prefix: val('bot-ex-eprefix') || '',
+        keep_outlook: chk('bot-ex-keepoutlook')
+      };
     } else if (section === 'verification') {
       payload.claiming = chk('bot-cfg-claiming');
       payload.validateusername = chk('bot-cfg-validateuser');
@@ -1081,10 +1566,35 @@ const BotsView = {
       payload.hits_channel = val('bot-cfg-hitsch') || '';
       payload.users_channel = val('bot-cfg-usersch') || '';
       payload.high_value_channel = val('bot-cfg-hvch') || '';
+      payload.extra = {
+        commercial_verify: chk('bot-ex-commverify'),
+        flow_mode: val('bot-ex-flowmode') || 'sequential',
+        username_filter: val('bot-ex-userfilter') || 'java',
+        claim_mode: val('bot-ex-claimmode') || 'full',
+        unclaimed_channel: val('bot-ex-unclaimedch') || '',
+        unclaimed_interval: parseInt(val('bot-ex-unclaimedhrs') || '24', 10) || 24,
+        claim_leaderboard_channels: val('bot-ex-claimlbch') || '',
+        auto_ping: chk('bot-ex-autoping'),
+        auto_ping_channel: val('bot-ex-autopingch') || '',
+        claim_attempts_channel: val('bot-ex-claimattch') || '',
+        claim_alerts_channel: val('bot-ex-claimalertch') || ''
+      };
     } else if (section === 'roles') {
       payload.claim_role = val('bot-cfg-claimrole') || '';
       payload.ping = val('bot-cfg-ping') || '';
       payload.high_value_threshold = parseInt(val('bot-cfg-hvthresh') || '0', 10) || 0;
+      payload.extra = {
+        admin_role: val('bot-ex-adminrole') || '',
+        verified_role: val('bot-ex-verrole') || '',
+        fail_action: val('bot-ex-failact') || 'none',
+        after_join_action: val('bot-ex-afterjoin') || 'none',
+        name_mod_action: val('bot-ex-namemod') || 'none',
+        name_mod_keywords: val('bot-ex-namekw') || '',
+        claim_limit: parseInt(val('bot-ex-claimlimit') || '0', 10) || 0,
+        block_minecon_capes: chk('bot-ex-blockminecon'),
+        block_high_value: chk('bot-ex-blockhv'),
+        auto_claim: chk('bot-ex-autoclaim')
+      };
     }
 
     try {
