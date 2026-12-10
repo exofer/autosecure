@@ -75,8 +75,6 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
             { name: "Logs Channel", value: logsChannel ? `<#${logsChannel}>` : "Not set.", inline: true },
             { name: "Validate username", value: usernameValidation, inline: true },
             { name: "Commercial Verify", value: ex.commercial_verify ? "Enabled" : "Disabled", inline: true },
-            { name: "Claim Mode", value: `\`${ex.claim_mode || "full"}\``, inline: true },
-            { name: "Claim Limit", value: `\`${Number(ex.claim_limit) > 0 ? ex.claim_limit : "Unlimited"}\``, inline: true },
             { name: "After-Join Action", value: `\`${ex.after_join_action || "none"}\``, inline: true },
             { name: "Name Mod", value: `\`${ex.name_mod_action || "none"}\``, inline: true }
         )
