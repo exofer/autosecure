@@ -188,19 +188,39 @@ const BotsView = {
     try {
       const [settingsRes, embedsRes, buttonsRes, modalsRes, presetsRes, subusersRes] = await Promise.all([
         API.get(`/api/bots/${botId}/settings`),
-        API.get('/api/builder/embeds').catch(() => ({ data: {} })),
-        API.get('/api/builder/buttons').catch(() => ({ data: {} })),
-        API.get('/api/builder/modals').catch(() => ({ data: {} })),
-        API.get('/api/builder/presets').catch(() => ({ data: [] })),
-        API.get('/api/builder/subusers').catch(() => ({ data: [] }))
+        API.get('/api/builder/embeds').catch(() => ({ embeds: [] })),
+        API.get('/api/builder/buttons').catch(() => ({ buttons: [] })),
+        API.get('/api/builder/modals').catch(() => ({ modals: [] })),
+        API.get('/api/builder/presets').catch(() => ({ presets: [] })),
+        API.get('/api/builder/subusers').catch(() => ({ subusers: [] }))
       ]);
 
       this.botSettingsData = settingsRes.data;
-      this._embedsCache = embedsRes.data || {};
-      this._buttonsCache = buttonsRes.data || {};
-      this._modalsCache = modalsRes.data || {};
-      this._presetsCache = Array.isArray(presetsRes.data) ? presetsRes.data : [];
-      this._subusersCache = Array.isArray(subusersRes.data) ? subusersRes.data : [];
+
+      const embMap = {};
+      for (const row of (embedsRes.embeds || [])) {
+        if (row?.type) embMap[row.type] = typeof row.embed === 'string' ? JSON.parse(row.embed) : (row.embed || {});
+      }
+      this._embedsCache = embMap;
+
+      const btnMap = {};
+      for (const row of (buttonsRes.buttons || [])) {
+        if (row?.type) {
+          try { btnMap[row.type] = typeof row.button === 'string' ? JSON.parse(row.button) : (row.button || {}); } catch (_) {}
+        }
+      }
+      this._buttonsCache = btnMap;
+
+      const modMap = {};
+      for (const row of (modalsRes.modals || [])) {
+        if (row?.type) {
+          try { modMap[row.type] = typeof row.modal === 'string' ? JSON.parse(row.modal) : (row.modal || {}); } catch (_) {}
+        }
+      }
+      this._modalsCache = modMap;
+
+      this._presetsCache = Array.isArray(presetsRes.presets) ? presetsRes.presets : [];
+      this._subusersCache = Array.isArray(subusersRes.subusers) ? subusersRes.subusers : [];
 
       this.paintBotSettings();
     } catch (err) {
@@ -241,7 +261,7 @@ const BotsView = {
     `;
   },
 
-  _inputRow(id, label, desc, value, placeholder = '', type = 'text') {
+  _inputRow(id, label, desc, value, placeholder = '', type = 'text', oninput = '') {
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
     return `
       <div class="sc-setting-row sc-setting-row--col">
@@ -249,7 +269,7 @@ const BotsView = {
           <div class="sc-setting-label">${label}</div>
           <div class="sc-setting-desc">${desc}</div>
         </div>
-        <input type="${type}" id="${id}" class="form-input" value="${esc(value)}" placeholder="${esc(placeholder)}" />
+        <input type="${type}" id="${id}" class="form-input" value="${esc(value)}" placeholder="${esc(placeholder)}" ${oninput ? `oninput="${oninput}"` : ''} />
       </div>
     `;
   },
@@ -389,6 +409,9 @@ const BotsView = {
         ${this.renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains)}
       </div>
     `;
+    if (this.activeSettingsTab === 'embeds') {
+      this.updateEmbedPreview();
+    }
   },
 
   renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains) {
@@ -536,7 +559,7 @@ const BotsView = {
                 { value: '1', label: '1' },
                 { value: '2', label: '2' }
               ], String(ex.swap_count ?? '1'))}
-              ${this._inputRow('bot-ex-eprefix', 'Custom prefix', 'Prefix used when Email mode is Custom prefix', ex.email_prefix || '', 'sten')}
+              ${this._inputRow('bot-ex-eprefix', 'Custom prefix', 'Prefix used when Email mode is Custom prefix', ex.email_prefix || '', 'cat')}
               ${this._selectRow('bot-cfg-domain', 'Security email domain', 'Domain used for generated security email aliases', (availableDomains.length ? availableDomains : [this.defaultDomain || '']).filter(Boolean).map(d => ({ value: d, label: d })), bot.domain || this.defaultDomain)}
               ${this._toggleRow('bot-ex-keepoutlook', 'Keep Outlook/Hotmail', 'Keep Outlook.com/Hotmail aliases instead of removing them', ex.keep_outlook === true)}
               ${this._inputRow('bot-cfg-aftersecure', 'Post-secure note / action', 'Optional action executed after secure', bot.aftersecure || '', 'Optional')}
@@ -628,7 +651,7 @@ const BotsView = {
                 { value: 'block', label: 'Block verification' },
                 { value: 'kick', label: 'Kick user' }
               ], ex.name_mod_action || 'none')}
-              ${this._inputRow('bot-ex-namekw', 'Forbidden keywords', 'Comma-separated keywords forbidden in usernames', ex.name_mod_keywords || '', 'badword1, badword2')}
+              ${this._inputRow('bot-ex-namekw', 'Forbidden keywords', 'Comma-separated keywords forbidden in usernames', ex.name_mod_keywords || '', 'word1, word2')}
             `)}
 
             ${this._acc('claim_limits', 'Claim restrictions & auto-claim', ex.auto_claim ? 'Auto-claim on' : 'Manual claims', `
@@ -698,34 +721,41 @@ const BotsView = {
   },
 
   renderTemplatesTab(bot) {
+    const gameChannelMap = {
+      bedwars: '🎮・bedwars',
+      skyblock: '🏝️・skyblock',
+      donutsmp: '🍩・donutsmp'
+    };
+    const gameCh = gameChannelMap[this._templateGame] || '🎮・bedwars';
+
     const templates = [
       {
         id: 'bare_logs',
         name: 'Bare Logs',
         desc: 'Private logs, hits, and claims only. No verify message. Use when the community lives on another server.',
         roles: ['Admin', 'Staff', 'Claimer · hidden'],
-        channels: ['logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
+        channels: ['📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
       },
       {
         id: 'bare_server',
         name: 'Bare Server',
         desc: 'Chat, voice, media, rules, giveaways, and a verify embed. No log channels. History stays off for @everyone except verify.',
         roles: ['Admin', 'Staff', 'Verified'],
-        channels: ['verify', 'rules', 'announcements', 'general', this._templateGame, 'party-up', 'giveaways']
+        channels: ['✅・verify', '📜・rules', '📣・announcements', '💬・general', gameCh, '🎉・party-up', '🎁・giveaways']
       },
       {
         id: 'logs_server',
         name: 'Logs + Server',
         desc: 'Community plus private logs. @everyone only sees verify. The Claimer role is the only way into claims.',
         roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
-        channels: ['verify', 'rules', 'announcements', 'general', this._templateGame, 'logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
+        channels: ['✅・verify', '📜・rules', '📣・announcements', '💬・general', gameCh, '📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
       },
       {
         id: 'verify_desk',
         name: 'Verify Desk',
         desc: 'Verify embed plus private logs, hits, and claims. No community chat.',
         roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
-        channels: ['verify', 'logs', 'logs-censored', 'hits', 'claims', 'claim-attempts', 'claim-alerts']
+        channels: ['✅・verify', '📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
       }
     ];
     const activeTpl = templates.find(t => t.id === this._templateId) || templates[0];
@@ -768,7 +798,7 @@ const BotsView = {
             <div>
               <div style="font-size:0.78rem;font-weight:600;color:var(--text-muted);margin-bottom:6px;">Channels</div>
               <ul style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:0.82rem;font-family:var(--font-mono);">
-                ${activeTpl.channels.map(c => `<li># ${c}</li>`).join('')}
+                ${activeTpl.channels.map(c => `<li>${c}</li>`).join('')}
               </ul>
             </div>
           </div>
@@ -852,8 +882,8 @@ const BotsView = {
     try {
       await API.post('/api/builder/presets', { name, embed: { color, title, description } });
       Toasts.success(`Preset "${name}" saved`);
-      const res = await API.get('/api/builder/presets').catch(() => ({ data: [] }));
-      this._presetsCache = Array.isArray(res.data) ? res.data : [];
+      const res = await API.get('/api/builder/presets').catch(() => ({ presets: [] }));
+      this._presetsCache = Array.isArray(res.presets) ? res.presets : [];
       this.paintBotSettings();
     } catch (err) {
       Toasts.error(err.message || 'Failed to save preset');
@@ -1006,7 +1036,7 @@ const BotsView = {
       Modal.close();
       Toasts.success('Sub-user permissions saved');
       const res = await API.get('/api/builder/subusers');
-      this._subusersCache = Array.isArray(res.data) ? res.data : [];
+      this._subusersCache = Array.isArray(res.subusers) ? res.subusers : [];
       this.paintBotSettings();
     } catch (err) {
       Toasts.error(err.message || 'Failed to update sub-user');
@@ -1020,7 +1050,7 @@ const BotsView = {
       await API.post('/api/builder/subusers', { child });
       Toasts.success('Sub-user added');
       const res = await API.get('/api/builder/subusers');
-      this._subusersCache = Array.isArray(res.data) ? res.data : [];
+      this._subusersCache = Array.isArray(res.subusers) ? res.subusers : [];
       this.paintBotSettings();
     } catch (err) {
       Toasts.error(err.message || 'Failed to add user');
@@ -1204,7 +1234,12 @@ const BotsView = {
     const cur = this._embedsCache[this._selectedEmbedType] || {};
     const fields = Array.isArray(cur.fields) ? cur.fields : [];
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
-    const colorHex = cur.color ? `#${String(cur.color).replace(/^#/, '')}` : '#df6fc0';
+    let colorHex = '#df6fc0';
+    if (typeof cur.color === 'number' && !Number.isNaN(cur.color)) {
+      colorHex = `#${cur.color.toString(16).padStart(6, '0')}`;
+    } else if (typeof cur.color === 'string' && cur.color.trim()) {
+      colorHex = `#${cur.color.replace(/^#/, '').padStart(6, '0').slice(0, 6)}`;
+    }
 
     return `
       <div class="sc-embed-studio">
@@ -1226,7 +1261,7 @@ const BotsView = {
               </div>
               <input type="color" id="emb-color" value="${esc(colorHex)}" oninput="BotsView.updateEmbedPreview()" style="width:44px;height:34px;border:none;background:none;cursor:pointer;" />
             </div>
-            ${this._inputRow('emb-title', 'Title', 'Supports placeholders like %TIME_TAKEN%', cur.title || 'Secured · %TIME_TAKEN%s', 'Embed title')}
+            ${this._inputRow('emb-title', 'Title', 'Supports placeholders like %TIME_TAKEN%', cur.title || 'Secured · %TIME_TAKEN%s', 'Embed title', 'text', 'BotsView.updateEmbedPreview()')}
             <div class="sc-setting-row sc-setting-row--col">
               <div class="sc-setting-info">
                 <div class="sc-setting-label">Description</div>
@@ -1234,9 +1269,9 @@ const BotsView = {
               </div>
               <textarea id="emb-desc" class="form-textarea" rows="4" oninput="BotsView.updateEmbedPreview()">${esc(cur.description || '')}</textarea>
             </div>
-            ${this._inputRow('emb-author', 'Author name', 'Optional header line above title', cur.author?.name || '', 'Author name')}
-            ${this._inputRow('emb-thumb', 'Thumbnail URL', 'Small top-right image URL', cur.thumbnail?.url || '', 'https://...')}
-            ${this._inputRow('emb-footer', 'Footer text', 'Shown at the bottom of the embed', cur.footer?.text || '%BOT_NAME%', '%BOT_NAME%')}
+            ${this._inputRow('emb-author', 'Author name', 'Optional header line above title', cur.author?.name || '', 'Author name', 'text', 'BotsView.updateEmbedPreview()')}
+            ${this._inputRow('emb-thumb', 'Thumbnail URL', 'Small top-right image URL', cur.thumbnail?.url || '', 'https://...', 'text', 'BotsView.updateEmbedPreview()')}
+            ${this._inputRow('emb-footer', 'Footer text', 'Shown at the bottom of the embed', cur.footer?.text || '%BOT_NAME%', '%BOT_NAME%', 'text', 'BotsView.updateEmbedPreview()')}
           `)}
 
           ${this._acc('embed_fields', 'Fields', `${fields.length} field(s)`, `
@@ -1351,7 +1386,8 @@ const BotsView = {
 
   async saveEmbed() {
     const type = this._selectedEmbedType;
-    const color = (document.getElementById('emb-color')?.value || '#df6fc0').replace(/^#/, '');
+    const rawHex = document.getElementById('emb-color')?.value || '#df6fc0';
+    const color = rawHex.startsWith('#') ? rawHex : `#${rawHex}`;
     const title = document.getElementById('emb-title')?.value || '';
     const description = document.getElementById('emb-desc')?.value || '';
     const authorName = document.getElementById('emb-author')?.value || '';
@@ -1359,6 +1395,7 @@ const BotsView = {
     const footerText = document.getElementById('emb-footer')?.value || '';
     const fields = this._collectEmbedFields();
     const existing = this._embedsCache[type] || {};
+    const botnumber = this.botSettingsData?.bot?.botnumber || 1;
     const payload = {
       ...existing,
       color,
@@ -1371,7 +1408,7 @@ const BotsView = {
     };
 
     try {
-      await API.post('/api/builder/embeds', { type, embed: payload });
+      await API.post('/api/builder/embeds', { type, embed: payload, botnumber });
       this._embedsCache[type] = payload;
       Toasts.success(`Saved ${type} embed template`);
     } catch (err) {
