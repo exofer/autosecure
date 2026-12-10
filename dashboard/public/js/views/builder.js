@@ -802,6 +802,9 @@ const BuilderView = {
     if (selector && selector.value !== type) {
       selector.value = type;
     }
+    document.querySelectorAll('.sc-embed-nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-emb-key') === type);
+    });
 
     const tpl = this.defaultTemplates[type];
     const custom = this.userCustomEmbeds[type];

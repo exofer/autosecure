@@ -409,8 +409,11 @@ const BotsView = {
         ${this.renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains)}
       </div>
     `;
-    if (this.activeSettingsTab === 'embeds') {
-      this.updateEmbedPreview();
+    if (this.activeSettingsTab === 'embeds' && typeof BuilderView !== 'undefined') {
+      BuilderView.selectedType = this._selectedEmbedType || 'main';
+      BuilderView.loadAllUserEmbeds().then(() => {
+        BuilderView.selectType(BuilderView.selectedType);
+      });
     }
   },
 
@@ -1224,207 +1227,166 @@ const BotsView = {
   },
 
   renderEmbedsTab(bot) {
-    const groups = [
-      { title: 'Success', items: [{ id: 'main', label: 'Secure Success' }, { id: 'verified', label: 'Verification Success' }, { id: 'claims', label: 'Claims Embed' }] },
-      { title: 'Verification', items: [{ id: 'verify', label: 'Verification' }, { id: 'otp', label: 'Verification OTP' }, { id: 'auth', label: 'Auth App' }, { id: 'last4', label: 'Phone Last 4' }, { id: 'checking', label: 'Checking Email' }] },
-      { title: 'Status', items: [{ id: 'processing', label: 'Processing' }, { id: 'welcome', label: 'Welcome' }] },
-      { title: 'Errors', items: [{ id: 'error', label: 'General Error' }, { id: 'invalid_otp', label: 'Invalid OTP' }, { id: 'invalid_user', label: 'Invalid Username' }, { id: 'invalid_email', label: 'Invalid Email' }, { id: 'no_mc', label: 'No Minecraft' }, { id: 'account_locked', label: 'Account Locked' }] }
-    ];
-    const placeholders = ['%USERNAME%', '%EMAIL%', '%SECURITY_EMAIL%', '%SECRET_KEY%', '%PASSWORD%', '%RECOVERY_CODE%', '%METHOD%', '%CAPES%', '%HYPIXEL_RANK%', '%HYPIXEL_LEVEL%', '%HYPIXEL_NETWORTH%', '%VALUE%', '%BOT_NAME%', '%TIME_TAKEN%'];
-    const cur = this._embedsCache[this._selectedEmbedType] || {};
-    const fields = Array.isArray(cur.fields) ? cur.fields : [];
     const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
-    let colorHex = '#df6fc0';
-    if (typeof cur.color === 'number' && !Number.isNaN(cur.color)) {
-      colorHex = `#${cur.color.toString(16).padStart(6, '0')}`;
-    } else if (typeof cur.color === 'string' && cur.color.trim()) {
-      colorHex = `#${cur.color.replace(/^#/, '').padStart(6, '0').slice(0, 6)}`;
+    const tplMap = (typeof BuilderView !== 'undefined' && BuilderView.defaultTemplates) ? BuilderView.defaultTemplates : {};
+    const categories = {};
+    Object.entries(tplMap).forEach(([key, tpl]) => {
+      const cat = tpl.category || 'Other Embeds';
+      if (!categories[cat]) categories[cat] = [];
+      categories[cat].push({ key, ...tpl });
+    });
+
+    if (!tplMap[this._selectedEmbedType] && Object.keys(tplMap).length) {
+      this._selectedEmbedType = Object.keys(tplMap)[0];
     }
 
     return `
-      <div class="sc-embed-studio">
+      <div class="sc-embed-studio" style="grid-template-columns:220px minmax(0,1fr);">
         <aside class="sc-embed-nav" aria-label="Embed templates">
-          ${groups.map(g => `
-            <div class="sc-embed-nav-group">${g.title}</div>
-            ${g.items.map(it => `
-              <button type="button" class="sc-embed-nav-item ${this._selectedEmbedType === it.id ? 'active' : ''}" onclick="BotsView._selectedEmbedType='${it.id}';BotsView.paintBotSettings()">${it.label}</button>
+          ${Object.entries(categories).map(([catName, items]) => `
+            <div class="sc-embed-nav-group">${esc(catName.replace(' Embeds', ''))}</div>
+            ${items.map(it => `
+              <button type="button" class="sc-embed-nav-item ${this._selectedEmbedType === it.key ? 'active' : ''}" data-emb-key="${esc(it.key)}" onclick="BotsView.selectEmbedType('${esc(it.key)}')">${esc(it.name)}</button>
             `).join('')}
           `).join('')}
         </aside>
 
-        <div class="sc-acc-stack">
-          ${this._acc('embed_panel', 'Panel content', `Editing ${this._selectedEmbedType}`, `
-            <div class="sc-setting-row">
-              <div class="sc-setting-info">
-                <div class="sc-setting-label">Embed color</div>
-                <div class="sc-setting-desc">Accent stripe on the Discord embed</div>
-              </div>
-              <input type="color" id="emb-color" value="${esc(colorHex)}" oninput="BotsView.updateEmbedPreview()" style="width:44px;height:34px;border:none;background:none;cursor:pointer;" />
+        <div class="sc-card sc-detail-section" style="min-width:0;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span id="emb-status-badge" class="badge-tag info">Bot Default</span>
+              <span id="preview-type-name" style="font-family:var(--font-display);font-weight:700;color:var(--text-main);"></span>
             </div>
-            ${this._inputRow('emb-title', 'Title', 'Supports placeholders like %TIME_TAKEN%', cur.title || 'Secured · %TIME_TAKEN%s', 'Embed title', 'text', 'BotsView.updateEmbedPreview()')}
-            <div class="sc-setting-row sc-setting-row--col">
-              <div class="sc-setting-info">
-                <div class="sc-setting-label">Description</div>
-                <div class="sc-setting-desc">Supports Discord markdown and placeholders</div>
-              </div>
-              <textarea id="emb-desc" class="form-textarea" rows="4" oninput="BotsView.updateEmbedPreview()">${esc(cur.description || '')}</textarea>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.sendVerifyEmbed(${bot.id})">Send verify embed</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="BuilderView.resetToDefault()">
+                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#undo"/></svg> Reset to Default
+              </button>
             </div>
-            ${this._inputRow('emb-author', 'Author name', 'Optional header line above title', cur.author?.name || '', 'Author name', 'text', 'BotsView.updateEmbedPreview()')}
-            ${this._inputRow('emb-thumb', 'Thumbnail URL', 'Small top-right image URL', cur.thumbnail?.url || '', 'https://...', 'text', 'BotsView.updateEmbedPreview()')}
-            ${this._inputRow('emb-footer', 'Footer text', 'Shown at the bottom of the embed', cur.footer?.text || '%BOT_NAME%', '%BOT_NAME%', 'text', 'BotsView.updateEmbedPreview()')}
-          `)}
+          </div>
 
-          ${this._acc('embed_fields', 'Fields', `${fields.length} field(s)`, `
-            <div id="emb-fields-list" style="display:flex;flex-direction:column;gap:8px;">
-              ${fields.map((f, idx) => `
-                <div class="sc-setting-row sc-setting-row--col" data-field-idx="${idx}">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                    <span class="badge-tag">Field ${idx + 1}</span>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                      <label style="font-size:0.75rem;display:flex;align-items:center;gap:4px;">
-                        <input type="checkbox" class="emb-f-inline" ${f.inline ? 'checked' : ''} onchange="BotsView.updateEmbedPreview()" /> Inline
-                      </label>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.removeEmbedField(${idx})">&times;</button>
-                    </div>
-                  </div>
-                  <input type="text" class="form-input emb-f-name" value="${esc(f.name || '')}" placeholder="Field title" oninput="BotsView.updateEmbedPreview()" />
-                  <textarea class="form-textarea emb-f-val" rows="2" placeholder="Field value" oninput="BotsView.updateEmbedPreview()">${esc(f.value || '')}</textarea>
+          <div id="emb-placeholders-banner" style="display:none;margin-bottom:16px;padding:10px 14px;background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:10px;font-size:0.8rem;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="color:var(--text-muted);">Variables:</span>
+              <span id="emb-placeholders-list" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:16px;padding:10px 14px;border:1px solid var(--border-color);border-radius:10px;background:rgba(14,10,22,0.65);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="form-label" style="margin:0;">Format Mode</span>
+              <select id="emb-mode" class="form-select" style="width:auto;padding:6px 12px;font-size:0.82rem;" onchange="BuilderView.updateLivePreview()">
+                <option value="classic">Classic Embed</option>
+                <option value="v2">Components V2 (Container)</option>
+              </select>
+            </div>
+            <label class="form-checkbox-label" style="margin:0;padding:0;font-size:0.82rem;">
+              <input type="checkbox" id="emb-v2-separator" checked onchange="BuilderView.updateLivePreview()" />
+              <span>Show V2 Separators</span>
+            </label>
+            <span id="emb-v2-badge" class="badge-tag info" style="margin-left:auto;display:none;">Components V2 Enabled</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,420px);gap:22px;align-items:start;">
+            <div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Embed Title</label>
+                  <input type="text" id="emb-title" class="form-input" oninput="BuilderView.updateLivePreview()" placeholder="Optional embed title" />
                 </div>
-              `).join('')}
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.addEmbedField()">+ Add field</button>
-            <div style="margin-top:8px;">
-              <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:6px;">Available placeholders (click to copy):</div>
-              <div class="sc-placeholder-chips">
-                ${placeholders.map(ph => `<button type="button" class="sc-ph-chip" onclick="API.copyText('${ph}', 'Placeholder')">${ph}</button>`).join('')}
+                <div class="form-group">
+                  <label class="form-label">Accent Color (Hex)</label>
+                  <div style="display:flex;gap:8px;">
+                    <input type="color" id="emb-color-picker" value="#df6fc0" style="width:40px;height:40px;border:none;border-radius:4px;cursor:pointer;background:none;" onchange="document.getElementById('emb-color').value=this.value;BuilderView.updateLivePreview();" />
+                    <input type="text" id="emb-color" class="form-input" value="#df6fc0" oninput="BuilderView.updateColorFromInput(this.value)" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description / Body</label>
+                <textarea id="emb-desc" class="form-textarea" style="height:110px;" oninput="BuilderView.updateLivePreview()" placeholder="Embed description text..."></textarea>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Author Name</label>
+                  <input type="text" id="emb-author-name" class="form-input" placeholder="e.g. Verification Bot" oninput="BuilderView.updateLivePreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Author Icon URL</label>
+                  <input type="text" id="emb-author-icon" class="form-input" placeholder="https://..." oninput="BuilderView.updateLivePreview()" />
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Thumbnail URL</label>
+                  <input type="text" id="emb-thumbnail" class="form-input" placeholder="https://..." oninput="BuilderView.updateLivePreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Banner Image URL</label>
+                  <input type="text" id="emb-image" class="form-input" placeholder="https://..." oninput="BuilderView.updateLivePreview()" />
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div class="form-group">
+                  <label class="form-label">Footer Text</label>
+                  <input type="text" id="emb-footer-text" class="form-input" placeholder="e.g. Powered by secured.cat" oninput="BuilderView.updateLivePreview()" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Footer Icon URL</label>
+                  <input type="text" id="emb-footer-icon" class="form-input" placeholder="https://..." oninput="BuilderView.updateLivePreview()" />
+                </div>
+              </div>
+
+              <div style="margin-top:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <span style="font-size:0.85rem;font-weight:600;color:var(--text-muted);">
+                    Embed Fields (<span id="emb-fields-count">0</span>)
+                  </span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BuilderView.addField()">
+                    <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Field
+                  </button>
+                </div>
+                <div id="emb-fields-container" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;border-top:1px solid var(--border-color);padding-top:16px;">
+                <button type="button" class="btn btn-primary" onclick="BuilderView.saveEmbedConfig()">
+                  <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#floppy"/></svg> Save Configuration
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="BuilderView.exportEmbedJson()">
+                  <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#code"/></svg> Export JSON
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="BuilderView.importEmbedJson()">
+                  <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#upload"/></svg> Import JSON
+                </button>
               </div>
             </div>
-          `)}
 
-          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary" onclick="BotsView.sendVerifyEmbed(${bot.id})">Send verify embed</button>
-            <button type="button" class="btn btn-secondary" onclick="BotsView.resetEmbed()">Reset default</button>
-            <button type="button" class="btn btn-primary" onclick="BotsView.saveEmbed()">Save template</button>
+            <div class="sc-discord-preview">
+              <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;">
+                Live Discord Message Preview
+              </div>
+              <div style="background:#313338;padding:16px;border-radius:8px;border:1px solid var(--border-color);min-height:220px;">
+                <div id="discord-preview-box" class="discord-embed-preview"></div>
+              </div>
+            </div>
           </div>
         </div>
-
-        <aside class="sc-discord-preview" aria-label="Live Discord preview">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
-            <span class="sc-micro-label">LIVE PREVIEW</span>
-          </div>
-          <div class="sc-discord-embed" id="sc-live-embed-box" style="border-left-color:${esc(colorHex)};">
-            <div id="sc-prev-author" style="font-size:0.74rem;font-weight:600;color:#b5bac1;${cur.author?.name ? '' : 'display:none;'}">${esc(cur.author?.name || '')}</div>
-            <div id="sc-prev-title" style="font-weight:700;color:#ffffff;">${esc(cur.title || 'Secured · 12.4s')}</div>
-            <div id="sc-prev-desc" style="color:#dbdee1;white-space:pre-wrap;">${esc(cur.description || 'Account secured for %USERNAME%')}</div>
-            <div id="sc-prev-fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px;"></div>
-            <div id="sc-prev-footer" style="font-size:0.72rem;color:#949ba4;margin-top:4px;">${esc(cur.footer?.text || 'secured.cat')}</div>
-          </div>
-        </aside>
       </div>
     `;
   },
 
-  _collectEmbedFields() {
-    const rows = document.querySelectorAll('#emb-fields-list [data-field-idx]');
-    const list = [];
-    rows.forEach(r => {
-      list.push({
-        name: r.querySelector('.emb-f-name')?.value || '',
-        value: r.querySelector('.emb-f-val')?.value || '',
-        inline: Boolean(r.querySelector('.emb-f-inline')?.checked)
-      });
+  selectEmbedType(key) {
+    this._selectedEmbedType = key;
+    document.querySelectorAll('.sc-embed-nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-emb-key') === key);
     });
-    return list;
-  },
-
-  addEmbedField() {
-    const type = this._selectedEmbedType;
-    const cur = this._embedsCache[type] || {};
-    cur.fields = [...this._collectEmbedFields(), { name: 'New Field', value: '%USERNAME%', inline: true }];
-    this._embedsCache[type] = cur;
-    this.paintBotSettings();
-  },
-
-  removeEmbedField(idx) {
-    const type = this._selectedEmbedType;
-    const cur = this._embedsCache[type] || {};
-    const fields = this._collectEmbedFields();
-    fields.splice(idx, 1);
-    cur.fields = fields;
-    this._embedsCache[type] = cur;
-    this.paintBotSettings();
-  },
-
-  updateEmbedPreview() {
-    const color = document.getElementById('emb-color')?.value || '#df6fc0';
-    const title = document.getElementById('emb-title')?.value || '';
-    const desc = document.getElementById('emb-desc')?.value || '';
-    const author = document.getElementById('emb-author')?.value || '';
-    const footer = document.getElementById('emb-footer')?.value || '';
-    const box = document.getElementById('sc-live-embed-box');
-    if (box) box.style.borderLeftColor = color;
-    const aEl = document.getElementById('sc-prev-author');
-    if (aEl) { aEl.textContent = author; aEl.style.display = author ? 'block' : 'none'; }
-    const tEl = document.getElementById('sc-prev-title');
-    if (tEl) tEl.textContent = title || 'Untitled';
-    const dEl = document.getElementById('sc-prev-desc');
-    if (dEl) dEl.textContent = desc || '';
-    const fEl = document.getElementById('sc-prev-footer');
-    if (fEl) fEl.textContent = footer || '';
-
-    const fieldsBox = document.getElementById('sc-prev-fields');
-    if (fieldsBox) {
-      const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
-      fieldsBox.innerHTML = this._collectEmbedFields().map(f => `
-        <div style="grid-column:${f.inline ? 'span 1' : '1 / -1'};">
-          <div style="font-size:0.72rem;font-weight:700;color:#fff;">${esc(f.name)}</div>
-          <div style="font-size:0.72rem;color:#dbdee1;">${esc(f.value)}</div>
-        </div>
-      `).join('');
-    }
-  },
-
-  async saveEmbed() {
-    const type = this._selectedEmbedType;
-    const rawHex = document.getElementById('emb-color')?.value || '#df6fc0';
-    const color = rawHex.startsWith('#') ? rawHex : `#${rawHex}`;
-    const title = document.getElementById('emb-title')?.value || '';
-    const description = document.getElementById('emb-desc')?.value || '';
-    const authorName = document.getElementById('emb-author')?.value || '';
-    const thumbUrl = document.getElementById('emb-thumb')?.value || '';
-    const footerText = document.getElementById('emb-footer')?.value || '';
-    const fields = this._collectEmbedFields();
-    const existing = this._embedsCache[type] || {};
-    const botnumber = this.botSettingsData?.bot?.botnumber || 1;
-    const payload = {
-      ...existing,
-      color,
-      title,
-      description,
-      fields,
-      author: authorName ? { ...(existing.author || {}), name: authorName } : undefined,
-      thumbnail: thumbUrl ? { url: thumbUrl } : undefined,
-      footer: { ...(existing.footer || {}), text: footerText }
-    };
-
-    try {
-      await API.post('/api/builder/embeds', { type, embed: payload, botnumber });
-      this._embedsCache[type] = payload;
-      Toasts.success(`Saved ${type} embed template`);
-    } catch (err) {
-      Toasts.error(err.message || 'Failed to save embed');
-    }
-  },
-
-  async resetEmbed() {
-    const type = this._selectedEmbedType;
-    try {
-      await API.delete(`/api/builder/embeds?type=${encodeURIComponent(type)}`);
-      delete this._embedsCache[type];
-      Toasts.success(`Reset ${type} embed to default`);
-      this.paintBotSettings();
-    } catch (err) {
-      Toasts.error(err.message || 'Failed to reset embed');
+    if (typeof BuilderView !== 'undefined') {
+      BuilderView.selectType(key);
     }
   },
 
