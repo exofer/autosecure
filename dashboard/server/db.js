@@ -140,6 +140,27 @@ try {
       FOREIGN KEY (user_id) REFERENCES dashboard_users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS claim_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      bot_user_id TEXT NOT NULL,
+      claimer_id TEXT NOT NULL,
+      username TEXT,
+      claim_mode TEXT,
+      claimed_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_claim_logs_bot_claimer ON claim_logs(bot_user_id, claimer_id);
+
+    CREATE TABLE IF NOT EXISTS bot_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      bot_user_id TEXT NOT NULL,
+      botnumber INTEGER DEFAULT 1,
+      action TEXT NOT NULL,
+      actor_id TEXT,
+      details TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_bot_audit_logs_bot ON bot_audit_logs(bot_user_id, created_at DESC);
+
     CREATE TABLE IF NOT EXISTS purchase_orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       order_ref TEXT UNIQUE NOT NULL,
@@ -310,6 +331,17 @@ function getDefaultDomain() {
   return '';
 }
 
+function logBotAudit(botUserId, botnumber = 1, action = 'update', actorId = '', details = '') {
+  try {
+    run(
+      'INSERT INTO bot_audit_logs (bot_user_id, botnumber, action, actor_id, details, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [String(botUserId), Number(botnumber) || 1, String(action), String(actorId || ''), String(details || ''), Date.now()]
+    );
+  } catch (err) {
+    console.error('[DB Audit Log Error]', err.message);
+  }
+}
+
 module.exports = {
   db,
   query,
@@ -318,5 +350,6 @@ module.exports = {
   isOwner,
   getConfig,
   getDefaultDomain,
-  queueBotSync
+  queueBotSync,
+  logBotAudit
 };

@@ -47,5 +47,20 @@ module.exports = async function editclaimmsg(botnumber, ownerid, obj = {}) {
             .setEmoji(btnEmoji("user"))
     );
 
-    return { embeds: [embed], components: [buttons], ephemeral: true };
+    const buttons2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|claim|claim_mode|${botnumber}|${ownerid}`)
+            .setLabel(`Mode: ${ex.claim_mode === 'ssid' ? 'SSID' : 'Full'}`)
+            .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|claim|block_minecon_capes|${botnumber}|${ownerid}`)
+            .setLabel(`Block Minecon: ${ex.block_minecon_capes ? 'On' : 'Off'}`)
+            .setStyle(ex.block_minecon_capes ? ButtonStyle.Danger : ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|claim|block_high_value|${botnumber}|${ownerid}`)
+            .setLabel(`Block High Value: ${ex.block_high_value ? 'On' : 'Off'}`)
+            .setStyle(ex.block_high_value ? ButtonStyle.Danger : ButtonStyle.Secondary)
+    );
+
+    return { embeds: [embed], components: [buttons, buttons2], ephemeral: true };
 }

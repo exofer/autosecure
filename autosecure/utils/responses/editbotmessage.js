@@ -116,7 +116,15 @@ const row2 = new ActionRowBuilder().addComponents(
         .setLabel('Swap Token')
         .setStyle(ButtonStyle.Success)
         .setCustomId(`changetoken|${ownerid}|${botnumber}`)
-        .setEmoji(btnEmoji('key'))
+        .setEmoji(btnEmoji('key')),
+    new ButtonBuilder()
+        .setLabel(`Welcomer: ${ex.welcome_enabled ? 'On' : 'Off'}`)
+        .setStyle(ex.welcome_enabled ? ButtonStyle.Success : ButtonStyle.Secondary)
+        .setCustomId(`toggleextra|bot|welcome_enabled|${botnumber}|${ownerid}`),
+    new ButtonBuilder()
+        .setLabel(`Cmd Sync: ${ex.sync_commands === false ? 'Off' : 'On'}`)
+        .setStyle(ex.sync_commands === false ? ButtonStyle.Secondary : ButtonStyle.Success)
+        .setCustomId(`toggleextra|bot|sync_commands|${botnumber}|${ownerid}`)
 );
 
 const components = [row1, row2];

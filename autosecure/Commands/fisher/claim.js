@@ -87,13 +87,25 @@ module.exports = {
         sendClaimLog(ex.claim_attempts_channel, `Claim attempt by <@${interaction.user.id}> (\`${interaction.user.tag}\`) for \`${name}\`.`);
       }
 
+      // Ensure persistent claim_logs and bot_audit_logs tables exist
+      await client.queryParams(`CREATE TABLE IF NOT EXISTS claim_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, bot_user_id TEXT NOT NULL, claimer_id TEXT NOT NULL, username TEXT, claim_mode TEXT, claimed_at INTEGER NOT NULL)`).catch(() => {});
+      await client.queryParams(`CREATE TABLE IF NOT EXISTS bot_audit_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, bot_user_id TEXT NOT NULL, botnumber INTEGER DEFAULT 1, action TEXT NOT NULL, actor_id TEXT, details TEXT, created_at INTEGER NOT NULL)`).catch(() => {});
+
       if (!isBotOwner && Number(ex.claim_limit) > 0) {
-        client.claimCounts = client.claimCounts || new Map();
-        const used = client.claimCounts.get(interaction.user.id) || 0;
+        const cntRow = await client.queryParams(
+          `SELECT COUNT(*) AS cnt FROM claim_logs WHERE bot_user_id = ? AND claimer_id = ?`,
+          [client.username, interaction.user.id],
+          "get"
+        ).catch(() => ({ cnt: 0 }));
+        const used = Number(cntRow?.cnt || 0);
         if (used >= Number(ex.claim_limit)) {
           if (ex.claim_alerts_channel) {
             sendClaimLog(ex.claim_alerts_channel, `Claim blocked (limit ${ex.claim_limit} reached): <@${interaction.user.id}> tried to claim \`${name}\`.`);
           }
+          await client.queryParams(
+            `INSERT INTO bot_audit_logs (bot_user_id, botnumber, action, actor_id, details, created_at) VALUES (?, 1, ?, ?, ?, ?)`,
+            [client.username, 'claim_blocked', interaction.user.id, `Limit ${ex.claim_limit} reached for ${name}`, Date.now()]
+          ).catch(() => {});
           return interaction.reply({ content: `You have reached the claim limit (${ex.claim_limit})!`, ephemeral: true });
         }
       }
@@ -143,10 +155,14 @@ module.exports = {
           await client.queryParams("DELETE FROM unclaimed WHERE user_id = ? AND username = ?", [client.username, mcname]);
           await client.queryParams("DELETE FROM unclaimed WHERE user_id = ? AND username = ?", [client.username, acc.oldName]);
         }
-        if (!isBotOwner) {
-          client.claimCounts = client.claimCounts || new Map();
-          client.claimCounts.set(interaction.user.id, (client.claimCounts.get(interaction.user.id) || 0) + 1);
-        }
+        await client.queryParams(
+          `INSERT INTO claim_logs (bot_user_id, claimer_id, username, claim_mode, claimed_at) VALUES (?, ?, ?, ?, ?)`,
+          [client.username, interaction.user.id, name, ex.claim_mode || 'full', Date.now()]
+        ).catch(() => {});
+        await client.queryParams(
+          `INSERT INTO bot_audit_logs (bot_user_id, botnumber, action, actor_id, details, created_at) VALUES (?, 1, ?, ?, ?, ?)`,
+          [client.username, 'claim_completed', interaction.user.id, `Claimed ${name} (${ex.claim_mode || 'full'})`, Date.now()]
+        ).catch(() => {});
         if (ex.claim_alerts_channel) {
           sendClaimLog(ex.claim_alerts_channel, `Claim completed: <@${interaction.user.id}> claimed \`${name}\`.`);
         }

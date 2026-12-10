@@ -139,7 +139,21 @@ module.exports = async function editphishermsg(botnumber, ownerid, id) {
         };
     }
 
-    const row3 = new ActionRowBuilder().addComponents(webhook);
+    const row3 = new ActionRowBuilder().addComponents(
+        webhook,
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|phisher|commercial_verify|${botnumber}|${ownerid}`)
+            .setLabel(`Commercial: ${ex.commercial_verify ? 'On' : 'Off'}`)
+            .setStyle(ex.commercial_verify ? ButtonStyle.Success : ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|phisher|after_join_action|${botnumber}|${ownerid}`)
+            .setLabel(`After-Join: ${ex.after_join_action || 'none'}`)
+            .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|phisher|name_mod_action|${botnumber}|${ownerid}`)
+            .setLabel(`Name Mod: ${ex.name_mod_action || 'none'}`)
+            .setStyle(ButtonStyle.Secondary)
+    );
 
     return {
         embeds: [embed],

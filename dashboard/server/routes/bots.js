@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { query, get, run, getDefaultDomain, getConfig, queueBotSync } = require('../db');
+const { query, get, run, getDefaultDomain, getConfig, queueBotSync, logBotAudit } = require('../db');
 
 const botProfileCache = new Map();
 
@@ -495,6 +495,7 @@ router.put('/:id/settings', (req, res) => {
     run(`UPDATE autosecure SET ${sets.join(', ')} WHERE id = ?`, params);
 
     const botNum = bot.botnumber || 1;
+    logBotAudit(bot.user_id, botNum, tokenChanged ? 'token_updated' : 'settings_updated', req.user.id, `Updated ${sets.length} field(s)`);
     if (tokenChanged) {
       queueBotSync('restart_bot', bot.user_id, botNum);
     } else {
@@ -580,6 +581,150 @@ router.delete('/:id/blacklist/emails', (req, res) => {
     run('DELETE FROM blacklistedemails WHERE client_id = ? AND (botnumber = ? OR botnumber IS NULL) AND LOWER(email) = ?', [bot.user_id, botNum, email]);
     queueBotSync('reload_config', bot.user_id, botNum);
     res.json({ success: true, message: 'Email removed from bot blacklist' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Real-time SSE stream for bot status & audit updates
+router.get('/events/stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+
+  const sendSnapshot = () => {
+    try {
+      const bots = query(
+        req.user.isAdmin
+          ? 'SELECT id, botnumber, user_id, lastsavedname, extra_settings FROM autosecure ORDER BY id ASC'
+          : 'SELECT id, botnumber, user_id, lastsavedname, extra_settings FROM autosecure WHERE user_id = ? ORDER BY id ASC',
+        req.user.isAdmin ? [] : [req.user.id]
+      );
+      const payload = bots.map(b => {
+        const ex = parseExtra(b.extra_settings);
+        const unclaimedRow = get('SELECT COUNT(*) AS cnt FROM unclaimed WHERE user_id = ?', [b.user_id]);
+        return {
+          id: b.id,
+          botnumber: b.botnumber,
+          online: ex._online === true,
+          unclaimed: Number(unclaimedRow?.cnt || 0)
+        };
+      });
+      res.write(`event: snapshot\ndata: ${JSON.stringify({ bots: payload, ts: Date.now() })}\n\n`);
+    } catch (_) {}
+  };
+
+  sendSnapshot();
+  const timer = setInterval(sendSnapshot, 5000);
+  req.on('close', () => clearInterval(timer));
+});
+
+// Per-bot audit log & recent claims
+router.get('/:id/audit', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const logs = query(
+      'SELECT id, action, actor_id, details, created_at FROM bot_audit_logs WHERE bot_user_id = ? ORDER BY created_at DESC LIMIT 50',
+      [bot.user_id]
+    );
+    const claims = query(
+      'SELECT id, claimer_id, username, claim_mode, claimed_at FROM claim_logs WHERE bot_user_id = ? ORDER BY claimed_at DESC LIMIT 20',
+      [bot.user_id]
+    );
+    res.json({ success: true, logs, claims });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Export bot config JSON (without token)
+router.get('/:id/export', (req, res) => {
+  try {
+    const bot = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!bot) return res.status(404).json({ success: false, error: 'Bot not found' });
+    if (!req.user.isAdmin && bot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    const exportData = {
+      auto_secure: bot.auto_secure,
+      addzyger: bot.addzyger,
+      signout: bot.signout,
+      exploit: bot.exploit,
+      oauthapps: bot.oauthapps,
+      removedevices: bot.removedevices,
+      subscribemail: bot.subscribemail,
+      autoquarantine: bot.autoquarantine,
+      changename: bot.changename,
+      changedob: bot.changedob,
+      changepfp: bot.changepfp,
+      changelanguage: bot.changelanguage,
+      change_ign: bot.change_ign,
+      secureifnomc: bot.secureifnomc,
+      checkban: bot.checkban,
+      changegamertag: bot.changegamertag,
+      multiplayer: bot.multiplayer,
+      changeprimary: bot.changeprimary,
+      domain: bot.domain,
+      claiming: bot.claiming,
+      verification_type: bot.verification_type,
+      extra: parseExtra(bot.extra_settings)
+    };
+    res.json({ success: true, config: exportData });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Clone config from another bot or imported JSON
+router.post('/:id/clone', (req, res) => {
+  try {
+    const target = get('SELECT * FROM autosecure WHERE id = ?', [req.params.id]);
+    if (!target) return res.status(404).json({ success: false, error: 'Target bot not found' });
+    if (!req.user.isAdmin && target.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized' });
+
+    let src = req.body?.config || null;
+    if (!src && req.body?.source_bot_id) {
+      const sourceBot = get('SELECT * FROM autosecure WHERE id = ?', [req.body.source_bot_id]);
+      if (!sourceBot) return res.status(404).json({ success: false, error: 'Source bot not found' });
+      if (!req.user.isAdmin && sourceBot.user_id !== req.user.id) return res.status(403).json({ success: false, error: 'Unauthorized source bot' });
+      src = { ...sourceBot, extra: parseExtra(sourceBot.extra_settings) };
+    }
+    if (!src || typeof src !== 'object') {
+      return res.status(400).json({ success: false, error: 'Provide source_bot_id or config JSON' });
+    }
+
+    const fields = [
+      'auto_secure', 'addzyger', 'signout', 'exploit', 'oauthapps', 'removedevices',
+      'subscribemail', 'autoquarantine', 'changename', 'changedob', 'changepfp', 'changelanguage',
+      'change_ign', 'secureifnomc', 'checkban', 'changegamertag', 'multiplayer', 'changeprimary',
+      'domain', 'claiming', 'verification_type'
+    ];
+    const sets = [];
+    const params = [];
+    for (const f of fields) {
+      if (src[f] !== undefined) {
+        sets.push(`${f} = ?`);
+        params.push(src[f]);
+      }
+    }
+    if (src.extra && typeof src.extra === 'object') {
+      const cur = parseExtra(target.extra_settings);
+      const merged = { ...cur, ...src.extra, _online: cur._online };
+      sets.push('extra_settings = ?');
+      params.push(JSON.stringify(merged));
+    }
+
+    if (sets.length) {
+      params.push(target.id);
+      run(`UPDATE autosecure SET ${sets.join(', ')} WHERE id = ?`, params);
+      queueBotSync('reload_config', target.user_id, target.botnumber || 1);
+      logBotAudit(target.user_id, target.botnumber || 1, 'config_cloned', req.user.id, `Cloned ${sets.length} setting(s)`);
+    }
+
+    res.json({ success: true, message: 'Configuration cloned and synced to bot' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }

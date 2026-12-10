@@ -341,7 +341,8 @@ const BotsView = {
       { id: 'users', label: 'Users', icon: 'accounts' },
       { id: 'commands', label: 'Commands', icon: 'code' },
       { id: 'buttons', label: 'Buttons', icon: 'sparkles' },
-      { id: 'embeds', label: 'Embeds', icon: 'maximize' }
+      { id: 'embeds', label: 'Embeds', icon: 'maximize' },
+      { id: 'audit', label: 'Audit log', icon: 'book' }
     ];
 
     container.innerHTML = `
@@ -428,6 +429,10 @@ const BotsView = {
         BuilderView.selectType(BuilderView.selectedType);
       });
     }
+    if (this.activeSettingsTab === 'audit') {
+      this.loadAuditLogs(botId);
+    }
+    this._connectSSE();
   },
 
   renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains) {
@@ -463,6 +468,13 @@ const BotsView = {
             ${this._acc('owner', 'Ownership & token', ex.owner_id ? `Owner ${esc(ex.owner_id)}` : (bot.hasToken ? `Token ${esc(bot.token)}` : 'No token set'), `
               ${this._inputRow('bot-ex-ownerid', 'Owner Discord ID', 'Discord user ID that owns this bot', ex.owner_id || bot.user_id || '', 'Discord User ID')}
               ${this._inputRow('bot-cfg-token', 'Rotate bot token (optional)', 'Leave blank to keep active token. Changing restarts the bot.', '', 'MTAxOTk…', 'password')}
+            `)}
+
+            ${this._acc('export_clone', 'Export & clone config', 'Backup JSON or copy settings from another bot', `
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.exportConfig(${botId})">Export JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.openCloneModal(${botId})">Clone from bot / JSON</button>
+              </div>
             `)}
 
             <div style="display:flex;justify-content:flex-end;">
@@ -726,6 +738,22 @@ const BotsView = {
 
       case 'embeds':
         return this.renderEmbedsTab(bot);
+
+      case 'audit':
+        return `
+          <div class="sc-acc-stack">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div class="sc-setting-label">Bot audit log & recent claims</div>
+                <div class="sc-setting-desc">Tracks settings updates, config clones, and persistent claim activity</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.loadAuditLogs(${botId})">Refresh</button>
+            </div>
+            <div id="bot-audit-container" style="min-height:120px;">
+              <div class="loading-spinner"></div>
+            </div>
+          </div>
+        `;
 
       default:
         return '';
@@ -1728,7 +1756,7 @@ const BotsView = {
 
   async exportConfig(botId) {
     try {
-      const res = await API.get(`/api/bots/${botId}/config`);
+      const res = await API.get(`/api/bots/${botId}/export`);
       const jsonStr = JSON.stringify(res.config, null, 2);
       Modal.open({
         title: `Bot Configuration #${botId}`,
@@ -1743,6 +1771,123 @@ const BotsView = {
     } catch (err) {
       Toasts.error(err.message);
     }
+  },
+
+  async openCloneModal(botId) {
+    try {
+      const listRes = await API.get('/api/bots');
+      const otherBots = (listRes.bots || []).filter(b => b.id !== botId);
+      const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+      Modal.open({
+        title: `Clone Config into Bot #${botId}`,
+        bodyHtml: `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="form-label">Source Bot (optional)</label>
+              <select id="clone-source-bot" class="form-select">
+                <option value="">— Select another bot —</option>
+                ${otherBots.map(b => `<option value="${b.id}">${esc(b.lastsavedname || `Bot #${b.botnumber || b.id}`)} (ID ${b.id})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Or paste exported JSON config</label>
+              <textarea id="clone-json-input" class="form-input" rows="6" placeholder='{"auto_secure":1,"extra":{...}}'></textarea>
+            </div>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="BotsView.submitClone(${botId})">Clone & Sync</button>
+        `
+      });
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async submitClone(botId) {
+    try {
+      const sourceId = document.getElementById('clone-source-bot')?.value;
+      const jsonRaw = (document.getElementById('clone-json-input')?.value || '').trim();
+      const payload = {};
+      if (sourceId) {
+        payload.source_bot_id = Number(sourceId);
+      } else if (jsonRaw) {
+        payload.config = JSON.parse(jsonRaw);
+      } else {
+        return Toasts.error('Select a source bot or paste exported JSON');
+      }
+      await API.post(`/api/bots/${botId}/clone`, payload);
+      Modal.close();
+      Toasts.success('Configuration cloned and synced');
+      await this.renderBotSettings(botId);
+    } catch (err) {
+      Toasts.error(err.message || 'Clone failed');
+    }
+  },
+
+  async loadAuditLogs(botId) {
+    const el = document.getElementById('bot-audit-container');
+    if (!el) return;
+    try {
+      const res = await API.get(`/api/bots/${botId}/audit`);
+      const logs = res.logs || [];
+      const claims = res.claims || [];
+      const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+      const fmt = (ts) => ts ? new Date(ts).toLocaleString() : '-';
+      el.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+          <div class="card" style="padding:14px;">
+            <div style="font-weight:700;margin-bottom:10px;">Audit Events (${logs.length})</div>
+            ${logs.length ? logs.slice(0, 20).map(l => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <strong>${esc(l.action)}</strong>
+                  <span style="color:var(--text-muted);">${esc(fmt(l.created_at))}</span>
+                </div>
+                <div style="color:var(--text-muted);">${esc(l.details || '')} ${l.actor_id ? `· by ${esc(l.actor_id)}` : ''}</div>
+              </div>
+            `).join('') : '<div style="color:var(--text-muted);font-size:0.85rem;">No audit events recorded yet.</div>'}
+          </div>
+          <div class="card" style="padding:14px;">
+            <div style="font-weight:700;margin-bottom:10px;">Recent Claims (${claims.length})</div>
+            ${claims.length ? claims.map(c => `
+              <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <strong>${esc(c.username || 'Unknown')}</strong>
+                  <span style="color:var(--text-muted);">${esc(fmt(c.claimed_at))}</span>
+                </div>
+                <div style="color:var(--text-muted);">Claimer: ${esc(c.claimer_id)} · Mode: ${esc(c.claim_mode || 'full')}</div>
+              </div>
+            `).join('') : '<div style="color:var(--text-muted);font-size:0.85rem;">No persistent claims recorded yet.</div>'}
+          </div>
+        </div>
+      `;
+    } catch (err) {
+      el.innerHTML = `<div class="empty-state">${AccountDetailView.escapeHtml(err.message)}</div>`;
+    }
+  },
+
+  _connectSSE() {
+    if (this._sse || typeof EventSource === 'undefined') return;
+    try {
+      const es = new EventSource('/api/bots/events/stream', { withCredentials: true });
+      es.addEventListener('snapshot', (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (!Array.isArray(data.bots) || !this.botSettingsData?.bot) return;
+          const match = data.bots.find(b => b.id === this.botSettingsData.bot.id);
+          if (match) {
+            this.botSettingsData.bot.online = match.online;
+          }
+        } catch (_) {}
+      });
+      es.onerror = () => {
+        try { es.close(); } catch (_) {}
+        this._sse = null;
+      };
+      this._sse = es;
+    } catch (_) {}
   },
 
   async deleteBot(botId, fromSettings = false) {

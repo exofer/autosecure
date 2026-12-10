@@ -106,8 +106,37 @@ async function handlefeatures(interaction, ownerid, botnumber) {
             }
         }
 
+        let extraUpdated = false;
+        let currentExtra = null;
+
         for (const selected of selections) {
-            const [_, table, newsetting] = selected.split("|");
+            const [prefix, table, newsetting] = selected.split("|");
+
+            if (prefix === "extra") {
+                if (currentExtra === null) {
+                    const row = await queryParams(
+                        `SELECT extra_settings FROM autosecure WHERE user_id = ? AND botnumber = ?`,
+                        [ownerid, botnumber],
+                        "get"
+                    );
+                    try { currentExtra = row?.extra_settings ? JSON.parse(row.extra_settings) : {}; } catch (_) { currentExtra = {}; }
+                }
+                if (newsetting === "cycle") {
+                    if (table === "email_mode") {
+                        const modes = ["mc_username", "account_name", "custom_prefix"];
+                        const idx = modes.indexOf(currentExtra.email_mode || "mc_username");
+                        currentExtra.email_mode = modes[(idx + 1) % modes.length];
+                    } else if (table === "swap_count") {
+                        const counts = ["0", "1", "2"];
+                        const idx = counts.indexOf(String(currentExtra.swap_count ?? "1"));
+                        currentExtra.swap_count = counts[(idx + 1) % counts.length];
+                    }
+                } else {
+                    currentExtra[table] = newsetting === "1" || newsetting === "true";
+                }
+                extraUpdated = true;
+                continue;
+            }
 
             if (table === "autoquarantine" && !canUpdateAutoquarantine) {
                 continue;
@@ -116,6 +145,13 @@ async function handlefeatures(interaction, ownerid, botnumber) {
             await queryParams(
                 `UPDATE autosecure SET ${table} = ? WHERE user_id = ? AND botnumber=?`,
                 [newsetting, ownerid, botnumber]
+            );
+        }
+
+        if (extraUpdated) {
+            await queryParams(
+                `UPDATE autosecure SET extra_settings = ? WHERE user_id = ? AND botnumber = ?`,
+                [JSON.stringify(currentExtra), ownerid, botnumber]
             );
         }
 

@@ -60,7 +60,7 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
     const featureMenu = new StringSelectMenuBuilder()
         .setCustomId(`changeautosecure|${botnumber}|${ownerid}`)
         .setPlaceholder('Toggle features')
-        .setMaxValues(18)
+        .setMaxValues(25)
         .setMinValues(1)
         .addOptions([
             {
@@ -152,6 +152,41 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
                 label: `${settings.changelanguage ? 'Stop' : 'Start'} Changing Microsoft Language`,
                 description: 'Change Microsoft account profile language',
                 value: `settings|changelanguage|${settings.changelanguage ? '0' : '1'}`,
+            },
+            {
+                label: `${ex.leave_family ? 'Stop' : 'Start'} Leave Family`,
+                description: 'Leave Microsoft Family group if attached',
+                value: `extra|leave_family|${ex.leave_family ? '0' : '1'}`,
+            },
+            {
+                label: `${ex.remove_cards ? 'Stop' : 'Start'} Remove Payment Cards`,
+                description: 'Remove saved payment cards on Microsoft account',
+                value: `extra|remove_cards|${ex.remove_cards ? '0' : '1'}`,
+            },
+            {
+                label: `${ex.cancel_subs ? 'Stop' : 'Start'} Cancel Subscriptions`,
+                description: 'Cancel active Microsoft/Xbox subscriptions',
+                value: `extra|cancel_subs|${ex.cancel_subs ? '0' : '1'}`,
+            },
+            {
+                label: `${ex.keep_outlook ? 'Stop' : 'Start'} Keep Outlook/Hotmail`,
+                description: 'Keep Outlook/Hotmail aliases instead of removing them',
+                value: `extra|keep_outlook|${ex.keep_outlook ? '0' : '1'}`,
+            },
+            {
+                label: `${ex.change_skin ? 'Stop' : 'Start'} Change Skin`,
+                description: 'Copy configured Minecraft skin after securing',
+                value: `extra|change_skin|${ex.change_skin ? '0' : '1'}`,
+            },
+            {
+                label: `Cycle Email Mode (${ex.email_mode || 'mc_username'})`,
+                description: 'Switch between mc_username, account_name, custom_prefix',
+                value: `extra|email_mode|cycle`,
+            },
+            {
+                label: `Cycle Swap Count (${ex.swap_count ?? 1})`,
+                description: 'Switch alias swap count between 0, 1, and 2',
+                value: `extra|swap_count|cycle`,
             }
 
         ]);

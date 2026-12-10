@@ -32,6 +32,32 @@ const timeTracker = () => {
 module.exports = async function mcextra(axios, usertoken, xuid, gtg, settings, userid, uid, msauth, ssid, mc, oldname, optionalusername = null, username = null, mxbl) {
     const mcextra = { ban: null, banReason: null, newign: oldname, banchecked: false };
     const promises = [];
+    let ex = {};
+    try { ex = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+
+    if (ex.change_skin && ex.skin_username && ssid && checkmc(mc)) {
+        promises.push(
+            (async () => {
+                try {
+                    const skinUrl = `https://mc-heads.net/skin/${encodeURIComponent(String(ex.skin_username).trim())}`;
+                    await axios({
+                        method: "POST",
+                        url: "https://api.minecraftservices.com/minecraft/profile/skins",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${ssid}`
+                        },
+                        data: { variant: "classic", url: skinUrl },
+                        validateStatus: (s) => s >= 200 && s < 501
+                    });
+                } catch (_) {}
+            })()
+        );
+    }
+
+    if (!checkmc(mc) && settings.secureifnomc && ex.non_mc_types) {
+        promises.push(updateExtraInformation(uid, "non_mc_filter", String(ex.non_mc_types)).catch(() => {}));
+    }
 
     if (ssid && settings.autoquarantine && checkmc(mc)) {
         promises.push(

@@ -173,6 +173,44 @@ client.queryParams = async (query, params = [], method = "all") => {
       } catch (_) {}
     });
 
+    // Periodic unclaimed digest & auto-ping scheduler
+    client._lastUnclaimedDigestAt = 0;
+    const digestTimer = setInterval(async () => {
+      try {
+        if (!client.isReady?.()) return;
+        const rows = await client.queryParams("SELECT * FROM autosecure WHERE user_id = ?", [username]);
+        const cfg = rows?.[0];
+        if (!cfg) return;
+        let ex = {};
+        try { ex = cfg.extra_settings ? JSON.parse(cfg.extra_settings) : {}; } catch (_) {}
+        if (!ex.unclaimed_channel && !(ex.auto_ping && ex.auto_ping_channel)) return;
+        const intervalHours = Math.max(1, Number(ex.unclaimed_interval) || 6);
+        const now = Date.now();
+        if (now - client._lastUnclaimedDigestAt < intervalHours * 3600 * 1000) return;
+
+        const cntRow = await client.queryParams(
+          "SELECT COUNT(*) AS cnt FROM unclaimed WHERE user_id = ?",
+          [username],
+          "get"
+        ).catch(() => ({ cnt: 0 }));
+        const unclaimedCount = Number(cntRow?.cnt || 0);
+        if (unclaimedCount <= 0) return;
+        client._lastUnclaimedDigestAt = now;
+
+        const targetId = ex.unclaimed_channel || ex.auto_ping_channel;
+        const ch = await client.channels.fetch(String(targetId)).catch(() => null);
+        if (ch && ch.isTextBased?.()) {
+          const emb = new discord.EmbedBuilder()
+            .setColor(0xF06BCB)
+            .setTitle("Unclaimed Accounts Digest")
+            .setDescription(`There are currently **${unclaimedCount}** unclaimed account(s) waiting to be claimed with \`/claim\`.`)
+            .setTimestamp();
+          await ch.send({ embeds: [emb] }).catch(() => {});
+        }
+      } catch (_) {}
+    }, 5 * 60 * 1000);
+    if (typeof digestTimer.unref === "function") digestTimer.unref();
+
     eventHandler(client, token);
     await client.login(token);
     return client;
