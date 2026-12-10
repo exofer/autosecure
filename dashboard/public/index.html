@@ -42,12 +42,6 @@
       </div>
 
       <nav class="sc-sidebar-nav" aria-label="Dashboard sections">
-        <button type="button" class="sc-cmdk-trigger" onclick="CommandPalette.open()" aria-label="Open command palette">
-          <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
-          <span class="sc-nav-text" style="flex:1;text-align:left;">Quick Jump…</span>
-          <kbd class="sc-cmdk-kbd">⌘K</kbd>
-        </button>
-
         <button type="button" class="sc-nav-link nav-item active" data-view="overview" aria-current="page" onclick="App.navigate('overview')" data-tooltip="Overview">
           <svg class="sc-ic" width="17" height="17" aria-hidden="true"><use href="/assets/icons/sprite.svg#overview"/></svg>
           <span class="sc-nav-text">Overview</span>
@@ -72,7 +66,6 @@
           <div class="sc-nav-sublist">
             <button type="button" class="sc-nav-sublink" data-subview="tools" onclick="App.navigate('tools')">MC &amp; Hypixel</button>
             <button type="button" class="sc-nav-sublink" data-subview="proxies" onclick="App.navigate('proxies')">Proxies</button>
-            <button type="button" class="sc-nav-sublink" data-subview="guide" onclick="App.navigate('guide')">Setup Guide</button>
           </div>
         </div>
 
@@ -210,9 +203,6 @@
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="api-docs" onclick="App.navigate('api-docs')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#code-file"/></svg> API Docs
         </button>
-        <button type="button" class="sc-mobile-nav-item nav-item" data-view="guide" onclick="App.navigate('guide')">
-          <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Guide
-        </button>
         <button type="button" class="sc-mobile-nav-item nav-item" data-view="settings" onclick="App.navigate('settings')">
           <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#settings"/></svg> Settings
         </button>
@@ -233,11 +223,6 @@
             <span class="sc-sse-dot" aria-hidden="true"></span>
             <span id="sc-sse-label">Connecting</span>
           </span>
-          <button type="button" class="sc-topbar-cmd-btn" onclick="CommandPalette.open()">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
-            <span>Search…</span>
-            <kbd class="sc-cmdk-kbd">⌘K</kbd>
-          </button>
           <button type="button" class="sc-topbar-lic-btn" onclick="App.navigate('license')">
             <span id="topbar-licence-label">Licence</span>
           </button>
@@ -273,7 +258,6 @@
   <script src="/js/components/hud-fx.js"></script>
   <script src="/js/components/toasts.js"></script>
   <script src="/js/components/modal.js"></script>
-  <script src="/js/components/command-palette.js"></script>
   <script src="/js/api.js"></script>
 
   <!-- Views -->

@@ -26,7 +26,10 @@ const BotsView = {
       <div class="card">
         <div class="card-header">
           <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot fleet</span>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('guide')">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Setup guide
+            </button>
             <button class="btn btn-primary btn-sm" onclick="BotsView.openAddBotModal()">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add bot
             </button>
@@ -279,6 +282,9 @@ const BotsView = {
           </button>
           <button type="button" class="sc-rail-btn" onclick="BotsView.exportConfig(${botId})">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#download"/></svg> Export config
+          </button>
+          <button type="button" class="sc-rail-btn" onclick="App.navigate('guide')">
+            <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Setup guide
           </button>
           <button type="button" class="sc-rail-btn is-danger" onclick="BotsView.deleteBot(${botId}, true)">
             <svg class="sc-ic" width="13" height="13" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg> Delete
@@ -989,15 +995,9 @@ const BotsView = {
           <label class="form-label" for="bot-add-token">Discord Bot Token</label>
           <input type="password" id="bot-add-token" class="form-input" style="font-family:var(--font-mono);" placeholder="MTAxOTk…" autocomplete="off" required />
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="form-group">
-            <label class="form-label" for="bot-add-prefix">Command Prefix</label>
-            <input type="text" id="bot-add-prefix" class="form-input" value="cat" />
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bot-add-domain">Domain</label>
-            <input type="text" id="bot-add-domain" class="form-input" value="${this.defaultDomain || ''}" placeholder="${this.defaultDomain || 'example.com'}" />
-          </div>
+        <div class="form-group">
+          <label class="form-label" for="bot-add-prefix">Command Prefix</label>
+          <input type="text" id="bot-add-prefix" class="form-input" value="cat" />
         </div>
         <div class="form-group">
           <label class="form-label" for="bot-add-server">Primary Server ID (Optional)</label>
@@ -1018,7 +1018,7 @@ const BotsView = {
   async submitAddBot() {
     const token = document.getElementById('bot-add-token')?.value.trim() || '';
     const prefix = document.getElementById('bot-add-prefix')?.value.trim() || 'cat';
-    const domain = document.getElementById('bot-add-domain')?.value.trim() || this.defaultDomain || '';
+    const domain = this.defaultDomain || '';
     const server_id = document.getElementById('bot-add-server')?.value.trim() || '';
     const activity = document.getElementById('bot-add-activity')?.value.trim() || '';
 

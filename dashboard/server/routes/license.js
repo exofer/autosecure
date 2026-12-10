@@ -142,14 +142,23 @@ router.post('/trial', (req, res) => {
       return res.status(400).json({ success: false, error: 'You have already claimed your free trial!' });
     }
 
+    const existingLicense = get('SELECT * FROM usedLicenses WHERE user_id = ?', [userId]);
+    if (existingLicense && parseInt(existingLicense.expiry, 10) > Date.now()) {
+      return res.status(400).json({ success: false, error: 'You already have an active license!' });
+    }
+
     const trialKey = generateKey('ExoTrial-');
     const twelveHoursMs = 12 * 60 * 60 * 1000;
     const expiry = String(Date.now() + twelveHoursMs);
 
-    run('INSERT INTO trial (user_id, trial) VALUES (?, "1")', [userId]);
+    run('INSERT INTO trial (user_id, trial) VALUES (?, ?)', [userId, '1']);
 
-    const existingLicense = get('SELECT * FROM usedLicenses WHERE user_id = ?', [userId]);
-    if (!existingLicense) {
+    if (existingLicense) {
+      run(
+        'UPDATE usedLicenses SET license = ?, expiry = ?, istrial = 1 WHERE user_id = ?',
+        [trialKey, expiry, userId]
+      );
+    } else {
       run(
         'INSERT INTO usedLicenses (license, user_id, expiry, istrial) VALUES (?, ?, ?, 1)',
         [trialKey, userId, expiry]
@@ -269,30 +278,12 @@ const PURCHASE_PLANS = [
 const API_PLANS = [
   {
     id: 'api_starter',
-    name: 'API Starter',
+    name: 'Public API Access',
     durationDays: 30,
     priceUsd: 12,
-    rateLimitPerMin: 60,
-    badge: '60 / min',
-    features: ['60 requests / minute', '500 requests / day', '10,000 requests / month', 'Full v1 verify, secure & tools']
-  },
-  {
-    id: 'api_pro',
-    name: 'API Pro',
-    durationDays: 30,
-    priceUsd: 30,
-    rateLimitPerMin: 120,
-    badge: '120 / min',
-    features: ['120 requests / minute', '5,000 requests / day', '100,000 requests / month', 'Async bulk jobs & webmail API']
-  },
-  {
-    id: 'api_enterprise',
-    name: 'API Enterprise',
-    durationDays: 30,
-    priceUsd: 75,
-    rateLimitPerMin: 300,
-    badge: '300 / min',
-    features: ['300 requests / minute', '50,000 requests / day', '1,000,000 requests / month', 'Dedicated queue priority']
+    rateLimitPerMin: 100,
+    badge: '100 / min',
+    features: ['100 requests / minute', '10,000 requests / day', '250,000 requests / month', 'Full v1 verify, secure, bulk & webmail API']
   }
 ];
 

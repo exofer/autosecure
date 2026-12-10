@@ -158,11 +158,6 @@ const OverviewView = {
           </div>
 
           <div class="sc-header-right">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="CommandPalette.open()">
-              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#search"/></svg>
-              Quick Jump (⌘K)
-            </button>
-            <div class="sc-header-divider" aria-hidden="true"></div>
             <div class="sc-licence-pill" aria-label="Licence status">
               <span class="sc-status-dot" aria-hidden="true"></span>
               <div class="sc-licence-copy">
@@ -247,8 +242,8 @@ const OverviewView = {
           </div>
         </section>
 
-        <!-- Live Activity Feed + Quick Secure Widget -->
-        <section class="sc-overview-ops-grid" aria-label="Live feed and quick secure">
+        <!-- Live Activity Feed -->
+        <section class="sc-overview-ops-grid" style="grid-template-columns:1fr;" aria-label="Live activity feed">
           <div class="sc-card sc-detail-section">
             <div class="sc-panel-head">
               <div style="display:flex;align-items:center;gap:8px;">
@@ -258,32 +253,6 @@ const OverviewView = {
               <span class="sc-micro-label">REAL-TIME SSE</span>
             </div>
             <div id="sc-live-feed-list" class="sc-info-rows"></div>
-          </div>
-
-          <div class="sc-card sc-detail-section">
-            <div class="sc-panel-head">
-              <h2 class="sc-panel-title">Quick Secure</h2>
-              <div class="sc-segmented">
-                <button type="button" class="sc-seg-btn ${this.quickTab === 'otp' ? 'active' : ''}" onclick="OverviewView.setQuickTab('otp')">OTP</button>
-                <button type="button" class="sc-seg-btn ${this.quickTab === 'rec' ? 'active' : ''}" onclick="OverviewView.setQuickTab('rec')">Rec Code</button>
-                <button type="button" class="sc-seg-btn ${this.quickTab === 'zyger' ? 'active' : ''}" onclick="OverviewView.setQuickTab('zyger')">Zyger</button>
-              </div>
-            </div>
-            <form id="ov-quick-secure-form" onsubmit="OverviewView.submitQuickSecure(event)" style="display:flex;flex-direction:column;gap:10px;">
-              <input id="ov-qs-email" type="email" class="form-input" placeholder="Microsoft email" required>
-              ${this.quickTab === 'otp' ? `
-                <input id="ov-qs-code" type="text" class="form-input" placeholder="6-digit OTP code" required>
-              ` : (this.quickTab === 'rec' ? `
-                <input id="ov-qs-code" type="text" class="form-input" placeholder="25-character recovery code" required>
-              ` : `
-                <input id="ov-qs-pass" type="password" class="form-input" placeholder="Password" required>
-                <input id="ov-qs-code" type="text" class="form-input" placeholder="2FA Secret Key" required>
-              `)}
-              <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('secure')">Full Studio →</button>
-                <button type="submit" id="ov-qs-submit" class="btn btn-primary btn-sm">Secure Now</button>
-              </div>
-            </form>
           </div>
         </section>
 

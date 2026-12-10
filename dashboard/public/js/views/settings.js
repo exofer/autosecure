@@ -81,8 +81,6 @@ const SettingsView = {
     this.render();
     if (tab === 'sessions') {
       this.loadSessions();
-    } else if (tab === 'apikeys') {
-      this.loadApiKeys();
     }
   },
 
@@ -102,7 +100,6 @@ const SettingsView = {
           <div class="sc-tabs" role="tablist" aria-label="Settings sections">
             <button type="button" class="sc-tab-btn ${this.activeTab === 'account' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'account'}" onclick="SettingsView.setTab('account')">Account</button>
             <button type="button" class="sc-tab-btn ${this.activeTab === 'sessions' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'sessions'}" onclick="SettingsView.setTab('sessions')">Sessions</button>
-            <button type="button" class="sc-tab-btn ${this.activeTab === 'apikeys' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'apikeys'}" onclick="SettingsView.setTab('apikeys')">API Keys</button>
             <button type="button" class="sc-tab-btn ${this.activeTab === 'appearance' ? 'active' : ''}" role="tab" aria-selected="${this.activeTab === 'appearance'}" onclick="SettingsView.setTab('appearance')">Appearance</button>
           </div>
         </header>
@@ -110,7 +107,6 @@ const SettingsView = {
         ${this.activeTab === 'appearance' ? this.renderAppearance(currentAccent, currentBg) : ''}
         ${this.activeTab === 'account' ? this.renderAccountPlaceholder() : ''}
         ${this.activeTab === 'sessions' ? this.renderSessionsPlaceholder() : ''}
-        ${this.activeTab === 'apikeys' ? this.renderApiKeysTab() : ''}
       </div>
     `;
   },
@@ -224,31 +220,19 @@ const SettingsView = {
               <span class="sc-info-val">${esc(u.email || 'Not set')}</span>
             </div>
             <div class="sc-info-row">
-              <span class="sc-info-key">Access level</span>
-              <span class="sc-info-val">${u.isAdmin ? 'Owner / Admin' : 'Standard User'}</span>
-            </div>
-            <div class="sc-info-row">
-              <span class="sc-info-key">Bot Licence (from DB)</span>
-              <span class="sc-info-val">${u.license ? (u.license.active ? `Active${u.license.isTrial ? ' (Trial)' : ''}` : 'Expired') : 'None'}</span>
-            </div>
-            <div class="sc-info-row">
-              <span class="sc-info-key">Bot Accounts Linked</span>
-              <span class="sc-info-val">${u.botAccountsCount || 0}</span>
+              <span class="sc-info-key">License</span>
+              <span class="sc-info-val">${u.license ? (u.license.active ? `Active${u.license.isTrial ? ' (12H Trial)' : ''}` : 'Expired') : 'None'}</span>
             </div>
           </div>
         </section>
 
-        <section class="sc-card sc-settings-card" aria-label="Discord account linking">
+        <section class="sc-card sc-settings-card" aria-label="Discord linking">
           <div class="sc-panel-head">
             <div class="sc-settings-card-head">
-              <h2 class="sc-micro-label">DISCORD LINKING</h2>
-              <p class="sc-settings-desc">Link your Discord ID to sync accounts secured with the Discord bot to your dashboard.</p>
+              <h2 class="sc-micro-label">DISCORD</h2>
+              <p class="sc-settings-desc">Link Discord to sync bot accounts with your dashboard.</p>
             </div>
-            ${hasDiscord ? `
-              <span class="badge-tag success">Linked</span>
-            ` : `
-              <span class="badge-tag">Not linked</span>
-            `}
+            <span class="badge-tag ${hasDiscord ? 'success' : ''}">${hasDiscord ? 'Linked' : 'Not linked'}</span>
           </div>
 
           ${hasDiscord ? `
@@ -257,46 +241,28 @@ const SettingsView = {
                 <span class="sc-info-key">Discord ID</span>
                 <code class="sc-cred-val">${esc(u.discordId)}</code>
               </div>
-              <div class="sc-info-row">
-                <span class="sc-info-key">Discord Username</span>
-                <span class="sc-info-val">${esc(u.discordUsername || 'Linked')}</span>
-              </div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">Link via Discord OAuth2</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.unlinkDiscord()">Unlink Discord</button>
             </div>
           ` : `
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-primary btn-sm" onclick="AuthView.startDiscordLogin()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#discord"/></svg>
-                1. Link via Discord OAuth2
+                Link Discord
               </button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.generateLinkCode()">
                 <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#key"/></svg>
-                2. Generate Bot Link Code
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="SettingsView.refreshUserStatus()">
-                <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
-                Refresh Status
+                Bot link code
               </button>
             </div>
-            <div id="sc-link-code-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);margin-bottom:6px;">
-              <div class="sc-micro-label" style="margin-bottom:4px;">BOT VERIFICATION CODE (VALID 15 MINS)</div>
+            <div id="sc-link-code-box" style="display:none;padding:12px 14px;border-radius:10px;border:1px solid var(--primary-border);background:var(--primary-soft);">
+              <div class="sc-micro-label" style="margin-bottom:4px;">BOT LINK CODE (15 MINS)</div>
               <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                 <code id="sc-link-code-val" class="sc-cred-val is-accent" style="font-size:1rem;"></code>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('/link ' + document.getElementById('sc-link-code-val').textContent, 'Bot Command')">Copy /link Command</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="API.copyText('/link ' + document.getElementById('sc-link-code-val').textContent, 'Bot Command')">Copy /link</button>
               </div>
-              <p class="sc-helper-note" style="margin-top:6px;">Run <code>/link <span id="sc-link-code-cmd"></span></code> in the Discord bot, then click Refresh Status.</p>
-            </div>
-            <form class="sc-inline-share-form" onsubmit="SettingsView.linkDiscord(); return false;">
-              <input type="text" id="link-discord-id" class="form-input" placeholder="Discord User ID (17–20 digits)" pattern="\\d{17,20}" required />
-              <input type="text" id="link-discord-username" class="form-input" placeholder="Discord username (optional)" maxlength="64" />
-              <button type="submit" id="btn-link-discord" class="btn btn-primary btn-sm">Link Discord</button>
-            </form>
-            <div class="sc-settings-footer">
-              <p class="sc-helper-note" id="sc-link-code-note">Or generate a temporary verification code for bot linking.</p>
-              <button type="button" class="sc-reset-btn" onclick="SettingsView.generateLinkCode()">Generate Link Code</button>
+              <p class="sc-helper-note" style="margin-top:6px;">Run <code>/link <span id="sc-link-code-cmd"></span></code> in Discord.</p>
             </div>
           `}
         </section>

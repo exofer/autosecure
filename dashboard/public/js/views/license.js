@@ -2,7 +2,7 @@
 const LicenseView = {
   activeTab: 'autosecure', // 'autosecure' | 'api' | 'slots'
   selectedAutosecureId: 'quarterly',
-  selectedApiPlanId: 'api_pro',
+  selectedApiPlanId: 'api_starter',
   selectedApiMonths: 1,
   selectedSlotDurationId: 'slot_30d',
   selectedSlotCount: 1,
@@ -82,34 +82,6 @@ const LicenseView = {
         <section class="sc-card sc-detail-section sc-purchase-hub" style="margin-bottom:20px;" aria-label="Purchase configurator">
           <div id="sc-purchase-stage"></div>
         </section>
-
-        <!-- Universal Account Telemetry -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:18px;margin-bottom:24px;">
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Bot Slots</span>
-              <div class="stat-icon primary"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg></div>
-            </div>
-            <div class="stat-value">${lic.botSlots}</div>
-            <div class="stat-sub">Concurrent bot instances</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Secured Accounts</span>
-              <div class="stat-icon success"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg></div>
-            </div>
-            <div class="stat-value">${lic.securedCount}</div>
-            <div class="stat-sub">Accounts captured</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-header">
-              <span class="stat-label">Networth Valuation</span>
-              <div class="stat-icon info"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#coins"/></svg></div>
-            </div>
-            <div class="stat-value">${OverviewView.formatCoins(lic.totalNetworth)}</div>
-            <div class="stat-sub">Skyblock coin balance</div>
-          </div>
-        </div>
 
         <!-- Universal Operations Row: Redeem Key & Trial / Recovery -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(360px, 1fr));gap:24px;">
@@ -266,20 +238,17 @@ const LicenseView = {
         <div class="sc-purchase-layout">
           <div class="sc-purchase-config">
             <div class="sc-config-block">
-              <span class="sc-micro-label">01 // SELECT API PLAN</span>
-              <div class="sc-choice-grid sc-choice-grid--3" role="radiogroup" aria-label="API plan">
-                ${apiPlans.map((p) => {
-                  const isSel = selectedPlan && p.id === selectedPlan.id;
-                  return `
-                    <button type="button" class="sc-choice-btn ${isSel ? 'is-selected' : ''}" role="radio" aria-checked="${isSel}" onclick="LicenseView.selectApiPlan('${esc(p.id)}')">
-                      <div class="sc-choice-top">
-                        <span class="sc-choice-name">${esc(p.name)}</span>
-                        <span class="badge-tag ${isSel ? 'primary' : ''}">${esc(p.badge)}</span>
-                      </div>
-                      <div class="sc-choice-price">$${Number(p.priceUsd)}<span class="sc-choice-unit">/mo</span></div>
-                    </button>
-                  `;
-                }).join('')}
+              <span class="sc-micro-label">01 // API PLAN</span>
+              <div class="sc-choice-grid" style="grid-template-columns:1fr;">
+                ${selectedPlan ? `
+                  <div class="sc-choice-btn is-selected" style="cursor:default;">
+                    <div class="sc-choice-top">
+                      <span class="sc-choice-name">${esc(selectedPlan.name)}</span>
+                      <span class="badge-tag primary">${esc(selectedPlan.badge)}</span>
+                    </div>
+                    <div class="sc-choice-price">$${Number(selectedPlan.priceUsd)}<span class="sc-choice-unit">/mo</span></div>
+                  </div>
+                ` : ''}
               </div>
             </div>
 
@@ -530,10 +499,17 @@ const LicenseView = {
   async claimTrial() {
     try {
       const res = await API.post('/api/license/trial');
-      Toasts.success(res.message || 'Trial activated!');
+      Toasts.success(res.message || '12-Hour Free Trial activated!');
+      sessionStorage.setItem('sc_trial_dismissed', '1');
+      document.getElementById('sc-trial-toast')?.remove();
+      Modal.close();
+      try {
+        const me = await API.me();
+        if (me && typeof App !== 'undefined') App.updateUserBadge(me);
+      } catch (_) {}
       this.render();
     } catch (err) {
-      Toasts.error(err.message);
+      Toasts.error(err.message || 'Failed to activate trial');
     }
   },
 

@@ -4,27 +4,27 @@ const { get, run, isOwner } = require('../db');
 const API_TIERS = {
   starter: {
     id: 'starter',
-    name: 'API Starter',
+    name: 'Public API',
     priceUsd: 12,
-    rateLimitPerMin: 60,
-    dailyQuota: 500,
-    monthlyQuota: 10000
+    rateLimitPerMin: 100,
+    dailyQuota: 10000,
+    monthlyQuota: 250000
   },
   pro: {
     id: 'pro',
-    name: 'API Pro',
-    priceUsd: 30,
-    rateLimitPerMin: 120,
-    dailyQuota: 5000,
-    monthlyQuota: 100000
+    name: 'Public API',
+    priceUsd: 12,
+    rateLimitPerMin: 100,
+    dailyQuota: 10000,
+    monthlyQuota: 250000
   },
   enterprise: {
     id: 'enterprise',
-    name: 'API Enterprise',
-    priceUsd: 75,
-    rateLimitPerMin: 300,
-    dailyQuota: 50000,
-    monthlyQuota: 1000000
+    name: 'Public API',
+    priceUsd: 12,
+    rateLimitPerMin: 100,
+    dailyQuota: 10000,
+    monthlyQuota: 250000
   }
 };
 

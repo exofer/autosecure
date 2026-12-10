@@ -355,6 +355,74 @@ const App = {
     document.body.classList.remove('auth-locked');
     this.updateUserBadge(user);
     this.navigateFromHash();
+    this.maybePromptFreeTrial(user);
+  },
+
+  maybePromptFreeTrial(user) {
+    if (!user || user.isAdmin || (user.license && user.license.active)) return;
+    if (sessionStorage.getItem('sc_trial_dismissed') === '1') return;
+    if (sessionStorage.getItem('sc_trial_toasted') === '1') {
+      this.showTrialSideToast();
+      return;
+    }
+
+    setTimeout(() => {
+      if (this.currentUser?.license?.active) return;
+      Modal.open({
+        title: 'Claim 12H Free Trial',
+        bodyHtml: `
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
+            Your account does not have an active license yet. Activate your <b>12-hour free trial</b> with 1 bot slot to test securing, webmail, and Discord bot automation.
+          </p>
+        `,
+        footerHtml: `
+          <button type="button" class="btn btn-secondary" onclick="App.dismissTrialPopupToToast()">Maybe later</button>
+          <button type="button" class="btn btn-primary" onclick="LicenseView.claimTrial()">Claim 12H free trial</button>
+        `
+      });
+      const closeBtn = document.querySelector('#global-modal-container .modal-close');
+      if (closeBtn) {
+        closeBtn.onclick = () => App.dismissTrialPopupToToast();
+      }
+      const backdrop = document.getElementById('global-modal-backdrop');
+      if (backdrop) {
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) App.dismissTrialPopupToToast();
+        };
+      }
+    }, 350);
+  },
+
+  dismissTrialPopupToToast() {
+    Modal.close();
+    sessionStorage.setItem('sc_trial_toasted', '1');
+    this.showTrialSideToast();
+  },
+
+  showTrialSideToast() {
+    if (document.getElementById('sc-trial-toast')) return;
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.id = 'sc-trial-toast';
+    toast.className = 'toast info open';
+    toast.innerHTML = `
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:600;font-size:0.86rem;color:var(--text-main);">12H free trial available</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">Activate 1 free bot slot for 12 hours.</div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="LicenseView.claimTrial()">Claim trial</button>
+        </div>
+      </div>
+      <button type="button" aria-label="Close notification" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 4px;" onclick="App.closeTrialSideToast()">&times;</button>
+    `;
+    container.appendChild(toast);
+  },
+
+  closeTrialSideToast() {
+    sessionStorage.setItem('sc_trial_dismissed', '1');
+    document.getElementById('sc-trial-toast')?.remove();
   },
 
   handleUnauthorized() {

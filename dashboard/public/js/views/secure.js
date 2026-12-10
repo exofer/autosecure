@@ -3,6 +3,7 @@ const SecureView = {
   activeTab: 'wizard',
   wizardStep: 1,
   method: 'otp',
+  bulkMode: false,
   _config: null,
   _pollTimer: null,
   _activeUid: null,
@@ -32,19 +33,18 @@ const SecureView = {
       <div class="card">
         <div class="card-header">
           <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#lock"/></svg> Account Securing Studio</span>
-          <span class="badge-tag info">Live Pipeline</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('guide')">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Setup guide
+            </button>
+            <span class="badge-tag info">Live Pipeline</span>
+          </div>
         </div>
 
         <!-- Top-Level Mode Tabs -->
         <div class="tabs-header" style="margin-top:14px;">
           <button class="tab-btn ${this.activeTab === 'wizard' ? 'active' : ''}" id="sec-tab-btn-wizard" onclick="SecureView.switchTab('wizard')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Securing Wizard
-          </button>
-          <button class="tab-btn ${this.activeTab === 'bulk-rec' ? 'active' : ''}" id="sec-tab-btn-bulk-rec" onclick="SecureView.switchTab('bulk-rec')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#layers-grid"/></svg> Bulk Recovery
-          </button>
-          <button class="tab-btn ${this.activeTab === 'bulk-otp' ? 'active' : ''}" id="sec-tab-btn-bulk-otp" onclick="SecureView.switchTab('bulk-otp')">
-            <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#tasks"/></svg> Bulk OTP
           </button>
           <button class="tab-btn ${this.activeTab === 'rules' ? 'active' : ''}" id="sec-tab-btn-rules" onclick="SecureView.switchTab('rules')">
             <svg class="sc-ic" width="15" height="15" aria-hidden="true"><use href="/assets/icons/sprite.svg#slider-horizontal"/></svg> Securing Rules &amp; Profile
@@ -58,56 +58,6 @@ const SecureView = {
           <!-- MODE 1: 3-STEP SECURING WIZARD -->
           <div id="sec-tab-content-wizard" style="display:${this.activeTab === 'wizard' ? 'block' : 'none'};">
             ${this._renderWizard()}
-          </div>
-
-          <!-- MODE 2: BULK RECOVERY -->
-          <div id="sec-tab-content-bulk-rec" style="display:${this.activeTab === 'bulk-rec' ? 'block' : 'none'};">
-            <div style="max-width:750px;">
-              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
-                Paste multiple accounts in format: <code>email:recoverycode</code> or <code>email:recoverycode:new_ign</code> (one per line).
-              </p>
-              <div class="form-group">
-                <textarea id="bulk-rec-input" class="form-textarea" style="height:150px;" placeholder="acc1@outlook.com:XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#10;acc2@outlook.com:YYYYY-YYYYY-YYYYY-YYYYY-YYYYY:CustomName"></textarea>
-              </div>
-              <button type="button" class="btn btn-primary" onclick="SecureView.submitBulkRec()">
-                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Run Bulk Recovery
-              </button>
-
-              <div id="bulk-rec-results" style="margin-top:20px;display:none;">
-                <h4 style="font-size:0.95rem;margin-bottom:10px;">Execution Progress</h4>
-                <div class="table-wrapper">
-                  <table>
-                    <thead><tr><th>Email</th><th>Status</th><th>UID</th><th>Details</th></tr></thead>
-                    <tbody id="bulk-rec-table-body"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- MODE 3: BULK OTP -->
-          <div id="sec-tab-content-bulk-otp" style="display:${this.activeTab === 'bulk-otp' ? 'block' : 'none'};">
-            <div style="max-width:750px;">
-              <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
-                Paste multiple accounts in format: <code>email:otp</code> or <code>email:otp:new_ign</code> (one per line).
-              </p>
-              <div class="form-group">
-                <textarea id="bulk-otp-input" class="form-textarea" style="height:150px;" placeholder="acc1@outlook.com:524183&#10;acc2@outlook.com:918472:NewIGN"></textarea>
-              </div>
-              <button type="button" class="btn btn-primary" onclick="SecureView.submitBulkOtp()">
-                <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Run Bulk OTP
-              </button>
-
-              <div id="bulk-otp-results" style="margin-top:20px;display:none;">
-                <h4 style="font-size:0.95rem;margin-bottom:10px;">Execution Progress</h4>
-                <div class="table-wrapper">
-                  <table>
-                    <thead><tr><th>Email</th><th>Status</th><th>UID</th><th>Details</th></tr></thead>
-                    <tbody id="bulk-otp-table-body"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
           </div>
 
           <!-- MODE 4: RULES & PROFILE SETTINGS -->
@@ -158,27 +108,17 @@ const SecureView = {
   },
 
   _renderStep1() {
-    const c = this._config || {};
-    const domain = c.domain || 'Not set';
     const methods = [
-      { id: 'otp', title: 'OTP Code', sub: 'Check proofs, send code, & secure', icon: 'sms' },
-      { id: 'rec', title: 'Recovery Code', sub: '25-char code swap & full secure', icon: 'key' },
+      { id: 'otp', title: 'OTP Code', sub: 'Single or bulk OTP securing', icon: 'sms' },
+      { id: 'rec', title: 'Recovery Code', sub: 'Single or bulk 25-char recovery', icon: 'key' },
       { id: 'zyger', title: 'Zyger (TOTP)', sub: 'Password + Base32 2FA secret', icon: 'lock' }
     ];
 
+    const canBulk = this.method === 'otp' || this.method === 'rec';
+    const isBulk = canBulk && this.bulkMode;
+
     return `
       <div class="sc-wizard-panel">
-        <div class="sc-preflight-bar">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="sc-micro-label">ACTIVE CONFIG:</span>
-            <span class="badge-tag ${c.domain ? 'info' : 'warning'}">Domain: ${this._esc(domain)}</span>
-            <span class="badge-tag ${c.changeprimary ? 'success' : 'secondary'}">Primary Alias: ${c.changeprimary ? 'ON' : 'OFF'}</span>
-            <span class="badge-tag ${c.secureifnomc ? 'success' : 'secondary'}">Secure Non-MC: ${c.secureifnomc ? 'ON' : 'OFF'}</span>
-            <span class="badge-tag ${c.autoquarantine ? 'info' : 'secondary'}">Auto Quarantine: ${c.autoquarantine ? 'ON' : 'OFF'}</span>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="SecureView.switchTab('rules')">Edit Rules</button>
-        </div>
-
         <div class="sc-method-grid" role="radiogroup" aria-label="Securing method">
           ${methods.map(m => `
             <button type="button" class="sc-method-card ${this.method === m.id ? 'is-selected' : ''}" onclick="SecureView.setMethod('${m.id}')">
@@ -190,6 +130,57 @@ const SecureView = {
             </button>
           `).join('')}
         </div>
+
+        ${canBulk ? `
+          <div class="sc-pill-group" style="margin-top:14px;">
+            <button type="button" class="sc-pill-opt ${!this.bulkMode ? 'is-selected' : ''}" onclick="SecureView.bulkMode=false;document.getElementById('sec-tab-content-wizard').innerHTML=SecureView._renderWizard();">Single account</button>
+            <button type="button" class="sc-pill-opt ${this.bulkMode ? 'is-selected' : ''}" onclick="SecureView.bulkMode=true;document.getElementById('sec-tab-content-wizard').innerHTML=SecureView._renderWizard();">Bulk (${this.method === 'otp' ? 'OTP' : 'Recovery'})</button>
+          </div>
+        ` : ''}
+
+        ${isBulk ? (this.method === 'rec' ? `
+          <div style="max-width:750px;margin-top:16px;">
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+              Paste multiple accounts in format: <code>email:recoverycode</code> or <code>email:recoverycode:new_ign</code> (one per line).
+            </p>
+            <div class="form-group">
+              <textarea id="bulk-rec-input" class="form-textarea" style="height:150px;" placeholder="acc1@outlook.com:XXXXX-XXXXX-XXXXX-XXXXX-XXXXX&#10;acc2@outlook.com:YYYYY-YYYYY-YYYYY-YYYYY-YYYYY:CustomName"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="SecureView.submitBulkRec()">
+              <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Run bulk recovery
+            </button>
+            <div id="bulk-rec-results" style="margin-top:20px;display:none;">
+              <h4 style="font-size:0.95rem;margin-bottom:10px;">Execution progress</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Email</th><th>Status</th><th>UID</th><th>Details</th></tr></thead>
+                  <tbody id="bulk-rec-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div style="max-width:750px;margin-top:16px;">
+            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">
+              Paste multiple accounts in format: <code>email:otp</code> or <code>email:otp:new_ign</code> (one per line).
+            </p>
+            <div class="form-group">
+              <textarea id="bulk-otp-input" class="form-textarea" style="height:150px;" placeholder="acc1@outlook.com:524183&#10;acc2@outlook.com:918472:NewIGN"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="SecureView.submitBulkOtp()">
+              <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#play"/></svg> Run bulk OTP
+            </button>
+            <div id="bulk-otp-results" style="margin-top:20px;display:none;">
+              <h4 style="font-size:0.95rem;margin-bottom:10px;">Execution progress</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Email</th><th>Status</th><th>UID</th><th>Details</th></tr></thead>
+                  <tbody id="bulk-otp-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `) : `
 
         <form onsubmit="SecureView.startWizardJob(event)" style="max-width:600px;margin-top:18px;display:flex;flex-direction:column;gap:14px;">
           <div class="form-group" style="margin-bottom:0;">
@@ -245,6 +236,7 @@ const SecureView = {
             <svg class="sc-ic" width="16" height="16" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg> Start Live Securing
           </button>
         </form>
+        `}
       </div>
     `;
   },
@@ -473,7 +465,7 @@ const SecureView = {
 
   switchTab(tabId) {
     this.activeTab = tabId;
-    ['wizard', 'bulk-rec', 'bulk-otp', 'rules', 'operations'].forEach(t => {
+    ['wizard', 'rules', 'operations'].forEach(t => {
       const btn = document.getElementById(`sec-tab-btn-${t}`);
       const content = document.getElementById(`sec-tab-content-${t}`);
       if (btn && content) {
