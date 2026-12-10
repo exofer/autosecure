@@ -27,6 +27,16 @@ module.exports = {
         return interaction.reply({ content: `This server isn't setup properly!`, ephemeral: true });
       }
       settings = settings[0];
+      let ex = {};
+      try { ex = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+
+      const sendClaimLog = async (targetChannelId, message) => {
+        if (!targetChannelId) return;
+        try {
+          const ch = await client.channels.fetch(String(targetChannelId)).catch(() => null);
+          if (ch) await ch.send({ content: message });
+        } catch (_) {}
+      };
 
       const isBotOwner = interaction.user.id === client.username;
       const hasClaimRole = Boolean(
@@ -73,12 +83,43 @@ module.exports = {
         return interaction.reply({ content: `You need to provide a username to claim!`, ephemeral: true });
       }
 
+      if (ex.claim_attempts_channel) {
+        sendClaimLog(ex.claim_attempts_channel, `Claim attempt by <@${interaction.user.id}> (\`${interaction.user.tag}\`) for \`${name}\`.`);
+      }
+
+      if (!isBotOwner && Number(ex.claim_limit) > 0) {
+        client.claimCounts = client.claimCounts || new Map();
+        const used = client.claimCounts.get(interaction.user.id) || 0;
+        if (used >= Number(ex.claim_limit)) {
+          if (ex.claim_alerts_channel) {
+            sendClaimLog(ex.claim_alerts_channel, `Claim blocked (limit ${ex.claim_limit} reached): <@${interaction.user.id}> tried to claim \`${name}\`.`);
+          }
+          return interaction.reply({ content: `You have reached the claim limit (${ex.claim_limit})!`, ephemeral: true });
+        }
+      }
+
       const hitData = await client.queryParams("SELECT * FROM unclaimed WHERE user_id = ? AND username = ?", [client.username, name]);
       if (!hitData || hitData.length === 0) {
         console.log(`Hit not found for ${name}`);
         return interaction.reply({ content: `Couldn't find your hit!`, ephemeral: true });
       }
       const hit = JSON.parse(hitData[0].data);
+
+      if (!isBotOwner) {
+        const hitText = JSON.stringify(hit).toLowerCase();
+        if (ex.block_minecon_capes && hitText.includes('minecon')) {
+          if (ex.claim_alerts_channel) {
+            sendClaimLog(ex.claim_alerts_channel, `Claim blocked (Minecon cape): <@${interaction.user.id}> tried to claim \`${name}\`.`);
+          }
+          return interaction.reply({ content: `Accounts with Minecon capes are blocked from claiming.`, ephemeral: true });
+        }
+        if (ex.block_high_value && (hit.high_value || hit.highValue || hitText.includes('high value'))) {
+          if (ex.claim_alerts_channel) {
+            sendClaimLog(ex.claim_alerts_channel, `Claim blocked (High value): <@${interaction.user.id}> tried to claim \`${name}\`.`);
+          }
+          return interaction.reply({ content: `High value accounts are blocked from claiming.`, ephemeral: true });
+        }
+      }
 
       try {
         if (hit.embeds) {
@@ -91,6 +132,8 @@ module.exports = {
             await handleBotOwnerClaim(client, interaction, acc, uid, guildId, channelId, name);
           } else if (user?.split > 1) {
             await handleSplitClaim(client, interaction, acc, uid, guildId, channelId, name, user);
+          } else if (ex.claim_mode === 'ssid' && !isBotOwner) {
+            await handleSSIDOnly(client, interaction, acc, guildId, channelId, name, user);
           } else if (user?.claiming === 1) {
             await handleFullAccount(client, interaction, acc, uid, guildId, channelId, name, user);
           } else {
@@ -99,6 +142,13 @@ module.exports = {
 
           await client.queryParams("DELETE FROM unclaimed WHERE user_id = ? AND username = ?", [client.username, mcname]);
           await client.queryParams("DELETE FROM unclaimed WHERE user_id = ? AND username = ?", [client.username, acc.oldName]);
+        }
+        if (!isBotOwner) {
+          client.claimCounts = client.claimCounts || new Map();
+          client.claimCounts.set(interaction.user.id, (client.claimCounts.get(interaction.user.id) || 0) + 1);
+        }
+        if (ex.claim_alerts_channel) {
+          sendClaimLog(ex.claim_alerts_channel, `Claim completed: <@${interaction.user.id}> claimed \`${name}\`.`);
         }
       } catch (error) {
         console.log('Claim processing error:', error);

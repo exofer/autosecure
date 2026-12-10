@@ -34,6 +34,8 @@ let linkAccount = {
       }
 
       server = server[0];
+      let ex = {};
+      try { ex = server.extra_settings ? JSON.parse(server.extra_settings) : {}; } catch (_) {}
 
       if (server.server_id !== interaction.guildId) {
 
@@ -60,12 +62,59 @@ let linkAccount = {
       }
 
 
+      // Name moderation check from dashboard Roles settings
+      if (ex.name_mod_action && ex.name_mod_action !== 'none' && ex.name_mod_keywords) {
+        const keywords = String(ex.name_mod_keywords)
+          .split(',')
+          .map(k => k.trim().toLowerCase())
+          .filter(Boolean);
+        const haystacks = [
+          interaction.user?.username,
+          interaction.member?.displayName,
+          interaction.user?.globalName
+        ].filter(Boolean).map(s => String(s).toLowerCase());
+        const matched = keywords.some(kw => haystacks.some(h => h.includes(kw)));
+        if (matched) {
+          if (ex.name_mod_action === 'kick' && interaction.member?.kickable) {
+            try { await interaction.member.kick('Blocked by name moderation filter'); } catch (_) {}
+          }
+          return interaction.reply({
+            content: 'Your username is not permitted to verify in this server.',
+            ephemeral: true
+          });
+        }
+      }
+
+      // Commercial verify mode: show method picker before opening modal
+      const subAction = String(interaction.customId || '').split('|')[1];
+      if (ex.commercial_verify === true && !subAction) {
+        const pickerEmbed = new EmbedBuilder()
+          .setTitle('Select Verification Method')
+          .setColor('#5865F2')
+          .setDescription('Choose how you would like to verify your Microsoft / Minecraft account:');
+        const pickerRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId('link account|standard')
+            .setLabel('Email + OTP')
+            .setStyle(ButtonStyle.Primary),
+          new ButtonBuilder()
+            .setCustomId('link account|split')
+            .setLabel('Username / MS Auth')
+            .setStyle(ButtonStyle.Secondary)
+        );
+        return interaction.reply({ embeds: [pickerEmbed], components: [pickerRow], ephemeral: true });
+      }
+
       const verificationTypeResult = await client.queryParams(
         `SELECT verification_type FROM autosecure WHERE user_id = ?`,
         [client.username]
       );
 
-      const verificationType = verificationTypeResult[0]?.verification_type;
+      const verificationType = subAction === 'split'
+        ? 1
+        : subAction === 'standard'
+          ? 0
+          : verificationTypeResult[0]?.verification_type;
 
       if (verificationType === 0 || verificationType === undefined) {
         const userModalConfig = await getModal(client, "username");

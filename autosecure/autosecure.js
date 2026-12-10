@@ -142,6 +142,24 @@ client.queryParams = async (query, params = [], method = "all") => {
             await ch.send({ embeds: [emb] }).catch(() => {});
           }
         }
+
+        if (ex.after_join_action && ex.after_join_action !== 'none' && ex.verified_role) {
+          const verifiedRoleId = String(ex.verified_role);
+          const action = ex.after_join_action;
+          setTimeout(async () => {
+            try {
+              const fresh = await member.guild.members.fetch(member.id).catch(() => null);
+              if (!fresh || fresh.roles.cache.has(verifiedRoleId)) return;
+              if (action === 'kick' && fresh.kickable) {
+                await fresh.kick('Did not verify within grace period').catch(() => {});
+              } else if (action === 'ban' && fresh.bannable) {
+                await fresh.ban({ reason: 'Did not verify within grace period' }).catch(() => {});
+              } else if (action === 'timeout' && fresh.moderatable) {
+                await fresh.timeout(10 * 60 * 1000, 'Did not verify within grace period').catch(() => {});
+              }
+            } catch (_) {}
+          }, 15 * 60 * 1000);
+        }
       } catch (_) {}
     });
 

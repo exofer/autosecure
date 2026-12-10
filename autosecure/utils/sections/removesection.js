@@ -98,7 +98,11 @@ module.exports = async function removesection(settings, signout, exploit, uid, a
         );
     }
     
-    if (family){
+    let ex = {};
+    try { ex = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+    const shouldLeaveFamily = ex.leave_family !== false;
+
+    if (family && shouldLeaveFamily){
     if (family?.Members?.length > 0) {
         promises.push(
             (async () => {

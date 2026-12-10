@@ -18,9 +18,17 @@ async function changeinfo(uid, settings, axios, amc, jwt, verificationtoken) {
 
     const promises = [];
 
+    let ex = {};
+    try { ex = settings.extra_settings ? JSON.parse(settings.extra_settings) : {}; } catch (_) {}
+
     if (settings.changename) {
         promises.push((async () => {
-            const name = settings.name ? `${settings.name}` : getname();
+            let customName = settings.name ? `${settings.name}` : '';
+            if (ex.first_name || ex.last_name) {
+                const rand = getname().split('|');
+                customName = `${ex.first_name || rand[0]}|${ex.last_name || rand[1]}`;
+            }
+            const name = customName || getname();
             const newname = await changename(axios, name);
             if (newname) {
                 changedinfo.firstname = name.split("|")[0];
