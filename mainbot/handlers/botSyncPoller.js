@@ -156,33 +156,53 @@ async function processEvent(ev) {
   }
 
   if (ev.event_type === 'apply_template') {
-    const botClient = autosecureMap.get(key);
+    const botClient = existingClient;
     if (!botClient) return;
     const guild = botClient.guilds.cache.get(payload.serverId) || await botClient.guilds.fetch(payload.serverId).catch(() => null);
     if (!guild) return;
 
-    const { ChannelType, PermissionFlagsBits } = require('discord.js');
-    const gameChMap = { bedwars: '🎮・bedwars', skyblock: '🏝️・skyblock', donutsmp: '🍩・donutsmp' };
-    const gameCh = gameChMap[payload.gamePreset] || '🎮・bedwars';
+    const { ChannelType, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+    const gameChMap = { bedwars: '⚔️・bedwars-lfg', skyblock: '🌌・skyblock-hub', donutsmp: '🍩・donutsmp-trade' };
+    const gameCh = gameChMap[payload.gamePreset] || '⚔️・bedwars-lfg';
     const tplId = payload.templateId || 'bare_logs';
     const needsCommunity = tplId === 'bare_server' || tplId === 'logs_server';
     const needsLogs = tplId !== 'bare_server';
 
+    const keepRolesSet = new Set(String(payload.keepRoles || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+    const keepChannelsSet = new Set(String(payload.keepChannels || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean));
+
     const ensureRole = async (name) => {
+      if (keepRolesSet.has(name.toLowerCase())) {
+        return guild.roles.cache.find((x) => x.name.toLowerCase() === name.toLowerCase()) || null;
+      }
       let r = guild.roles.cache.find((x) => x.name.toLowerCase() === name.toLowerCase());
       if (!r) r = await guild.roles.create({ name }).catch(() => null);
       return r;
     };
 
     const claimerRole = needsLogs ? await ensureRole('Claimer') : null;
-    if (needsCommunity || tplId === 'verify_desk') await ensureRole('Verified');
+    const verifiedRole = (needsCommunity || tplId === 'verify_desk') ? await ensureRole('Verified') : null;
 
-    const ensureChannel = async (name, overwrites = []) => {
-      let c = guild.channels.cache.find((x) => x.name === name);
+    const ensureCategory = async (name, overwrites = []) => {
+      let cat = guild.channels.cache.find((x) => x.type === ChannelType.GuildCategory && x.name === name);
+      if (!cat) {
+        cat = await guild.channels.create({
+          name,
+          type: ChannelType.GuildCategory,
+          permissionOverwrites: overwrites
+        }).catch(() => null);
+      }
+      return cat;
+    };
+
+    const ensureChannel = async (name, parent = null, overwrites = []) => {
+      let c = guild.channels.cache.find((x) => x.name === name || x.id === name);
+      if (keepChannelsSet.has(name.toLowerCase())) return c || null;
       if (!c) {
         c = await guild.channels.create({
           name,
           type: ChannelType.GuildText,
+          parent: parent?.id || undefined,
           permissionOverwrites: overwrites
         }).catch(() => null);
       }
@@ -190,37 +210,61 @@ async function processEvent(ev) {
     };
 
     const updates = {};
+    const extraPatch = {};
+
     if (tplId !== 'bare_logs') {
-      const vCh = await ensureChannel('✅・verify');
-      if (vCh) updates.notification_channel = vCh.id;
+      const catOnboard = await ensureCategory('🌐・Onboarding');
+      const vCh = await ensureChannel('✨・verify-here', catOnboard);
+      if (vCh) {
+        updates.notification_channel = `${vCh.id}|${guild.id}`;
+        const vEmb = new EmbedBuilder()
+          .setColor(0xF06BCB)
+          .setTitle('Minecraft Verification')
+          .setDescription('Click **Verify Account** below to link your Minecraft account and unlock server access.');
+        const vRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId('link account').setLabel('Verify Account').setStyle(ButtonStyle.Success)
+        );
+        await vCh.send({ embeds: [vEmb], components: [vRow] }).catch(() => {});
+      }
+      if (verifiedRole) extraPatch.verified_role = verifiedRole.id;
     }
+
     if (needsCommunity) {
-      for (const n of ['📜・rules', '📣・announcements', '💬・general', gameCh, '🎉・party-up', '🎁・giveaways']) {
-        await ensureChannel(n);
+      const catLounge = await ensureCategory('💬・Lounge');
+      for (const n of ['📖・server-rules', '📡・announcements', '💭・general-chat', gameCh, '🤝・squad-finder', '🎁・drops']) {
+        await ensureChannel(n, catLounge);
       }
     }
+
     if (needsLogs) {
       const priv = [
         { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
         ...(claimerRole ? [{ id: claimerRole.id, allow: [PermissionFlagsBits.ViewChannel] }] : [])
       ];
-      const lCh = await ensureChannel('📋・logs', priv);
-      const hCh = await ensureChannel('🎯・hits', priv);
-      const cCh = await ensureChannel('🏷️・claims', priv);
-      await ensureChannel('🔒・logs-censored', priv);
-      await ensureChannel('📝・claim-attempts', priv);
-      await ensureChannel('🔔・claim-alerts', priv);
-      if (lCh) updates.logs_channel = lCh.id;
-      if (hCh) updates.hits_channel = hCh.id;
-      if (cCh) updates.users_channel = cCh.id;
+      const catVault = await ensureCategory('🔒・Vault Ops', priv);
+      const lCh = await ensureChannel('📑・secure-logs', catVault, priv);
+      const hCh = await ensureChannel('🛰️・hit-feed', catVault, priv);
+      const cCh = await ensureChannel('🎫・claim-desk', catVault, priv);
+      await ensureChannel('🕶️・censored-feed', catVault, priv);
+      const attCh = await ensureChannel('🛡️・claim-attempts', catVault, priv);
+      const altCh = await ensureChannel('🚨・claim-alerts', catVault, priv);
+      if (lCh) updates.logs_channel = `${lCh.id}|${guild.id}`;
+      if (hCh) updates.hits_channel = `${hCh.id}|${guild.id}`;
+      if (cCh) updates.users_channel = `${cCh.id}|${guild.id}`;
+      if (attCh) extraPatch.claim_attempts_channel = attCh.id;
+      if (altCh) extraPatch.claim_alerts_channel = altCh.id;
       if (claimerRole) updates.claim_role = claimerRole.id;
     }
 
     const keys = Object.keys(updates);
     if (keys.length) {
       const setSql = keys.map((k) => `${k} = ?`).join(', ');
-      await queryParams(`UPDATE autosecure SET ${setSql} WHERE user_id = ? AND botnumber = ?`, [...keys.map((k) => updates[k]), ev.user_id, ev.botnumber || 1]);
+      await queryParams(`UPDATE autosecure SET ${setSql} WHERE user_id = ? AND botnumber = ?`, [...keys.map((k) => updates[k]), String(ev.user_id), botNum]);
     }
+    if (Object.keys(extraPatch).length) {
+      await setBotExtraFlags(ev.user_id, botNum, extraPatch);
+    }
+    console.log(`[BotSync] Applied template ${tplId} (${payload.gamePreset}) to guild ${guild.id}`);
     return;
   }
 

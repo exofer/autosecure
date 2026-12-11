@@ -818,40 +818,40 @@ const BotsView = {
 
   renderTemplatesTab(bot) {
     const gameChannelMap = {
-      bedwars: '🎮・bedwars',
-      skyblock: '🏝️・skyblock',
-      donutsmp: '🍩・donutsmp'
+      bedwars: '⚔️・bedwars-lfg',
+      skyblock: '🌌・skyblock-hub',
+      donutsmp: '🍩・donutsmp-trade'
     };
-    const gameCh = gameChannelMap[this._templateGame] || '🎮・bedwars';
+    const gameCh = gameChannelMap[this._templateGame] || '⚔️・bedwars-lfg';
 
     const templates = [
       {
         id: 'bare_logs',
-        name: 'Bare Logs',
-        desc: 'Private logs, hits, and claims only. No verify message. Use when the community lives on another server.',
-        roles: ['Admin', 'Staff', 'Claimer · hidden'],
-        channels: ['📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
+        name: 'Vault Operations',
+        desc: 'Private hit intake, censored logs, and claim routing only. Built for setups where your public community lives on a separate server.',
+        roles: ['Commander', 'Moderator', 'Claimer · private'],
+        channels: ['🛰️・hit-feed', '📑・secure-logs', '🕶️・censored-feed', '🎫・claim-desk', '🛡️・claim-attempts', '🚨・claim-alerts']
       },
       {
         id: 'bare_server',
-        name: 'Bare Server',
-        desc: 'Chat, voice, media, rules, giveaways, and a verify embed. No log channels. History stays off for @everyone except verify.',
-        roles: ['Admin', 'Staff', 'Verified'],
-        channels: ['✅・verify', '📜・rules', '📣・announcements', '💬・general', gameCh, '🎉・party-up', '🎁・giveaways']
+        name: 'Community Hub',
+        desc: 'Public community layout with onboarding verification, rules, announcements, game lounge, and drops. Zero private log channels.',
+        roles: ['Commander', 'Moderator', 'Verified'],
+        channels: ['✨・verify-here', '📖・server-rules', '📡・announcements', '💭・general-chat', gameCh, '🤝・squad-finder', '🎁・drops']
       },
       {
         id: 'logs_server',
-        name: 'Logs + Server',
-        desc: 'Community plus private logs. @everyone only sees verify. The Claimer role is the only way into claims.',
-        roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
-        channels: ['✅・verify', '📜・rules', '📣・announcements', '💬・general', gameCh, '📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
+        name: 'Command Center (Full)',
+        desc: 'Complete secured.cat deployment combining the public verification hub with private Vault Ops channels gated to Claimer.',
+        roles: ['Commander', 'Moderator', 'Verified', 'Claimer · private'],
+        channels: ['✨・verify-here', '📖・server-rules', '📡・announcements', '💭・general-chat', gameCh, '🛰️・hit-feed', '📑・secure-logs', '🕶️・censored-feed', '🎫・claim-desk', '🛡️・claim-attempts', '🚨・claim-alerts']
       },
       {
         id: 'verify_desk',
-        name: 'Verify Desk',
-        desc: 'Verify embed plus private logs, hits, and claims. No community chat.',
-        roles: ['Admin', 'Staff', 'Verified', 'Claimer · hidden'],
-        channels: ['✅・verify', '📋・logs', '🔒・logs-censored', '🎯・hits', '🏷️・claims', '📝・claim-attempts', '🔔・claim-alerts']
+        name: 'Verify Gateway',
+        desc: 'Streamlined verification gate paired with private Vault Ops channels. No public chat or social clutter.',
+        roles: ['Commander', 'Moderator', 'Verified', 'Claimer · private'],
+        channels: ['✨・verify-here', '🛰️・hit-feed', '📑・secure-logs', '🕶️・censored-feed', '🎫・claim-desk', '🛡️・claim-attempts', '🚨・claim-alerts']
       }
     ];
     const activeTpl = templates.find(t => t.id === this._templateId) || templates[0];
