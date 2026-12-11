@@ -1,31 +1,74 @@
 const { autosecureMap } = require('./botHandler');
 const autosecure = require('../../autosecure/autosecure');
 const { queryParams } = require('../../db/database');
-const checkToken = require('../../autosecure/utils/utils/checkToken');
+const { ActivityType } = require('discord.js');
 
 let pollerTimer = null;
 
+function findBotClient(userId, botnumber) {
+  const num = Number(botnumber) || 1;
+  const key = `${userId}|${num}`;
+  const direct = autosecureMap.get(key);
+  if (direct) return { key, client: direct };
+  for (const [k, c] of autosecureMap.entries()) {
+    if (String(c?.username) === String(userId) && Number(c?.botnumber || 1) === num) {
+      return { key: k, client: c };
+    }
+  }
+  return { key, client: null };
+}
+
+async function setBotExtraFlags(userId, botnumber, patch) {
+  try {
+    const num = Number(botnumber) || 1;
+    const rows = await queryParams('SELECT id, extra_settings FROM autosecure WHERE user_id = ? AND botnumber = ? LIMIT 1', [String(userId), num]);
+    if (!rows || !rows.length) return;
+    let ex = {};
+    try { ex = rows[0].extra_settings ? JSON.parse(rows[0].extra_settings) : {}; } catch (_) {}
+    const merged = { ...ex, ...patch };
+    await queryParams('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(merged), rows[0].id]);
+  } catch (e) {
+    console.error('[BotSync] Failed updating extra_settings:', e.message);
+  }
+}
+
+function resolveActivityType(typeStr) {
+  const map = {
+    Playing: ActivityType.Playing,
+    Streaming: ActivityType.Streaming,
+    Listening: ActivityType.Listening,
+    Watching: ActivityType.Watching,
+    Competing: ActivityType.Competing
+  };
+  return map[typeStr] ?? ActivityType.Playing;
+}
+
 async function processEvent(ev) {
-  const key = `${ev.user_id}|${ev.botnumber || 1}`;
+  const botNum = Number(ev.botnumber) || 1;
+  const { key, client: existingClient } = findBotClient(ev.user_id, botNum);
   let payload = {};
   if (ev.payload) {
     try { payload = JSON.parse(ev.payload); } catch (_) {}
   }
 
   if (ev.event_type === 'stop_bot') {
-    const existing = autosecureMap.get(key);
-    if (existing) {
+    if (existingClient) {
       autosecureMap.delete(key);
-      try { existing.destroy(); } catch (_) {}
+      try { existingClient.destroy(); } catch (_) {}
     }
+    await setBotExtraFlags(ev.user_id, botNum, { is_running: false, _online: false });
+    console.log(`[BotSync] Stopped bot ${key}`);
     return;
   }
 
   if (ev.event_type === 'update_activity') {
-    const botClient = autosecureMap.get(key);
-    if (botClient && botClient.user) {
+    if (existingClient && existingClient.user) {
       try {
-        botClient.user.setActivity(payload.activity || '');
+        const rows = await queryParams('SELECT extra_settings FROM autosecure WHERE user_id = ? AND botnumber = ? LIMIT 1', [String(ev.user_id), botNum]);
+        let ex = {};
+        try { ex = rows?.[0]?.extra_settings ? JSON.parse(rows[0].extra_settings) : {}; } catch (_) {}
+        const actType = resolveActivityType(payload.activity_type || ex.activity_type);
+        existingClient.user.setActivity(String(payload.activity || ''), { type: actType });
       } catch (e) {
         console.error(`[BotSync] Activity update failed for ${key}:`, e.message);
       }
@@ -34,25 +77,23 @@ async function processEvent(ev) {
   }
 
   if (ev.event_type === 'start_bot' || ev.event_type === 'restart_bot') {
-    const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ? AND botnumber = ?', [ev.user_id, ev.botnumber || 1]);
+    const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ? AND botnumber = ?', [String(ev.user_id), botNum]);
     if (!rows || !rows.length || !rows[0].token) return;
     const token = rows[0].token;
-    const ok = await checkToken(token).catch(() => false);
-    if (!ok) {
-      console.warn(`[BotSync] Invalid token for ${key}`);
-      return;
-    }
 
-    const old = autosecureMap.get(key);
-    if (old) {
+    if (existingClient) {
       autosecureMap.delete(key);
-      try { old.destroy(); } catch (_) {}
+      try { existingClient.destroy(); } catch (_) {}
     }
 
-    const instance = await autosecure(token, ev.user_id, ev.botnumber || 1);
+    const instance = await autosecure(token, String(ev.user_id), botNum);
     if (instance) {
       autosecureMap.set(key, instance);
+      await setBotExtraFlags(ev.user_id, botNum, { is_running: true, _online: true });
       console.log(`[BotSync] Started/restarted bot ${key}`);
+    } else {
+      await setBotExtraFlags(ev.user_id, botNum, { _online: false });
+      console.warn(`[BotSync] Failed to start/restart bot ${key}`);
     }
     return;
   }
@@ -106,7 +147,7 @@ async function processEvent(ev) {
           .setDescription('Click **Verify** below to link your Minecraft account and unlock server access.');
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('verify').setLabel('Verify Account').setStyle(ButtonStyle.Success)
+      new ButtonBuilder().setCustomId('link account').setLabel('Verify Account').setStyle(ButtonStyle.Success)
     );
     await ch.send({ embeds: [emb], components: [row] }).catch((err) => {
       console.error(`[BotSync] send_verify failed for ${key}:`, err.message);
@@ -184,15 +225,38 @@ async function processEvent(ev) {
   }
 
   if (ev.event_type === 'reload_config') {
-    // Refresh in-memory config/activity on all running bots for this user
-    const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ?', [ev.user_id]);
+    // Refresh in-memory config/activity/running state on all bots for this user
+    const rows = await queryParams('SELECT * FROM autosecure WHERE user_id = ?', [String(ev.user_id)]);
     for (const r of rows || []) {
-      const k = `${r.user_id}|${r.botnumber || 1}`;
-      const c = autosecureMap.get(k);
+      const num = Number(r.botnumber) || 1;
+      const { key: k, client: c } = findBotClient(r.user_id, num);
+      let ex = {};
+      try { ex = r.extra_settings ? JSON.parse(r.extra_settings) : {}; } catch (_) {}
+
+      if (ex.is_running === false && c) {
+        autosecureMap.delete(k);
+        try { c.destroy(); } catch (_) {}
+        await setBotExtraFlags(r.user_id, num, { _online: false });
+        continue;
+      }
+
+      if (ex.is_running !== false && !c && r.token) {
+        const instance = await autosecure(r.token, String(r.user_id), num);
+        if (instance) {
+          autosecureMap.set(k, instance);
+          await setBotExtraFlags(r.user_id, num, { _online: true });
+        }
+        continue;
+      }
+
       if (c) {
         c.botConfig = r;
+        c.prefix = r.prefix;
+        c.domain = r.domain;
         if (c.user && typeof r.activity === 'string') {
-          try { c.user.setActivity(r.activity); } catch (_) {}
+          try {
+            c.user.setActivity(r.activity, { type: resolveActivityType(ex.activity_type) });
+          } catch (_) {}
         }
       }
     }

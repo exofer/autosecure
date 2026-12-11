@@ -178,8 +178,10 @@ router.post('/:id/stop', (req, res) => {
     }
     const extra = parseExtra(bot.extra_settings);
     extra.is_running = false;
+    extra._online = false;
     run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
     queueBotSync('stop_bot', bot.user_id, bot.botnumber || 1);
+    logBotAudit(bot.user_id, bot.botnumber || 1, 'bot_stopped', req.user.id, `Stopped Bot #${bot.botnumber || 1}`);
     res.json({ success: true, isRunning: false, message: `Bot #${bot.botnumber || 1} stopped` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -199,6 +201,7 @@ router.post('/:id/start', (req, res) => {
     extra.is_running = true;
     run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
     queueBotSync('start_bot', bot.user_id, bot.botnumber || 1);
+    logBotAudit(bot.user_id, bot.botnumber || 1, 'bot_started', req.user.id, `Started Bot #${bot.botnumber || 1}`);
     res.json({ success: true, isRunning: true, message: `Bot #${bot.botnumber || 1} starting` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
@@ -338,6 +341,7 @@ router.post('/:id/restart', (req, res) => {
     extra.is_running = true;
     run('UPDATE autosecure SET extra_settings = ? WHERE id = ?', [JSON.stringify(extra), id]);
     queueBotSync('restart_bot', bot.user_id, bot.botnumber || 1);
+    logBotAudit(bot.user_id, bot.botnumber || 1, 'bot_restarted', req.user.id, `Restarted Bot #${bot.botnumber || 1}`);
     res.json({ success: true, isRunning: true, message: `Restarting Bot #${bot.botnumber || 1}` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

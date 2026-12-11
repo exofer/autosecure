@@ -733,8 +733,12 @@ async function checkofflinebots(userid) {
     let check = await queryParams(`SELECT * FROM autosecure WHERE user_id=? AND botnumber=?`, [userid, botnumber]);
     check = check[0];
 
-    // If there is no token, skip this bot (it's normal, not "not started")
+    // If there is no token or bot was intentionally stopped from dashboard, skip
     if (!check?.token) continue;
+    try {
+      const ex = check.extra_settings ? JSON.parse(check.extra_settings) : {};
+      if (ex.is_running === false) continue;
+    } catch (_) {}
 
     let key = `${userid}|${botnumber}`;
     let hasentry = autosecureMap.get(key);
