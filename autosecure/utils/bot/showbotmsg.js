@@ -48,77 +48,57 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
     oldName = oldNameRes[0].lastsavedname;
   }
 
+  const row = result[0];
+  let ex = {};
+  try { ex = row.extra_settings ? JSON.parse(row.extra_settings) : {}; } catch (_) {}
+
   /* ───────── TIME & STATUS ───────── */
-  const createdAt = new Date(result[0].creationdate * 1000);
-  const createdFmt = createdAt.toISOString().replace("T", " ").slice(0, 19);
+  const createdAt = row.creationdate ? new Date(row.creationdate * 1000) : null;
+  const createdUnix = row.creationdate ? Math.floor(Number(row.creationdate)) : null;
   const sessionStart = c ? Math.floor((Date.now() - c.uptime) / 1000) : null;
 
-  const avatar =
-    c?.user?.displayAvatarURL() ||
-    "https://media.tenor.com/ZlZZTd366EYAAAAe/we-have-no-sappers-dog-accepting-fate.png";
+  const avatar = c?.user?.displayAvatarURL({ size: 256 }) || null;
+  const checkIcon = "<:sc_check:1578646668742754443>";
+  const crossIcon = "<:sc_cross:1578646679815585864>";
+  const statusText = c ? `${checkIcon} **Online**` : `${crossIcon} **Offline**`;
+  const statusColor = c ? 0xF06BCB : 0xEF4444;
+  const displayName = currentName !== "Unknown" ? currentName : (oldName !== "Unknown" ? oldName : `Bot #${botnumber}`);
 
-  const statusText = c ? "<:sc_check:1578646668742754443> ONLINE" : "<:sc_cross:1578646679815585864> OFFLINE";
-  const statusColor = c ? 0x2ECC71 : 0xE74C3C;
-
-  /* ───────── WIDE DASHBOARD EMBED ───────── */
+  /* ───────── CLEAN BRANDED EMBED ───────── */
   const embed = new EmbedBuilder()
     .setColor(statusColor)
-    .setTitle(`${emojiText("terminal")} secured.cat — Bot Control Dashboard`)
-    .setThumbnail(avatar)
-    .setDescription(
-      "**━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━**\n" +
-      "## BOT STATUS\n\n" +
-      `### ${statusText}\n\n` +
-      "**Bot Slot**\n" +
-      `#${botnumber}\n\n` +
-      "**Owner**\n" +
-      `<@${id}>\n\n` +
-      "**━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━**"
-    )
+    .setTitle(`${emojiText("terminal")} ${displayName}`)
+    .setDescription(`${statusText}  ·  **Slot #${botnumber}**  ·  Owner <@${id}>`)
     .addFields(
       {
-        name: "<:sc_shield:1578646739983007764> BOT IDENTITY",
-        value:
-          `**<:sc_arrow:1578646655723638844> Old Name**\n\`${oldName}\`\n\n` +
-          `**<:sc_arrow:1578646655723638844> Current Name**\n\`${currentName}\``,
+        name: `${emojiText("shield")} Identity`,
+        value: `Tag: \`${currentName}\`\nSaved: \`${oldName}\``,
         inline: true
       },
       {
-        name: "<:sc_help:1578646700480790711> SESSION",
+        name: `${emojiText("globe")} Session`,
         value: c
-          ? `**Started**\n<t:${sessionStart}:R>\n\n**State**\nRunning`
-          : "**State**\nOffline",
+          ? `Uptime: <t:${sessionStart}:R>\nServers: **${c.guilds?.cache?.size ?? 0}**`
+          : `State: **Offline**\n${createdUnix ? `Created: <t:${createdUnix}:d>` : ""}`,
         inline: true
       },
       {
-        name: "<:sc_shield:1578646739983007764> LIFECYCLE",
-        value:
-          `**Created On**\n\`${createdFmt}\`\n\n` +
-          `**Restart Safe**\nYes`,
+        name: `${emojiText("device")} Modules`,
+        value: `AutoSecure: ${row.auto_secure ? checkIcon : crossIcon}\nClaiming: ${row.claiming ? checkIcon : crossIcon}\nCommercial: ${ex.commercial_verify ? checkIcon : crossIcon}`,
         inline: true
-      },
-      {
-        name: "<:sc_arrow:1578646655723638844> IMPORTANT NOTICE",
-        value:
-          "**Changes may take up to 30 seconds to apply.**\n" +
-          "Avoid clicking buttons repeatedly while processing.",
-        inline: false
       }
     )
-    .setFooter({
-      text: "secured.cat • Bot Manager"
-    })
+    .setFooter({ text: "secured.cat • Bot Manager" })
     .setTimestamp();
+
+  if (avatar) {
+    embed.setThumbnail(avatar);
+  }
 
   if (!c) {
     embed.addFields({
-      name: "BOT OFFLINE ACTION REQUIRED",
-      value:
-        "**This bot is currently OFFLINE.**\n\n" +
-        "You can:\n" +
-        "• Restart the bot\n" +
-        "• Replace the token\n" +
-        "• Reconfigure settings",
+      name: "Bot Offline",
+      value: "Use **Edit Bot** to restart this bot or rotate its token.",
       inline: false
     });
   }
@@ -141,7 +121,7 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
       new ButtonBuilder()
         .setLabel("Invite Bot")
         .setStyle(ButtonStyle.Link)
-        .setURL(inviteLink || "https://phisher.mysellauth.com/")
+        .setURL(inviteLink || "https://discord.com")
         .setEmoji(btnEmoji("arrow"))
         .setDisabled(!c)
     );
@@ -162,8 +142,8 @@ module.exports = async function showbotmsg(userid, botnumber, id, client) {
   );
 
   const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setLabel("Blacklisted Users").setStyle(ButtonStyle.Success).setCustomId(`blacklistedusers|${botnumber}|${id}`).setEmoji(btnEmoji("cross")),
-    new ButtonBuilder().setLabel("Blacklisted Emails").setStyle(ButtonStyle.Success).setCustomId(`blacklistedemails|${botnumber}|${id}`).setEmoji(btnEmoji("mail"))
+    new ButtonBuilder().setLabel("Blacklisted Users").setStyle(ButtonStyle.Secondary).setCustomId(`blacklistedusers|${botnumber}|${id}`).setEmoji(btnEmoji("cross")),
+    new ButtonBuilder().setLabel("Blacklisted Emails").setStyle(ButtonStyle.Secondary).setCustomId(`blacklistedemails|${botnumber}|${id}`).setEmoji(btnEmoji("mail"))
   );
 
   if (!hidebuttons) {
