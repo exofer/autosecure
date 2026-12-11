@@ -2,8 +2,12 @@
 const BotsView = {
   defaultDomain: '',
   selectedBotId: null,
-  activeSettingsTab: 'bot',
+  activeSettingsTab: 'overview',
   botSettingsData: null,
+  _fleetBotsCache: [],
+  _fleetFilter: 'all',
+  _fleetQuery: '',
+  _isDirty: false,
   _openAccordions: new Set([
     'presence', 'intents', 'webhook', 'owner',
     'srv_conn', 'srv_channels',
@@ -68,81 +72,66 @@ const BotsView = {
       const res = await API.get('/api/bots');
       const { bots, usedSlots, maxSlots, defaultDomain } = res.data;
       this.defaultDomain = defaultDomain || '';
+      this._fleetBotsCache = bots || [];
 
       statsRow.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;background:rgba(14,10,22,0.72);border:1px solid var(--border-color);border-radius:12px;">
-          <div>
-            <span style="color:var(--text-dim);font-size:0.8rem;">Allocated bot slots:</span>
-            <span style="font-weight:700;font-size:1.1rem;margin-left:8px;color:${usedSlots >= maxSlots ? 'var(--warning)' : '#34d399'};">
-              ${usedSlots} / ${maxSlots} slots used
-            </span>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+            <div>
+              <span style="color:var(--text-dim);font-size:0.8rem;">Allocated bot slots:</span>
+              <span class="sc-stat-num" style="font-weight:700;font-size:1.05rem;margin-left:8px;color:${usedSlots >= maxSlots ? 'var(--warning)' : '#34d399'};">
+                ${usedSlots} / ${maxSlots} used
+              </span>
+            </div>
+            <div class="sc-segmented" role="tablist" aria-label="Filter bots">
+              <button type="button" class="sc-seg-btn ${this._fleetFilter === 'all' ? 'active' : ''}" onclick="BotsView.setFleetFilter('all')">All (${bots.length})</button>
+              <button type="button" class="sc-seg-btn ${this._fleetFilter === 'running' ? 'active' : ''}" onclick="BotsView.setFleetFilter('running')">Running</button>
+              <button type="button" class="sc-seg-btn ${this._fleetFilter === 'stopped' ? 'active' : ''}" onclick="BotsView.setFleetFilter('stopped')">Stopped</button>
+              <button type="button" class="sc-seg-btn ${this._fleetFilter === 'warnings' ? 'active' : ''}" onclick="BotsView.setFleetFilter('warnings')">Warnings</button>
+            </div>
           </div>
-          <span class="badge-tag">Click any bot to open Control Deck</span>
+          <input type="search" id="fleet-search-input" class="form-input" style="max-width:230px;padding:7px 12px;font-size:0.82rem;" placeholder="Search bots…" value="${AccountDetailView.escapeHtml(this._fleetQuery)}" oninput="BotsView.setFleetQuery(this.value)" />
         </div>
       `;
 
       if (!bots.length) {
         tableContainer.innerHTML = `
-          <div style="text-align:center;padding:48px 20px;color:var(--text-dim);">
-            <svg class="sc-ic" width="44" height="44" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
-            <h4 style="color:var(--text-main);margin-top:10px;">No bots registered</h4>
-            <p style="font-size:0.85rem;margin-top:6px;">Add a Discord bot token to launch your securing and verification bot.</p>
+          <div class="sc-orbital-empty">
+            <img src="/assets/orbital-network.svg" alt="" width="112" height="88" style="margin-bottom:10px;opacity:0.88;" />
+            <h4 style="color:var(--text-main);margin-top:4px;">No bots registered</h4>
+            <p style="font-size:0.85rem;margin-top:6px;color:var(--text-muted);max-width:44ch;">Add a Discord bot token to launch your securing and verification workspace.</p>
             <div style="margin-top:16px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.openAddBotModal()">Add bot</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.openAddBotModal()">Add your first bot</button>
             </div>
           </div>
         `;
         return;
       }
 
-      tableContainer.innerHTML = `
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Bot</th>
-                <th>Prefix</th>
-                <th>Domain</th>
-                <th>Server ID</th>
-                <th>Activity</th>
-                <th style="text-align:right;">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${bots.map(b => `
-                <tr style="cursor:pointer;" onclick="BotsView.openBotSettings(${b.id})">
-                  <td>
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                      ${b.avatarUrl
-                        ? `<img src="${AccountDetailView.escapeHtml(b.avatarUrl)}" width="28" height="28" style="border-radius:50%;object-fit:cover;border:1px solid var(--border-color);" alt="" />`
-                        : ''}
-                      <span class="badge-tag primary">Bot #${b.botnumber || b.id}</span>
-                      <span style="font-weight:600;color:var(--text-main);">${AccountDetailView.escapeHtml(b.lastsavedname || 'Unnamed Bot')}</span>
-                      <span class="badge-tag ${b.isRunning !== false ? 'success' : 'danger'}">${b.isRunning !== false ? 'Running' : 'Stopped'}</span>
-                      ${(b.warnings && b.warnings.length) ? `<span class="badge-tag warning" title="${AccountDetailView.escapeHtml(b.warnings.join(', '))}">${b.warnings.length} warning${b.warnings.length > 1 ? 's' : ''}</span>` : ''}
-                    </div>
-                  </td>
-                  <td><code>${AccountDetailView.escapeHtml(b.prefix || 'cat')}</code></td>
-                  <td>${AccountDetailView.escapeHtml(b.domain || this.defaultDomain || '—')}</td>
-                  <td style="font-family:var(--font-mono);font-size:0.75rem;">${AccountDetailView.escapeHtml(b.server_id || 'Global')}</td>
-                  <td><span style="font-size:0.8rem;color:var(--text-muted);">${AccountDetailView.escapeHtml(b.activity || 'Playing /verify')}</span></td>
-                  <td style="text-align:right;" onclick="event.stopPropagation();">
-                    <div class="btn-group" style="justify-content:flex-end;">
-                      <button class="btn btn-primary btn-sm" onclick="BotsView.openBotSettings(${b.id})">Control deck</button>
-                      <button class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})" title="Restart bot" aria-label="Restart bot">
-                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
-                      </button>
-                      <button class="btn btn-danger btn-sm" onclick="BotsView.deleteBot(${b.id})" title="Delete bot" aria-label="Delete bot">
-                        <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+      const q = (this._fleetQuery || '').trim().toLowerCase();
+      const filtered = bots.filter(b => {
+        if (this._fleetFilter === 'running' && b.isRunning === false) return false;
+        if (this._fleetFilter === 'stopped' && b.isRunning !== false) return false;
+        if (this._fleetFilter === 'warnings' && !(b.warnings && b.warnings.length)) return false;
+        if (q) {
+          const hay = `${b.lastsavedname || ''} ${b.prefix || ''} ${b.domain || ''} ${b.server_id || ''} ${b.botnumber || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        tableContainer.innerHTML = `
+          <div class="sc-orbital-empty">
+            <p class="sc-empty-title">No bots match this filter</p>
+            <p class="sc-empty-sub">Clear your search or switch the status filter above.</p>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="BotsView._fleetFilter='all';BotsView._fleetQuery='';BotsView.renderFleetGrid();">Reset filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      this._paintFleetCards(filtered, tableContainer);
     } catch (err) {
       tableContainer.innerHTML = `<div style="color:var(--danger);padding:20px;">Failed to load bots: ${AccountDetailView.escapeHtml(err.message)}</div>`;
     }
@@ -334,6 +323,7 @@ const BotsView = {
     const bName = esc(bot.lastsavedname || `Bot #${bot.botnumber || botId}`);
 
     const tabs = [
+      { id: 'overview', label: 'Overview', icon: 'overview' },
       { id: 'bot', label: 'Bot', icon: 'bot-slot' },
       { id: 'server', label: 'Server', icon: 'server' },
       { id: 'templates', label: 'Templates', icon: 'layers-grid' },
@@ -348,12 +338,27 @@ const BotsView = {
       { id: 'audit', label: 'Audit log', icon: 'book' }
     ];
 
+    const switcherOpts = (this._fleetBotsCache && this._fleetBotsCache.length)
+      ? this._fleetBotsCache
+      : [bot];
+
     container.innerHTML = `
       <div class="sc-bot-header">
-        <button type="button" class="sc-bot-back" onclick="BotsView.backToFleet()">
-          <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#chevron-left"/></svg>
-          Back to bots
-        </button>
+        <div class="sc-bot-topbar-row">
+          <button type="button" class="sc-bot-back" onclick="BotsView.backToFleet()">
+            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#chevron-left"/></svg>
+            Back to My Bots
+          </button>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span id="sc-unsaved-pill" class="sc-unsaved-pill ${this._isDirty ? 'is-visible' : ''}">Unsaved changes</span>
+            ${switcherOpts.length > 1 ? `
+              <select class="sc-bot-switcher" aria-label="Switch active bot" onchange="if(this.value) BotsView.openBotSettings(Number(this.value))">
+                ${switcherOpts.map(sb => `<option value="${sb.id}" ${sb.id === botId ? 'selected' : ''}>${esc(sb.lastsavedname || `Bot #${sb.botnumber || sb.id}`)}</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+        </div>
 
         <div class="sc-bot-identity">
           <div class="sc-bot-avatar" style="overflow:hidden;">
@@ -422,7 +427,7 @@ const BotsView = {
         </div>
       </div>
 
-      <div id="bot-tab-stage">
+      <div id="bot-tab-stage" oninput="BotsView.markDirty()" onchange="BotsView.markDirty()">
         ${this.renderActiveTab(bot, blacklistedUsers, blacklistedEmails, availableDomains)}
       </div>
     `;
@@ -444,6 +449,53 @@ const BotsView = {
     const ex = bot.extra || {};
 
     switch (this.activeSettingsTab) {
+      case 'overview':
+        return `
+          <div class="sc-acc-stack">
+            <div class="sc-health-grid">
+              <div class="sc-health-item">
+                <span>Bot status</span>
+                <span class="badge-tag ${bot.isRunning === false ? 'danger' : 'success'}">${bot.isRunning === false ? 'Stopped' : 'Running'}</span>
+              </div>
+              <div class="sc-health-item">
+                <span>Server link</span>
+                <span class="badge-tag ${bot.server_id ? 'success' : 'warning'}">${bot.server_id ? esc(bot.server_id) : 'Not linked'}</span>
+              </div>
+              <div class="sc-health-item">
+                <span>Logs &amp; Hits</span>
+                <span class="badge-tag ${(bot.logs_channel && bot.hits_channel) ? 'success' : 'warning'}">${(bot.logs_channel && bot.hits_channel) ? 'Configured' : 'Incomplete'}</span>
+              </div>
+              <div class="sc-health-item">
+                <span>Members intent</span>
+                <span class="badge-tag ${ex.intent_members ? 'success' : 'warning'}">${ex.intent_members ? 'Enabled' : 'Disabled'}</span>
+              </div>
+              <div class="sc-health-item">
+                <span>AutoSecure</span>
+                <span class="badge-tag ${bot.auto_secure !== 0 ? 'success' : 'info'}">${bot.auto_secure !== 0 ? 'Active' : 'Read-only'}</span>
+              </div>
+              <div class="sc-health-item">
+                <span>Verification mode</span>
+                <span class="badge-tag primary">${ex.commercial_verify ? 'Commercial' : (bot.verification_type === 1 ? 'Username/Email' : 'Standard')}</span>
+              </div>
+            </div>
+
+            <div class="sc-acc-card" style="padding:18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <div class="sc-setting-label">Workspace quick actions</div>
+                  <div class="sc-setting-desc">Jump straight to core configuration or trigger live bot operations</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.switchSettingsTab('autosecure')">Configure AutoSecure</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.switchSettingsTab('verification')">Verification Flow</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.sendVerifyEmbed(${botId})">Send Verify Embed</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.openSnapshotsModal()">Snapshots</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
       case 'bot':
         return `
           <div class="sc-acc-stack">
@@ -1647,6 +1699,7 @@ const BotsView = {
 
     try {
       const res = await API.put(`/api/bots/${botId}/settings`, payload);
+      this._isDirty = false;
       Toasts.success(res.message || 'Settings saved and synced to live bot!');
       await this.renderBotSettings(botId);
     } catch (err) {
@@ -1949,6 +2002,97 @@ const BotsView = {
     } catch (err) {
       Toasts.error(err.message);
     }
+  },
+
+  markDirty() {
+    this._isDirty = true;
+    document.getElementById('sc-unsaved-pill')?.classList.add('is-visible');
+  },
+
+  setFleetFilter(f) {
+    this._fleetFilter = f;
+    this.loadBots();
+  },
+
+  setFleetQuery(q) {
+    this._fleetQuery = q || '';
+    const container = document.getElementById('bots-table-container');
+    if (!container) return;
+    const ql = this._fleetQuery.trim().toLowerCase();
+    const filtered = (this._fleetBotsCache || []).filter(b => {
+      if (this._fleetFilter === 'running' && b.isRunning === false) return false;
+      if (this._fleetFilter === 'stopped' && b.isRunning !== false) return false;
+      if (this._fleetFilter === 'warnings' && !(b.warnings && b.warnings.length)) return false;
+      if (ql) {
+        const hay = `${b.lastsavedname || ''} ${b.prefix || ''} ${b.domain || ''} ${b.server_id || ''} ${b.botnumber || ''}`.toLowerCase();
+        if (!hay.includes(ql)) return false;
+      }
+      return true;
+    });
+    this._paintFleetCards(filtered, container);
+  },
+
+  _paintFleetCards(bots, container) {
+    const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+    if (!bots.length) {
+      container.innerHTML = `
+        <div class="sc-orbital-empty">
+          <p class="sc-empty-title">No bots match this filter</p>
+          <p class="sc-empty-sub">Clear your search or switch the status filter above.</p>
+        </div>
+      `;
+      return;
+    }
+    container.innerHTML = `
+      <div class="sc-fleet-grid">
+        ${bots.map(b => {
+          const bName = esc(b.lastsavedname || `Bot #${b.botnumber || b.id}`);
+          const isRunning = b.isRunning !== false;
+          return `
+            <div class="sc-bot-card" role="button" tabindex="0" onclick="BotsView.openBotSettings(${b.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BotsView.openBotSettings(${b.id});}">
+              <div class="sc-bot-card-top">
+                <div class="sc-bot-card-avatar">
+                  ${b.avatarUrl
+                    ? `<img src="${esc(b.avatarUrl)}" alt="${bName}" width="44" height="44" />`
+                    : `<svg class="sc-ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>`}
+                </div>
+                <div style="min-width:0;flex:1;">
+                  <div class="sc-bot-card-title">${bName}</div>
+                  <div class="sc-bot-card-sub">Slot #${b.botnumber || b.id} · ${esc(b.prefix || 'cat')}</div>
+                </div>
+                <span class="badge-tag ${isRunning ? 'success' : 'danger'}">${isRunning ? 'Running' : 'Stopped'}</span>
+              </div>
+              <div class="sc-bot-card-metrics">
+                <div>
+                  <div class="sc-bot-metric-lbl">Domain</div>
+                  <div class="sc-bot-metric-val">${esc(b.domain || this.defaultDomain || 'Default')}</div>
+                </div>
+                <div>
+                  <div class="sc-bot-metric-lbl">Server</div>
+                  <div class="sc-bot-metric-val" style="font-family:var(--font-mono);">${esc(b.server_id || 'Global')}</div>
+                </div>
+                <div>
+                  <div class="sc-bot-metric-lbl">Health</div>
+                  <div class="sc-bot-metric-val">${(b.warnings && b.warnings.length) ? `${b.warnings.length} warn` : 'Ready'}</div>
+                </div>
+              </div>
+              <div class="sc-bot-card-foot" onclick="event.stopPropagation();">
+                <span style="font-size:0.75rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px;">${esc(b.activity || 'Status')}</span>
+                <div class="btn-group">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.openBotSettings(${b.id})">Open</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.restartBot(${b.id})" title="Restart bot" aria-label="Restart bot">
+                    <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#refresh"/></svg>
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="BotsView.deleteBot(${b.id})" title="Delete bot" aria-label="Delete bot">
+                    <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#trash"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
   },
 
   async fleetAction(action) {

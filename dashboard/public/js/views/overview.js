@@ -127,13 +127,16 @@ const OverviewView = {
       bestMonth: null
     };
 
+    let botsList = [];
     try {
-      const [statsRes, feedRes] = await Promise.all([
+      const [statsRes, feedRes, botsRes] = await Promise.all([
         API.get('/api/stats/overview', { period: this.selectedPeriod }),
-        API.get('/api/events/feed').catch(() => ({ data: [] }))
+        API.get('/api/events/feed').catch(() => ({ data: [] })),
+        API.get('/api/bots').catch(() => ({ data: { bots: [] } }))
       ]);
       if (statsRes.success && statsRes.data) stats = { ...stats, ...statsRes.data };
       if (Array.isArray(feedRes.data)) this._feedItems = feedRes.data;
+      if (Array.isArray(botsRes?.data?.bots)) botsList = botsRes.data.bots;
     } catch (_) {}
 
     this.lastData = stats;
@@ -148,25 +151,33 @@ const OverviewView = {
     const hasCadenceData = Array.isArray(stats.cadence) && stats.cadence.some(b => b.count > 0);
     const dailyAvg = totalAccounts > 0 ? (totalAccounts / 30).toFixed(1) : '0.0';
 
+    const fleetBots = botsList.length ? botsList : (Array.isArray(stats.bots) ? stats.bots : []);
+
     container.innerHTML = `
       <div class="sc-page">
-        <!-- Header -->
-        <header class="sc-overview-header">
-          <div class="sc-greeting-block">
-            <h1 class="sc-page-title">${this._greeting()}, ${AccountDetailView.escapeHtml(displayName)}</h1>
-            <p class="sc-page-subtitle">Your live secured.cat operations overview.</p>
-          </div>
-
-          <div class="sc-header-right">
-            <div class="sc-licence-pill" aria-label="Licence status">
-              <span class="sc-status-dot" aria-hidden="true"></span>
-              <div class="sc-licence-copy">
-                <span class="sc-licence-label">${AccountDetailView.escapeHtml(licLabel)}</span>
-                <span class="sc-licence-sub">${AccountDetailView.escapeHtml(licSub)}</span>
-              </div>
+        <!-- Hybrid Orbital Hero -->
+        <section class="sc-orbital-hero" aria-label="Operations hero">
+          <div class="sc-orbital-hero-copy">
+            <div class="sc-hero-status-row">
+              <span class="sc-hero-pill">
+                <span class="sc-hero-pill-dot" aria-hidden="true"></span>
+                <span>${AccountDetailView.escapeHtml(licLabel)}</span>
+                <span style="opacity:0.65;">·</span>
+                <span>${AccountDetailView.escapeHtml(licSub)}</span>
+              </span>
+            </div>
+            <h1 class="sc-hero-title">${this._greeting()}, ${AccountDetailView.escapeHtml(displayName)}</h1>
+            <p class="sc-hero-desc">Monitor bot fleet telemetry, live account securing cadence, and verification pipelines from one command surface.</p>
+            <div class="sc-hero-actions">
+              <button type="button" class="btn btn-primary" onclick="App.navigate('bots')">Open Bot Fleet</button>
+              <button type="button" class="btn btn-secondary" onclick="App.navigate('secure')">Secure Studio</button>
+              <button type="button" class="btn btn-secondary" onclick="App.navigate('accounts')">Accounts</button>
             </div>
           </div>
-        </header>
+          <div class="sc-orbital-visual" aria-hidden="true">
+            <img src="/assets/orbital-network.svg" alt="" width="310" height="241" />
+          </div>
+        </section>
 
         <!-- 5-Cell KPI Strip -->
         <section class="sc-card sc-kpi-strip sc-hud-beam" aria-label="Key metrics">
@@ -192,8 +203,8 @@ const OverviewView = {
           </div>
         </section>
 
-        <!-- Main Two-Column Card (60% / 40%) -->
-        <section class="sc-card sc-main-split" aria-label="Activity and reclaimed summary">
+        <!-- Main Two-Column Split (60% Cadence / 40% Recent Activity) -->
+        <section class="sc-card sc-main-split" aria-label="Cadence and recent activity">
           <div class="sc-panel-cadence">
             <div class="sc-panel-head">
               <h2 class="sc-panel-title">Secure cadence</h2>
@@ -216,52 +227,24 @@ const OverviewView = {
             </div>
           </div>
 
-          <div class="sc-panel-reclaimed">
-            <div class="sc-panel-head">
-              <h2 class="sc-panel-title">Reclaimed</h2>
-              <span class="sc-micro-label">LATEST</span>
-            </div>
-
-            <div class="sc-empty-center">
-              ${latestAcc ? `
-                <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
-                  <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
-                </div>
-                <p class="sc-empty-title">${AccountDetailView.escapeHtml(latestAcc.username || latestAcc.uid)}</p>
-                <p class="sc-empty-sub">${AccountDetailView.escapeHtml(latestAcc.ownsmc || 'Secured')}</p>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('account', { uid: '${AccountDetailView.escapeHtml(latestAcc.uid)}' })">Open account</button>
-              ` : `
-                <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
-                  <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#shield-check"/></svg>
-                </div>
-                <p class="sc-empty-title">No secured accounts yet</p>
-                <p class="sc-empty-sub">Secured Minecraft accounts will appear here once processed.</p>
-                <button type="button" class="btn btn-primary btn-sm" onclick="App.navigate('secure')">Secure account</button>
-              `}
-            </div>
-          </div>
-        </section>
-
-        <!-- Live Activity Feed -->
-        <section class="sc-overview-ops-grid" style="grid-template-columns:1fr;" aria-label="Live activity feed">
-          <div class="sc-card sc-detail-section">
-            <div class="sc-panel-head">
+          <div class="sc-panel-reclaimed" style="align-items:stretch;justify-content:flex-start;">
+            <div class="sc-panel-head" style="width:100%;margin-bottom:10px;">
               <div style="display:flex;align-items:center;gap:8px;">
                 <span class="sc-status-dot" aria-hidden="true"></span>
-                <h2 class="sc-panel-title">Live activity feed</h2>
+                <h2 class="sc-panel-title">Recent activity</h2>
               </div>
-              <span class="sc-micro-label">REAL-TIME SSE</span>
+              <span class="sc-micro-label">LIVE</span>
             </div>
-            <div id="sc-live-feed-list" class="sc-info-rows"></div>
+            <div id="sc-live-feed-list" class="sc-info-rows" style="width:100%;"></div>
           </div>
         </section>
 
         <!-- Three-Column Summary Strip -->
         <section class="sc-card sc-summary-strip" aria-label="Highlights">
           <div class="sc-summary-cell">
-            <span class="sc-micro-label">TOP ACCOUNT</span>
-            <div class="sc-summary-value">${stats.topAccount ? AccountDetailView.escapeHtml(stats.topAccount.username || stats.topAccount.uid) : '&mdash;'}</div>
-            <span class="sc-summary-caption">${stats.topAccount ? AccountDetailView.escapeHtml(stats.topAccount.ownsmc || 'Latest secured') : 'No data yet'}</span>
+            <span class="sc-micro-label">LATEST RECLAIMED</span>
+            <div class="sc-summary-value">${latestAcc ? AccountDetailView.escapeHtml(latestAcc.username || latestAcc.uid) : '&mdash;'}</div>
+            <span class="sc-summary-caption">${latestAcc ? `<a href="#account" onclick="App.navigate('account', { uid: '${AccountDetailView.escapeHtml(latestAcc.uid)}' }); return false;">${AccountDetailView.escapeHtml(latestAcc.ownsmc || 'Inspect account')}</a>` : 'No secured accounts yet'}</span>
           </div>
           <div class="sc-summary-cell">
             <span class="sc-micro-label">BEST DAY</span>
@@ -275,29 +258,59 @@ const OverviewView = {
           </div>
         </section>
 
-        <!-- Wide Your Bots Card -->
-        <section class="sc-card sc-bots-panel" aria-label="Your bots">
-          <div class="sc-panel-head">
-            <h2 class="sc-panel-title">Your bots</h2>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">Manage Bots</button>
+        <!-- Your Bots Hybrid Card Grid -->
+        <section aria-label="Your bots">
+          <div class="sc-fleet-section-head">
+            <div>
+              <h2 class="sc-panel-title">Your bots</h2>
+              <p class="sc-empty-sub" style="margin:2px 0 0;">Click any bot to open its dedicated workspace.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">Manage all bots</button>
           </div>
-          ${Array.isArray(stats.bots) && stats.bots.length ? `
-            <div class="sc-info-rows" style="margin-top:12px;">
-              ${stats.bots.map(b => `
-                <div class="sc-info-row">
-                  <span class="sc-info-val">${AccountDetailView.escapeHtml(b.lastsavedname || `Bot #${b.botnumber || b.id}`)}</span>
-                  <span class="badge-tag success">Slot #${b.botnumber || b.id}</span>
-                </div>
-              `).join('')}
+
+          ${fleetBots.length ? `
+            <div class="sc-fleet-grid">
+              ${fleetBots.map(b => {
+                const bName = AccountDetailView.escapeHtml(b.lastsavedname || `Bot #${b.botnumber || b.id}`);
+                const isRunning = b.isRunning !== false;
+                return `
+                  <div class="sc-bot-card" role="button" tabindex="0" onclick="BotsView.selectedBotId=${b.id}; App.navigate('bots');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();BotsView.selectedBotId=${b.id};App.navigate('bots');}">
+                    <div class="sc-bot-card-top">
+                      <div class="sc-bot-card-avatar">
+                        ${b.avatarUrl
+                          ? `<img src="${AccountDetailView.escapeHtml(b.avatarUrl)}" alt="${bName}" width="44" height="44" />`
+                          : `<svg class="sc-ic" width="20" height="20" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>`}
+                      </div>
+                      <div style="min-width:0;flex:1;">
+                        <div class="sc-bot-card-title">${bName}</div>
+                        <div class="sc-bot-card-sub">Slot #${b.botnumber || b.id} · ${AccountDetailView.escapeHtml(b.prefix || 'cat')}</div>
+                      </div>
+                      <span class="badge-tag ${isRunning ? 'success' : 'danger'}">${isRunning ? 'Online' : 'Stopped'}</span>
+                    </div>
+                    <div class="sc-bot-card-metrics">
+                      <div>
+                        <div class="sc-bot-metric-lbl">Domain</div>
+                        <div class="sc-bot-metric-val">${AccountDetailView.escapeHtml(b.domain || 'Default')}</div>
+                      </div>
+                      <div>
+                        <div class="sc-bot-metric-lbl">Server</div>
+                        <div class="sc-bot-metric-val">${b.server_id ? 'Linked' : 'Unset'}</div>
+                      </div>
+                      <div>
+                        <div class="sc-bot-metric-lbl">Health</div>
+                        <div class="sc-bot-metric-val">${(b.warnings && b.warnings.length) ? `${b.warnings.length} warn` : 'Ready'}</div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           ` : `
-            <div class="sc-empty-center sc-bots-empty">
-              <div class="sc-icon-tile" data-icon-state="active" aria-hidden="true">
-                <svg class="sc-ic" width="22" height="22" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg>
-              </div>
-              <p class="sc-empty-title">No bots yet</p>
-              <p class="sc-empty-sub">Bot slots will appear here when connected.</p>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('bots')">Add bot</button>
+            <div class="sc-orbital-empty">
+              <img src="/assets/orbital-network.svg" alt="" width="112" height="88" style="margin-bottom:10px;opacity:0.88;" />
+              <p class="sc-empty-title">No bots connected yet</p>
+              <p class="sc-empty-sub">Deploy a Discord bot token to start securing and verifying accounts.</p>
+              <button type="button" class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="App.navigate('bots')">Add your first bot</button>
             </div>
           `}
         </section>

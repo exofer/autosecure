@@ -1,0 +1,399 @@
+/* ==========================================================================
+   secured.cat — Award-Level Product Redesign Layer
+   Palette: Rose Void (#030206 / #0d0914 / #df6fc0 / #ecc0e0 / #34d399)
+   Motif: Orbital Systems + Digital Network
+   ========================================================================== */
+
+:root {
+  --sc-void: #030206;
+  --sc-surface: #0a0710;
+  --sc-elevated: #120d1b;
+  --sc-border-hairline: rgba(255, 255, 255, 0.075);
+  --sc-border-rose: rgba(223, 111, 192, 0.36);
+  --sc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Typography & Optical Polish */
+h1, h2, h3, h4, .sc-page-title, .sc-hero-title {
+  text-wrap: balance;
+}
+
+.sc-kpi-value,
+.sc-stat-num,
+.sc-feed-time,
+.sc-bot-metric-val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neutral accessible focus ring */
+:is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgba(244, 244, 245, 0.72);
+  outline-offset: 2px;
+}
+
+/* Tactile Press & Hover Micro-Interactions */
+@media (hover: hover) {
+  .btn:hover,
+  .sc-rail-btn:hover,
+  .sc-subtab-btn:hover,
+  .sc-bot-card:hover {
+    transition: transform 150ms var(--sc-ease), border-color 150ms var(--sc-ease), background-color 150ms var(--sc-ease), box-shadow 150ms var(--sc-ease);
+  }
+}
+
+.btn:active,
+.sc-rail-btn:active,
+.sc-subtab-btn:active {
+  transform: scale(0.97);
+}
+
+/* ── Global Overview: Orbital Hero Composition ─────────────────────────── */
+.sc-orbital-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+  gap: 24px;
+  align-items: center;
+  padding: 28px 30px;
+  border-radius: 18px;
+  background:
+    radial-gradient(640px 260px at 88% 20%, rgba(223, 111, 192, 0.13), transparent 70%),
+    linear-gradient(155deg, rgba(18, 13, 27, 0.92) 0%, rgba(8, 6, 12, 0.94) 100%);
+  border: 1px solid var(--sc-border-hairline);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.sc-orbital-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sc-hero-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sc-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(223, 111, 192, 0.1);
+  border: 1px solid rgba(223, 111, 192, 0.28);
+  color: var(--primary-blush, #ecc0e0);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.sc-hero-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+}
+
+.sc-hero-title {
+  font-family: var(--font-display, 'Chakra Petch', sans-serif);
+  font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  color: var(--text-main, #f4f4f5);
+}
+
+.sc-hero-desc {
+  max-width: 56ch;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.sc-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.sc-orbital-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sc-orbital-visual svg,
+.sc-orbital-visual img {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  display: block;
+}
+
+@keyframes scOrbitalFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+.sc-orbital-visual {
+  animation: scOrbitalFloat 7s ease-in-out infinite;
+}
+
+/* ── Hybrid Bot Cards (Overview & My Bots) ─────────────────────────────── */
+.sc-fleet-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 22px 0 12px;
+}
+
+.sc-fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 14px;
+}
+
+.sc-bot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, rgba(16, 12, 24, 0.9) 0%, rgba(8, 6, 12, 0.92) 100%);
+  border: 1px solid var(--sc-border-hairline);
+  cursor: pointer;
+  text-align: left;
+}
+
+.sc-bot-card:hover {
+  border-color: var(--sc-border-rose);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(223, 111, 192, 0.16);
+}
+
+.sc-bot-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sc-bot-card-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(223, 111, 192, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sc-bot-card-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sc-bot-card-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.sc-bot-card-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-top: 2px;
+}
+
+.sc-bot-card-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.sc-bot-metric-lbl {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.sc-bot-metric-val {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-bot-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* ── Orbital Empty State ───────────────────────────────────────────────── */
+.sc-orbital-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 20px;
+  border-radius: 16px;
+  border: 1px dashed rgba(223, 111, 192, 0.25);
+  background: radial-gradient(360px 180px at 50% 0%, rgba(223, 111, 192, 0.07), transparent 70%);
+}
+
+.sc-orbital-empty svg {
+  width: 112px;
+  height: 88px;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+/* ── Bot Workspace: Two-Level Separation & Switcher ────────────────────── */
+.sc-bot-header {
+  border-radius: 18px;
+  background:
+    radial-gradient(500px 180px at 95% 0%, rgba(223, 111, 192, 0.1), transparent 70%),
+    rgba(10, 7, 16, 0.88);
+  border: 1px solid var(--sc-border-hairline);
+}
+
+.sc-bot-topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sc-bot-switcher {
+  min-width: 180px;
+  max-width: 240px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(6, 4, 10, 0.9);
+  border: 1px solid var(--sc-border-hairline);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sc-unsaved-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  color: #fbbf24;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sc-unsaved-pill.is-visible {
+  display: inline-flex;
+}
+
+/* Continuous horizontally scrollable pill nav */
+.sc-subtab-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  gap: 6px;
+  padding-bottom: 2px;
+}
+
+.sc-subtab-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.sc-subtab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Bot Overview Health Grid */
+.sc-health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.sc-health-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.84rem;
+}
+
+/* ── Responsive Refinements ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .sc-orbital-hero {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .sc-orbital-visual {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .sc-fleet-grid {
+    grid-template-columns: 1fr;
+  }
+  .sc-bot-card-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-orbital-visual {
+    animation: none !important;
+  }
+  .btn:active,
+  .sc-rail-btn:active,
+  .sc-subtab-btn:active,
+  .sc-bot-card:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
