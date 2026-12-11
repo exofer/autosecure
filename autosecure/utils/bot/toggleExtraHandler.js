@@ -2,6 +2,7 @@ const { queryParams } = require("../../../db/database");
 const editclaimmsg = require("../responses/editclaimmsg");
 const editphishermsg = require("../responses/editphishermsg");
 const { editbotmsg } = require("../responses/editbotmessage");
+const autosecureMsg = require("../embeds/editautosecuremsg");
 
 module.exports = async function toggleExtraHandler(client, interaction) {
   try {
@@ -28,6 +29,14 @@ module.exports = async function toggleExtraHandler(client, interaction) {
       const order = ["none", "block", "kick"];
       const idx = order.indexOf(ex.name_mod_action || "none");
       ex.name_mod_action = order[(idx + 1) % order.length];
+    } else if (key === "email_mode") {
+      const modes = ["mc_username", "account_name", "custom_prefix"];
+      const idx = modes.indexOf(ex.email_mode || "mc_username");
+      ex.email_mode = modes[(idx + 1) % modes.length];
+    } else if (key === "swap_count") {
+      const counts = ["0", "1", "2"];
+      const idx = counts.indexOf(String(ex.swap_count ?? "1"));
+      ex.swap_count = counts[(idx + 1) % counts.length];
     } else if (key === "sync_commands") {
       ex.sync_commands = ex.sync_commands === false ? true : false;
     } else {
@@ -39,6 +48,10 @@ module.exports = async function toggleExtraHandler(client, interaction) {
       [JSON.stringify(ex), ownerid, botnumber]
     );
 
+    if (tab === "autosecure") {
+      const msg = await autosecureMsg(botnumber, ownerid);
+      return interaction.update(msg);
+    }
     if (tab === "claim") {
       const msg = await editclaimmsg(botnumber, ownerid);
       return interaction.update(msg);

@@ -60,7 +60,7 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
     const featureMenu = new StringSelectMenuBuilder()
         .setCustomId(`changeautosecure|${botnumber}|${ownerid}`)
         .setPlaceholder('Toggle features')
-        .setMaxValues(25)
+        .setMaxValues(23)
         .setMinValues(1)
         .addOptions([
             {
@@ -177,16 +177,6 @@ module.exports = async function autosecureMsg(botnumber, ownerid) {
                 label: `${ex.change_skin ? 'Stop' : 'Start'} Change Skin`,
                 description: 'Copy configured Minecraft skin after securing',
                 value: `extra|change_skin|${ex.change_skin ? '0' : '1'}`,
-            },
-            {
-                label: `Cycle Email Mode (${ex.email_mode || 'mc_username'})`,
-                description: 'Switch between mc_username, account_name, custom_prefix',
-                value: `extra|email_mode|cycle`,
-            },
-            {
-                label: `Cycle Swap Count (${ex.swap_count ?? 1})`,
-                description: 'Switch alias swap count between 0, 1, and 2',
-                value: `extra|swap_count|cycle`,
             }
 
         ]);
@@ -248,7 +238,15 @@ const embed2 = new EmbedBuilder()
         new ButtonBuilder()
             .setCustomId(`changedomainautosecure|${botnumber}|${ownerid}`)
             .setLabel(`Change Domain`)
-            .setStyle(ButtonStyle.Primary)
+            .setStyle(ButtonStyle.Primary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|autosecure|email_mode|${botnumber}|${ownerid}`)
+            .setLabel(`Email Mode: ${ex.email_mode || 'mc_username'}`)
+            .setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder()
+            .setCustomId(`toggleextra|autosecure|swap_count|${botnumber}|${ownerid}`)
+            .setLabel(`Alias Swap: ${ex.swap_count ?? 1}`)
+            .setStyle(ButtonStyle.Secondary)
     );
 
     // Fixed post to server button
