@@ -37,6 +37,8 @@ const BotsView = {
         <div class="card-header">
           <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#bot-slot"/></svg> Bot fleet</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.fleetAction('sync_all')">Sync all</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.fleetAction('restart_all')">Restart all</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="App.navigate('guide')">
               <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#book"/></svg> Setup guide
             </button>
@@ -117,6 +119,7 @@ const BotsView = {
                       <span class="badge-tag primary">Bot #${b.botnumber || b.id}</span>
                       <span style="font-weight:600;color:var(--text-main);">${AccountDetailView.escapeHtml(b.lastsavedname || 'Unnamed Bot')}</span>
                       <span class="badge-tag ${b.isRunning !== false ? 'success' : 'danger'}">${b.isRunning !== false ? 'Running' : 'Stopped'}</span>
+                      ${(b.warnings && b.warnings.length) ? `<span class="badge-tag warning" title="${AccountDetailView.escapeHtml(b.warnings.join(', '))}">${b.warnings.length} warning${b.warnings.length > 1 ? 's' : ''}</span>` : ''}
                     </div>
                   </td>
                   <td><code>${AccountDetailView.escapeHtml(b.prefix || 'cat')}</code></td>
@@ -474,6 +477,7 @@ const BotsView = {
               <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.exportConfig(${botId})">Export JSON</button>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.openCloneModal(${botId})">Clone from bot / JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.openSnapshotsModal()">Snapshots</button>
               </div>
             `)}
 
@@ -1888,6 +1892,72 @@ const BotsView = {
       };
       this._sse = es;
     } catch (_) {}
+  },
+
+  async openSnapshotsModal() {
+    try {
+      const res = await API.get('/api/bots/snapshots');
+      const snaps = res.snapshots || [];
+      const esc = (v) => AccountDetailView.escapeHtml(v ?? '');
+      Modal.open({
+        title: 'Config Snapshots (Daily & Manual)',
+        bodyHtml: `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.84rem;color:var(--text-muted);">Automatic daily backups + manual restore points</span>
+              <button type="button" class="btn btn-primary btn-sm" onclick="BotsView.createSnapshot()">Create Snapshot</button>
+            </div>
+            <div id="snapshots-list-body" style="max-height:320px;overflow:auto;">
+              ${snaps.length ? snaps.map(s => `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;">
+                  <div>
+                    <div style="font-weight:600;font-size:0.85rem;">${esc(s.label)}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">${new Date(s.created_at).toLocaleString()}</div>
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="BotsView.restoreSnapshot(${s.id})">Restore</button>
+                  </div>
+                </div>
+              `).join('') : '<div style="color:var(--text-muted);font-size:0.85rem;">No snapshots saved yet.</div>'}
+            </div>
+          </div>
+        `,
+        footerHtml: `<button type="button" class="btn btn-secondary" onclick="Modal.close()">Close</button>`
+      });
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async createSnapshot() {
+    try {
+      const res = await API.post('/api/bots/snapshots', {});
+      Toasts.success(res.message || 'Snapshot created');
+      await this.openSnapshotsModal();
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async restoreSnapshot(snapId) {
+    if (!confirm('Restore all bot configs from this snapshot?')) return;
+    try {
+      const res = await API.post(`/api/bots/snapshots/${snapId}/restore`, {});
+      Toasts.success(res.message || 'Snapshot restored');
+      Modal.close();
+      if (this.selectedBotId) await this.renderBotSettings(this.selectedBotId);
+    } catch (err) {
+      Toasts.error(err.message);
+    }
+  },
+
+  async fleetAction(action) {
+    try {
+      const res = await API.post('/api/bots/fleet/action', { action });
+      Toasts.success(res.message || 'Fleet action queued');
+    } catch (err) {
+      Toasts.error(err.message);
+    }
   },
 
   async deleteBot(botId, fromSettings = false) {

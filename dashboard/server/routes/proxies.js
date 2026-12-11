@@ -43,55 +43,61 @@ function isPrivateOrLocalHost(host) {
   return false;
 }
 
+async function testSingleProxy(proxyStr, timeoutMs = 6000) {
+  const parts = String(proxyStr || '').trim().split(':');
+  const host = parts[0];
+  const port = Number(parts[1]);
+  if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
+    return { alive: false, error: 'Invalid proxy format' };
+  }
+  if (isPrivateOrLocalHost(host)) {
+    return { alive: false, error: 'Private or loopback host not allowed' };
+  }
+  const startTime = Date.now();
+  try {
+    const { HttpsProxyAgent } = require('https-proxy-agent');
+    const proxyUrl = parts.length === 4
+      ? `http://${encodeURIComponent(parts[2])}:${encodeURIComponent(parts[3])}@${host}:${port}`
+      : `http://${host}:${port}`;
+    const testRes = await axios.get('https://api.ipify.org?format=json', {
+      timeout: timeoutMs,
+      httpsAgent: new HttpsProxyAgent(proxyUrl)
+    });
+    return { alive: true, ip: testRes.data?.ip, latencyMs: Date.now() - startTime };
+  } catch (error) {
+    return { alive: false, error: error.message, latencyMs: Date.now() - startTime };
+  }
+}
+
+// Check all proxies for current user
+router.post('/check-all', async (req, res) => {
+  try {
+    const proxies = query('SELECT rowid, proxy FROM proxies WHERE user_id = ? ORDER BY rowid DESC', [req.user.id]);
+    const results = await Promise.all(
+      proxies.map(async (p) => {
+        const status = await testSingleProxy(p.proxy, 5000);
+        return { id: p.rowid, proxy: p.proxy, ...status };
+      })
+    );
+    const aliveCount = results.filter(r => r.alive).length;
+    res.json({ success: true, results, aliveCount, deadCount: results.length - aliveCount });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Test proxy
 router.post('/test', async (req, res) => {
   try {
     const { proxy } = req.body;
     if (!proxy) return res.status(400).json({ success: false, error: 'Proxy required' });
-
-    const parts = String(proxy).trim().split(':');
-    const host = parts[0];
-    const port = Number(parts[1]);
-    if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
-      return res.status(400).json({ success: false, error: 'Invalid proxy format (host:port or host:port:user:pass)' });
+    const result = await testSingleProxy(proxy, 8000);
+    if (!result.alive) {
+      return res.status(400).json({ success: false, error: result.error || 'Proxy unreachable' });
     }
-    if (isPrivateOrLocalHost(host)) {
-      return res.status(400).json({ success: false, error: 'Private or loopback proxy hosts are not allowed.' });
-    }
-
-    const startTime = Date.now();
-    // Test connectivity
-    let proxyAgent = null;
-    try {
-      if (parts.length === 4) {
-        const [, , user, pass] = parts;
-        const proxyUrl = `http://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}:${port}`;
-        const { HttpsProxyAgent } = require('https-proxy-agent');
-        proxyAgent = new HttpsProxyAgent(proxyUrl);
-      } else if (parts.length === 2) {
-        const { HttpsProxyAgent } = require('https-proxy-agent');
-        proxyAgent = new HttpsProxyAgent(`http://${host}:${port}`);
-      }
-    } catch (e) {}
-
-    const config = {
-      timeout: 8000
-    };
-    if (proxyAgent) config.httpsAgent = proxyAgent;
-
-    const testRes = await axios.get('https://api.ipify.org?format=json', config);
-    const latency = Date.now() - startTime;
-
-    res.json({
-      success: true,
-      ip: testRes.data?.ip,
-      latencyMs: latency
-    });
+    res.json({ success: true, ip: result.ip, latencyMs: result.latencyMs });
   } catch (error) {
-    res.json({
-      success: false,
-      error: `Proxy connection test failed: ${error.message}`
-    });
+    res.status(500).json({ success: false, error: error.message });
   }
 });
 

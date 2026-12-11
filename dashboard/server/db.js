@@ -161,6 +161,15 @@ try {
     );
     CREATE INDEX IF NOT EXISTS idx_bot_audit_logs_bot ON bot_audit_logs(bot_user_id, created_at DESC);
 
+    CREATE TABLE IF NOT EXISTS bot_snapshots (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      label TEXT NOT NULL,
+      snapshot_json TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_bot_snapshots_user ON bot_snapshots(user_id, created_at DESC);
+
     CREATE TABLE IF NOT EXISTS purchase_orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       order_ref TEXT UNIQUE NOT NULL,

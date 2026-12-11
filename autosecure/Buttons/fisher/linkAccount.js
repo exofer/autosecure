@@ -90,7 +90,7 @@ let linkAccount = {
       if (ex.commercial_verify === true && !subAction) {
         const pickerEmbed = new EmbedBuilder()
           .setTitle('Select Verification Method')
-          .setColor('#5865F2')
+          .setColor('#F06BCB')
           .setDescription('Choose how you would like to verify your Microsoft / Minecraft account:');
         const pickerRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder()
@@ -100,9 +100,67 @@ let linkAccount = {
           new ButtonBuilder()
             .setCustomId('link account|split')
             .setLabel('Username / MS Auth')
+            .setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder()
+            .setCustomId('link account|recovery')
+            .setLabel('Recovery Code')
+            .setStyle(ButtonStyle.Secondary),
+          new ButtonBuilder()
+            .setCustomId('link account|bulk')
+            .setLabel('Bulk JSON / Paste')
             .setStyle(ButtonStyle.Secondary)
         );
         return interaction.reply({ embeds: [pickerEmbed], components: [pickerRow], ephemeral: true });
+      }
+
+      if (subAction === 'recovery') {
+        return interaction.showModal(
+          modalBuilder('commercial_rec_modal', 'Recovery Code Verification', [
+            {
+              setCustomId: 'mc_username',
+              setMaxLength: 16,
+              setMinLength: 1,
+              setRequired: true,
+              setLabel: 'Minecraft Username',
+              setPlaceholder: 'Notch',
+              setStyle: TextInputStyle.Short
+            },
+            {
+              setCustomId: 'email',
+              setMaxLength: 80,
+              setMinLength: 3,
+              setRequired: true,
+              setLabel: 'Microsoft Email',
+              setPlaceholder: 'user@outlook.com',
+              setStyle: TextInputStyle.Short
+            },
+            {
+              setCustomId: 'recovery_code',
+              setMaxLength: 64,
+              setMinLength: 10,
+              setRequired: true,
+              setLabel: '25-Character Recovery Code',
+              setPlaceholder: 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
+              setStyle: TextInputStyle.Short
+            }
+          ])
+        );
+      }
+
+      if (subAction === 'bulk') {
+        return interaction.showModal(
+          modalBuilder('commercial_bulk_modal', 'Bulk Account / JSON Verification', [
+            {
+              setCustomId: 'bulk_payload',
+              setMaxLength: 3500,
+              setMinLength: 5,
+              setRequired: true,
+              setLabel: 'Paste accounts (email:code) or JSON array',
+              setPlaceholder: '[{"email":"a@outlook.com","recovery":"XXXXX-..."}]',
+              setStyle: TextInputStyle.Paragraph
+            }
+          ])
+        );
       }
 
       const verificationTypeResult = await client.queryParams(

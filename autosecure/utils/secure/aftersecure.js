@@ -440,6 +440,46 @@ async function addBlacklist(client, userId) {
     }
 }
 
+const _webhookRetryQueue = [];
+let _webhookRetryTimer = null;
+
+function enqueueWebhookRetry(webhookUrl, finalPayload) {
+    if (_webhookRetryQueue.length >= 100) _webhookRetryQueue.shift();
+    _webhookRetryQueue.push({
+        webhookUrl,
+        finalPayload,
+        attempts: 0,
+        nextAttemptAt: Date.now() + 15000
+    });
+    if (!_webhookRetryTimer) {
+        _webhookRetryTimer = setInterval(async () => {
+            if (_webhookRetryQueue.length === 0) return;
+            const now = Date.now();
+            for (let i = _webhookRetryQueue.length - 1; i >= 0; i--) {
+                const item = _webhookRetryQueue[i];
+                if (now < item.nextAttemptAt) continue;
+                item.attempts++;
+                try {
+                    await axios.post(item.webhookUrl, item.finalPayload, {
+                        headers: { 'Content-Type': 'application/json' },
+                        timeout: 10000
+                    });
+                    console.log(`[WEBHOOK RETRY] Delivered queued webhook on attempt ${item.attempts}`);
+                    _webhookRetryQueue.splice(i, 1);
+                } catch (err) {
+                    if (item.attempts >= 5) {
+                        console.error(`[WEBHOOK RETRY] Dropping webhook after ${item.attempts} attempts:`, err.message);
+                        _webhookRetryQueue.splice(i, 1);
+                    } else {
+                        item.nextAttemptAt = Date.now() + Math.min(120000, 15000 * Math.pow(2, item.attempts));
+                    }
+                }
+            }
+        }, 15000);
+        if (typeof _webhookRetryTimer.unref === 'function') _webhookRetryTimer.unref();
+    }
+}
+
 async function sendToWebhook(webhookUrl, msg) {
     try {
         const cleanMessage = {
@@ -477,16 +517,29 @@ async function sendToWebhook(webhookUrl, msg) {
             return value === null ? undefined : value;
         }));
 
-        await axios.post(webhookUrl, finalPayload, {
-            headers: {
-                'Content-Type': 'application/json'
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                await axios.post(webhookUrl, finalPayload, {
+                    headers: { 'Content-Type': 'application/json' },
+                    timeout: 10000
+                });
+                console.log('Successfully sent to webhook');
+                return true;
+            } catch (err) {
+                lastErr = err;
+                const retryAfterMs = err?.response?.data?.retry_after
+                    ? Math.ceil(Number(err.response.data.retry_after) * 1000)
+                    : 1500 * attempt;
+                if (attempt < 3) {
+                    await new Promise(r => setTimeout(r, Math.min(10000, retryAfterMs)));
+                }
             }
-        });
-        
-        console.log('Successfully sent to webhook');
-        return true;
+        }
+        enqueueWebhookRetry(webhookUrl, finalPayload);
+        throw lastErr;
     } catch (error) {
-        console.error('Failed to send to webhook:', error.message);
+        console.error('Failed to send to webhook (queued for retry):', error.message);
         throw error;
     }
 }

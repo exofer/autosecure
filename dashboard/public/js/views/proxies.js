@@ -6,9 +6,12 @@ const ProxiesView = {
       <div class="card">
         <div class="card-header">
           <span class="card-title"><svg class="sc-ic" width="18" height="18" aria-hidden="true"><use href="/assets/icons/sprite.svg#server"/></svg> Rotating Proxy Manager</span>
-          <button class="btn btn-primary btn-sm" onclick="ProxiesView.openAddProxyModal()">
-            <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Proxy
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="ProxiesView.checkAllProxies()">Check All</button>
+            <button class="btn btn-primary btn-sm" onclick="ProxiesView.openAddProxyModal()">
+              <svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#plus"/></svg> Add Proxy
+            </button>
+          </div>
         </div>
 
         <div class="card-body">
@@ -141,6 +144,23 @@ const ProxiesView = {
       }
     } catch (err) {
       if (statusCell) statusCell.innerHTML = `<span class="badge-tag danger"><svg class="sc-ic" width="14" height="14" aria-hidden="true"><use href="/assets/icons/sprite.svg#x"/></svg> Error</span>`;
+      Toasts.error(err.message);
+    }
+  },
+
+  async checkAllProxies() {
+    try {
+      Toasts.info('Checking all proxies...');
+      const res = await API.post('/api/proxies/check-all', {});
+      for (const r of (res.results || [])) {
+        const cell = document.getElementById(`proxy-status-${r.id}`);
+        if (!cell) continue;
+        cell.innerHTML = r.alive
+          ? `<span class="badge-tag success">Online (${r.latencyMs}ms) - ${r.ip || ''}</span>`
+          : `<span class="badge-tag danger">Dead (${r.error || 'unreachable'})</span>`;
+      }
+      Toasts.success(`Checked ${res.results?.length || 0} proxies: ${res.aliveCount} alive, ${res.deadCount} dead`);
+    } catch (err) {
       Toasts.error(err.message);
     }
   },

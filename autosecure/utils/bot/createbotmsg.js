@@ -138,24 +138,30 @@ module.exports = async (client, username) => {
       });
     }
 
-    /* ───────────── MAIN EMBED (POLISHED) ───────────── */
+    /* ───────────── MAIN EMBED (CLEAN BRANDED) ───────────── */
+    const onlineCount = filteredBots.filter(b => autosecureMap.get(`${username}|${b.botnumber}`)).length;
+    const botLines = botsToShow.map(b => {
+      const cInst = autosecureMap.get(`${username}|${b.botnumber}`);
+      const icon = cInst ? "<:sc_check:1578646668742754443>" : "<:sc_cross:1578646679815585864>";
+      const name = cInst ? `\`${cInst.user.username}\`` : "`Offline`";
+      const guilds = cInst ? ` · **${cInst.guilds?.cache?.size ?? 0}** servers` : "";
+      return `${icon} **#${b.botnumber}** ${name}${guilds}`;
+    });
+
     const embed = new EmbedBuilder()
       .setColor(0xF06BCB)
-      .setTitle(`${emojiText("terminal")} secured.cat — Bot Manager`)
+      .setTitle(`${emojiText("terminal")} secured.cat — Bot Fleet`)
       .setThumbnail(SC_LOGO_URL)
       .setDescription(
-        "**Overview**\n" +
-        `• **Slots Used:** ${currentUsedSlots} / ${slots}\n` +
-        `• **Available Slots:** ${openSlots}\n\n` +
-        "**Actions**\n" +
-        "Use the menu below to:\n" +
-        "• Manage an existing bot\n" +
-        "• Create a new bot\n" +
-        "• Purchase additional slots\n\n" +
-        `${emojiText("arrow")} **Need more slots?** [Buy here](${config.botslotslink})\n\n` +
-        `${emojiText("clock")} *Bot updates may take up to 30 seconds to reflect.*`
+        (botLines.length ? botLines.join("\n") : "*No bots deployed yet — use the menu below to create one.*") +
+        `\n\n${emojiText("arrow")} **Need more slots?** [Buy extra slots](${config.botslotslink})`
       )
-      .setFooter({ text: "secured.cat • Bot Manager" })
+      .addFields(
+        { name: "Slots Used", value: `\`${currentUsedSlots} / ${slots}\``, inline: true },
+        { name: "Online", value: `\`${onlineCount} / ${currentUsedSlots}\``, inline: true },
+        { name: "Available", value: `\`${openSlots}\``, inline: true }
+      )
+      .setFooter({ text: "secured.cat • Select a bot below to manage" })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(selectMenu);

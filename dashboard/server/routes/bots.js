@@ -49,12 +49,17 @@ router.get('/', async (req, res) => {
       if (prof?.username && prof.username !== b.lastsavedname) {
         try { run('UPDATE autosecure SET lastsavedname = ? WHERE id = ?', [prof.username, b.id]); } catch (_) {}
       }
+      const warnings = [];
+      if (!b.token || !prof) warnings.push('Token offline/invalid');
+      if (!b.server_id) warnings.push('No server ID');
+      if (!extra.intent_members) warnings.push('Members intent off');
       return {
         id: b.id,
         botnumber: b.botnumber,
         lastsavedname: prof?.username || b.lastsavedname,
         avatarUrl: prof?.avatarUrl || '',
         isRunning: extra.is_running !== false,
+        warnings,
         server_id: b.server_id,
         user_id: b.user_id,
         prefix: b.prefix,
@@ -586,6 +591,25 @@ router.delete('/:id/blacklist/emails', (req, res) => {
   }
 });
 
+// Bulk fleet actions (restart_all | sync_all)
+router.post('/fleet/action', (req, res) => {
+  try {
+    const action = String(req.body?.action || '').trim();
+    if (!['restart_all', 'sync_all'].includes(action)) {
+      return res.status(400).json({ success: false, error: 'Invalid fleet action' });
+    }
+    const bots = query('SELECT id, user_id, botnumber FROM autosecure WHERE user_id = ?', [req.user.id]);
+    const syncEvent = action === 'restart_all' ? 'restart_bot' : 'reload_config';
+    for (const b of bots) {
+      queueBotSync(syncEvent, b.user_id, b.botnumber || 1);
+      logBotAudit(b.user_id, b.botnumber || 1, `fleet_${action}`, req.user.id, `Bulk fleet ${action}`);
+    }
+    res.json({ success: true, count: bots.length, message: `${action === 'restart_all' ? 'Restart' : 'Sync'} queued for ${bots.length} bot(s)` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Real-time SSE stream for bot status & audit updates
 router.get('/events/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
@@ -725,6 +749,117 @@ router.post('/:id/clone', (req, res) => {
     }
 
     res.json({ success: true, message: 'Configuration cloned and synced to bot' });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Automated daily config snapshots (keep up to 7 per user)
+function createUserSnapshot(userId, label = 'Manual Snapshot') {
+  const bots = query(
+    `SELECT id, botnumber, auto_secure, addzyger, signout, exploit, oauthapps, removedevices,
+            subscribemail, autoquarantine, changename, changedob, changepfp, changelanguage,
+            change_ign, secureifnomc, checkban, changegamertag, multiplayer, changeprimary,
+            domain, claiming, verification_type, extra_settings
+     FROM autosecure WHERE user_id = ? ORDER BY botnumber ASC`,
+    [userId]
+  );
+  if (!bots.length) return null;
+  const payload = bots.map(b => ({ ...b, extra: parseExtra(b.extra_settings), extra_settings: undefined }));
+  const res = run(
+    'INSERT INTO bot_snapshots (user_id, label, snapshot_json, created_at) VALUES (?, ?, ?, ?)',
+    [userId, label, JSON.stringify(payload), Date.now()]
+  );
+  // Prune old snapshots beyond 15
+  try {
+    run(
+      'DELETE FROM bot_snapshots WHERE user_id = ? AND id NOT IN (SELECT id FROM bot_snapshots WHERE user_id = ? ORDER BY created_at DESC LIMIT 15)',
+      [userId, userId]
+    );
+  } catch (_) {}
+  return { id: res.lastInsertRowid, count: payload.length };
+}
+
+const _dailySnapTimer = setInterval(() => {
+  try {
+    const owners = query('SELECT DISTINCT user_id FROM autosecure WHERE user_id IS NOT NULL');
+    for (const o of owners) {
+      createUserSnapshot(o.user_id, `Daily Auto-Snapshot (${new Date().toISOString().slice(0, 10)})`);
+    }
+  } catch (_) {}
+}, 24 * 3600 * 1000);
+if (typeof _dailySnapTimer.unref === 'function') _dailySnapTimer.unref();
+
+router.get('/snapshots', (req, res) => {
+  try {
+    const rows = query(
+      'SELECT id, label, created_at, length(snapshot_json) AS size_bytes FROM bot_snapshots WHERE user_id = ? ORDER BY created_at DESC LIMIT 15',
+      [req.user.id]
+    );
+    res.json({ success: true, snapshots: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/snapshots', (req, res) => {
+  try {
+    const label = String(req.body?.label || `Snapshot ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`).slice(0, 80);
+    const created = createUserSnapshot(req.user.id, label);
+    if (!created) return res.status(400).json({ success: false, error: 'No bots found to snapshot' });
+    res.json({ success: true, ...created, message: `Snapshot saved (${created.count} bot(s))` });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/snapshots/:snapId/download', (req, res) => {
+  try {
+    const row = get('SELECT * FROM bot_snapshots WHERE id = ? AND user_id = ?', [req.params.snapId, req.user.id]);
+    if (!row) return res.status(404).json({ success: false, error: 'Snapshot not found' });
+    res.json({ success: true, label: row.label, created_at: row.created_at, bots: JSON.parse(row.snapshot_json) });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/snapshots/:snapId/restore', (req, res) => {
+  try {
+    const row = get('SELECT * FROM bot_snapshots WHERE id = ? AND user_id = ?', [req.params.snapId, req.user.id]);
+    if (!row) return res.status(404).json({ success: false, error: 'Snapshot not found' });
+    const bots = JSON.parse(row.snapshot_json || '[]');
+    const fields = [
+      'auto_secure', 'addzyger', 'signout', 'exploit', 'oauthapps', 'removedevices',
+      'subscribemail', 'autoquarantine', 'changename', 'changedob', 'changepfp', 'changelanguage',
+      'change_ign', 'secureifnomc', 'checkban', 'changegamertag', 'multiplayer', 'changeprimary',
+      'domain', 'claiming', 'verification_type'
+    ];
+    let restored = 0;
+    for (const src of bots) {
+      const target = get('SELECT id, extra_settings FROM autosecure WHERE user_id = ? AND botnumber = ?', [req.user.id, src.botnumber]);
+      if (!target) continue;
+      const sets = [];
+      const params = [];
+      for (const f of fields) {
+        if (src[f] !== undefined) {
+          sets.push(`${f} = ?`);
+          params.push(src[f]);
+        }
+      }
+      if (src.extra && typeof src.extra === 'object') {
+        const cur = parseExtra(target.extra_settings);
+        sets.push('extra_settings = ?');
+        params.push(JSON.stringify({ ...cur, ...src.extra, _online: cur._online }));
+      }
+      if (sets.length) {
+        params.push(target.id);
+        run(`UPDATE autosecure SET ${sets.join(', ')} WHERE id = ?`, params);
+        queueBotSync('reload_config', req.user.id, src.botnumber || 1);
+        logBotAudit(req.user.id, src.botnumber || 1, 'snapshot_restored', req.user.id, `Restored snapshot #${row.id}`);
+        restored++;
+      }
+    }
+    res.json({ success: true, restored, message: `Restored ${restored} bot(s) from snapshot` });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
